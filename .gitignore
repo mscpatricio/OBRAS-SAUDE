@@ -22,3 +22,9 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# video-visa: saídas geradas
+video-visa/saida/
+video-visa/vozes/
+video-visa/__pycache__/
+*.mp4
