@@ -1,0 +1,179 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+html,body{margin:0;background:#07050d;width:720px;height:1280px;overflow:hidden}
+.scene{position:absolute;inset:0;opacity:0}
+svg{width:720px;height:1280px;display:block}
+svg *{transform-box:fill-box;transform-origin:center}
+text{font-family:'Inter';font-weight:800;fill:#fff;letter-spacing:-1.5px}
+.lbl{filter:drop-shadow(0 0 14px rgba(255,255,255,.35))}
+.arrow{fill:none;stroke:#fff;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+.bob{animation:bob 2.4s ease-in-out infinite}
+.bob2{animation:bob 3.1s ease-in-out infinite -1s}
+.blink{animation:blink 3.4s infinite}
+.tw{animation:tw 2.6s ease-in-out infinite}
+.float{animation:flt 6s linear infinite}
+.pulse{animation:pulse 1.6s ease-in-out infinite}
+.shake{animation:shake .3s linear infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
+@keyframes tw{0%,100%{opacity:.25}50%{opacity:1}}
+@keyframes flt{0%{transform:translateY(40px);opacity:0}15%{opacity:1}85%{opacity:1}100%{transform:translateY(-200px);opacity:0}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+@keyframes shake{0%,100%{transform:translateX(-3px)}50%{transform:translateX(3px)}}
+#wm{position:absolute;right:24px;bottom:30px;z-index:9;font:600 20px Inter;color:rgba(255,255,255,.45);text-shadow:1px 1px 0 rgba(0,0,0,.35)}
+</style></head><body><div id="root"></div><div id="wm">by Dr. Patrício Almeida</div><script>
+const TL=/*TL*/null;
+window.TOTAL=TL.total;
+let seed=11;const R=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const G=(x,y,s,a,inner)=>`<g transform="translate(${x},${y}) scale(${s})"><g ${a||''}>${inner}</g></g>`;
+const eye=(x,y,r=24,px=0,py=0)=>`<g class="blink"><circle cx="${x}" cy="${y}" r="${r}" fill="#fff"/><circle cx="${x+px}" cy="${y+py}" r="${r*.42}" fill="#2a1a12"/><circle cx="${x+px-r*.16}" cy="${y+py-r*.16}" r="${r*.14}" fill="#fff"/></g>`;
+const smile=(y=24,w=26,a='',x=0)=>`<path ${a} d="M${x-w} ${y} q${w} ${w} ${2*w} 0" stroke="#2a1a12" stroke-width="6" fill="none" stroke-linecap="round"/>`;
+const frown=(y=38,w=22,a='',x=0)=>`<path ${a} d="M${x-w} ${y} q${w} ${-w} ${2*w} 0" stroke="#2a1a12" stroke-width="6" fill="none" stroke-linecap="round"/>`;
+const label=(x,y,t,tin,size=54,extra='')=>`<text class="lbl" x="${x}" y="${y}" text-anchor="middle" font-size="${size}" data-in="${tin}" ${extra}>${t}</text>`;
+function arrow(x1,y1,x2,y2,bend,tin,extra=''){
+  const mx=(x1+x2)/2,my=(y1+y2)/2,dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy);
+  const cx=mx-dy/L*bend,cy=my+dx/L*bend;const a=Math.atan2(y2-cy,x2-cx);
+  const h=(o)=>`${x2-22*Math.cos(a+o)} ${y2-22*Math.sin(a+o)}`;const [b,o]=tin.split('+');
+  return `<g ${extra}><path class="arrow" pathLength="1" stroke-dasharray="1" d="M${x1} ${y1} Q${cx} ${cy} ${x2} ${y2}" data-in="${tin}" data-fx="draw"/><path class="arrow" d="M${h(.5)} L${x2} ${y2} L${h(-.5)}" data-in="${b}+${(+o+.35).toFixed(2)}" data-fx="fade"/></g>`;
+}
+const stars=(n,col='#fff')=>Array.from({length:n},()=>`<circle class="tw" style="animation-delay:-${(R()*3).toFixed(2)}s" cx="${(R()*720)|0}" cy="${(R()*1280)|0}" r="${(1+R()*2.2).toFixed(1)}" fill="${col}"/>`).join('');
+const motes=(n,cols,y0=700,yr=900)=>Array.from({length:n},()=>`<circle class="float" style="animation-delay:-${(R()*6).toFixed(2)}s;animation-duration:${(4+R()*4).toFixed(1)}s" cx="${(R()*720)|0}" cy="${(y0+R()*yr-yr/2)|0}" r="${(3+R()*5).toFixed(1)}" fill="${cols[(R()*cols.length)|0]}" opacity=".85"/>`).join('');
+const bg=(id,c1,c2,gx,gy,gc)=>`<defs><linearGradient id="l${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient><radialGradient id="r${id}"><stop offset="0" stop-color="${gc}" stop-opacity=".5"/><stop offset="1" stop-color="${gc}" stop-opacity="0"/></radialGradient></defs><rect width="720" height="1280" fill="url(#l${id})"/><ellipse cx="${gx}" cy="${gy}" rx="460" ry="520" fill="url(#r${id})"/>`;
+// ---------- personagens ----------
+const person=({skin='#e8b08a',hair='#3b2a20',shirt='#4cc9f0',mouth=smile(22,20),extra='',coat=false})=>`
+ <rect x="-66" y="44" width="132" height="170" rx="44" fill="${shirt}"/>
+ ${coat?`<path d="M-66 90 q0 -46 44 -46 l22 60 l22 -60 q44 0 44 46 v124 h-132z" fill="#f4f6fb"/><path d="M0 104 v110" stroke="#c9cfdd" stroke-width="4"/>`:''}
+ <circle cx="0" cy="-20" r="70" fill="${skin}"/>
+ <path d="M-70 -24 a70 70 0 0 1 140 0 q-34 -34 -70 -24 q-36 -10 -70 24z" fill="${hair}"/>
+ ${eye(-27,-18,25,2,3)}${eye(27,-18,25,2,3)}${mouth}${extra}`;
+// rim (feijão) — flip espelha
+const BEAN="M10 -100 C70 -104 96 -44 88 22 C80 86 30 112 -8 92 C-44 72 -10 40 -12 2 C-14 -34 -52 -60 -28 -88 C-18 -98 -4 -99 10 -100z";
+const kidney=(mouth,flip=false,extra='')=>`<g transform="scale(${flip?-1:1},1)"><path d="${BEAN}" fill="#d65f7b" stroke="#7a2238" stroke-width="6" stroke-linejoin="round"/><path d="M40 -72 q28 14 30 54" stroke="#fff" stroke-width="8" fill="none" opacity=".4" stroke-linecap="round"/></g>${eye(flip?-52:18,-22,19,0,2)}${eye(flip?-18:52,-22,19,0,2)}${mouth}${extra}`;
+const kidneys=(m1,m2,ex1='',ex2='')=>`<path d="M-30 30 q30 30 30 110 M30 30 q-30 30 -30 110" stroke="#f2a7b8" stroke-width="12" fill="none" stroke-linecap="round"/>${G(-100,0,1,'class="bob"',kidney(m1,false,ex1))}${G(100,0,1,'class="bob2"',kidney(m2,true,ex2))}`;
+const gauge=(id)=>`<path d="M-150 0 A150 150 0 0 1 150 0 L110 0 A110 110 0 0 0 -110 0z" fill="#0b0f1a" stroke="#fff" stroke-width="6"/>
+ <path d="M-140 0 A140 140 0 0 1 -70 -121 L-56 -97 A112 112 0 0 0 -112 0z" fill="#5dd39e"/>
+ <path d="M-70 -121 A140 140 0 0 1 70 -121 L56 -97 A112 112 0 0 0 -56 -97z" fill="#ffd166"/>
+ <path d="M70 -121 A140 140 0 0 1 140 0 L112 0 A112 112 0 0 0 56 -97z" fill="#ff5a5f"/>
+ <g id="${id}" style="transform-box:view-box;transform-origin:0px 0px"><path d="M-8 0 L0 -124 L8 0z" fill="#fff"/></g><circle r="20" fill="#fff"/><circle r="8" fill="#0b0f1a"/>`;
+const pillC=(c='#2ec4b6',d='#12766d',face=true)=>`<rect x="-110" y="-50" width="220" height="100" rx="50" fill="${c}" stroke="${d}" stroke-width="6"/><path d="M0 -50 h60 a50 50 0 0 1 0 100 h-60z" fill="#fff" stroke="${d}" stroke-width="6"/><path d="M-80 -22 q10 -14 34 -16" stroke="#fff" stroke-width="8" fill="none" opacity=".5" stroke-linecap="round"/>${face?eye(-76,-8,17,2,2)+eye(-36,-8,17,2,2)+smile(16,12,'',-56):''}`;
+const aldo=(angry=true)=>`<path d="M0 -70 L61 -35 L61 35 L0 70 L-61 35 L-61 -35z" fill="#ffd166" stroke="#b8860b" stroke-width="6" stroke-linejoin="round"/>${eye(-22,-8,18,0,2)}${eye(22,-8,18,0,2)}${angry?`<path d="M-42 -36 l28 12 M42 -36 l-28 12" stroke="#2a1a12" stroke-width="6" stroke-linecap="round"/><path d="M-16 34 q16 -10 32 0" stroke="#2a1a12" stroke-width="6" fill="none" stroke-linecap="round"/>`:smile(22,14)}`;
+const chip=(w,t,c)=>`<rect x="${-w/2}" y="-34" width="${w}" height="68" rx="34" fill="${c}"/><text y="13" text-anchor="middle" font-size="36" style="fill:#1a0b14">${t}</text>`;
+const bar=(id,x,w,h,c,base)=>`<rect id="${id}" x="${x}" y="${base-h}" width="${w}" height="${h}" rx="14" fill="${c}" style="transform-origin:center bottom"/>`;
+// ---------- cenas ----------
+const S=[];
+// 0 — gancho
+S[0]=`${bg(0,'#2a0f55','#0b0618',360,560,'#ff5a5f')}${stars(70)}
+ ${label(360,170,'pressão alta',"0+.3",84)}${label(360,250,'teimosa',"0+.6",84)}
+ ${G(360,560,1.25,'data-in="0+.9"',`<g class="shake">${gauge('n0')}</g>`)}
+ ${G(360,760,1.1,'data-in="0+1.6"',`<g class="bob">${pillC()}</g>`)}
+ ${label(170,700,'nova pílula',"0+2.0",44)}${arrow(170,715,235,760,26,"0+2.4")}
+ ${G(360,1010,.95,'data-in="1+.2"',kidneys(smile(18,13,'',35),smile(18,13,'',-35)))}
+ ${label(360,1200,'e os rins?',"1+.9",60)}`;
+// 1 — dupla perigosa
+S[1]=`${bg(1,'#3a0d1a','#0d0610',360,620,'#ff5a5f')}${stars(40)}
+ ${label(360,130,'dupla perigosa',"0+2.2",78)}
+ ${G(360,400,1.05,'data-in="0+.3"',gauge('n1'))}${label(360,470,'pressão alta',"0+.6",48)}
+ ${G(360,790,.95,'data-in="0+1.6"',kidneys(frown(28,12,'',35),frown(28,12,'',-35)))}${label(360,985,'doença renal crônica',"0+1.9",48)}
+ ${arrow(560,440,580,700,-70,"1+0")}${arrow(160,720,140,460,-70,"1+.3")}
+ ${label(360,590,'uma piora a outra',"1+.5",44,'style="fill:#ffd166"')}
+ ${G(150,1090,1,'data-in="2+2.0"',chip(210,'infarto','#ff8fab'))}${G(378,1090,1,'data-in="2+2.6"',chip(220,'derrame','#ffd166'))}${G(580,1090,1,'data-in="2+3.2"',chip(160,'rins','#ff5a5f'))}
+ ${label(580,1040,'falência dos',"2+3.2",26)}`;
+// 2 — aldosterona
+S[2]=`${bg(2,'#3d2f10','#0f0a05',360,420,'#ffd166')}${stars(40)}
+ ${label(360,150,'aldosterona',"0+1.8",88)}
+ ${G(360,330,1.35,'data-in="0+.4"',`<g class="bob">${aldo()}</g>`)}${label(360,470,'um hormônio',"0+2.3",40,'style="fill:#ffd166"')}
+ ${G(360,680,.9,'data-in="1+.2"',kidneys(smile(18,13,'id="k2h1"',35)+frown(28,12,'id="k2s1" opacity="0"',35),smile(18,13,'id="k2h2"',-35)+frown(28,12,'id="k2s2" opacity="0"',-35),
+   '<path d="M-20 -104 q32 -44 76 -10 q-30 -4 -44 18z" fill="#ffd166" stroke="#b8860b" stroke-width="5"/><g class="scar" opacity="0"><path d="M30 30 l30 30 M40 22 l-8 16 M52 34 l-8 16 M64 46 l-8 16" stroke="#fff" stroke-width="5" stroke-linecap="round"/></g>',
+   '<path d="M20 -104 q-32 -44 -76 -10 q30 -4 44 18z" fill="#ffd166" stroke="#b8860b" stroke-width="5"/><g class="scar" opacity="0"><path d="M-30 30 l-30 30 M-40 22 l8 16 M-52 34 l8 16 M-64 46 l8 16" stroke="#fff" stroke-width="5" stroke-linecap="round"/></g>'))}
+ ${label(590,560,'suprarrenais',"1+1.4",34)}${arrow(590,572,520,590,-16,"1+1.8")}
+ ${G(200,960,1,'data-in="2+1.1"',`<g class="bob"><rect x="-38" y="-30" width="76" height="90" rx="14" fill="#f4f6fb" stroke="#aab3c9" stroke-width="5"/><rect x="-44" y="-52" width="88" height="28" rx="10" fill="#aab3c9"/><circle cx="-14" cy="-38" r="4" fill="#39405a"/><circle cx="0" cy="-38" r="4" fill="#39405a"/><circle cx="14" cy="-38" r="4" fill="#39405a"/></g>`)}${label(200,1070,'sal',"2+1.3",44)}
+ ${G(360,960,1,'data-in="2+1.7"',`<g class="bob2"><path d="M0 -60 q54 60 54 92 a54 54 0 0 1 -108 0 q0 -32 54 -92z" fill="#4cc9f0" stroke="#1b6f8f" stroke-width="5"/><path d="M-26 34 q4 22 22 28" stroke="#fff" stroke-width="7" fill="none" opacity=".6" stroke-linecap="round"/></g>`)}${label(360,1070,'água',"2+1.9",44)}
+ ${G(540,975,.62,'data-in="2+2.6"',gauge('n2'))}${label(540,1070,'pressão',"2+2.8",44)}
+ ${label(360,1180,'cicatrizes nos rins',"3+2.6",52,'style="fill:#ff8fab"')}`;
+// 3 — baxdrostat
+S[3]=`${bg(3,'#0c4a4a','#05181a',360,520,'#2ec4b6')}${stars(50,'#b8f2e6')}
+ ${label(360,230,'baxdrostat',"0+1.2",100)}${label(360,300,'remédio experimental',"0+2.0",42,'style="fill:#ffd166"')}
+ ${G(360,540,1.7,'data-in="0+.3"',`<g class="bob">${pillC()}</g>`)}
+ ${[150,360,570].map((x,i)=>`<g class="al3">${G(x,880,.9,`data-in="1+${(.1+i*.15).toFixed(2)}"`,`<g class="bob${i%2?'':'2'}">${aldo()}</g>`)}</g>`).join('')}
+ <g data-in="1+1.3" data-fx="up"><path class="arrow pulse" d="M130 1090 v-70 M104 1062 l26 30 l26 -30" style="stroke:#5dd39e;stroke-width:12"/></g>
+ ${label(400,1090,'menos aldosterona',"1+1.3",50)}`;
+// 4 — o estudo
+const dots=Array.from({length:36},(_,i)=>{const c=['#ffd166','#5dd39e','#ff8fab','#b388ff','#4cc9f0'][i%5],x=96+(i%12)*48,y=420+((i/12)|0)*52;return `<g data-in="0+${(1+i*.05).toFixed(2)}"><circle cx="${x}" cy="${y}" r="14" fill="#e8b08a"/><rect x="${x-13}" y="${y+16}" width="26" height="22" rx="9" fill="${c}"/></g>`}).join('');
+S[4]=`${bg(4,'#0d1b4c','#070b22',360,480,'#4cc9f0')}${stars(60)}
+ ${label(360,270,'192',"0+.8",190)}${label(360,345,'adultos',"0+1.4",56)}${dots}
+ ${label(360,650,'71 centros · eua',"0+3.8",48,'style="fill:#ffd166"')}
+ ${label(360,770,'rins doentes +',"1+.5",50)}${label(360,832,'pressão descontrolada',"1+1.2",50)}
+ ${G(210,985,.75,'data-in="2+.4"',pillC())}${label(210,1075,'pílula',"2+.6",42)}
+ ${G(510,985,.75,'data-in="2+1.8"',pillC('#cfd6e6','#6b7285',false))}${label(510,1075,'placebo',"2+2.0",42)}
+ ${label(360,1185,'26 semanas',"2+3.2",72)}`;
+// 5 — resultado: pressão
+S[5]=`${bg(5,'#14532d','#06180e',360,560,'#5dd39e')}${stars(40)}
+ <g data-in="0+3.6" data-fx="fade">${motes(34,['#5dd39e','#ffd166','#ff8fab','#8ecae6','#fff'])}</g>
+ ${label(360,190,'pressão sistólica',"0+1.2",72)}
+ ${G(360,570,1.7,'data-in="0+.3"',gauge('n5'))}
+ ${label(360,850,'−8 mmHg',"0+3.4",128)}${label(360,930,'a mais que o placebo',"0+4.4",46,'style="fill:#ffd166"')}
+ ${label(360,1090,'em média · 26 semanas',"0+5.0",34,'style="fill:#b8f2e6"')}`;
+// 6 — albumina
+S[6]=`${bg(6,'#3a0ca3','#12063a',360,480,'#ff8fab')}${stars(50)}
+ ${label(360,170,'albumina na urina',"0+2.4",68)}${label(360,228,'sinal de lesão nos rins',"0+1.2",36,'style="fill:#ffd166"')}
+ ${G(360,400,.85,'data-in="0+.3"',kidneys(smile(18,13,'',35),smile(18,13,'',-35)))}
+ <g data-in="0+3.2" data-fx="fade"><path d="M110 990 h500" stroke="#fff" stroke-width="5" stroke-linecap="round"/>${bar('b6a',170,130,360,'#cfd6e6',988)}${bar('b6b',420,130,162,'#2ec4b6',988)}
+  <text x="235" y="1040" text-anchor="middle" font-size="36">placebo</text><text x="485" y="1040" text-anchor="middle" font-size="36">pílula</text></g>
+ ${label(500,760,'−55%',"0+4.6",96)}
+ <g data-in="1+.9"><rect x="110" y="1090" width="500" height="76" rx="38" fill="#ffd166"/><text x="360" y="1141" text-anchor="middle" font-size="38" style="fill:#1a0b14">⚠ análise exploratória</text></g>`;
+// 7 — efeitos adversos
+S[7]=`${bg(7,'#3b1d0f','#140a06',360,460,'#ff9f1c')}${stars(30)}
+ ${label(360,160,'nem tudo são flores',"0+.2",66)}
+ ${G(360,330,1,'data-in="1+.3"',`<g class="bob"><circle r="82" fill="#b388ff" stroke="#5a37b8" stroke-width="6"/>${eye(-26,-22,20,0,2)}${eye(26,-22,20,0,2)}<text y="52" text-anchor="middle" font-size="54">K⁺</text></g>`)}
+ ${label(360,480,'potássio alto',"1+3.0",58)}
+ <g data-in="1+3.6" data-fx="fade"><path d="M110 880 h500" stroke="#fff" stroke-width="5" stroke-linecap="round"/>${bar('b7a',170,130,300,'#2ec4b6',878)}${bar('b7b',420,130,37,'#cfd6e6',878)}
+  <text x="235" y="930" text-anchor="middle" font-size="36">pílula</text><text x="485" y="930" text-anchor="middle" font-size="36">placebo</text></g>
+ ${label(235,560,'41%',"1+4.0",64)}${label(485,825,'5%',"1+6.2",64)}
+ ${label(360,1030,'maioria leve ou moderada',"2+.4",46,'style="fill:#b8f2e6"')}
+ <g data-in="3+.6"><rect x="70" y="1085" width="580" height="96" rx="24" fill="#0b0618" opacity=".75" stroke="#ff8fab" stroke-width="4"/><text x="360" y="1125" text-anchor="middle" font-size="30" style="fill:#ff8fab">eventos adversos graves</text><text x="360" y="1167" text-anchor="middle" font-size="38">9% pílula · 3% placebo</text></g>`;
+// 8 — o que ainda falta
+S[8]=`${bg(8,'#26123f','#0b0616',360,440,'#b388ff')}${stars(50)}
+ ${label(360,160,'protege a longo prazo?',"0+2.4",58)}
+ ${G(360,380,.95,'data-in="0+.3"',kidneys(smile(4,10,'',35),smile(4,10,'',-35)))}
+ ${label(360,330,'?',"0+1.2",150,'style="fill:#ffd166" class="lbl pulse"')}
+ ${label(360,600,'ainda não se sabe',"0+3.0",50,'style="fill:#ffd166"')}
+ ${[230,490].map((x,i)=>G(x,790,1,`data-in="1+${(.3+i*.4).toFixed(1)}"`,`<g class="bob${i?'2':''}"><rect x="-80" y="-100" width="160" height="200" rx="16" fill="#f4f6fb" stroke="#aab3c9" stroke-width="5"/><rect x="-36" y="-116" width="72" height="34" rx="10" fill="#6b7285"/><path d="M-50 -40 h100 M-50 0 h100 M-50 40 h60" stroke="#aab3c9" stroke-width="9" stroke-linecap="round"/><path d="M26 56 l14 16 l28 -34" stroke="#5dd39e" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`)).join('')}
+ ${label(360,960,'2 estudos de fase 3',"1+1.2",52)}
+ <g transform="translate(360,1110) rotate(-5)"><g data-in="2+2.6"><rect x="-290" y="-62" width="580" height="124" rx="18" fill="none" stroke="#ff5a5f" stroke-width="8"/><text y="-8" text-anchor="middle" font-size="46" style="fill:#ff5a5f">ainda não aprovado</text><text y="40" text-anchor="middle" font-size="32" style="fill:#ff5a5f">pela FDA (EUA)</text></g></g>`;
+// 9 — fecho
+S[9]=`${bg(9,'#0b3d5c','#051421',360,520,'#2ec4b6')}${stars(50)}${motes(26,['#ffd166','#5dd39e','#ff8fab','#8ecae6','#fff'])}
+ ${label(360,170,'converse com',"0+2.6",64)}${label(360,258,'seu médico',"0+2.9",92)}
+ ${G(360,520,1.45,'data-in="0+.3"',`<g class="bob2">${person({skin:'#a8693f',hair:'#1f1410',shirt:'#2ec4b6',coat:true,extra:'<path d="M-30 50 q-8 60 26 66 q34 -6 28 -50" stroke="#39405a" stroke-width="6" fill="none"/><circle cx="24" cy="64" r="11" fill="#cfd6e6" stroke="#39405a" stroke-width="4"/>'})}</g>`)}
+ <g data-in="1+.2" data-fx="up"><rect x="50" y="890" width="620" height="290" rx="28" fill="#0b0618" opacity=".78" stroke="#fff" stroke-width="4"/>
+  <text x="84" y="946" font-size="28" style="fill:#ffd166">fonte</text>
+  <text x="84" y="994" font-size="31">J. Am. Soc. of Nephrology, 2026</text>
+  <text x="84" y="1040" font-size="25" style="font-weight:600;letter-spacing:0">Dwyer et al. · ensaio clínico com 192 adultos</text>
+  <text x="84" y="1080" font-size="25" style="font-weight:600;letter-spacing:0">doi: 10.1681/ASN.0000000849</text>
+  <text x="84" y="1120" font-size="23" style="font-weight:600;letter-spacing:0;fill:#bdb8d8">via ScienceDaily · American Heart Association</text>
+  <text x="84" y="1156" font-size="23" style="font-weight:600;letter-spacing:0;fill:#bdb8d8">conteúdo informativo — não substitui consulta</text></g>`;
+document.getElementById('root').innerHTML=S.map((s,i)=>`<div class="scene" data-i="${i}"><svg viewBox="0 0 720 1280">${s}</svg></div>`).join('');
+// ---------- animações ----------
+const tAbs=(i,spec)=>{const [b,o]=String(spec).split('+');return (TL.scenes[i].start+TL.scenes[i].beats[+b]+ +o)*1000};
+document.querySelectorAll('.scene').forEach(sc=>{
+  const i=+sc.dataset.i,s=TL.scenes[i].start*1000,d=TL.scenes[i].dur*1000,f=260/d;
+  sc.animate([{opacity:0},{opacity:1,offset:f},{opacity:1,offset:1-f},{opacity:i==9?1:0}],{delay:s,duration:d,fill:'both'});
+  sc.querySelectorAll('[data-in]').forEach(el=>{
+    const t=tAbs(i,el.dataset.in),fx=el.dataset.fx||'pop';
+    if(fx=='pop')el.animate([{opacity:0,transform:'scale(.2)'},{opacity:1,transform:'scale(1.12)',offset:.7},{opacity:1,transform:'scale(1)'}],{delay:t,duration:480,fill:'both',easing:'ease-out'});
+    if(fx=='fade')el.animate([{opacity:0},{opacity:1}],{delay:t,duration:350,fill:'both'});
+    if(fx=='up')el.animate([{opacity:0,transform:'translateY(50px)'},{opacity:1,transform:'translateY(0)'}],{delay:t,duration:500,fill:'both',easing:'ease-out'});
+    if(fx=='draw'){el.animate([{strokeDashoffset:1,opacity:1},{strokeDashoffset:0,opacity:1}],{delay:t,duration:420,fill:'both',easing:'ease-out'});el.animate([{opacity:0},{opacity:0}],{duration:t,fill:'none'});}
+  });
+});
+const an=(sel,kf,sc,spec,dur=600,opt={})=>document.querySelectorAll(sel).forEach(el=>el.animate(kf,{delay:tAbs(sc,spec),duration:dur,fill:'both',easing:'ease-in-out',...opt}));
+const rot=(a,b)=>[{transform:`rotate(${a}deg)`},{transform:`rotate(${b}deg)`}];
+an('#n0',rot(-60,68),0,'0+1.0',900);
+an('#n1',rot(-50,66),1,'0+.5',900);
+an('#n2',rot(-55,62),2,'2+2.8',1500);
+an('#k2h1,#k2h2',[{opacity:1},{opacity:0}],2,'3+1.2',300);an('#k2s1,#k2s2',[{opacity:0},{opacity:1}],2,'3+1.2',300);an('.scar',[{opacity:0},{opacity:1}],2,'3+2.4',500);
+an('.al3',[{opacity:1,transform:'scale(1)'},{opacity:.35,transform:'scale(.6)'}],3,'1+1.2',900);
+an('#n5',rot(68,68),5,'0+0',10);an('#n5',rot(68,8),5,'0+2.6',1600,{fill:'forwards'});
+an('#b6a',[{transform:'scaleY(0)'},{transform:'scaleY(1)'}],6,'0+3.3',700);an('#b6b',[{transform:'scaleY(0)'},{transform:'scaleY(1)'}],6,'0+3.9',700);
+an('#b7a',[{transform:'scaleY(0)'},{transform:'scaleY(1)'}],7,'1+3.7',700);an('#b7b',[{transform:'scaleY(0)'},{transform:'scaleY(1)'}],7,'1+6.0',500);
+const all=document.getAnimations();all.forEach(a=>a.pause());
+window.seek=ms=>{all.forEach(a=>a.currentTime=ms)};window.seek(0);
+</script></body></html>
