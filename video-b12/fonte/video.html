@@ -23,7 +23,7 @@ text{font-family:'Inter';font-weight:800;fill:#fff;letter-spacing:-1.5px}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
 @keyframes shake{0%,100%{transform:translateX(-3px)}50%{transform:translateX(3px)}}
-</style></head><body><div id="root"></div><script>
+</style></head><body><div id="root"></div><div style="position:absolute;right:28px;bottom:22px;z-index:9;font:600 22px Inter;color:rgba(255,255,255,.45);text-shadow:1px 1px 0 rgba(0,0,0,.35)">by Dr. Patrício Almeida</div><script>
 // ---------- timeline ----------
 const DUR=[5.91, 7.03, 7.73, 9.01, 7.18, 8.0, 15.04, 11.81, 12.68];const K=[0.723, 0.694, 0.774, 0.768, 0.747, 0.716, 0.77, 0.89, 0.849];
 const START=[];DUR.reduce((a,d,i)=>(START[i]=a,a+d),0);

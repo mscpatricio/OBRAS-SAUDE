@@ -3,6 +3,7 @@
 - **Duração:** 1 min 24 s · 1280×720 · 30 fps · narração em português (pt-BR)
 - **Fonte do conteúdo:** ScienceDaily, 30/11/2026 — *"Vitamin B12 may be far more important for healthy aging than we thought"* (Universidade Cornell). Estudo: Castillo, Heyden et al., *The Journal of Nutrition*, 2026; 156(3): 101367. DOI: 10.1016/j.tjnut.2026.101367
 - **Estilo visual (inspirado no vídeo de referência, sem reaproveitar nada dele):** cartoon vetorial plano, fundos escuros com brilho colorido, personagens de olhos grandes, palavras-chave em branco, minúsculas e em negrito, setas curvas "desenhadas à mão", partículas flutuando.
+- **Marca d'água:** "by Dr. Patrício Almeida", discreta, no canto inferior direito durante todo o vídeo.
 - **Trilha:** música original alegre em dó maior (levada de ukulele, baixo, sininho, palmas), 116 BPM, sintetizada do zero.
 
 | # | Tempo | Narração | Imagem | Palavras na tela |
