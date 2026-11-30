@@ -1,6 +1,6 @@
 """Trilha original alegre (ukulele + glockenspiel + palmas), sintetizada do zero."""
 import numpy as np, wave
-SR = 44100; BPM = 116; BEAT = 60 / BPM; TOTAL = 106.0
+SR = 44100; BPM = 116; BEAT = 60 / BPM; TOTAL = 85.1
 N = int(SR * TOTAL); out = np.zeros(N + SR * 3)
 f = lambda m: 440 * 2 ** ((m - 69) / 12)
 
