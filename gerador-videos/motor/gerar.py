@@ -139,6 +139,7 @@ def ler(caminho):
 
 # ----------------------------------------------------------------------------- voz
 _voz = None
+ANIMO = 0.0  # 0 = narração sóbria (padrão); 1 = jovial (meta 'animo: 1')
 VOGAIS = set('aeiouɐɛɔɪʊəyɨøœɑæ')
 
 
@@ -159,8 +160,8 @@ def tokens(txt):
 def sintetizar(falado, def_voz, cache):
     """-> (áudio mono 44.1k, [(ini, fim)] por palavra falada)"""
     global _voz
-    semi, ritmo = float(def_voz.get('voz', 0)), float(def_voz.get('ritmo', 1.0))
-    h = hashlib.md5(json.dumps([falado, semi, ritmo, 5]).encode()).hexdigest()[:16]; arq = os.path.join(cache, h + '.npz')
+    semi, ritmo, animo = float(def_voz.get('voz', 0)), float(def_voz.get('ritmo', 1.0)), float(def_voz.get('animo', ANIMO))
+    h = hashlib.md5(json.dumps([falado, semi, ritmo, animo, 6]).encode()).hexdigest()[:16]; arq = os.path.join(cache, h + '.npz')
     if os.path.exists(arq):
         z = np.load(arq); return z['a'], z['w'].tolist()
     if _voz is None:
@@ -168,7 +169,7 @@ def sintetizar(falado, def_voz, cache):
         _voz = PiperVoice.load(os.path.join(AQUI, 'vozes', 'pt_BR-faber-medium.onnx'))
     from piper import SynthesisConfig
     partes, pal, t = [], [], 0.0
-    for ch in _voz.synthesize(falado, SynthesisConfig(length_scale=1.10 * ritmo, noise_scale=0.667, noise_w_scale=0.8)):
+    for ch in _voz.synthesize(falado, SynthesisConfig(length_scale=1.10 * ritmo, noise_scale=0.667 + 0.2 * animo, noise_w_scale=0.8 + 0.18 * animo)):
         a = ch.audio_float_array; sr = ch.sample_rate; e = np.abs(a) > 0.02 * (np.max(np.abs(a)) + 1e-9); idx = np.flatnonzero(e)
         i0, i1 = (max(0, idx[0] - int(0.02 * sr)), min(len(a), idx[-1] + int(0.07 * sr))) if len(idx) else (0, len(a))
         a = a[i0:i1]; d = len(a) / sr
@@ -190,7 +191,7 @@ def sintetizar(falado, def_voz, cache):
     tmp = os.path.join(cache, h); w = wave.open(tmp + '_r.wav', 'wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(22050)
     w.writeframes((np.clip(bruto, -1, 1) * 32767).astype('<i2').tobytes()); w.close()
     fator = 0.94 * 2 ** (semi / 12)  # timbre aprovado (0.94) + deslocamento do personagem
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', tmp + '_r.wav', '-af', f'asetrate=22050*{fator:.5f},aresample=22050,atempo={1 / fator:.5f},highpass=f=60,bass=g=3:f=120,acompressor=threshold=-20dB:ratio=3:attack=8:release=160,volume=1.7',
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', tmp + '_r.wav', '-af', f'asetrate=22050*{fator:.5f},aresample=22050,atempo={1 / fator:.5f},highpass=f=60,bass=g={3 - 2.5 * min(1, animo):.1f}:f=120,treble=g={2.5 * min(1, animo):.1f}:f=3500,acompressor=threshold=-20dB:ratio=3:attack=8:release=160,volume=1.7',
                     '-ar', str(SR), '-ac', '1', tmp + '_v.wav'], check=True)
     w = wave.open(tmp + '_v.wav'); a = np.frombuffer(w.readframes(w.getnframes()), '<i2').astype(np.float32) / 32768; w.close()
     os.remove(tmp + '_r.wav'); os.remove(tmp + '_v.wav'); np.savez(arq, a=a, w=np.array(pal)); return a, pal
@@ -218,7 +219,7 @@ def montar(nome, sec, elenco, cache):
         for f in c['falas']:
             if f['txt'].startswith('~'): t += float(f['txt'][1:]); continue
             tk = tokens(f['txt']); falado = ' '.join(limpa_fala(w) for x in tk for w in x['fala'])
-            a, pal = sintetizar(falado, {} if f['quem'] == 'n' else elenco[f['quem']], cache)
+            a, pal = sintetizar(falado, elenco.get('n', {}) if f['quem'] == 'n' else elenco[f['quem']], cache)
             d = len(a) / SR; nfal = sum(len(x['fala']) for x in tk)
             if len(pal) != nfal:  # fallback: proporcional ao tamanho das palavras
                 print(f'   (aviso) tempo de palavras estimado na linha: {falado[:60]}')
@@ -285,6 +286,7 @@ def hms(s): return f'{int(s) // 60:02d}:{int(s) % 60:02d}'
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('roteiro'); ap.add_argument('--so', default='longo,short,story,capa'); ap.add_argument('--folha', action='store_true'); ap.add_argument('--nucleos', type=int, default=max(1, (os.cpu_count() or 2) - 1))
     ar = ap.parse_args(); meta, elenco, secoes = ler(ar.roteiro)
+    global ANIMO; ANIMO = float(meta.get('animo', 0)); elenco['n'] = kv(meta.get('voz_narrador', ''))
     slug = meta.get('slug') or os.path.splitext(os.path.basename(ar.roteiro))[0]
     saida = os.path.join(AQUI, '..', 'saida', slug); tmp = os.path.join(saida, 'tmp'); cache = os.path.join(AQUI, '..', 'saida', '_cache_voz'); os.makedirs(tmp, exist_ok=True); os.makedirs(cache, exist_ok=True)
     resumo = {}

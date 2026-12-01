@@ -1,0 +1,261 @@
+titulo: "Você NEM PARECE autista" — o Léo responde 6 preconceitos com IRONIA 😏
+titulo_short: 5 frases que todo autista já ouviu (e a resposta perfeita) 😏
+slug: voce-nem-parece-autista
+comentario: RESPEITO
+comentario_motivo: se você já ouviu (ou já falou) alguma dessas frases!
+descricao: O Léo é autista. O Beto tem opiniões. Em um único café, o Beto solta seis preconceitos clássicos — "você nem parece autista", "todo mundo é um pouco", "qual é o seu superpoder?", "com o tempo passa"... — e o Léo responde a todos com a arma mais perigosa que existe: ironia. Depois de cada resposta, o fato: autismo é um espectro, não tem cara, não vem de vacina, não é falta de sentimento e não é doença. E, no Brasil, discriminar é crime. Conteúdo educativo; não substitui avaliação profissional.
+hashtags: #autismo #tea #neurodiversidade #capacitismo #respeito #inclusao
+enquete_story: Você já ouviu "nem parece autista"? 👀
+comentario_fixado: Qual dessas frases você mais escuta? Comente RESPEITO 👇
+animo: 1
+voz_narrador: voz=+2 ritmo=0.9
+elenco:
+  leo: pele=morena cabelo=preto/cacheado roupa=#1fa3a3 simbolo=♾️ voz=+4 ritmo=0.9
+  beto: pele=clara cabelo=castanho/topete roupa=#f28b30 extra=gravata,bigode voz=-1 ritmo=0.92
+  carla: pele=media cabelo=ruivo/longo roupa=#b78cf2 voz=+7 ritmo=0.9
+
+=== LONGO musica=alegre
+## O café de ontem
+[escritorio cam=zoom]
++☕ x=50 y=50 t=34 anim=flutua brilho
+N: Deixa eu te contar o que rolou no *café* de ontem.
+[cor cor=#1fa3a3 cam=zoom]
++leo x=50 t=1.5 expr=feliz pose=acena nome=Léo
+N: Esse é o *Léo*. O Léo é autista.
+[cor cor=#f28b30 cam=zoom]
++beto x=50 t=1.5 expr=riso pose=cima nome=Beto
+N: E esse é o *Beto*. Gente boa! Mas o Beto tem opiniões.
+[escritorio]
++leo x=28 expr=neutro
++beto x=70 expr=feliz vira pose=segura segura=☕
+!contador PRECONCEITOS DO BETO | 0 > 6
+N: Num cafezinho só, ele soltou *seis* preconceitos.
+[cor cor=#1fa3a3 cam=foco:50,45,1.3]
++leo x=50 t=1.6 expr=esperto pose=cruza
+N: E o Léo respondeu todos. Na base da *ironia*.
+
+## 1: "Você nem parece autista"
+[escritorio trans=onda]
+!dia MITO 1 | "Você nem parece autista" | 🙄
++leo x=28 expr=neutro
++beto x=70 expr=choque vira pose=aponta_e
+BETO: Cara, você *nem parece* autista!
+[cor cor=#1fa3a3 cam=zoom]
++leo x=50 t=1.6 expr=feliz
+LEO: Obrigado! E você nem parece *oftalmologista*.
+[escritorio]
++leo x=28 expr=feliz
++beto x=70 expr=pensa vira pose=pensa
+BETO: Mas eu não sou oftalmologista.
+[=]
++leo expr=esperto pose=aponta
++beto expr=choque pose=parado
+!contador PRECONCEITOS DO BETO | 0 > 1
+!barra PACIÊNCIA DO LÉO | 100 > 84
+LEO: Pois é. E tá fazendo diagnóstico *no olho*.
+[palco cor=#7b3fe4]
+!regra ✓ | Autismo não tem cara
++🌈 x=50 y=52 t=40 anim=flutua
+N: E o Léo tá certo: autismo não tem cara. É um *espectro*.
+
+## 2: "Todo mundo é um pouco"
+[escritorio trans=onda]
+!dia MITO 2 | "Todo mundo é um pouco" | 🙄
++leo x=28 expr=neutro
++beto x=70 expr=feliz vira pose=cruza
+BETO: Ah, mas todo mundo é *um pouquinho* autista, né?
+[cor cor=#1fa3a3 cam=zoom]
++leo x=50 t=1.6 expr=riso pose=cima
+!contador PRECONCEITOS DO BETO | 1 > 2
+!barra PACIÊNCIA DO LÉO | 84 > 66
+LEO: Claro! E quem enjoa no ônibus está um pouquinho *grávido*.
+[cerebro]
+!regra ✓ | Ter mania não é ter autismo
++🧠 x=50 y=52 t=38 anim=pulsa
+N: Gostar de rotina não é autismo. Autismo tem *critério* de diagnóstico.
+
+## 3: "Qual é o seu superpoder?"
+[escritorio trans=onda]
+!dia MITO 3 | "Qual é o seu superpoder?" | 🙄
++leo x=28 expr=neutro
++beto x=70 expr=riso vira pose=comemora
+BETO: Então qual é o seu *superpoder*? Você conta cartas?
+[cor cor=#1fa3a3 cam=zoom]
++leo x=50 t=1.6 expr=sono
+!contador PRECONCEITOS DO BETO | 2 > 3
+!barra PACIÊNCIA DO LÉO | 66 > 48
+LEO: Meu superpoder é ouvir essa pergunta *sem pular pela janela*.
+[palco cor=#2f6fed]
+!regra ✓ | Gênio é exceção, não regra
++🃏 x=30 y=52 t=26 anim=balanca
++🧑 x=68 y=52 t=30 anim=respira
+N: Gênio de filme é *exceção*. A maioria é só... gente.
+
+## 4: "Autista não tem sentimento"
+[escritorio trans=onda musica=misterio]
+!dia MITO 4 | "Autista não tem sentimento" | 🙄
++leo x=28 expr=neutro
++beto x=70 expr=pensa vira pose=pensa
+BETO: Mas é verdade que autista não tem *sentimento*?
+[cor cor=#1fa3a3 cam=zoom]
++leo x=50 t=1.6 expr=triste
+!barra PACIÊNCIA DO LÉO | 48 > 24
+LEO: Verdade. Não tô sentindo *nada* com essa pergunta. Nadinha.
+[escritorio]
++leo x=28 expr=triste
++beto x=70 expr=choque vira
+BETO: Sério?
+[cor cor=#1fa3a3 cam=zoom musica=alegre]
++leo x=50 t=1.6 expr=esperto pose=cruza
+!contador PRECONCEITOS DO BETO | 3 > 4
+LEO: Não, Beto. Isso é *ironia*. Dizem que a gente também não entende.
+[palco cor=#d93a6a]
+!regra ✓ | Sentir, todo mundo sente
++❤️ x=50 y=52 t=38 anim=pulsa brilho
+N: Autista sente, e muito. Só *demonstra* de outro jeito.
+
+## 5: "É por causa de vacina"
+[escritorio trans=onda musica=misterio]
+!dia MITO 5 | "É por causa de vacina" | 🙄
++leo x=28 expr=neutro
++beto x=70 expr=esperto vira pose=pensa
+BETO: Olha, dizem que isso é por causa de *vacina*.
+[cor cor=#1fa3a3 cam=zoom musica=alegre]
++leo x=50 t=1.6 expr=sono
++🌍 x=80 y=30 t=18 anim=gira
+!contador PRECONCEITOS DO BETO | 4 > 5
+!barra PACIÊNCIA DO LÉO | 24 > 14
+LEO: Dizem também que a Terra é plana, Beto. O pessoal *diz muito*.
+[laboratorio]
+!regra ✓ | Vacina não causa autismo
++cientista x=28 expr=raiva pose=aponta
++📄 x=62 y=46 t=26
++🚫 x=62 y=46 t=34 anim=cai novo
+N: O estudo que inventou essa história foi *retirado* por fraude. E pesquisas com mais de um milhão de crianças não acharam ligação nenhuma.
+
+## 6: "Com o tempo, isso passa"
+[escritorio trans=onda]
+!dia MITO 6 | "Com o tempo, isso passa" | 🙄
++leo x=28 expr=sono
++beto x=70 expr=feliz vira pose=acena
+BETO: Fica tranquilo, Léo. Com o tempo, isso *passa*.
+[cor cor=#1fa3a3 cam=zoom]
++leo x=50 t=1.6 expr=riso
+!contador PRECONCEITOS DO BETO | 5 > 6
+!barra PACIÊNCIA DO LÉO | 14 > 5
+LEO: Passa! Igual à cor do seu olho. Daqui a pouco fica *azul*.
+[palco cor=#7b3fe4]
+!regra ✓ | Não é doença. Não tem "cura".
++♾️ x=50 y=52 t=40 anim=pulsa brilho
+N: Não passa, porque não é doença. É um jeito de o cérebro *funcionar*.
+
+## A conta do café
+[cor cor=#f28b30 cam=zoom trans=flash]
+!dia fim
++beto x=50 t=1.6 expr=medo
+N: Aí o Beto parou. Pensou.
+[=]
+BETO: Nossa... eu falei *tudo isso*?
+[cor cor=#1fa3a3 cam=zoom]
++leo x=50 t=1.6 expr=esperto
+LEO: Falou. Eu contei. Contar eu sei, né? *Superpoder.*
+[palco cor=#2f6fed cam=treme musica=epico]
++⚖️ x=50 y=56 t=36 anim=balanca brilho
+!onom CRIME! x=50 y=24 cor=#ff5a5a em=fala1
+N: E fica o aviso: no Brasil, discriminar pessoa autista é *crime*.
+[escritorio musica=alegre]
++leo x=28 expr=neutro
++beto x=70 expr=pensa vira pose=pensa
+BETO: Tá. Então o que eu falo?
+[cor cor=#1fa3a3 cam=zoom]
++leo x=50 t=1.6 expr=feliz
+LEO: Tenta *"bom dia, Léo"*. Funciona com todo mundo.
+[escritorio]
++leo x=28 expr=feliz
++beto x=70 expr=feliz vira pose=acena
+BETO: Bom dia, Léo.
+[cor cor=#1fa3a3 cam=zoom]
++leo x=50 t=1.7 expr=esperto pose=acena
+LEO: Bom dia, Beto! Olha só, você *nem parece* preconceituoso.
+[palco cor=#2bc48a trans=flash]
+!placa COMENTE RESPEITO | se você já ouviu uma dessas y=6
++leo x=36 expr=feliz pose=comemora t=0.9
++beto x=64 expr=riso pose=comemora t=0.9 vira
+N: Comenta *RESPEITO* se você já ouviu alguma dessas.
+
+## No dia seguinte...
+[escritorio trans=onda]
++leo x=24 expr=feliz
++beto x=48 expr=feliz
++carla x=80 expr=choque vira pose=aponta_e entra=dir nome=Carla
+CARLA: Léo! Você é autista? Você *nem parece*!
+[cor cor=#f28b30 cam=zoom]
++beto x=50 t=1.7 expr=esperto pose=aponta
+BETO: Carla, senta aqui. Deixa que *eu* explico.
+
+=== SHORT cronometro musica=alegre
+[escritorio cam=zoom]
+!etapa FRASE 1
++beto x=50 t=1.7 expr=choque pose=aponta
+BETO: Você *nem parece* autista!
+[cor cor=#1fa3a3]
++leo x=50 t=1.8 expr=feliz
+LEO: Obrigado! E você nem parece *oftalmologista*. Mas tá fazendo diagnóstico no olho.
+[escritorio]
+!etapa FRASE 2
++beto x=50 t=1.7 expr=feliz pose=cruza
+BETO: Todo mundo é *um pouquinho* autista, né?
+[cor cor=#1fa3a3]
++leo x=50 t=1.8 expr=riso
+LEO: Claro! E quem enjoa no ônibus está um pouquinho *grávido*.
+[escritorio]
+!etapa FRASE 3
++beto x=50 t=1.7 expr=riso pose=cima
+BETO: Qual é o seu *superpoder*?
+[cor cor=#1fa3a3]
++leo x=50 t=1.8 expr=sono
+LEO: Ouvir essa pergunta toda semana *sem pular pela janela*.
+[escritorio musica=misterio]
+!etapa FRASE 4
++beto x=50 t=1.7 expr=pensa pose=pensa
+BETO: Autista não tem *sentimento*, né?
+[cor cor=#1fa3a3]
++leo x=50 t=1.8 expr=triste
+LEO: Não. Não tô sentindo *nada* com essa pergunta. Nadinha.
+[escritorio musica=alegre]
+!etapa FRASE 5
++beto x=50 t=1.7 expr=feliz pose=acena
+BETO: Com o tempo, isso *passa*.
+[cor cor=#1fa3a3]
++leo x=50 t=1.8 expr=esperto
+LEO: Passa. Igual à cor do seu olho. Daqui a pouco fica *azul*.
+[palco cor=#7b3fe4 trans=flash]
++♾️ x=50 y=40 t=44 anim=pulsa brilho
+N: Autismo não tem cara, não é doença e não é falta de sentimento. É um *espectro*.
+[cor cor=#f28b30 cam=zoom]
++beto x=50 t=1.8 expr=pensa pose=pensa
+BETO: Tá... então o que eu falo?
+[cor cor=#1fa3a3 cam=zoom]
++leo x=50 t=1.8 expr=esperto pose=acena
+LEO: Tenta "bom dia". Ou então, fala de novo:
+
+=== STORY musica=misterio
+[palco cor=#7b3fe4]
+!placa "VOCÊ NEM PARECE AUTISTA" | já ouviu essa? y=30
++leo x=50 t=1.5 expr=sono
+N: "Você nem parece autista." Já ouviu essa?
+[cor cor=#1fa3a3 cam=zoom musica=alegre]
++leo x=50 t=1.8 expr=esperto
+LEO: Obrigado! E você nem parece *oftalmologista*.
+[tela cor=#ffb300]
+!placa 6 PRECONCEITOS | 6 respostas irônicas y=52
++👆 x=50 y=80 t=22 anim=pula
+N: Seis preconceitos, seis respostas. Vídeo novo no canal. *Corre lá!*
+
+=== CAPA
+[palco cor=#1fa3a3 pausa=2]
++leo x=62 t=1.2 expr=esperto pose=cruza
++beto x=84 t=1.2 expr=choque vira pose=aponta_e
++"VOCÊ NEM" x=27 y=24 t=14 cor=#ffd84a
++"PARECE" x=27 y=48 t=16 cor=#ffffff
++"AUTISTA?!" x=27 y=73 t=14 cor=#ff5a5a

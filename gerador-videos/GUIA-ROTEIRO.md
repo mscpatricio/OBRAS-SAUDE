@@ -84,6 +84,10 @@ VOCE: NÃO pode ser!
 === CAPA
 ```
 
+### Tom da voz (cabeçalho)
+- `animo: 1` deixa todas as vozes mais joviais (mais variação e brilho); `0` é a narração sóbria padrão.
+- `voz_narrador: voz=+2 ritmo=0.9` muda a altura (semitons) e a velocidade do narrador (`ritmo` menor = mais rápido).
+
 ### Cena `[fundo opções]`
 `[= …]` repete a cena anterior (cenário, atores e objetos) e aplica só as mudanças.
 
