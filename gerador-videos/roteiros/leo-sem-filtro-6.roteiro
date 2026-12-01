@@ -1,0 +1,96 @@
+titulo: O Léo SEM FILTRO 😐 #6 — chegou o Théo (e o gato)
+titulo_short: O Léo e o Théo 😐 "O que vai ser quando crescer?" "Educado. Tá em falta."
+slug: leo-sem-filtro-6
+comentario: SINCERO
+comentario_motivo: e conta qual resposta foi a melhor!
+descricao: Hoje o Léo trouxe reforço: o Théo, que não larga o gato e responde o que os adultos não querem ouvir. Cinco perguntas, cinco respostas sem filtro. Humor para falar de respeito e de escuta. Conteúdo educativo.
+hashtags: #humor #ironia #neurodiversidade #respeito #familia #shorts
+comentario_fixado: Léo ou Théo: quem respondeu melhor? Comente SINCERO 👇
+animo: 1
+voz_narrador: voz=+2 ritmo=0.9
+
+=== SHORT cronometro musica=alegre
+[sala cam=zoom]
++leo x=30 t=1.2 expr=sono
++theo x=68 t=1.2 expr=feliz pose=acena nome=Théo
++🐈‍⬛ x=86 y=72 t=13 anim=respira
+N: Hoje o Léo trouxe reforço. O *Théo*. E o gato.
+
+[sala trans=onda]
+!etapa O GATO
++beto x=26 t=1.15 expr=raiva pose=aponta
++theo x=70 t=1.15 expr=neutro vira
++🐈‍⬛ x=88 y=72 t=12
+BETO: Esse menino não larga esse *gato*!
+[cor cor=#ffb300 cam=zoom]
++theo x=42 t=1.75 expr=esperto
++🐈‍⬛ x=80 y=64 t=22 anim=respira
+~0.45
+THEO: O gato não me faz *pergunta*. É por isso.
+~0.3
+[cor cor=#1fa3a3 cam=zoom]
++leo x=50 t=1.8 expr=sono
+LEO: Sábio.
+~0.4
+
+[cozinha trans=onda]
+!etapa QUANDO CRESCER
++carla x=26 t=1.15 expr=feliz pose=acena
++theo x=70 t=1.15 expr=neutro vira
+CARLA: E você, Théo? O que vai ser quando *crescer*?
+[cor cor=#ffb300 cam=zoom]
++theo x=42 t=1.75 expr=esperto
++🐈‍⬛ x=80 y=64 t=22 anim=respira
+~0.45
+THEO: Educado. Tá *em falta*.
+~0.55
+
+[escritorio trans=onda]
+!etapa O CALADO
++beto x=26 t=1.15 expr=pensa pose=pensa
++leo x=75 t=1.15 expr=sono vira
+BETO: Léo, por que você é tão *calado*?
+[cor cor=#ffb300 cam=zoom]
++theo x=42 t=1.75 expr=feliz pose=aponta
++🐈‍⬛ x=80 y=64 t=22 anim=respira
+~0.45
+THEO: Ele não é calado. Ele espera alguém falar algo que *preste*.
+~0.3
+[cor cor=#1fa3a3 cam=zoom]
++leo x=50 t=1.8 expr=sono
+LEO: Ainda esperando.
+~0.5
+
+[parque trans=onda]
+!etapa SAIR DE CASA
++tia x=26 t=1.15 expr=riso pose=cima
++leo x=75 t=1.15 expr=sono vira
+TIA: Léo, você devia *sair mais* de casa!
+[cor cor=#ffb300 cam=zoom]
++theo x=42 t=1.75 expr=riso
++🐈‍⬛ x=80 y=64 t=22 anim=respira
+~0.45
+THEO: Ele saiu, tia. Veio aqui. E já tá *arrependido*.
+~0.55
+
+[rua trans=onda musica=misterio]
+!etapa IGUAIZINHOS
++duda x=24 t=1.1 expr=riso pose=aponta
++leo x=54 t=1.1 expr=sono
++theo x=80 t=1.1 expr=feliz
+DUDA: Vocês dois são *iguaizinhos*, hein?
+[cor cor=#1fa3a3 cam=zoom musica=alegre]
++leo x=50 t=1.8 expr=sono
+~0.5
+LEO: Não. Ele é mais *sincero*.
+[cor cor=#ffb300 cam=zoom]
++theo x=42 t=1.75 expr=esperto pose=cruza
++🐈‍⬛ x=80 y=64 t=22 anim=pula
+THEO: E mais *bonito*.
+!onom MIAU! x=72 y=40 cor=#ffd21f em=fim
+~0.9
+
+[palco cor=#7b3fe4 trans=flash]
+!placa LÉO OU THÉO? | quem respondeu melhor? y=22
++🐈‍⬛ x=50 y=78 t=26 anim=pula
+N: Léo ou Théo? Comenta *SINCERO*.

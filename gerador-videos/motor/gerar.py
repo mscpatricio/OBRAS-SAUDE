@@ -28,6 +28,13 @@ ELENCO_PADRAO = {
     'chefe': 'pele=clara cabelo=preto/curto roupa=#39406b extra=gravata voz=-3',
     'vilao': 'pele=cinza cabelo=roxo/espetado roupa=#3a1c5c voz=-5',
     'robo': 'pele=cinza cabelo=preto/careca roupa=#8fa2b8 simbolo=⚙️ voz=-6 ritmo=0.94',
+    # elenco fixo da série "O Léo sem filtro"
+    'leo': 'pele=morena cabelo=preto/cacheado roupa=#1fa3a3 simbolo=♾️ voz=+3 ritmo=1.0 animo=0.2',
+    'theo': 'pele=media cabelo=preto/curto roupa=#1b2a57 calca=#7a2233 simbolo=🧸 altura=0.85 voz=+7 ritmo=0.95',
+    'beto': 'pele=clara cabelo=castanho/topete roupa=#f28b30 extra=gravata,bigode voz=-1 ritmo=0.92',
+    'carla': 'pele=media cabelo=ruivo/longo roupa=#b78cf2 voz=+7 ritmo=0.9',
+    'tia': 'pele=clara cabelo=loiro/coque roupa=#ff7ac4 extra=oculos voz=+6 ritmo=0.92',
+    'duda': 'pele=escura cabelo=preto/espetado roupa=#2bc48a voz=+1 ritmo=0.9',
 }
 DESTAQUES = ['#ffd84a', '#5df27a', '#56d8ff', '#ff7ac4', '#ff9a3c']
 

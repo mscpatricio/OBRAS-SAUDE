@@ -57,3 +57,15 @@ O Léo concorda primeiro e vira a frase no fim.
 | "De internet" | "Você é autista de verdade ou é de internet?" | "De internet. Baixei o aplicativo. A versão grátis vem com anúncio. É você." |
 | "Como é?" | "Sério agora. Como é ser autista?" | "É igual ser você. Só que prestando atenção." |
 | Fecho | (narrador) | "Segura o seu laudo: falta de noção. Tratamento: silêncio." |
+
+## Short 6 — estreia do Théo (e do gato)
+
+Sem a abertura "o Léo é autista". O Théo é o menino que diz em voz alta o que o Léo pensa.
+
+| Situação | A fala do outro | A resposta |
+|---|---|---|
+| O gato | "Esse menino não larga esse gato!" | Théo: "O gato não me faz pergunta. É por isso." / Léo: "Sábio." |
+| Quando crescer | "O que vai ser quando crescer?" | Théo: "Educado. Tá em falta." |
+| O calado | "Léo, por que você é tão calado?" | Théo: "Ele espera alguém falar algo que preste." / Léo: "Ainda esperando." |
+| Sair de casa | "Você devia sair mais de casa!" | Théo: "Ele saiu, tia. Veio aqui. E já tá arrependido." |
+| Iguaizinhos | "Vocês dois são iguaizinhos, hein?" | Léo: "Não. Ele é mais sincero." / Théo: "E mais bonito." / gato: "Miau!" |
