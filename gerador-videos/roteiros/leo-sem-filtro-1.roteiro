@@ -1,0 +1,97 @@
+titulo: O Léo SEM FILTRO 😐 5 respostas de um autista sincero
+titulo_short: O Léo SEM FILTRO 😐 "Frieza, não. Consentimento, sim."
+slug: leo-sem-filtro-1
+comentario: SINCERO
+comentario_motivo: e conta qual dessas frases você já ouviu!
+descricao: O Léo é autista e responde exatamente o que foi perguntado. Abraço forçado, "tudo bem?" de mentirinha, indireta, zona de conforto e o clássico "sinto muito": cinco situações, cinco respostas secas. Humor para falar de respeito, limite e comunicação direta. Conteúdo educativo.
+hashtags: #autismo #tea #neurodiversidade #humor #respeito #shorts
+comentario_fixado: Qual dessas você já ouviu? Comente SINCERO 👇
+animo: 1
+voz_narrador: voz=+2 ritmo=0.9
+elenco:
+  leo: pele=morena cabelo=preto/cacheado roupa=#1fa3a3 simbolo=♾️ voz=+3 ritmo=1.0 animo=0.2
+  beto: pele=clara cabelo=castanho/topete roupa=#f28b30 extra=gravata,bigode voz=-1 ritmo=0.92
+  carla: pele=media cabelo=ruivo/longo roupa=#b78cf2 voz=+7 ritmo=0.9
+  tia: pele=clara cabelo=loiro/coque roupa=#ff7ac4 extra=oculos voz=+6 ritmo=0.92
+
+=== SHORT cronometro musica=alegre
+[cor cor=#1fa3a3 cam=zoom]
++leo x=50 t=1.8 expr=sono nome=Léo
+N: O Léo é autista. E responde *exatamente* o que você perguntou.
+
+[sala trans=onda]
+!etapa O ABRAÇO
++tia x=26 t=1.15 expr=riso pose=cima
++leo x=75 t=1.15 expr=medo vira
+TIA: Vem cá, dá um *abraço* na tia!
+[=]
++leo expr=neutro
+LEO: Hoje não, tia.
+[=]
++tia expr=triste pose=parado
+TIA: Nossa, que frieza!
+[cor cor=#1fa3a3 cam=zoom]
++leo x=50 t=1.8 expr=sono
+~0.45
+LEO: Frieza, não. *Consentimento*, sim.
+~0.55
+
+[escritorio trans=onda]
+!etapa "TUDO BEM?"
++beto x=26 t=1.15 expr=feliz pose=acena
++leo x=75 t=1.15 expr=neutro vira
+BETO: E aí, Léo! Tudo bem?
+[=]
+LEO: Não.
+[=]
++beto expr=choque pose=parado
+BETO: Era só pra responder "tudo"!
+[cor cor=#1fa3a3 cam=zoom]
++leo x=50 t=1.8 expr=sono
+~0.45
+LEO: Então não é pergunta. É *senha*.
+~0.55
+
+[rua trans=onda]
+!etapa A INDIRETA
++carla x=26 t=1.15 expr=esperto pose=cruza
++leo x=75 t=1.15 expr=pensa vira
+CARLA: Você entendeu a minha *indireta*?
+[=]
++leo expr=neutro
+LEO: Não.
+[=]
++carla expr=raiva pose=aponta
+CARLA: Mas era óbvio!
+[cor cor=#1fa3a3 cam=zoom]
++leo x=50 t=1.8 expr=sono
+~0.45
+LEO: Se fosse óbvio, chamava *direta*.
+~0.55
+
+[parque trans=onda]
+!etapa ZONA DE CONFORTO
++beto x=26 t=1.15 expr=feliz pose=aponta
++leo x=75 t=1.15 expr=neutro vira
+BETO: Você precisa sair da sua *zona de conforto*!
+[cor cor=#1fa3a3 cam=zoom]
++leo x=50 t=1.8 expr=sono
+~0.45
+LEO: Sair, não. Eu levei *trinta anos* pra achar uma.
+~0.55
+
+[cozinha trans=onda musica=misterio]
+!etapa "SINTO MUITO"
++carla x=26 t=1.15 expr=triste pose=parado
++leo x=75 t=1.15 expr=neutro vira
+CARLA: Você é autista? Ai... eu *sinto muito*.
+[cor cor=#1fa3a3 cam=zoom musica=alegre]
++leo x=50 t=1.8 expr=sono
+~0.45
+LEO: Sentir muito, não. *Respeitar*, sim. Dá menos trabalho.
+~0.55
+
+[palco cor=#7b3fe4 trans=flash]
+!placa COMENTE SINCERO | qual dessas você já ouviu? y=24
++leo x=50 t=1.4 expr=esperto pose=acena
+N: Qual dessas você já ouviu? Comenta *SINCERO*.
