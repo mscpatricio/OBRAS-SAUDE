@@ -1,0 +1,79 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+html,body{margin:0;background:#000;width:720px;height:1280px;overflow:hidden;font-family:'Inter Display','Inter';color:#fff}
+.shot{position:absolute;inset:0;opacity:0;overflow:hidden}
+.shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:contrast(1.12) saturate(1.1) brightness(.62)}
+.shot .grade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,8,20,.82) 0%,rgba(4,8,20,.15) 26%,rgba(20,8,0,.1) 55%,rgba(0,0,0,.88) 100%),radial-gradient(ellipse at 50% 45%,rgba(255,150,40,.10),rgba(0,20,60,.30) 70%,rgba(0,0,0,.65) 100%)}
+.ov{position:absolute;left:0;right:0;text-align:center;opacity:0}
+.big{font-weight:900;text-transform:uppercase;letter-spacing:-2px;line-height:.98;-webkit-text-stroke:10px #000;paint-order:stroke fill;text-shadow:0 8px 0 rgba(0,0,0,.55),0 0 34px rgba(0,0,0,.8)}
+.y{background:linear-gradient(180deg,#fff27a 0%,#ffd21f 45%,#ff9d00 100%);-webkit-background-clip:text;background-clip:text;color:#ffd21f;-webkit-text-fill-color:#ffd21f}
+.w{color:#fff}.r{color:#ff4d4d}
+.sub{font-weight:800;font-size:36px;letter-spacing:.5px;text-transform:uppercase;-webkit-text-stroke:6px #000;paint-order:stroke fill}
+.chip{display:inline-block;background:#fff;color:#0b1a3a;font-weight:800;font-size:30px;padding:12px 22px 12px 18px;border-left:10px solid #1d3e9a;text-transform:uppercase;letter-spacing:.5px;box-shadow:0 8px 22px rgba(0,0,0,.6)}
+.stamp{display:inline-block;border:8px solid #ff3b3b;color:#ff3b3b;font-weight:900;font-size:52px;line-height:1.05;padding:16px 28px;transform:rotate(-6deg);text-transform:uppercase;background:rgba(0,0,0,.55);border-radius:14px}
+.card{display:inline-block;text-align:left;background:rgba(5,8,18,.86);border:3px solid #ffd21f;border-radius:20px;padding:26px 30px;width:560px;font-weight:600;font-size:25px;line-height:1.5}
+.card b{font-weight:900;font-size:32px}.card i{font-style:normal;color:#ffd21f;font-weight:800;text-transform:uppercase;font-size:24px;letter-spacing:1px}
+#kick{position:absolute;top:58px;left:0;right:0;text-align:center;font-family:'DejaVu Serif',serif;font-size:21px;letter-spacing:6px;color:#e9d9a8;z-index:200;text-shadow:0 2px 6px #000}
+#kick:before,#kick:after{content:"";display:inline-block;width:70px;height:1px;background:#e9d9a8;vertical-align:middle;margin:0 16px}
+.cap{position:absolute;left:30px;right:30px;top:985px;text-align:center;font-weight:900;font-size:50px;line-height:1.08;text-transform:uppercase;letter-spacing:-.5px;-webkit-text-stroke:9px #000;paint-order:stroke fill;opacity:0;z-index:200;text-shadow:0 5px 0 rgba(0,0,0,.6)}
+.cap em{font-style:normal;color:#ffd21f}
+#wm{position:absolute;right:24px;bottom:30px;z-index:201;font:600 20px Inter;color:rgba(255,255,255,.5);text-shadow:1px 1px 0 rgba(0,0,0,.5)}
+#bar{position:absolute;left:0;bottom:0;height:6px;background:#ffd21f;z-index:201;width:720px;transform-origin:left center}
+</style></head><body><div id="root"></div><div id="kick">CIÊNCIA EM 2 MINUTOS</div><div id="caps"></div><div id="bar"></div><div id="wm">by Dr. Patrício Almeida</div><script>
+const TL=/*TL*/null; window.TOTAL=TL.total;
+const B=(t,c='w',s=92)=>`<div class="big ${c}" style="font-size:${s}px">${t}</div>`;
+// [cena, frase, foto, [x0,y0,x1,y1] deslocamento do zoom, topo do bloco, html, atraso]
+const SH=[
+ [0,0,'gauge',[0,0,-3,-2],250,B('A pressão','w',104)+B('que não baixa','y',96)],
+ [0,1,'pills',[0,2,0,-2],270,B('Uma nova','w',108)+B('pílula?','y',150)],
+ [1,0,'bp',[2,0,-2,0],250,B('Dupla','w',120)+B('perigosa','y',118)],
+ [1,1,'kidney',[-3,0,3,0],280,B('Uma piora','w',104)+B('a outra','y',118)],
+ [1,2,'heart',[0,-2,0,2],230,B('Infarto','y',104)+B('Derrame','w',104)+B('Falência','r',104)+B('dos rins','r',104),1.6],
+ [2,0,'kidney2',[3,0,-3,0],260,`<div class="sub" style="color:#ffd21f;margin-bottom:10px">o suspeito</div>`+B('Aldosterona','y',92)],
+ [2,1,'kidney',[0,0,2,-2],300,`<div class="chip">glândulas suprarrenais</div><br><br><div class="chip">em cima dos rins</div>`,1.4],
+ [2,2,'salt',[0,2,0,-2],240,B('Sal + água','w',108)+B('= pressão ↑','y',96),.8],
+ [2,3,'kidney2',[2,0,-2,0],260,B('Cicatrizes','r',110)+B('nos rins','w',118),2.2],
+ [3,0,'pill',[0,0,-2,-2],250,B('Baxdrostat','y',104)+`<div class="sub" style="margin-top:16px">remédio experimental</div>`,.9],
+ [3,1,'pills',[0,-2,0,2],270,B('Menos','w',128)+B('aldosterona ↓','y',82)],
+ [4,0,'bp',[0,2,0,-2],220,B('192','y',260)+B('adultos','w',110)+`<div class="sub" style="margin-top:22px;color:#ffd21f">71 centros · EUA</div>`,.7],
+ [4,1,'elder',[2,0,-2,0],290,`<div class="chip">doença renal crônica</div><br><br><div class="chip">+ pressão descontrolada</div>`,.5],
+ [4,2,'pill',[-2,0,2,0],240,B('Pílula','y',120)+B('× placebo','w',110)+`<div class="sub" style="margin-top:22px;color:#ffd21f">26 semanas</div>`,.3],
+ [5,0,'bp',[0,0,-2,2],230,`<div class="sub" style="margin-bottom:6px">pressão sistólica</div>`+B('−8','y',300)+B('mmHg','w',130)+`<div class="sub" style="margin-top:18px;color:#ffd21f">a mais que o placebo</div>`,2.6],
+ [6,0,'tube',[0,2,0,-2],240,`<div class="sub" style="margin-bottom:6px">albumina na urina</div>`+B('−55%','y',230),3.6],
+ [6,1,'micro',[2,0,-2,0],300,B('Atenção','r',120)+`<div class="chip" style="margin-top:24px">análise exploratória</div>`,.2],
+ [7,0,'pills',[0,0,2,2],270,B('Mas nem tudo','w',88)+B('são flores','y',118)],
+ [7,1,'tube',[-2,0,2,0],230,`<div class="sub" style="margin-bottom:8px">potássio alto</div>`+B('41%','r',230)+`<div class="sub" style="margin-top:14px">contra 5% no placebo</div>`,.3],
+ [7,2,'doctor',[0,0,-2,0],320,`<div class="chip">maioria leve ou moderada</div>`,.3],
+ [7,3,'elder',[0,-2,0,2],250,`<div class="sub" style="margin-bottom:8px">eventos graves</div>`+B('9% × 3%','r',132),1.6],
+ [8,0,'kidney',[3,0,-3,0],250,B('Protege a','w',100)+B('longo prazo?','y',96)+`<div class="sub" style="margin-top:22px">ainda não se sabe</div>`,1.2],
+ [8,1,'micro',[0,2,0,-2],270,B('2 estudos','w',110)+B('de fase 3','y',120),.2],
+ [8,2,'pills',[0,0,-2,-2],300,`<div class="stamp">ainda não<br>aprovado</div><br><div class="sub" style="margin-top:34px">pela FDA (EUA)</div>`,2.0],
+ [9,0,'doctor',[2,0,-2,0],230,B('Converse','w',118)+B('com seu','w',118)+B('médico','y',150),2.6],
+ [9,1,'gauge',[0,-2,0,2],250,`<div class="card"><i>fonte</i><br><b>J. Am. Soc. of Nephrology, 2026</b><br>Dwyer et al. · ensaio clínico, 192 adultos<br>doi: 10.1681/ASN.0000000849<br><span style="color:#c9c2a6">via ScienceDaily · American Heart Association<br>conteúdo informativo — não substitui consulta</span></div>`,.3],
+ [9,2,'pill',[0,0,0,-2],280,B('Compartilhe','y',84)+`<div class="sub" style="margin-top:18px">com quem precisa saber</div>`,.6],
+];
+const root=document.getElementById('root');
+const T0=SH.map((s,k)=>k==0?0:TL.scenes[s[0]].beats[s[1]]-.18);
+SH.forEach((s,k)=>{
+  const a=T0[k],b=k<SH.length-1?T0[k+1]:TL.total,d=b-a+.4,p=s[3];
+  const el=document.createElement('div');el.className='shot';
+  el.innerHTML=`<img src="img/${s[2]}.jpg"><div class="grade"></div><div class="ov" style="top:${s[4]}px">${s[5]}</div>`;root.appendChild(el);
+  el.animate([{opacity:0},{opacity:1,offset:.35/d},{opacity:1,offset:1-.05/d},{opacity:k==SH.length-1?1:1}],{delay:a*1000,duration:d*1000,fill:'forwards'});
+  el.animate([{opacity:0},{opacity:0}],{duration:Math.max(1,a*1000),fill:'none'});
+  el.style.zIndex=1;
+  el.querySelector('img').animate([{transform:`scale(1.1) translate(${p[0]}%,${p[1]}%)`},{transform:`scale(1.26) translate(${p[2]}%,${p[3]}%)`}],{delay:a*1000,duration:d*1000,fill:'both'});
+  const t=(TL.scenes[s[0]].beats[s[1]]+(s[6]||.25))*1000;
+  el.querySelector('.ov').animate([{opacity:0,transform:'scale(1.5)'},{opacity:1,transform:'scale(.96)',offset:.6},{opacity:1,transform:'scale(1)'}],{delay:t,duration:380,fill:'both',easing:'ease-out'});
+});
+// empilhamento: cada plano entra por cima do anterior
+[...root.children].forEach((e,k)=>e.style.zIndex=k+1);
+// legendas
+const KEY=/^(\d|−|pressão|rins|aldosterona|baxdrostat|pílula|placebo|potássio|médico|infarto|derrame|falência|albumina|cicatrizes|exploratória|graves|culpado|perigosa)/i;
+const caps=document.getElementById('caps');
+TL.caps.forEach(c=>{const el=document.createElement('div');el.className='cap';
+  el.innerHTML=c.t.split(' ').map(w=>KEY.test(w)?`<em>${w}</em>`:w).join(' ');caps.appendChild(el);
+  const d=(c.b-c.a)*1000;
+  el.animate([{opacity:0,transform:'scale(.86)'},{opacity:1,transform:'scale(1)',offset:Math.min(.4,90/d)},{opacity:1,transform:'scale(1)',offset:.999},{opacity:0,transform:'scale(1)'}],{delay:c.a*1000,duration:d,fill:'both'});});
+document.getElementById('bar').animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:TL.total*1000,fill:'both'});
+const all=document.getAnimations();all.forEach(a=>a.pause());
+window.seek=ms=>{all.forEach(a=>a.currentTime=ms)};window.seek(0);
+</script></body></html>
