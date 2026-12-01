@@ -1,0 +1,83 @@
+titulo: O Léo SEM FILTRO 😐 #4 — a paciência não voltou
+titulo_short: O Léo SEM FILTRO 😐 #4 "Leve pra você, que não carrega."
+slug: leo-sem-filtro-4
+comentario: SINCERO
+comentario_motivo: e conta qual dessas frases você já ouviu!
+descricao: O Léo é autista e a paciência dele não voltou. "Mas você olha no olho!", "autista é tudo anjo", "já tentou cortar o glúten?", "mas você trabalha?" e "o seu é leve, né?": cinco frases clássicas, cinco respostas com ironia no talo. Humor para falar de respeito e capacitismo. Conteúdo educativo.
+hashtags: #autismo #tea #neurodiversidade #ironia #capacitismo #shorts
+comentario_fixado: Qual dessas você já ouviu? Comente SINCERO 👇
+animo: 1
+voz_narrador: voz=+2 ritmo=0.9
+elenco:
+  leo: pele=morena cabelo=preto/cacheado roupa=#1fa3a3 simbolo=♾️ voz=+3 ritmo=1.0 animo=0.2
+  beto: pele=clara cabelo=castanho/topete roupa=#f28b30 extra=gravata,bigode voz=-1 ritmo=0.92
+  carla: pele=media cabelo=ruivo/longo roupa=#b78cf2 voz=+7 ritmo=0.9
+  tia: pele=clara cabelo=loiro/coque roupa=#ff7ac4 extra=oculos voz=+6 ritmo=0.92
+  duda: pele=escura cabelo=preto/espetado roupa=#2bc48a voz=+1 ritmo=0.9
+
+=== SHORT cronometro musica=alegre
+[cor cor=#1fa3a3 cam=zoom]
++leo x=50 t=1.8 expr=sono nome=Léo
+N: O Léo é autista. E a paciência dele *não voltou*.
+
+[escritorio trans=onda]
+!etapa "OLHA NO OLHO"
++beto x=26 t=1.15 expr=choque pose=aponta
++leo x=75 t=1.15 expr=neutro vira
+BETO: Ué, mas você *olha no olho*! Autista não olha!
+[cor cor=#1fa3a3 cam=zoom]
++leo x=50 t=1.8 expr=sono
+~0.45
+LEO: Olho. Ensaiei vinte anos. Quer aplaudir *agora* ou no final?
+~0.55
+
+[sala trans=onda]
+!etapa "É UM ANJO"
++tia x=26 t=1.15 expr=riso pose=cima
++leo x=75 t=1.15 expr=neutro vira
++😇 x=75 y=40 t=13 anim=flutua
+TIA: Autista é tudo *anjo*! Tão puro, tão inocente!
+[cor cor=#1fa3a3 cam=zoom]
++leo x=50 t=1.8 expr=sono
+~0.45
+LEO: Sou. Só nessa conversa eu já pensei em *três pecados*.
+~0.55
+
+[cozinha trans=onda]
+!etapa O GLÚTEN
++duda x=26 t=1.15 expr=esperto pose=aponta
++leo x=75 t=1.15 expr=neutro vira
++🍞 x=52 y=62 t=15
+DUDA: Você já tentou cortar o *glúten*? Dizem que resolve!
+[cor cor=#1fa3a3 cam=zoom]
++leo x=50 t=1.8 expr=sono
+~0.45
+LEO: Já. Continuei autista. Só que *com fome*.
+~0.55
+
+[rua trans=onda]
+!etapa "MAS TRABALHA?"
++vovo x=26 t=1.15 expr=choque pose=aponta
++leo x=75 t=1.15 expr=neutro vira
+VOVO: Você é autista? Mas você *trabalha*!
+[cor cor=#1fa3a3 cam=zoom]
++leo x=50 t=1.8 expr=sono
+~0.45
+LEO: Trabalho. O boleto não aceita *laudo*.
+~0.55
+
+[parque trans=onda musica=misterio]
+!etapa "É LEVE, NÉ?"
++carla x=26 t=1.15 expr=feliz pose=acena
++leo x=75 t=1.15 expr=neutro vira
+CARLA: Ah, mas o seu autismo é *levinho*, né? Quase nada.
+[cor cor=#1fa3a3 cam=zoom musica=alegre]
++leo x=50 t=1.8 expr=sono
+~0.6
+LEO: Leve pra você, que *não carrega*.
+~0.7
+
+[palco cor=#7b3fe4 trans=flash]
+!placa COMENTE SINCERO | qual dessas você já ouviu? y=22
++♾️ x=50 y=78 t=26 anim=pulsa brilho
+N: Qual dessas você já ouviu? Comenta *SINCERO*.

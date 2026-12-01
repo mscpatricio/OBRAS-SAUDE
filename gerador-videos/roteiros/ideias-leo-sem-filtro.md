@@ -36,3 +36,13 @@ O Léo concorda primeiro e vira a frase no fim.
 | O fone | "Tira esse fone! É falta de educação!" | "Tiro. Aí eu escuto você, a moto e a britadeira. Adivinha qual é a mais agradável." |
 | O almoço | "Você come a mesma coisa todo santo dia?" | "Como. E o meu almoço nunca me fez pergunta boba." |
 | "Ser normal" | "Mas você já tentou se esforçar pra ser normal?" | "Já. Achei o normal muito mal-educado." |
+
+## Short 4
+
+| Situação | A fala do outro | A resposta do Léo |
+|---|---|---|
+| "Olha no olho" | "Ué, mas você olha no olho! Autista não olha!" | "Olho. Ensaiei vinte anos. Quer aplaudir agora ou no final?" |
+| "É um anjo" | "Autista é tudo anjo! Tão puro, tão inocente!" | "Sou. Só nessa conversa eu já pensei em três pecados." |
+| O glúten | "Você já tentou cortar o glúten? Dizem que resolve!" | "Já. Continuei autista. Só que com fome." |
+| "Mas trabalha?" | "Você é autista? Mas você trabalha!" | "Trabalho. O boleto não aceita laudo." |
+| "É leve, né?" | "Ah, mas o seu autismo é levinho, né? Quase nada." | "Leve pra você, que não carrega." |
