@@ -1,0 +1,167 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+html,body{margin:0;background:#000;width:1280px;height:720px;overflow:hidden;font-family:'Inter Display','Inter';color:#fff}
+.shot{position:absolute;inset:0;opacity:0;overflow:hidden}
+.shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:contrast(1.15) saturate(.6) brightness(.55) sepia(.15)}
+.shot.dg img{filter:blur(8px) saturate(.45) brightness(.2)}
+.shot .grade{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,rgba(120,20,20,.08),rgba(0,6,16,.4) 60%,rgba(0,0,0,.88) 100%),linear-gradient(180deg,rgba(0,0,0,.6),rgba(0,0,0,0) 30%,rgba(0,0,0,0) 60%,rgba(0,0,0,.8))}
+.ov{position:absolute;left:0;right:0;text-align:center;opacity:0}
+.ov.left{text-align:left;left:90px}
+.big{font-weight:900;text-transform:uppercase;letter-spacing:-1px;line-height:.98;text-shadow:0 6px 30px rgba(0,0,0,.95),0 2px 0 rgba(0,0,0,.8)}
+.w{color:#f1e9d6}.r{color:#e21d1d}
+.sub{font-weight:800;font-size:26px;letter-spacing:5px;text-transform:uppercase;text-shadow:0 2px 10px #000}
+.tag{display:inline-block;font-weight:900;font-size:64px;color:#f1e9d6;text-transform:uppercase;border-bottom:7px solid #e21d1d;padding-bottom:4px;margin-bottom:14px;text-shadow:0 4px 20px #000}
+.rule{display:inline-block;width:150px;height:2px;background:#f1e9d6;vertical-align:middle;margin:0 18px;opacity:.8}
+.q{font-family:'DejaVu Serif',serif;font-style:italic;font-size:46px;line-height:1.3;color:#f1e9d6;max-width:980px;margin:0 auto;text-shadow:0 4px 24px #000,0 0 6px #000}
+.q:before{content:"“";color:#e21d1d;font-size:110px;line-height:0;vertical-align:-38px;margin-right:8px}
+.qs{font-weight:800;font-size:20px;letter-spacing:5px;color:#e21d1d;text-transform:uppercase;margin-top:26px}
+svg{position:absolute;inset:0;width:1280px;height:720px}
+svg *{transform-box:fill-box;transform-origin:center}
+svg text{font-family:'Inter Display','Inter';font-weight:800;fill:#f1e9d6;text-anchor:middle;text-transform:uppercase;letter-spacing:.5px}
+.ln{fill:none;stroke:#f1e9d6;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+#bars:before,#bars:after{content:"";position:absolute;left:0;right:0;height:76px;background:#000;z-index:150}
+#bars:before{top:0}#bars:after{bottom:0}
+#grain{position:absolute;inset:-100px;z-index:140;opacity:.13;mix-blend-mode:overlay;pointer-events:none}
+#kick{position:absolute;top:27px;left:0;right:0;text-align:center;font-family:'DejaVu Serif',serif;font-size:17px;letter-spacing:7px;color:#b9b3a4;z-index:200}
+.cap{position:absolute;left:120px;right:120px;top:574px;text-align:center;font-weight:600;font-size:30px;line-height:1.15;opacity:0;z-index:200;text-shadow:0 2px 4px #000,0 0 14px #000,0 0 3px #000}
+#wm{position:absolute;right:28px;bottom:26px;z-index:201;font:600 18px Inter;color:rgba(255,255,255,.5)}
+#bar{position:absolute;left:0;bottom:0;height:4px;background:#e21d1d;z-index:201;width:1280px;transform-origin:left center}
+</style></head><body><div id="root"></div><canvas id="grain" width="740" height="460"></canvas><div id="bars"></div><div id="kick">ENSAIO · O CAIBALION</div><div id="caps"></div><div id="bar"></div><div id="wm">by Dr. Patrício Almeida</div><script>
+const TL=/*TL*/null; window.TOTAL=TL.total;
+const RD='#e21d1d',TE='#58c7c2',AM='#e9b44c',WH='#f1e9d6',GY='#b9b3a4';
+const B=(t,c='w',s=92)=>`<div class="big ${c}" style="font-size:${s}px">${t}</div>`;
+const chap=(n,t)=>`<div class="sub r" style="margin-bottom:14px"><span class="rule"></span>parte ${n}<span class="rule"></span></div>`+B(t,'w',90);
+const prin=(n,t)=>`<div class="sub w" style="margin-bottom:6px;opacity:.9">princípio</div>`+B(n,'r',170)+B(t,'w',84);
+const quote=(t,n)=>`<div class="q">${t}</div><div class="qs">O Caibalion${n?' · '+n:''}</div>`;
+// ---- peças dos esquemas (t = "frase+atraso" na cena) ----
+const head=(t,sub='')=>`<text x="640" y="138" font-size="36" style="fill:${RD};font-weight:900;letter-spacing:4px">${t}</text>${sub?`<text x="640" y="168" font-size="18" style="fill:${GY};letter-spacing:4px">${sub}</text>`:''}`;
+const txt=(x,y,s,t,fs=26,c=WH,extra='')=>`<text x="${x}" y="${y}" font-size="${fs}" style="fill:${c};${extra}" data-t="${t}">${s}</text>`;
+const arr=(x1,y1,x2,y2,t,c=WH)=>{const a=Math.atan2(y2-y1,x2-x1),h=o=>`${x2-16*Math.cos(a+o)} ${y2-16*Math.sin(a+o)}`;
+  return `<g><path class="ln" style="stroke:${c}" pathLength="1" stroke-dasharray="1" d="M${x1} ${y1} L${x2} ${y2}" data-t="${t}" data-fx="draw"/><path class="ln" style="stroke:${c}" d="M${h(.5)} L${x2} ${y2} L${h(-.5)}" data-t="${t}" data-d=".3" data-fx="fade"/></g>`};
+const box=(x,y,w,h,lines,t,{c=WH,fs=24,tc=WH}={})=>{const n=lines.length,lh=fs*1.2,y0=y-(n-1)*lh/2+fs*.36;
+  return `<g data-t="${t}"><rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx="10" fill="rgba(6,8,14,.9)" stroke="${c}" stroke-width="3"/>${lines.map((l,i)=>`<text x="${x}" y="${y0+i*lh}" font-size="${fs}" style="fill:${i==0?tc:GY}">${l}</text>`).join('')}</g>`};
+const wave=(y,n,t,c)=>{let d=`M380 ${y}`;for(let x=0;x<=620;x+=4)d+=` L${380+x} ${(y-34*Math.sin(x/620*n*2*Math.PI)).toFixed(1)}`;return `<path class="ln" style="stroke:${c};stroke-width:5" pathLength="1" stroke-dasharray="1" d="${d}" data-t="${t}" data-fx="draw" data-dur="1400"/>`};
+const scale=(y,a,b,t,id)=>`<g data-t="${t}"><rect x="340" y="${y-9}" width="600" height="18" rx="9" fill="url(#gp)"/><text x="300" y="${y+9}" font-size="24" style="text-anchor:end;fill:#7fb7ff">${a}</text><text x="980" y="${y+9}" font-size="24" style="text-anchor:start;fill:${RD}">${b}</text><circle class="${id}" cx="380" cy="${y}" r="17" fill="${WH}" stroke="#000" stroke-width="4"/></g>`;
+const D={};
+D.tempo=head('De onde vem o livro')+`<path class="ln" d="M150 330 H1130" style="stroke:${GY}" data-t="2+.3" data-fx="fade"/>`+
+ `<g data-t="2+1.8"><circle cx="270" cy="330" r="14" fill="${WH}"/><text x="270" y="290" font-size="28">séc. I–III</text><text x="270" y="378" font-size="20" style="fill:${GY}">Corpus Hermeticum</text></g>`+
+ `<g data-t="3+1.2"><circle cx="560" cy="330" r="14" fill="${WH}"/><text x="560" y="290" font-size="28">Renascimento</text><text x="560" y="378" font-size="20" style="fill:${GY}">alquimistas e filósofos</text></g>`+
+ `<g data-t="4+1.4"><circle cx="930" cy="330" r="22" fill="${RD}"/><text x="930" y="282" font-size="54" style="fill:${RD};font-weight:900">1908</text><text x="930" y="382" font-size="22">O Caibalion · Chicago</text></g>`+
+ arr(930,398,930,440,'5+1.6',RD)+box(930,482,520,70,['autor provável: William W. Atkinson'],'5+1.8',{c:RD,fs:21})+txt(380,486,'movimento do Novo Pensamento','5+5.0',22,AM);
+D.p1=head('Mentalismo','princípio 1')+
+ `<g data-t="2+.5"><circle cx="420" cy="378" r="158" fill="rgba(226,29,29,.08)" stroke="${RD}" stroke-width="4"/><text x="420" y="204" font-size="22" style="fill:${RD}">o todo · mente universal</text></g>`+
+ `<g data-t="2+3.0"><circle cx="420" cy="392" r="100" fill="rgba(241,233,214,.06)" stroke="${WH}" stroke-width="3"/><text x="420" y="326" font-size="19">universo</text></g>`+
+ `<g data-t="3+2.2"><circle cx="420" cy="412" r="34" fill="${WH}"/><text x="420" y="419" font-size="17" style="fill:#111">você</text></g>`+
+ txt(900,270,'tudo é','2+4.2',30)+txt(900,308,'criação mental','2+4.2',30,RD)+
+ txt(900,384,'compreender a mente','4+1.2',22,GY)+txt(900,414,'= compreender o resto','4+2.4',22,GY)+
+ txt(900,496,'observe seus pensamentos','5+2.6',26,AM);
+const orb=(x,y,k,c)=>`<g transform="translate(${x},${y}) scale(${k})"><ellipse rx="100" ry="38" fill="none" stroke="${c}" stroke-width="${3/k}"/><ellipse rx="100" ry="38" fill="none" stroke="${c}" stroke-width="${3/k}" transform="rotate(60)"/><ellipse rx="100" ry="38" fill="none" stroke="${c}" stroke-width="${3/k}" transform="rotate(-60)"/><circle r="15" fill="${c}"/></g>`;
+D.p2=head('Correspondência','princípio 2')+
+ `<g data-t="2+2.6">${orb(300,360,.75,TE)}<text x="300" y="492" font-size="22" style="fill:${TE}">átomo</text><text x="300" y="232" font-size="17" style="fill:${GY};letter-spacing:3px">embaixo</text></g>`+
+ `<g data-t="2+3.8">${orb(960,362,1.4,AM)}<text x="960" y="200" font-size="17" style="fill:${GY};letter-spacing:3px">em cima</text><text x="960" y="540" font-size="22" style="fill:${AM}">galáxias</text></g>`+
+ `<g data-t="2+1.0"><path class="ln" d="M440 356 H740 M464 340 l-24 16 l24 16 M716 340 l24 16 l-24 16" style="stroke:${WH}"/><text x="590" y="326" font-size="24">mesmo padrão</text><text x="590" y="398" font-size="18" style="fill:${GY}">escalas diferentes</text></g>`+
+ txt(590,462,'ser humano = pequeno universo','3+2.4',20,WH)+txt(590,498,'conhecido → desconhecido','4+1.6',20,GY)+txt(590,538,'entender o pequeno → entender o grande','5+.6',21,RD);
+D.p3=head('Vibração','princípio 3')+
+ wave(250,2,'2+.3',WH)+wave(350,6,'2+1.5',AM)+wave(450,14,'2+2.8',RD)+
+ txt(250,258,'matéria','2+.3',26)+txt(250,358,'energia','2+1.5',26,AM)+txt(250,458,'pensamento','2+2.8',26,RD)+
+ txt(1100,258,'mais densa','4+1.2',20,GY)+txt(1100,458,'mais sutil','4+3.2',20,GY)+`<g data-t="4+1.2"><path class="ln" d="M1100 280 V426 M1086 404 l14 22 l14 -22" style="stroke:${GY};stroke-width:3"/></g>`+
+ txt(640,528,'a diferença: frequência','3+2.4',22,WH)+txt(640,556,'mudar a vibração → mudar o estado mental','5+1.4',20,RD);
+D.p4=head('Polaridade','princípio 4')+`<defs><linearGradient id="gp"><stop offset="0" stop-color="#3b82f6"/><stop offset="1" stop-color="${RD}"/></linearGradient></defs>`+
+ scale(260,'frio','quente','2+.6','mk1')+txt(640,226,'temperatura','2+2.6',20,GY)+txt(640,312,'onde termina um e começa o outro? só há graus','3+1.0',19,GY)+
+ scale(380,'ódio','amor','4+.5','mk2')+scale(460,'medo','coragem','4+2.0','mk2')+
+ txt(640,540,'transmutação mental: mover-se de um polo ao outro','5+2.6',21,RD);
+D.p5=head('Ritmo','princípio 5')+
+ `<path d="M505 395 A250 250 0 0 0 775 395" fill="none" stroke="${GY}" stroke-width="2" stroke-dasharray="6 10"/>`+
+ `<g id="pend" style="transform-box:view-box;transform-origin:640px 180px"><path class="ln" d="M640 180 V410"/><circle cx="640" cy="432" r="26" fill="${RD}"/></g><circle cx="640" cy="180" r="8" fill="${WH}"/>`+
+ txt(430,330,'fluxo','2+.6',28)+txt(850,330,'refluxo','2+1.8',28)+
+ txt(290,440,'euforia → cansaço','3+.4',21,GY)+txt(990,440,'crise → retomada','3+2.2',21,GY)+
+ txt(640,512,'o que vai para um lado, volta para o outro','2+3.2',20,WH)+txt(640,548,'reconhecer a maré — e usá-la','4+2.6',22,RD);
+D.p6=head('Causa e efeito','princípio 6')+
+ [0,1,2,3,4,5].map(i=>`<rect class="dom" data-i="${i}" x="${360+i*100}" y="230" width="26" height="120" rx="5" fill="${i==0?RD:WH}" style="transform-box:fill-box;transform-origin:right bottom"/>`).join('')+`<path class="ln" d="M320 352 H980" style="stroke:${GY};stroke-width:3"/>`+
+ txt(640,400,'causa → efeito → causa → efeito','3+1.0',26,WH)+
+ txt(640,450,'acaso = uma lei que não reconhecemos','2+2.6',21,AM)+
+ txt(640,496,'efeito do que veio antes · causa do que virá depois','4+2.0',19,GY)+
+ txt(640,542,'deixar de ser peça — passar a ser causa','5+2.0',23,RD);
+D.p7=head('Gênero','princípio 7')+
+ `<g data-t="2+.5"><circle cx="640" cy="350" r="150" fill="rgba(6,8,14,.9)" stroke="${WH}" stroke-width="4"/><path d="M640 200 a75 75 0 0 0 0 150 a75 75 0 0 1 0 150 a150 150 0 0 1 0 -300z" fill="${WH}"/><circle cx="640" cy="275" r="18" fill="#0a0c12"/><circle cx="640" cy="425" r="18" fill="${WH}"/></g>`+
+ txt(330,300,'masculino','2+1.0',30)+txt(950,300,'feminino','2+1.8',30,RD)+
+ txt(330,344,'projeta','2+5.4',22,GY)+txt(950,344,'gera','2+6.6',22,GY)+
+ txt(330,400,'vontade','3+3.0',26,AM)+txt(950,400,'imaginação','3+3.8',26,AM)+
+ txt(330,436,'decide','3+5.2',19,GY)+txt(950,436,'dá forma','3+6.0',19,GY)+
+ txt(640,548,'toda criação nasce do equilíbrio entre as duas','5+.8',22,RD);
+D.comp=head('Sabedoria milenar?')+
+ box(350,250,440,60,['o que o livro diz ser'],'1+.2',{fs:22,tc:WH})+box(930,250,440,60,['o que a história mostra'],'1+1.4',{c:RD,fs:22,tc:RD})+
+ txt(350,326,'sabedoria do Egito antigo','1+.6',21,GY)+txt(350,362,'ensinamentos de Hermes','1+.6',21,GY)+
+ txt(930,326,'publicado em 1908','1+3.2',21,WH)+txt(930,362,'ideias do Novo Pensamento','1+5.4',21,WH)+
+ `<path class="ln" d="M640 222 V390" style="stroke:${GY};stroke-width:2;stroke-dasharray:6 10"/>`+
+ box(640,452,760,62,['eco real: Tábua de Esmeralda — “em cima / embaixo”'],'2+2.4',{c:AM,fs:20,tc:AM})+
+ txt(640,540,'os 7 princípios, nesta forma: 1908','3+1.0',24,RD);
+D.recap=head('Os sete princípios')+['Mentalismo','Correspondência','Vibração','Polaridade','Ritmo','Causa e efeito','Gênero'].map((n,i)=>{const x=i<4?250+i*260:380+(i-4)*260,y=i<4?290:420;
+ return `<g data-t="3+${(.2+i*.95).toFixed(2)}"><rect x="${x-118}" y="${y-48}" width="236" height="96" rx="12" fill="rgba(6,8,14,.9)" stroke="${WH}" stroke-width="3"/><circle cx="${x-118}" cy="${y-48}" r="22" fill="${RD}"/><text x="${x-118}" y="${y-39}" font-size="24">${i+1}</text><text x="${x}" y="${y+9}" font-size="${n.length>12?19:23}">${n}</text></g>`}).join('')+
+ txt(640,540,'pensamentos · opostos · ciclos · consequências','2+1.6',20,GY);
+// [cena, frase, foto, zoom | 'dg', topo | esquema, html, atraso, classe]
+const P=(sc,n,nome,f1,f2,q)=>[[sc,0,f1,[0,0,-1,-1],205,prin(n,nome),.3],[sc,1,f2,[1,0,-1,0],230,quote(q,'princípio '+n),.2],[sc,2,f1,'dg','p'+n]];
+const SH=[
+ [0,0,'lib',[0,0,-1,-1],270,B('Chicago, 1908','w',104),1.0],
+ [0,1,'ink',[1,0,-1,0],250,`<div class="sub w" style="margin-bottom:12px;opacity:.85">sem nome de autor</div>`+B('Os Três Iniciados','r',92),.8],
+ [0,2,'candle',[0,1,0,-1],235,B('As 7 leis','w',120)+B('que governam tudo?','r',64),1.6],
+ [0,4,'starman',[0,0,-1,0],215,`<div class="tag">ensaio</div>`+B('O Caibalion','r',150)+`<div class="sub w" style="margin-top:14px">o livro das sete leis herméticas</div>`,3.0,'left'],
+ [0,5,'window',[0,0,1,0],250,B('O que ele ensina?','w',80)+B('De onde ele veio?','r',80),.4],
+ [1,0,'statue',[0,1,0,-1],250,chap(1,'O livro sem autor'),.2],
+ [1,1,'pyr',[1,0,-1,0],230,B('Hermes Trismegisto','w',84)+`<div class="sub r" style="margin:12px 0">o três vezes grande</div><div class="sub w" style="font-size:22px">Hermes (Grécia) + Thoth (Egito)</div>`,.6],
+ [1,2,'parch','dg','tempo'],
+ [1,6,'ink',[0,0,-1,1],250,B('Dezenas de livros','w',80)+B('sob pseudônimos','r',80),.6],
+ [1,7,'candle',[1,0,-1,0],220,quote('Os lábios da sabedoria estão fechados, exceto aos ouvidos do entendimento.',''),1.6],
+ [1,8,'lib2',[0,0,-1,0],250,chap(2,'Os sete princípios'),.1],
+ ...P(2,1,'Mentalismo','starman','clouds','O Todo é mente; o universo é mental.'),
+ ...P(3,2,'Correspondência','pyr2','milky','O que está em cima é como o que está embaixo; e o que está embaixo é como o que está em cima.'),
+ ...P(4,3,'Vibração','ripple','sea','Nada está parado; tudo se move; tudo vibra.'),
+ ...P(5,4,'Polaridade','fire','window','Tudo é duplo; tudo tem dois polos; os opostos são idênticos em natureza, mas diferentes em grau.'),
+ ...P(6,5,'Ritmo','clocks','sea2','Tudo tem fluxo e refluxo; tudo tem suas marés; tudo sobe e desce.'),
+ ...P(7,6,'Causa e efeito','domino','lib','Toda causa tem seu efeito; todo efeito tem sua causa.'),
+ ...P(8,7,'Gênero','clouds','candle','O gênero está em tudo; tudo tem o seu princípio masculino e o seu princípio feminino.'),
+ [9,0,'parch',[0,0,-1,0],250,chap(3,'Sabedoria milenar?'),.1],
+ [9,1,'pyr','dg','comp'],
+ [9,4,'starman',[0,0,1,-1],240,B('Não é ciência','w',100)+B('são metáforas filosóficas','r',56),.8],
+ [9,5,'window',[0,0,-1,0],250,`<div class="sub w" style="margin-bottom:14px;opacity:.85">em vez de “isso é antigo?”</div>`+B('Isso me ajuda a pensar?','r',76),3.4],
+ [10,0,'lib',[1,0,-1,0],250,B('Por que ele sobrevive','w',72)+B('há mais de 100 anos?','r',72),.3],
+ [10,1,'clouds',[0,0,0,-1],250,B('Um mapa simples','w',84)+B('para pensar a própria mente','r',54),1.2],
+ [10,2,'milky','dg','recap'],
+ [10,4,'candle',[0,0,-1,0],240,B('Leia como filosofia','w',84)+B('não como dogma','r',84),.3],
+ [10,5,'sea2',[0,0,0,-1],240,B('Compartilhe','r',104)+`<div class="sub w" style="margin-top:16px">com quem gosta de questionar</div><div class="sub" style="margin-top:26px;font-size:17px;color:#b9b3a4;letter-spacing:3px">fonte: O Caibalion (1908), assinado por “Três Iniciados”</div>`,.8],
+];
+const root=document.getElementById('root'),WIN=[];
+const T0=SH.map((s,k)=>k==0?0:TL.scenes[s[0]].beats[s[1]]-.35);
+SH.forEach((s,k)=>{
+  const a=T0[k],b=k<SH.length-1?T0[k+1]:TL.total,d=b-a+.7,dg=s[3]==='dg',p=dg?[0,0,0,0]:s[3];
+  const el=document.createElement('div');el.className='shot'+(dg?' dg':'');el.style.zIndex=k+1;
+  el.innerHTML=`<img src="img/${s[2]}.jpg"><div class="grade"></div>`+(dg?`<svg viewBox="0 0 1280 720">${D[s[4]]}</svg>`:`<div class="ov ${s[7]||''}" style="top:${s[4]}px">${s[5]}</div>`);root.appendChild(el);
+  WIN.push([el,a*1000-50]);
+  el.animate([{opacity:0},{opacity:1,offset:.7/d},{opacity:1}],{delay:a*1000,duration:d*1000,fill:'forwards'});
+  el.querySelector('img').animate([{transform:`scale(1.05) translate(${p[0]}%,${p[1]}%)`},{transform:`scale(${dg?1.1:1.15}) translate(${p[2]}%,${p[3]}%)`}],{delay:a*1000,duration:d*1000,fill:'both'});
+  const bs=TL.scenes[s[0]].beats;
+  if(!dg){const t=(bs[s[1]]+(s[6]||.25))*1000,e=el.querySelector('.ov');
+    e.animate([{opacity:0,transform:'scale(1.06)',filter:'blur(8px)'},{opacity:1,transform:'scale(1)',filter:'blur(0px)'}],{delay:t,duration:800,fill:'both',easing:'ease-out'});return;}
+  el.querySelectorAll('[data-t]').forEach(e=>{const [bi,o]=e.dataset.t.split('+');const t=Math.max(a+.5,bs[+bi]+ +o+ +(e.dataset.d||0))*1000,fx=e.dataset.fx||'pop';
+    if(fx=='pop')e.animate([{opacity:0,transform:'scale(.75)'},{opacity:1,transform:'scale(1.04)',offset:.7},{opacity:1,transform:'scale(1)'}],{delay:t,duration:450,fill:'both',easing:'ease-out'});
+    if(fx=='fade')e.animate([{opacity:0},{opacity:1}],{delay:t,duration:350,fill:'both'});
+    if(fx=='draw'){e.animate([{strokeDashoffset:1},{strokeDashoffset:0}],{delay:t,duration:+(e.dataset.dur||400),fill:'both',easing:'ease-out'});e.animate([{opacity:0},{opacity:0}],{duration:t,fill:'none'});}
+  });
+  const at=(bi,o)=>(bs[bi]+o)*1000;
+  if(s[4]=='p4'){el.querySelectorAll('.mk1').forEach(e=>e.animate([{transform:'translateX(0)'},{transform:'translateX(520px)'},{transform:'translateX(260px)'}],{delay:at(2,3.0),duration:9000,fill:'both',easing:'ease-in-out'}));
+    el.querySelectorAll('.mk2').forEach(e=>e.animate([{transform:'translateX(0)'},{transform:'translateX(520px)'}],{delay:at(5,.6),duration:3500,fill:'both',easing:'ease-in-out'}));}
+  if(s[4]=='p5')el.querySelector('#pend').animate([{transform:'rotate(30deg)'},{transform:'rotate(-30deg)'}],{delay:a*1000,duration:1700,iterations:Infinity,direction:'alternate',easing:'ease-in-out'});
+  if(s[4]=='p6')el.querySelectorAll('.dom').forEach(e=>e.animate([{transform:'rotate(0deg)'},{transform:'rotate(64deg)'}],{delay:at(2,.5)+ +e.dataset.i*380,duration:420,fill:'both',easing:'ease-in'}));
+});
+// legendas
+const caps=document.getElementById('caps');
+TL.caps.forEach(c=>{const el=document.createElement('div');el.className='cap';el.textContent=c.t;caps.appendChild(el);
+  const d=(c.b-c.a)*1000;el.animate([{opacity:0},{opacity:1,offset:Math.min(.4,100/d)},{opacity:1,offset:.999},{opacity:0}],{delay:c.a*1000,duration:d,fill:'both'});});
+document.getElementById('bar').animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:TL.total*1000,fill:'both'});
+// grão de filme
+const g=document.getElementById('grain'),cx=g.getContext('2d'),im=cx.createImageData(740,460);let sd=5;
+for(let i=0;i<im.data.length;i+=4){sd=(sd*16807)%2147483647;const v=sd%256;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255}cx.putImageData(im,0,0);
+g.style.width='1480px';g.style.height='920px';
+const all=document.getAnimations();all.forEach(a=>a.pause());
+window.seek=ms=>{WIN.forEach(([el,a],k)=>{const nx=WIN[k+1];el.style.display=(ms>=a&&(!nx||ms<nx[1]+900))?'block':'none'});all.forEach(a=>a.currentTime=ms);
+  const f=Math.floor(ms/1000*12);g.style.transform=`translate(${(f*37)%90-45}px,${(f*53)%90-45}px)`};window.seek(0);
+</script></body></html>
