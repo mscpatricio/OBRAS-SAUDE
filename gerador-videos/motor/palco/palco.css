@@ -56,3 +56,5 @@ html, body { background: #000; overflow: hidden; }
 #cap { display: flex; justify-content: center; align-items: flex-start; }
 #cap div { position: absolute; left: 4%; right: 4%; text-align: center; font: 800 calc(74px * var(--u))/1.04 Legenda; color: #fff; transform-origin: 50% 60%; }
 #cap span { display: inline-block; margin: 0 .12em; -webkit-text-stroke: calc(16px * var(--u)) #17102e; paint-order: stroke fill; text-shadow: 0 calc(6px * var(--u)) 0 #17102e; }
+#marca { position: absolute; pointer-events: none; font: 700 calc(26px * var(--u)) Ui; color: #fff; -webkit-text-stroke: calc(5px * var(--u)) rgba(23, 16, 46, .85); paint-order: stroke fill; white-space: nowrap; }
+#marca img { height: calc(64px * var(--u)); display: block; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .45)); }

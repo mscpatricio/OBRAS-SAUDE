@@ -140,5 +140,11 @@ function atualizar(t) {
   d.style.transform = `scale(${0.72 + 0.28 * mola(lt / 0.16)}) rotate(${cp.grito ? Math.sin(t * 45) * 1.6 : 0}deg)`;
 }
 
+if (D.marca && D.formato !== 'capa') { // marca d'água fixa, fora das áreas cobertas pela interface dos aplicativos
+  const m = $('marca'), pos = D.marca.pos || (VERT ? 'centro' : 'dir');
+  m.innerHTML = D.marca.img ? `<img src="${D.marca.img}">` : D.marca.texto; m.style.opacity = D.marca.op;
+  if (VERT) m.style.cssText += `;top:${pos === 'topo' ? (D.fixo ? 24 : 9) : 71}%;left:50%;transform:translateX(-50%)`;
+  else m.style.cssText += `;bottom:3.5%;${pos === 'esq' ? 'left' : 'right'}:2.5%`;
+}
 window.seek = ms => { const t = Math.min(ms / 1000, D.total - 0.001); let i = D.cenas.findIndex(c => t >= c.a && t < c.b); if (i < 0) i = D.cenas.length - 1; if (i !== atual) montar(i); atualizar(t); };
 window.pronto = Promise.all([document.fonts.load('40px Titulo'), document.fonts.load('800 40px Legenda'), document.fonts.load('700 40px Ui')]).then(() => seek(0));

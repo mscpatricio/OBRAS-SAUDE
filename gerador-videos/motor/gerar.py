@@ -139,6 +139,7 @@ def ler(caminho):
 
 # ----------------------------------------------------------------------------- voz
 _voz = None
+MARCA = None  # marca d'água: {'texto': ...} ou {'img': data-URI}
 ANIMO = 0.0  # 0 = narração sóbria (padrão); 1 = jovial (meta 'animo: 1')
 VOGAIS = set('aeiouɐɛɔɪʊəyɨøœɑæ')
 
@@ -276,7 +277,23 @@ def montar(nome, sec, elenco, cache):
     limpa = [{k: v for k, v in c.items() if k not in ('falas', 'sfx', 'musica', 'linha', 'pausa')} for c in sec['cenas']]
     dados = {'W': W, 'H': H, 'fps': 30, 'escala': 1.5, 'formato': nome, 'total': round(total, 3), 'elenco': elenco, 'cenas': limpa, 'caps': caps, 'emojis': sorted(emojis),
              'fixo': {'tipo': 'cronometro', 'etapas': sec['etapas']} if sec['op'].get('cronometro') else None}
+    dados['marca'] = MARCA
     return dados, voz[:int(total * SR)], climas, eventos
+
+
+def marca(meta):
+    """Marca d'água: 'marca:' / 'marca_imagem:' no roteiro, ou os padrões gerador-videos/marca/marca.png|.txt."""
+    import base64
+    if meta.get('marca') == 'nenhuma': return None
+    pasta = os.path.join(AQUI, '..', 'marca'); m = {'pos': meta.get('marca_pos', ''), 'op': float(meta.get('marca_opacidade', 0.8))}
+    img = meta.get('marca_imagem') and os.path.join(AQUI, '..', meta['marca_imagem'])
+    if not img and not meta.get('marca'):
+        img = next((os.path.join(pasta, f) for f in ('marca.png', 'marca.svg', 'marca.jpg', 'marca.webp') if os.path.exists(os.path.join(pasta, f))), None)
+    if img:
+        tipo = {'png': 'image/png', 'svg': 'image/svg+xml', 'jpg': 'image/jpeg', 'webp': 'image/webp'}[img.rsplit('.', 1)[1].lower()]
+        return {**m, 'img': f'data:{tipo};base64,' + base64.b64encode(open(img, 'rb').read()).decode()}
+    txt = meta.get('marca') or (open(os.path.join(pasta, 'marca.txt'), encoding='utf-8').read().strip() if os.path.exists(os.path.join(pasta, 'marca.txt')) else '')
+    return {**m, 'texto': txt} if txt else None
 
 
 def roda(*cmd, **k): return subprocess.run([str(c) for c in cmd], check=True, cwd=AQUI, **k)
@@ -286,6 +303,7 @@ def hms(s): return f'{int(s) // 60:02d}:{int(s) % 60:02d}'
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('roteiro'); ap.add_argument('--so', default='longo,short,story,capa'); ap.add_argument('--folha', action='store_true'); ap.add_argument('--nucleos', type=int, default=max(1, (os.cpu_count() or 2) - 1))
     ar = ap.parse_args(); meta, elenco, secoes = ler(ar.roteiro)
+    global MARCA; MARCA = marca(meta)
     global ANIMO; ANIMO = float(meta.get('animo', 0)); elenco['n'] = kv(meta.get('voz_narrador', ''))
     slug = meta.get('slug') or os.path.splitext(os.path.basename(ar.roteiro))[0]
     saida = os.path.join(AQUI, '..', 'saida', slug); tmp = os.path.join(saida, 'tmp'); cache = os.path.join(AQUI, '..', 'saida', '_cache_voz'); os.makedirs(tmp, exist_ok=True); os.makedirs(cache, exist_ok=True)
