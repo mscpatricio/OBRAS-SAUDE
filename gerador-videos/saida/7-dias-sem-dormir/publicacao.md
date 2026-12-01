@@ -34,4 +34,7 @@ Comente **DORMIR** se você também seria eliminado no primeiro dia!
 ## Comentário fixado
 Qual foi a parte que mais te surpreendeu? Comente DORMIR 👇
 
-- longo: 234s
+- longo: 233s
+- short: 39s
+- story: 14s
+- capa: 3s

@@ -285,7 +285,7 @@ def marca(meta):
     """Marca d'água: 'marca:' / 'marca_imagem:' no roteiro, ou os padrões gerador-videos/marca/marca.png|.txt."""
     import base64
     if meta.get('marca') == 'nenhuma': return None
-    pasta = os.path.join(AQUI, '..', 'marca'); m = {'pos': meta.get('marca_pos', ''), 'op': float(meta.get('marca_opacidade', 0.8))}
+    pasta = os.path.join(AQUI, '..', 'marca'); m = {'pos': meta.get('marca_pos', ''), 'op': float(meta.get('marca_opacidade', 0.7))}
     img = meta.get('marca_imagem') and os.path.join(AQUI, '..', meta['marca_imagem'])
     if not img and not meta.get('marca'):
         img = next((os.path.join(pasta, f) for f in ('marca.png', 'marca.svg', 'marca.jpg', 'marca.webp') if os.path.exists(os.path.join(pasta, f))), None)
