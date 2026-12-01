@@ -1,0 +1,130 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+html,body{margin:0;background:#000;width:720px;height:1280px;overflow:hidden;font-family:'Inter Display','Inter';color:#fff}
+.shot{position:absolute;inset:0;opacity:0;overflow:hidden}
+.shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:contrast(1.12) saturate(1.1) brightness(.62)}
+.shot.dg img{filter:blur(7px) saturate(.7) brightness(.2)}
+.shot .grade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,8,20,.82) 0%,rgba(4,8,20,.15) 26%,rgba(20,8,0,.1) 55%,rgba(0,0,0,.88) 100%),radial-gradient(ellipse at 50% 45%,rgba(255,150,40,.10),rgba(0,20,60,.30) 70%,rgba(0,0,0,.65) 100%)}
+.shot.dg .grade{background:linear-gradient(180deg,rgba(6,12,30,.75),rgba(6,12,30,.55) 50%,rgba(0,0,0,.9)),repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 40px),repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 1px,transparent 1px 40px)}
+.ov{position:absolute;left:0;right:0;text-align:center;opacity:0}
+.big{font-weight:900;text-transform:uppercase;letter-spacing:-2px;line-height:.98;-webkit-text-stroke:10px #000;paint-order:stroke fill;text-shadow:0 8px 0 rgba(0,0,0,.55),0 0 34px rgba(0,0,0,.8)}
+.y{color:#ffd21f}.w{color:#fff}.r{color:#ff4d4d}.nt{text-transform:none}
+.sub{font-weight:800;font-size:36px;letter-spacing:.5px;text-transform:uppercase;-webkit-text-stroke:6px #000;paint-order:stroke fill}
+.card{display:inline-block;text-align:left;background:rgba(5,8,18,.86);border:3px solid #ffd21f;border-radius:20px;padding:26px 30px;width:560px;font-weight:600;font-size:25px;line-height:1.5}
+.card b{font-weight:900;font-size:32px}.card i{font-style:normal;color:#ffd21f;font-weight:800;text-transform:uppercase;font-size:24px;letter-spacing:1px}
+svg{position:absolute;inset:0;width:720px;height:1280px}
+svg *{transform-box:fill-box;transform-origin:center}
+svg text{font-family:'Inter Display','Inter';font-weight:800;fill:#fff;text-anchor:middle;text-transform:uppercase;letter-spacing:.3px}
+.ln{fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+#kick{position:absolute;top:58px;left:0;right:0;text-align:center;font-family:'DejaVu Serif',serif;font-size:21px;letter-spacing:6px;color:#e9d9a8;z-index:200;text-shadow:0 2px 6px #000}
+#kick:before,#kick:after{content:"";display:inline-block;width:70px;height:1px;background:#e9d9a8;vertical-align:middle;margin:0 16px}
+.cap{position:absolute;left:30px;right:30px;top:1000px;text-align:center;font-weight:900;font-size:46px;line-height:1.08;text-transform:uppercase;letter-spacing:-.5px;-webkit-text-stroke:9px #000;paint-order:stroke fill;opacity:0;z-index:200;text-shadow:0 5px 0 rgba(0,0,0,.6)}
+.cap em{font-style:normal;color:#ffd21f}
+#wm{position:absolute;right:24px;bottom:30px;z-index:201;font:600 20px Inter;color:rgba(255,255,255,.5);text-shadow:1px 1px 0 rgba(0,0,0,.5)}
+#bar{position:absolute;left:0;bottom:0;height:6px;background:#ffd21f;z-index:201;width:720px;transform-origin:left center}
+</style></head><body><div id="root"></div><div id="kick">CIÊNCIA EM 2 MINUTOS</div><div id="caps"></div><div id="bar"></div><div id="wm">by Dr. Patrício Almeida</div><script>
+const TL=/*TL*/null; window.TOTAL=TL.total;
+const Y='#ffd21f',RD='#ff4d4d',GR='#4ade80',TE='#2ec4b6',GY='#aeb6c8';
+const B=(t,c='w',s=92)=>`<div class="big ${c}" style="font-size:${s}px">${t}</div>`;
+// ---- peças dos esquemas (t = "frase+atraso" dentro da cena) ----
+const head=(t,sub='')=>`<text x="360" y="180" font-size="50" style="fill:${Y};font-weight:900">${t}</text><path d="M250 204 h220" stroke="${Y}" stroke-width="5" stroke-linecap="round"/>${sub?`<text x="360" y="246" font-size="26" style="fill:#dfe6f5">${sub}</text>`:''}`;
+const box=(x,y,w,h,lines,t,{c='#fff',fs=32,fill='rgba(8,14,32,.92)',tc='#fff',cls=''}={})=>{const n=lines.length,lh=fs*1.16,y0=y-(n-1)*lh/2+fs*.36;
+  return `<g data-t="${t}" class="${cls}"><rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx="18" fill="${fill}" stroke="${c}" stroke-width="5"/>${lines.map((l,i)=>`<text x="${x}" y="${y0+i*lh}" font-size="${i&&n>1&&lines.small?fs*.72:fs}" style="fill:${i==0?tc:'#dfe6f5'}">${l}</text>`).join('')}</g>`};
+const arr=(x1,y1,x2,y2,t,c='#fff',cls='')=>{const a=Math.atan2(y2-y1,x2-x1),h=o=>`${x2-18*Math.cos(a+o)} ${y2-18*Math.sin(a+o)}`;
+  return `<g class="${cls}"><path class="ln" style="stroke:${c}" pathLength="1" stroke-dasharray="1" d="M${x1} ${y1} L${x2} ${y2}" data-t="${t}" data-fx="draw"/><path class="ln" style="stroke:${c}" d="M${h(.5)} L${x2} ${y2} L${h(-.5)}" data-t="${t}" data-d=".3" data-fx="fade"/></g>`};
+const curve=(d,hx,hy,ang,t,c='#fff')=>{const h=o=>`${hx-18*Math.cos(ang+o)} ${hy-18*Math.sin(ang+o)}`;
+  return `<path class="ln" style="stroke:${c}" pathLength="1" stroke-dasharray="1" d="${d}" data-t="${t}" data-fx="draw"/><path class="ln" style="stroke:${c}" d="M${h(.5)} L${hx} ${hy} L${h(-.5)}" data-t="${t}" data-d=".35" data-fx="fade"/>`};
+const txt=(x,y,s,t,fs=28,c='#fff')=>`<text x="${x}" y="${y}" font-size="${fs}" style="fill:${c}" data-t="${t}">${s}</text>`;
+const hbar=(x,y,w,c,lab,val,t,vc='#fff')=>`<g data-t="${t}" data-fx="fade"><text x="${x}" y="${y-14}" font-size="24" style="text-anchor:start;fill:#dfe6f5">${lab}</text><rect x="${x}" y="${y}" width="${w}" height="54" rx="10" fill="${c}" data-t="${t}" data-fx="growx"/><text x="${x+w+18}" y="${y+42}" font-size="50" style="text-anchor:start;fill:${vc};font-weight:900">${val}</text></g>`;
+// ---- esquemas ----
+const D={};
+D.ciclo=head('O círculo vicioso')+
+ box(360,330,440,104,['Pressão alta'],'1+0',{c:RD,fs:40})+box(360,590,560,104,['Doença renal crônica'],'1+0',{c:RD,fs:38})+
+ curve('M586 372 C690 420 690 500 650 544',650,544,2.2,'1+.3',Y)+curve('M70 544 C30 500 30 420 134 372',134,372,-.5,'1+.8',Y)+
+ txt(360,474,'uma piora a outra','1+1.0',34,Y)+
+ arr(360,646,360,716,'2+1.2')+arr(360,716,130,790,'2+1.6')+arr(360,716,590,790,'2+1.6')+arr(360,716,360,790,'2+1.6')+
+ box(130,836,206,84,['Infarto'],'2+1.8',{c:Y,fs:28})+box(360,836,206,84,['Derrame'],'2+2.5',{c:Y,fs:28})+box(590,836,214,84,['Falência','dos rins'],'2+3.2',{c:RD,fs:26});
+const chain=(ts,cls='')=>box(360,300,560,104,['Glândulas suprarrenais','em cima dos rins'],ts[0],{fs:30})+arr(360,356,360,404,ts[1],'#fff')+
+ box(360,456,420,96,['Aldosterona'],ts[1],{c:Y,tc:Y,fs:40,cls})+arr(360,508,360,556,ts[2],'#fff',cls)+
+ box(360,608,480,96,['Retém sal + água'],ts[2],{fs:34,cls})+arr(360,660,360,708,ts[3],'#fff',cls)+
+ box(360,760,420,96,['Pressão sobe ↑'],ts[3],{c:RD,tc:RD,fs:38,cls});
+D.mecanismo=head('O mecanismo')+chain(['1+.6','1+2.6','2+.6','2+2.2'])+arr(360,812,360,852,'3+1.4')+
+ box(360,904,600,96,['Vasos rígidos','cicatrizes nos rins'],'3+1.6',{c:RD,fs:30});
+D.bloqueio=head('Onde o remédio age')+chain(['0+0','0+0','0+0','0+0'],'dim')+
+ `<g data-t="1+.3"><path d="M250 368 L470 392 M470 368 L250 392" stroke="${RD}" stroke-width="12" stroke-linecap="round"/></g>`+
+ box(600,404,216,66,['Baxdrostat'],'1+.5',{c:TE,tc:TE,fs:28})+
+ txt(360,900,'↓ menos aldosterona','1+1.4',44,GR);
+D.estudo=head('Como foi o estudo')+
+ box(360,318,500,130,['192 adultos','71 centros · EUA'],'0+1.0',{c:Y,tc:Y,fs:50})+
+ box(360,482,600,110,['Doença renal crônica +','pressão descontrolada'],'1+.5',{fs:30,tc:'#fff'})+
+ txt(360,568,'já usando os remédios habituais','1+3.2',22,'#dfe6f5')+
+ arr(360,584,360,628,'2+.2')+`<g data-t="2+.3"><circle cx="360" cy="668" r="46" fill="rgba(8,14,32,.92)" stroke="${Y}" stroke-width="5"/><text x="360" y="675" font-size="17" style="fill:${Y}">sorteio</text></g>`+
+ arr(326,694,150,752,'2+.6')+arr(360,708,360,752,'2+.6')+arr(394,694,570,752,'2+.6')+
+ box(130,800,210,90,['Baxdrostat','dose baixa'],'2+.8',{c:TE,tc:TE,fs:24})+box(360,800,210,90,['Baxdrostat','dose alta'],'2+1.1',{c:TE,tc:TE,fs:24})+box(590,800,210,90,['Placebo'],'2+2.0',{c:GY,tc:GY,fs:28})+
+ `<g data-t="2+3.4"><path class="ln" d="M90 900 H630 M606 884 l24 16 l-24 16" style="stroke:${Y}"/><text x="360" y="952" font-size="40" style="fill:${Y};font-weight:900">26 semanas</text></g>`;
+D.albumina=head('Albumina na urina','sinal de lesão nos rins')+
+ `<path class="ln" d="M110 800 H610"/>`+
+ `<g data-t="0+3.2" data-fx="fade"><rect x="110" y="400" width="150" height="398" rx="12" fill="${GY}" data-t="0+3.2" data-fx="growy"/><text x="185" y="846" font-size="28">Placebo</text></g>`+
+ `<g data-t="0+3.8" data-fx="fade"><rect x="320" y="620" width="150" height="178" rx="12" fill="${TE}" data-t="0+3.8" data-fx="growy"/><text x="395" y="846" font-size="28">Baxdrostat</text></g>`+
+ `<g data-t="0+4.6"><path class="ln" d="M270 404 H390 M395 404 V600 M379 578 l16 22 l16 -22" style="stroke:${Y};stroke-dasharray:10 10"/><text x="570" y="530" font-size="80" style="fill:${Y};font-weight:900">−55%</text></g>`+
+ box(360,920,560,80,['⚠ análise exploratória'],'1+.4',{c:RD,tc:RD,fs:32});
+D.adversos=head('Efeitos adversos')+
+ txt(360,290,'potássio alto no sangue','1+.2',34,Y)+hbar(110,350,369,RD,'Baxdrostat','41%','1+.5',RD)+hbar(110,460,45,GY,'Placebo','5%','1+5.2')+
+ box(360,610,560,76,['maioria leve ou moderada'],'2+.3',{c:GR,tc:GR,fs:28})+
+ txt(360,720,'eventos adversos graves','3+.2',34,Y)+hbar(110,780,162,RD,'Baxdrostat','9%','3+3.4',RD)+hbar(110,890,54,GY,'Placebo','3%','3+4.6');
+const node=(y,c,l1,l2,t)=>`<g data-t="${t}"><circle cx="130" cy="${y}" r="26" fill="#0a1022" stroke="${c}" stroke-width="7"/><text x="180" y="${y-6}" font-size="34" style="text-anchor:start;fill:${c};font-weight:900">${l1}</text><text x="180" y="${y+32}" font-size="26" style="text-anchor:start;fill:#dfe6f5">${l2}</text></g>`;
+D.futuro=head('O que ainda falta')+`<path class="ln" d="M130 330 V800" style="stroke:#5b6787;stroke-dasharray:4 14"/>`+
+ node(330,GR,'Este estudo','26 semanas · 192 adultos','1+0')+node(560,Y,'2 estudos de fase 3','em andamento','1+.4')+node(790,RD,'Aprovação da FDA','ainda não aprovado','2+2.2')+
+ txt(360,920,'protege os rins a longo prazo?','1+0',30,'#fff');
+// [cena, frase, foto, zoom, topo, html, atraso]  ou  [cena, frase, foto, 'dg', esquema]
+const SH=[
+ [0,0,'gauge',[0,0,-3,-2],250,B('A pressão','w',104)+B('que não baixa','y',96)],
+ [0,1,'pills',[0,2,0,-2],270,B('Uma nova','w',108)+B('pílula?','y',150)],
+ [1,0,'bp',[2,0,-2,0],250,B('Dupla','w',120)+B('perigosa','y',118),.9],
+ [1,1,'kidney','dg','ciclo'],
+ [2,0,'kidney2',[3,0,-3,0],260,`<div class="sub" style="color:#ffd21f;margin-bottom:10px">o suspeito</div>`+B('Aldosterona','y',92),.9],
+ [2,1,'salt','dg','mecanismo'],
+ [3,0,'pill',[0,0,-2,-2],250,B('Baxdrostat','y',104)+`<div class="sub" style="margin-top:16px">remédio experimental</div>`,.9],
+ [3,1,'pills','dg','bloqueio'],
+ [4,0,'bp','dg','estudo'],
+ [5,0,'bp',[0,0,-2,2],230,`<div class="sub" style="margin-bottom:6px">pressão sistólica</div>`+B('−8','y',300)+B('mmHg','w nt',130)+`<div class="sub" style="margin-top:18px;color:#ffd21f">a mais que o placebo</div><div class="sub" style="margin-top:10px;font-size:26px">média inicial: 151 mmHg</div>`.replace('151 mmHg','151 <span class="nt">mmHg</span>'),2.6],
+ [6,0,'tube','dg','albumina'],
+ [7,0,'pills',[0,0,2,2],270,B('Mas nem tudo','w',88)+B('são flores','y',118)],
+ [7,1,'tube','dg','adversos'],
+ [8,0,'kidney',[3,0,-3,0],250,B('Protege a','w',100)+B('longo prazo?','y',96)+`<div class="sub" style="margin-top:22px">ainda não se sabe</div>`,1.2],
+ [8,1,'micro','dg','futuro'],
+ [9,0,'doctor',[2,0,-2,0],230,B('Converse','w',118)+B('com seu','w',118)+B('médico','y',150),2.6],
+ [9,1,'gauge',[0,-2,0,2],250,`<div class="card"><i>fonte</i><br><b>J. Am. Soc. of Nephrology, 2026</b><br>Dwyer et al. · ensaio clínico, 192 adultos<br>doi: 10.1681/ASN.0000000849<br><span style="color:#c9c2a6">via ScienceDaily · American Heart Association<br>conteúdo informativo — não substitui consulta</span></div>`,.3],
+ [9,2,'pill',[0,0,0,-2],280,B('Compartilhe','y',84)+`<div class="sub" style="margin-top:18px">com quem precisa saber</div>`,.6],
+];
+const root=document.getElementById('root'),WIN=[];
+const T0=SH.map((s,k)=>k==0?0:TL.scenes[s[0]].beats[s[1]]-.18);
+SH.forEach((s,k)=>{
+  const a=T0[k],b=k<SH.length-1?T0[k+1]:TL.total,d=b-a+.4,dg=s[3]==='dg',p=dg?[0,0,0,0]:s[3];
+  const el=document.createElement('div');el.className='shot'+(dg?' dg':'');el.style.zIndex=k+1;
+  el.innerHTML=`<img src="img/${s[2]}.jpg"><div class="grade"></div>`+(dg?`<svg viewBox="0 0 720 1280">${D[s[4]]}</svg>`:`<div class="ov" style="top:${s[4]}px">${s[5]}</div>`);root.appendChild(el);
+  WIN.push([el,a*1000-50,(a+d)*1000+50]);
+  el.animate([{opacity:0},{opacity:1,offset:.35/d},{opacity:1}],{delay:a*1000,duration:d*1000,fill:'forwards'});
+  el.querySelector('img').animate([{transform:`scale(1.1) translate(${p[0]}%,${p[1]}%)`},{transform:`scale(${dg?1.16:1.26}) translate(${p[2]}%,${p[3]}%)`}],{delay:a*1000,duration:d*1000,fill:'both'});
+  if(!dg){const t=(TL.scenes[s[0]].beats[s[1]]+(s[6]||.25))*1000;
+    el.querySelector('.ov').animate([{opacity:0,transform:'scale(1.5)'},{opacity:1,transform:'scale(.96)',offset:.6},{opacity:1,transform:'scale(1)'}],{delay:t,duration:380,fill:'both',easing:'ease-out'});return;}
+  const bs=TL.scenes[s[0]].beats;
+  el.querySelectorAll('[data-t]').forEach(e=>{const [bi,o]=e.dataset.t.split('+');const t=Math.max(a+.3,bs[+bi]+ +o+ +(e.dataset.d||0))*1000,fx=e.dataset.fx||'pop';
+    if(fx=='pop')e.animate([{opacity:0,transform:'scale(.5)'},{opacity:1,transform:'scale(1.06)',offset:.7},{opacity:1,transform:'scale(1)'}],{delay:t,duration:420,fill:'both',easing:'ease-out'});
+    if(fx=='fade')e.animate([{opacity:0},{opacity:1}],{delay:t,duration:300,fill:'both'});
+    if(fx=='draw'){e.animate([{strokeDashoffset:1},{strokeDashoffset:0}],{delay:t,duration:400,fill:'both',easing:'ease-out'});e.animate([{opacity:0},{opacity:0}],{duration:t,fill:'none'});}
+    if(fx=='growy'){e.style.transformOrigin='center bottom';e.animate([{transform:'scaleY(0)'},{transform:'scaleY(1)'}],{delay:t,duration:700,fill:'both',easing:'ease-out'});}
+    if(fx=='growx'){e.style.transformOrigin='left center';e.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{delay:t,duration:700,fill:'both',easing:'ease-out'});}
+  });
+  if(s[4]=='bloqueio'){const t=(bs[1]+1.0)*1000;el.querySelectorAll('.dim').forEach(e=>{const w=document.createElementNS('http://www.w3.org/2000/svg','g');e.parentNode.insertBefore(w,e);w.appendChild(e);w.animate([{opacity:1},{opacity:.28}],{delay:t,duration:700,fill:'both'});});}
+});
+// legendas
+const KEY=/^(\d|−|pressão|rins|aldosterona|baxdrostat|pílula|placebo|potássio|médico|infarto|derrame|falência|albumina|cicatrizes|exploratória|graves|culpado|perigosa)/i;
+const caps=document.getElementById('caps');
+TL.caps.forEach(c=>{const el=document.createElement('div');el.className='cap';
+  el.innerHTML=c.t.split(' ').map(w=>w=='mmHg'?'<span class="nt">mmHg</span>':KEY.test(w)?`<em>${w}</em>`:w).join(' ');caps.appendChild(el);
+  const d=(c.b-c.a)*1000;
+  el.animate([{opacity:0,transform:'scale(.86)'},{opacity:1,transform:'scale(1)',offset:Math.min(.4,90/d)},{opacity:1,transform:'scale(1)',offset:.999},{opacity:0,transform:'scale(1)'}],{delay:c.a*1000,duration:d,fill:'both'});});
+document.getElementById('bar').animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:TL.total*1000,fill:'both'});
+const all=document.getAnimations();all.forEach(a=>a.pause());
+window.seek=ms=>{WIN.forEach(([el,a,b],k)=>{const nx=WIN[k+1];el.style.display=(ms>=a&&(!nx||ms<nx[1]+500))?'block':'none'});all.forEach(a=>a.currentTime=ms)};window.seek(0);
+</script></body></html>
