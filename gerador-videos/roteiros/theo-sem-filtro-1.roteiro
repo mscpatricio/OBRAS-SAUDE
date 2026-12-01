@@ -1,0 +1,88 @@
+titulo: O Théo SEM FILTRO 😼 — 5 respostas que nenhum adulto esperava
+titulo_short: O Théo SEM FILTRO 😼 "Tô no mundo da lua. Lá ninguém grita."
+slug: theo-sem-filtro-1
+comentario: SINCERO
+comentario_motivo: e conta qual resposta do Théo foi a melhor!
+descricao: O Théo tem um gato preto e zero paciência pra pergunta de adulto. Brócolis, mundo da lua, "na minha época", "o gato comeu sua língua?" e "tem resposta pra tudo": cinco frases que toda criança já ouviu, cinco respostas sem filtro. Humor para falar de escuta e respeito com as crianças. Conteúdo educativo.
+hashtags: #humor #ironia #infancia #respeito #familia #shorts
+comentario_fixado: Qual frase você mais ouvia quando era criança? Comente SINCERO 👇
+animo: 1
+voz_narrador: voz=+2 ritmo=0.9
+
+=== SHORT cronometro musica=alegre
+[cor cor=#ffb300 cam=zoom]
++theo x=42 t=1.75 expr=esperto nome=Théo
++🐈‍⬛ x=78 y=64 t=20 anim=respira
+N: Esse é o *Théo*. Ele tem um gato. E *zero* paciência pra pergunta de adulto.
+
+[cozinha trans=onda]
+!etapa O BRÓCOLIS
++carla x=26 t=1.15 expr=raiva pose=aponta
++theo x=72 t=1.15 expr=triste vira
++🥦 x=50 y=62 t=15 anim=treme
+CARLA: Come tudo! Tem criança *passando fome*!
+[cor cor=#ffb300 cam=zoom]
++theo x=42 t=1.75 expr=esperto
++🥦 x=80 y=62 t=20 anim=flutua
+~0.45
+THEO: Então manda o brócolis pra ela. Eu *autorizo*.
+~0.55
+
+[escola trans=onda]
+!etapa MUNDO DA LUA
++beto x=26 t=1.15 expr=raiva pose=aponta
++theo x=72 t=1.15 expr=pensa vira
+BETO: Théo! Presta atenção! Tá no *mundo da lua*?
+[espaco cam=zoom]
++theo x=42 t=1.75 expr=feliz mov=flutua
++🌙 x=80 y=30 t=22 anim=flutua brilho
+~0.45
+THEO: Tô. Lá *ninguém grita*.
+~0.55
+
+[sala trans=onda]
+!etapa "NA MINHA ÉPOCA"
++vovo x=26 t=1.15 expr=feliz pose=aponta
++theo x=72 t=1.15 expr=sono vira
+VOVO: Na sua idade, eu andava *dez quilômetros* pra ir pra escola!
+[cor cor=#ffb300 cam=zoom]
++theo x=42 t=1.75 expr=sono
++🐈‍⬛ x=78 y=64 t=20 anim=dorme
+~0.45
+THEO: E mesmo assim não aprendeu a contar história *curta*.
+~0.55
+
+[parque trans=onda]
+!etapa A LÍNGUA
++duda x=26 t=1.15 expr=riso pose=aponta
++theo x=72 t=1.15 expr=neutro vira
++🐈‍⬛ x=90 y=72 t=12
+DUDA: Tão quietinho! O gato comeu a sua *língua*?
+[cor cor=#ffb300 cam=zoom]
++theo x=42 t=1.75 expr=esperto
++🐈‍⬛ x=78 y=64 t=20 anim=respira
+~0.45
+THEO: Não. Ele é educado. Só come o que *oferecem*.
+!onom MIAU! x=72 y=40 em=fim
+~0.8
+
+[sala trans=onda musica=misterio]
+!etapa RESPOSTA PRA TUDO
++tia x=26 t=1.15 expr=choque pose=cima
++theo x=72 t=1.15 expr=neutro vira
+TIA: Esse menino tem resposta *pra tudo*!
+[cor cor=#ffb300 cam=zoom musica=alegre]
++theo x=42 t=1.75 expr=esperto pose=cruza
++🐈‍⬛ x=78 y=64 t=20 anim=respira
+~0.6
+THEO: Pra tudo, não. Só pra *pergunta boba*. Por isso parece muito.
+~0.4
+[cor cor=#1fa3a3 cam=zoom]
++leo x=50 t=1.8 expr=sono
+LEO: Orgulho.
+~0.5
+
+[palco cor=#7b3fe4 trans=flash]
+!placa COMENTE SINCERO | qual você ouvia quando criança? y=22
++🐈‍⬛ x=50 y=78 t=26 anim=pula
+N: Qual dessas você ouvia? Comenta *SINCERO*.

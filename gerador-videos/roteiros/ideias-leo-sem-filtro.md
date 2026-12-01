@@ -69,3 +69,17 @@ Sem a abertura "o Léo é autista". O Théo é o menino que diz em voz alta o qu
 | O calado | "Léo, por que você é tão calado?" | Théo: "Ele espera alguém falar algo que preste." / Léo: "Ainda esperando." |
 | Sair de casa | "Você devia sair mais de casa!" | Théo: "Ele saiu, tia. Veio aqui. E já tá arrependido." |
 | Iguaizinhos | "Vocês dois são iguaizinhos, hein?" | Léo: "Não. Ele é mais sincero." / Théo: "E mais bonito." / gato: "Miau!" |
+
+## O Théo sem filtro 1 — o Théo como protagonista
+
+Mesma lógica de três tempos, com frases que toda criança ouve de adulto. O Léo só aparece no fim ("Orgulho.").
+
+| Situação | A fala do adulto | A resposta do Théo |
+|---|---|---|
+| O brócolis | "Come tudo! Tem criança passando fome!" | "Então manda o brócolis pra ela. Eu autorizo." |
+| Mundo da lua | "Presta atenção! Tá no mundo da lua?" | "Tô. Lá ninguém grita." |
+| "Na minha época" | "Na sua idade, eu andava dez quilômetros pra ir pra escola!" | "E mesmo assim não aprendeu a contar história curta." |
+| A língua | "Tão quietinho! O gato comeu a sua língua?" | "Não. Ele é educado. Só come o que oferecem." |
+| Resposta pra tudo | "Esse menino tem resposta pra tudo!" | "Pra tudo, não. Só pra pergunta boba. Por isso parece muito." |
+
+Livres para o próximo do Théo: "Nossa, como você cresceu!" → "Cresci, tia. Faz parte do contrato." · "Dá um beijo na tia!" · "Vai brincar lá fora!" · "Quando você for adulto, vai entender."
