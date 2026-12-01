@@ -46,3 +46,14 @@ O Léo concorda primeiro e vira a frase no fim.
 | O glúten | "Você já tentou cortar o glúten? Dizem que resolve!" | "Já. Continuei autista. Só que com fome." |
 | "Mas trabalha?" | "Você é autista? Mas você trabalha!" | "Trabalho. O boleto não aceita laudo." |
 | "É leve, né?" | "Ah, mas o seu autismo é levinho, né? Quase nada." | "Leve pra você, que não carrega." |
+
+## Short 5 — barra de paciência e laudo no final
+
+| Situação | A fala do outro | A resposta do Léo |
+|---|---|---|
+| O primo | "Meu primo também é autista! Vocês se conhecem?" | "Conheço. Toda quinta, na reunião secreta. Ele leva o bolo." |
+| O sarcasmo | "É verdade que autista não entende sarcasmo?" | "Verdade. Não entendo. Nunca. Jamais. Impossível." |
+| "Sorria mais" | "Você devia sorrir mais, menino!" | "Eu tô sorrindo, tia. Por dentro. Bem no fundo. Trancado." |
+| "De internet" | "Você é autista de verdade ou é de internet?" | "De internet. Baixei o aplicativo. A versão grátis vem com anúncio. É você." |
+| "Como é?" | "Sério agora. Como é ser autista?" | "É igual ser você. Só que prestando atenção." |
+| Fecho | (narrador) | "Segura o seu laudo: falta de noção. Tratamento: silêncio." |

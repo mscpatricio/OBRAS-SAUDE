@@ -1,0 +1,94 @@
+titulo: O Léo SEM FILTRO 😐 #5 — o laudo é seu
+titulo_short: O Léo SEM FILTRO 😐 #5 "Sarcasmo? Não. Nunca. Jamais."
+slug: leo-sem-filtro-5
+comentario: SINCERO
+comentario_motivo: e conta qual dessas frases você já ouviu!
+descricao: O Léo é autista e hoje a paciência tem barra de bateria. "Meu primo também é, vocês se conhecem?", "você entende sarcasmo?", "devia sorrir mais", "é de verdade ou de internet?" e "como é ser autista?": cinco perguntas, cinco respostas cada vez mais irônicas. No fim, quem leva o laudo é outra pessoa. Humor para falar de respeito e capacitismo. Conteúdo educativo.
+hashtags: #autismo #tea #neurodiversidade #ironia #capacitismo #shorts
+comentario_fixado: Qual dessas você já ouviu? Comente SINCERO 👇
+animo: 1
+voz_narrador: voz=+2 ritmo=0.9
+elenco:
+  leo: pele=morena cabelo=preto/cacheado roupa=#1fa3a3 simbolo=♾️ voz=+3 ritmo=1.0 animo=0.2
+  beto: pele=clara cabelo=castanho/topete roupa=#f28b30 extra=gravata,bigode voz=-1 ritmo=0.92
+  carla: pele=media cabelo=ruivo/longo roupa=#b78cf2 voz=+7 ritmo=0.9
+  tia: pele=clara cabelo=loiro/coque roupa=#ff7ac4 extra=oculos voz=+6 ritmo=0.92
+  duda: pele=escura cabelo=preto/espetado roupa=#2bc48a voz=+1 ritmo=0.9
+
+=== SHORT cronometro musica=alegre
+[cor cor=#1fa3a3 cam=zoom]
+!barra PACIÊNCIA DO LÉO | 100 > 100
++leo x=50 t=1.8 expr=sono nome=Léo
+N: O Léo é autista. A paciência dele agora tem *bateria*.
+
+[escritorio trans=onda]
+!etapa O PRIMO
++beto x=26 t=1.15 expr=riso pose=comemora
++leo x=75 t=1.15 expr=neutro vira
+BETO: Meu primo também é autista! Vocês *se conhecem*?
+[cor cor=#1fa3a3 cam=zoom]
+!barra PACIÊNCIA DO LÉO | 100 > 80
++leo x=50 t=1.8 expr=sono
+~0.45
+LEO: Conheço. Toda quinta, na *reunião secreta*. Ele leva o bolo.
+~0.55
+
+[rua trans=onda]
+!etapa O SARCASMO
++carla x=26 t=1.15 expr=pensa pose=pensa
++leo x=75 t=1.15 expr=neutro vira
+CARLA: É verdade que autista não entende *sarcasmo*?
+[cor cor=#1fa3a3 cam=zoom]
+!barra PACIÊNCIA DO LÉO | 80 > 60
++leo x=50 t=1.8 expr=sono
+~0.45
+LEO: Verdade. Não entendo. *Nunca*. Jamais. Impossível.
+~0.55
+
+[sala trans=onda]
+!etapa "SORRIA MAIS"
++tia x=26 t=1.15 expr=riso pose=cima
++leo x=75 t=1.15 expr=sono vira
+TIA: Você devia *sorrir mais*, menino!
+[cor cor=#1fa3a3 cam=zoom]
+!barra PACIÊNCIA DO LÉO | 60 > 40
++leo x=50 t=1.8 expr=sono
+~0.45
+LEO: Eu tô sorrindo, tia. Por dentro. Bem no fundo. *Trancado.*
+~0.55
+
+[parque trans=onda]
+!etapa "DE INTERNET"
++duda x=26 t=1.15 expr=esperto pose=cruza
++leo x=75 t=1.15 expr=neutro vira
++📱 x=52 y=58 t=14 anim=flutua
+DUDA: Você é autista *de verdade* ou é de internet?
+[cor cor=#1fa3a3 cam=zoom]
+!barra PACIÊNCIA DO LÉO | 40 > 20
++leo x=50 t=1.8 expr=sono
+~0.45
+LEO: De internet. Baixei o aplicativo. A versão grátis vem com anúncio. *É você.*
+~0.55
+
+[escritorio trans=onda musica=misterio]
+!etapa "COMO É?"
++beto x=26 t=1.15 expr=pensa pose=pensa
++leo x=75 t=1.15 expr=neutro vira
+BETO: Sério agora. *Como é* ser autista?
+[cor cor=#1fa3a3 cam=zoom]
+!barra PACIÊNCIA DO LÉO | 20 > 1
++leo x=50 t=1.8 expr=sono
+~0.6
+LEO: É igual ser você. Só que *prestando atenção*.
+~0.7
+
+[palco cor=#d93a3a trans=flash musica=epico cam=treme]
+!placa SEU LAUDO | falta de noção y=20
++leo x=40 t=1.5 expr=esperto pose=aponta
++📋 x=80 y=50 t=18 anim=cai
+!sfx fanfarra
+N: Falou alguma dessas? Segura o seu laudo: *falta de noção*. Tratamento: silêncio.
+[palco cor=#7b3fe4 trans=flash musica=alegre]
+!placa COMENTE SINCERO | qual dessas você já ouviu? y=22
++♾️ x=50 y=78 t=26 anim=pulsa brilho
+N: Comenta *SINCERO*.
