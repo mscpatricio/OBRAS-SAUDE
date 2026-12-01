@@ -1,0 +1,82 @@
+titulo: O Léo SEM FILTRO 😐 #3 — hoje ele acordou sem paciência
+titulo_short: O Léo SEM FILTRO 😐 #3 "Já tentei ser normal. Achei mal-educado."
+slug: leo-sem-filtro-3
+comentario: SINCERO
+comentario_motivo: e conta qual dessas frases você já ouviu!
+descricao: O Léo é autista e hoje acordou sem paciência. "Autismo virou moda", "na minha época não existia", "tira esse fone", "come a mesma coisa todo dia?" e "já tentou ser normal?": cinco frases clássicas, cinco respostas com ironia no talo. Humor para falar de respeito e capacitismo. Conteúdo educativo.
+hashtags: #autismo #tea #neurodiversidade #ironia #capacitismo #shorts
+comentario_fixado: Qual dessas você já ouviu? Comente SINCERO 👇
+animo: 1
+voz_narrador: voz=+2 ritmo=0.9
+elenco:
+  leo: pele=morena cabelo=preto/cacheado roupa=#1fa3a3 simbolo=♾️ voz=+3 ritmo=1.0 animo=0.2
+  beto: pele=clara cabelo=castanho/topete roupa=#f28b30 extra=gravata,bigode voz=-1 ritmo=0.92
+  carla: pele=media cabelo=ruivo/longo roupa=#b78cf2 voz=+7 ritmo=0.9
+  tia: pele=clara cabelo=loiro/coque roupa=#ff7ac4 extra=oculos voz=+6 ritmo=0.92
+  duda: pele=escura cabelo=preto/espetado roupa=#2bc48a voz=+1 ritmo=0.9
+
+=== SHORT cronometro musica=alegre
+[cor cor=#1fa3a3 cam=zoom]
++leo x=50 t=1.8 expr=sono nome=Léo
+N: O Léo é autista. E hoje ele acordou *sem paciência*.
+
+[escritorio trans=onda]
+!etapa "VIROU MODA"
++beto x=26 t=1.15 expr=esperto pose=cruza
++leo x=75 t=1.15 expr=neutro vira
+BETO: Hoje em dia todo mundo é autista. Virou *moda*, né?
+[cor cor=#1fa3a3 cam=zoom]
++leo x=50 t=1.8 expr=sono
+~0.45
+LEO: Virou. Eu escolhi no catálogo. Vinha com *crise sensorial* de brinde.
+~0.55
+
+[sala trans=onda]
+!etapa "NA MINHA ÉPOCA"
++vovo x=26 t=1.15 expr=raiva pose=aponta
++leo x=75 t=1.15 expr=neutro vira
+VOVO: Na minha época não existia esse negócio de *autismo*!
+[cor cor=#1fa3a3 cam=zoom]
++leo x=50 t=1.8 expr=sono
+~0.45
+LEO: Existia, vô. Só chamavam de "o esquisito da família". *Bela época.*
+~0.55
+
+[rua trans=onda]
+!etapa O FONE
++carla x=26 t=1.15 expr=raiva pose=aponta
++leo x=75 t=1.15 expr=neutro vira chapeu=🎧
+CARLA: Tira esse fone! É *falta de educação*!
+[cor cor=#1fa3a3 cam=zoom]
++leo x=50 t=1.8 expr=sono
+~0.45
+LEO: Tiro. Aí eu escuto você, a moto e a britadeira. Adivinha qual é a mais *agradável*.
+~0.55
+
+[cozinha trans=onda]
+!etapa O ALMOÇO
++tia x=26 t=1.15 expr=choque pose=aponta
++leo x=75 t=1.15 expr=feliz vira
++🍝 x=52 y=62 t=16
+TIA: Você come a *mesma coisa* todo santo dia?
+[cor cor=#1fa3a3 cam=zoom]
++leo x=50 t=1.8 expr=sono
+~0.45
+LEO: Como. E o meu almoço nunca me fez *pergunta boba*.
+~0.55
+
+[parque trans=onda musica=misterio]
+!etapa "SER NORMAL"
++duda x=26 t=1.15 expr=pensa pose=pensa
++leo x=75 t=1.15 expr=neutro vira
+DUDA: Mas você já tentou se esforçar pra ser *normal*?
+[cor cor=#1fa3a3 cam=zoom musica=alegre]
++leo x=50 t=1.8 expr=sono
+~0.6
+LEO: Já. Achei o normal muito *mal-educado*.
+~0.7
+
+[palco cor=#7b3fe4 trans=flash]
+!placa COMENTE SINCERO | qual dessas você já ouviu? y=22
++♾️ x=50 y=78 t=26 anim=pulsa brilho
+N: Qual dessas você já ouviu? Comenta *SINCERO*.

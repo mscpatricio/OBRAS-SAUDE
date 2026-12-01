@@ -24,3 +24,15 @@ As falas abaixo são originais (não reproduzem as tirinhas de referência).
 | 13 | Ligação | "Por que você não atende o telefone?" | "Porque você sabe escrever." | no short 2 |
 | 14 | Elogio torto | "Mas você é tão inteligente pra ser autista." | "E a senhora, tão vivida pra dizer isso." | no short 2 |
 | 15 | Brincadeira | "Calma, é só uma brincadeira!" | "Brincadeira, não. Na brincadeira os dois riem." | no short 2 |
+
+## Short 3 — ironia mais forte (falsa concordância)
+
+O Léo concorda primeiro e vira a frase no fim.
+
+| Situação | A fala do outro | A resposta do Léo |
+|---|---|---|
+| "Virou moda" | "Hoje em dia todo mundo é autista. Virou moda, né?" | "Virou. Eu escolhi no catálogo. Vinha com crise sensorial de brinde." |
+| "Na minha época" | "Na minha época não existia esse negócio de autismo!" | "Existia, vô. Só chamavam de 'o esquisito da família'. Bela época." |
+| O fone | "Tira esse fone! É falta de educação!" | "Tiro. Aí eu escuto você, a moto e a britadeira. Adivinha qual é a mais agradável." |
+| O almoço | "Você come a mesma coisa todo santo dia?" | "Como. E o meu almoço nunca me fez pergunta boba." |
+| "Ser normal" | "Mas você já tentou se esforçar pra ser normal?" | "Já. Achei o normal muito mal-educado." |
