@@ -1,0 +1,128 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+html,body{margin:0;background:#000;width:1280px;height:720px;overflow:hidden;font-family:'Inter Display','Inter';color:#fff}
+.shot{position:absolute;inset:0;opacity:0;overflow:hidden}
+.shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:contrast(1.18) saturate(.72) brightness(.5) sepia(.18)}
+.shot.dg img{filter:blur(8px) saturate(.5) brightness(.16)}
+.shot .grade{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,rgba(120,20,20,.10),rgba(0,10,25,.35) 60%,rgba(0,0,0,.85) 100%),linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,0) 30%,rgba(0,0,0,0) 60%,rgba(0,0,0,.8))}
+.ov{position:absolute;left:0;right:0;text-align:center;opacity:0}
+.big{font-weight:900;text-transform:uppercase;letter-spacing:-1px;line-height:.98;text-shadow:0 6px 30px rgba(0,0,0,.95),0 2px 0 rgba(0,0,0,.8)}
+.w{color:#f4f1ea}.r{color:#e5383b}
+.sub{font-weight:800;font-size:26px;letter-spacing:5px;text-transform:uppercase;text-shadow:0 2px 10px #000}
+.rule{display:inline-block;width:150px;height:2px;background:#f4f1ea;vertical-align:middle;margin:0 18px;opacity:.8}
+.card{display:inline-block;text-align:left;background:rgba(5,6,10,.86);border:2px solid #e5383b;border-radius:14px;padding:22px 30px;width:700px;font-weight:600;font-size:23px;line-height:1.5}
+.card b{font-weight:900;font-size:30px}.card i{font-style:normal;color:#e5383b;font-weight:800;text-transform:uppercase;font-size:20px;letter-spacing:3px}
+svg{position:absolute;inset:0;width:1280px;height:720px}
+svg *{transform-box:fill-box;transform-origin:center}
+svg text{font-family:'Inter Display','Inter';font-weight:800;fill:#f4f1ea;text-anchor:middle;text-transform:uppercase;letter-spacing:.5px}
+.ln{fill:none;stroke:#f4f1ea;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+#bars:before,#bars:after{content:"";position:absolute;left:0;right:0;height:76px;background:#000;z-index:150}
+#bars:before{top:0}#bars:after{bottom:0}
+#grain{position:absolute;inset:-100px;z-index:140;opacity:.13;mix-blend-mode:overlay;pointer-events:none}
+#kick{position:absolute;top:27px;left:0;right:0;text-align:center;font-family:'DejaVu Serif',serif;font-size:17px;letter-spacing:7px;color:#b9b3a4;z-index:200}
+.cap{position:absolute;left:120px;right:120px;top:572px;text-align:center;font-weight:600;font-size:31px;line-height:1.15;opacity:0;z-index:200;text-shadow:0 2px 4px #000,0 0 14px #000,0 0 3px #000}
+#wm{position:absolute;right:28px;bottom:26px;z-index:201;font:600 18px Inter;color:rgba(255,255,255,.5)}
+#bar{position:absolute;left:0;bottom:0;height:4px;background:#e5383b;z-index:201;width:1280px;transform-origin:left center}
+</style></head><body><div id="root"></div><canvas id="grain" width="740" height="460"></canvas><div id="bars"></div><div id="kick">CIÊNCIA EM 2 MINUTOS</div><div id="caps"></div><div id="bar"></div><div id="wm">by Dr. Patrício Almeida</div><script>
+const TL=/*TL*/null; window.TOTAL=TL.total;
+const RD='#e5383b',TE='#3ddad7',AM='#ffb703',GN='#4ade80',WH='#f4f1ea',GY='#9aa3b5',BONE='#e3d6bf';
+const B=(t,c='w',s=92)=>`<div class="big ${c}" style="font-size:${s}px">${t}</div>`;
+const chap=(n,t)=>`<div class="sub r" style="margin-bottom:14px"><span class="rule"></span>capítulo ${n}<span class="rule"></span></div>`+B(t,'w',96);
+// ---- peças dos esquemas ----
+const head=(t,sub='')=>`<text x="640" y="142" font-size="40" style="fill:${RD};font-weight:900;letter-spacing:3px">${t}</text>${sub?`<text x="640" y="176" font-size="20" style="fill:#c9c4b8;letter-spacing:3px">${sub}</text>`:''}`;
+const box=(x,y,w,h,lines,t,{c=WH,fs=28,tc=WH,cls=''}={})=>{const n=lines.length,lh=fs*1.18,y0=y-(n-1)*lh/2+fs*.36;
+  return `<g data-t="${t}" class="${cls}"><rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx="12" fill="rgba(6,8,14,.92)" stroke="${c}" stroke-width="4"/>${lines.map((l,i)=>`<text x="${x}" y="${y0+i*lh}" font-size="${fs}" style="fill:${i==0?tc:'#c9c4b8'}">${l}</text>`).join('')}</g>`};
+const arr=(x1,y1,x2,y2,t,c=WH,cls='')=>{const a=Math.atan2(y2-y1,x2-x1),h=o=>`${x2-16*Math.cos(a+o)} ${y2-16*Math.sin(a+o)}`;
+  return `<g class="${cls}"><path class="ln" style="stroke:${c}" pathLength="1" stroke-dasharray="1" d="M${x1} ${y1} L${x2} ${y2}" data-t="${t}" data-fx="draw"/><path class="ln" style="stroke:${c}" d="M${h(.5)} L${x2} ${y2} L${h(-.5)}" data-t="${t}" data-d=".3" data-fx="fade"/></g>`};
+const txt=(x,y,s,t,fs=26,c=WH,extra='')=>`<text x="${x}" y="${y}" font-size="${fs}" style="fill:${c};${extra}" data-t="${t}">${s}</text>`;
+// joelho esquemático (osso + cartilagem)
+const knee=(x,y,ok)=>`<g transform="translate(${x},${y})">
+ <rect x="-46" y="-170" width="92" height="130" rx="30" fill="${BONE}"/><ellipse cx="0" cy="-48" rx="88" ry="46" fill="${BONE}"/>
+ <g transform="translate(0,${ok?0:-16})"><ellipse cx="0" cy="58" rx="88" ry="36" fill="${BONE}"/><rect x="-44" y="56" width="88" height="118" rx="26" fill="${BONE}"/>
+ ${ok?`<path d="M-80 46 Q0 22 80 46" stroke="${TE}" stroke-width="16" fill="none" stroke-linecap="round"/>`:`<path d="M-80 46 Q0 30 80 46" stroke="${RD}" stroke-width="5" fill="none" stroke-linecap="round" stroke-dasharray="14 12"/>`}</g>
+ ${ok?`<path d="M-82 -30 Q0 22 82 -30" stroke="${TE}" stroke-width="18" fill="none" stroke-linecap="round"/>`:`<path d="M-82 -28 Q0 14 82 -28" stroke="${RD}" stroke-width="5" fill="none" stroke-linecap="round" stroke-dasharray="14 12"/>`}</g>`;
+const D={};
+D.joelho=head('O desgaste da cartilagem')+
+ `<g data-t="1+.3">${knee(430,372,true)}<text x="430" y="200" font-size="24" style="fill:${TE};letter-spacing:3px">saudável</text></g>`+
+ txt(190,362,'cartilagem','1+1.6',24,TE)+txt(190,392,'= amortecedor','1+1.6',20,'#c9c4b8')+arr(268,366,342,366,'1+1.9',TE)+
+ arr(570,372,700,372,'1+3.2',RD)+
+ `<g data-t="1+3.5">${knee(840,372,false)}<text x="840" y="200" font-size="24" style="fill:${RD};letter-spacing:3px">com osteoartrite</text></g>`+
+ box(1090,290,220,60,['Dor'],'2+1.0',{c:RD,tc:RD,fs:26})+box(1090,372,220,60,['Rigidez'],'2+1.9',{c:RD,tc:RD,fs:26})+box(1090,454,220,60,['Menos movimento'],'2+2.8',{c:RD,tc:RD,fs:20});
+D.shp=head('Proteína SHP na cartilagem','pacientes e animais')+`<path class="ln" d="M330 520 H950"/>`+
+ [[430,270,TE,'saudável','1+.6'],[640,160,AM,'início','1+3.0'],[850,60,RD,'avançada','1+4.4']].map(([x,h,c,l,t])=>`<g data-t="${t}" data-fx="fade"><rect x="${x-70}" y="${520-h}" width="140" height="${h-2}" rx="8" fill="${c}" data-t="${t}" data-fx="growy"/><text x="${x}" y="552" font-size="22" style="letter-spacing:2px">${l}</text></g>`).join('')+
+ `<g data-t="1+5.0"><path class="ln" d="M500 236 L900 440 M876 444 l24 -4 l-8 -24" style="stroke:${RD};stroke-dasharray:10 10"/></g>`+
+ txt(1080,330,'quanto mais','1+5.2',24,WH)+txt(1080,362,'avançada a doença,','1+5.2',24,WH)+txt(1080,394,'menos SHP','1+5.2',28,RD)+
+ `<text x="140" y="548" font-size="15" style="fill:#8b8778;letter-spacing:2px">esquema ilustrativo</text>`;
+D.mec=head('O mecanismo')+
+ box(170,350,200,96,['SHP','o freio'],'1+.4',{c:TE,tc:TE,fs:34,cls:'shp'})+
+ `<g class="shp"><path class="ln" style="stroke:${TE}" pathLength="1" stroke-dasharray="1" d="M274 350 H352" data-t="1+.9" data-fx="draw"/><path class="ln" style="stroke:${TE};stroke-width:7" d="M354 322 V378" data-t="1+1.1" data-fx="fade"/></g>`+
+ box(500,350,270,96,['Via de sinalização'],'1+1.0',{fs:22})+
+ txt(500,432,'IKKβ / NF-κB','2+.8',26,AM,'text-transform:none')+txt(500,462,'inflamação','2+1.6',20,'#c9c4b8','letter-spacing:3px')+
+ arr(640,338,730,296,'1+2.2')+arr(640,362,730,404,'1+2.2')+
+ box(810,290,150,70,['MMP-3'],'1+3.2',{c:RD,tc:RD,fs:26,cls:'mmp'})+box(810,410,150,70,['MMP-13'],'1+4.2',{c:RD,tc:RD,fs:26,cls:'mmp'})+
+ arr(890,296,980,338,'1+4.8',RD)+arr(890,404,980,362,'1+4.8',RD)+
+ box(1100,350,230,96,['Cartilagem'],'1+1.9',{fs:26})+
+ txt(810,495,'enzimas que destroem','1+4.4',18,'#c9c4b8','letter-spacing:2px')+
+ txt(170,250,'✕ sem o freio','3+.4',26,RD)+txt(1100,440,'destruída','3+2.2',30,RD,'font-weight:900');
+D.inj=head('Como foi a terapia','em animais')+
+ [[170,'1','Gene da SHP','','1+.5'],[483,'2','Vírus modificado','(vetor)','1+2.4'],[797,'3','Injeção direta','na articulação','1+4.2'],[1110,'4','Células produzem','mais SHP','2+1.6']].map(([x,n,a,b,t],i)=>
+  `<g data-t="${t}"><rect x="${x-125}" y="262" width="250" height="150" rx="14" fill="rgba(6,8,14,.92)" stroke="${i==3?TE:WH}" stroke-width="4"/><circle cx="${x-125}" cy="262" r="26" fill="${RD}"/><text x="${x-125}" y="272" font-size="28">${n}</text><text x="${x}" y="${b?332:346}" font-size="20" style="fill:${i==3?TE:WH}">${a}</text>${b?`<text x="${x}" y="366" font-size="19" style="fill:${i==3?TE:'#c9c4b8'}">${b}</text>`:''}</g>`).join('')+
+ arr(302,337,350,337,'1+2.0')+arr(615,337,664,337,'1+3.8')+arr(929,337,977,337,'2+1.2')+
+ `<g data-t="2+3.4"><text x="640" y="500" font-size="44" style="font-weight:900">1 aplicação <tspan style="fill:${RD}">→ efeito duradouro</tspan></text></g>`;
+const row=(y,ic,c,s,t)=>`<g data-t="${t}"><circle cx="360" cy="${y}" r="27" fill="rgba(6,8,14,.92)" stroke="${c}" stroke-width="5"/><text x="360" y="${y+12}" font-size="32" style="fill:${c}">${ic}</text><text x="412" y="${y+12}" font-size="34" style="text-anchor:start;fill:${c=='#4ade80'?WH:WH}">${s}</text></g>`;
+D.falta=head('O que ainda falta')+row(240,'✓',GN,'Testado em animais','1+.2')+row(325,'?',AM,'É seguro em pessoas?','2+.3')+row(410,'?',AM,'Funciona em pessoas?','2+2.0')+row(495,'?',AM,'Quanto tempo dura o efeito?','3+.6');
+// [cena, frase, foto, zoom | 'dg', topo | esquema, html, atraso]
+const SH=[
+ [0,0,'cane',[0,0,-2,-1],230,`<div class="sub w" style="opacity:.85">uma dor que não passa</div>`,1.2],
+ [0,1,'knee',[1,0,-1,0],190,B('Osteoartrite','w',128)+`<div class="sub w" style="margin:10px 0 14px"><span class="rule"></span>ciência<span class="rule"></span></div>`+B('Uma injeção pode frear o desgaste?','r',46),.5],
+ [1,0,'hands',[0,1,0,-1],250,chap(1,'O desgaste'),.2],
+ [1,1,'legs','dg','joelho'],
+ [1,3,'exam',[-1,0,1,0],240,B('Aliviam a dor','w',84)+B('não freiam o desgaste','r',64),1.0],
+ [2,0,'sci',[1,0,-1,0],250,chap(2,'A proteína guardiã'),.2],
+ [2,1,'micro','dg','shp'],
+ [2,2,'mouse',[0,0,2,0],235,`<div class="sub r" style="margin-bottom:12px">camundongos sem SHP</div>`+B('Mais dor','w',88)+B('Desgaste mais rápido','r',60),.8],
+ [3,0,'micro',[0,0,-2,1],250,chap(3,'O mecanismo'),.1],
+ [3,1,'dna','dg','mec'],
+ [4,0,'syringe',[0,1,0,-1],250,chap(4,'Uma única injeção'),.1],
+ [4,1,'dna2','dg','inj'],
+ [4,3,'mouse',[2,0,-1,0],230,`<div class="sub r" style="margin-bottom:12px">mesmo com a doença já instalada</div>`+B('Menos dano','w',92)+B('Menos dor','w',92)+`<div class="sub" style="margin-top:14px;font-size:20px;opacity:.8">em animais</div>`,1.6],
+ [5,0,'dna2',[0,0,-2,0],250,chap(5,'O que ainda falta'),.1],
+ [5,1,'draw','dg','falta'],
+ [6,0,'walk',[0,1,0,-1],215,B('É uma promessa','w',84)+B('não um tratamento','r',66)+`<div class="sub w" style="margin-top:22px">converse com seu médico</div>`,.5],
+ [6,1,'micro',[0,-1,0,1],205,`<div class="card"><i>fonte</i><br><b>Nature Communications, 2026</b><br>Kang et al. · KRIBB e Chungnam National University Hospital (Coreia do Sul)<br>doi: 10.1038/s41467-026-69864-5<br><span style="color:#b9b3a4">via ScienceDaily · estudo em animais e amostras de cartilagem humana<br>conteúdo informativo — não substitui consulta médica</span></div>`,.3],
+ [6,2,'knee',[0,0,0,-1],250,B('Compartilhe','r',100)+`<div class="sub w" style="margin-top:16px">com quem precisa saber</div>`,.6],
+];
+const root=document.getElementById('root'),WIN=[];
+const T0=SH.map((s,k)=>k==0?0:TL.scenes[s[0]].beats[s[1]]-.2);
+SH.forEach((s,k)=>{
+  const a=T0[k],b=k<SH.length-1?T0[k+1]:TL.total,d=b-a+.5,dg=s[3]==='dg',p=dg?[0,0,0,0]:s[3];
+  const el=document.createElement('div');el.className='shot'+(dg?' dg':'');el.style.zIndex=k+1;
+  el.innerHTML=`<img src="img/${s[2]}.jpg"><div class="grade"></div>`+(dg?`<svg viewBox="0 0 1280 720">${D[s[4]]}</svg>`:`<div class="ov" style="top:${s[4]}px">${s[5]}</div>`);root.appendChild(el);
+  WIN.push([el,a*1000-50]);
+  el.animate([{opacity:0},{opacity:1,offset:.5/d},{opacity:1}],{delay:a*1000,duration:d*1000,fill:'forwards'});
+  el.querySelector('img').animate([{transform:`scale(1.06) translate(${p[0]}%,${p[1]}%)`},{transform:`scale(${dg?1.1:1.16}) translate(${p[2]}%,${p[3]}%)`}],{delay:a*1000,duration:d*1000,fill:'both'});
+  const bs=TL.scenes[s[0]].beats;
+  if(!dg){const t=(bs[s[1]]+(s[6]||.25))*1000,e=el.querySelector('.ov');
+    e.animate([{opacity:0,transform:'scale(1.08)',filter:'blur(8px)'},{opacity:1,transform:'scale(1)',filter:'blur(0px)'}],{delay:t,duration:700,fill:'both',easing:'ease-out'});
+    if(s[5].includes('capítulo'))e.animate([{opacity:1},{opacity:0}],{delay:t+3200,duration:500,fill:'forwards'});return;}
+  el.querySelectorAll('[data-t]').forEach(e=>{const [bi,o]=e.dataset.t.split('+');const t=Math.max(a+.4,bs[+bi]+ +o+ +(e.dataset.d||0))*1000,fx=e.dataset.fx||'pop';
+    if(fx=='pop')e.animate([{opacity:0,transform:'scale(.7)'},{opacity:1,transform:'scale(1.04)',offset:.7},{opacity:1,transform:'scale(1)'}],{delay:t,duration:420,fill:'both',easing:'ease-out'});
+    if(fx=='fade')e.animate([{opacity:0},{opacity:1}],{delay:t,duration:300,fill:'both'});
+    if(fx=='draw'){e.animate([{strokeDashoffset:1},{strokeDashoffset:0}],{delay:t,duration:400,fill:'both',easing:'ease-out'});e.animate([{opacity:0},{opacity:0}],{duration:t,fill:'none'});}
+    if(fx=='growy'){e.style.transformOrigin='center bottom';e.animate([{transform:'scaleY(0)'},{transform:'scaleY(1)'}],{delay:t,duration:800,fill:'both',easing:'ease-out'});}
+  });
+  if(s[4]=='mec'){const t=(bs[3]+.3)*1000;el.querySelectorAll('.shp').forEach(e=>{const w=document.createElementNS('http://www.w3.org/2000/svg','g');e.parentNode.insertBefore(w,e);w.appendChild(e);w.animate([{opacity:1},{opacity:.18}],{delay:t,duration:700,fill:'both'});});
+    el.querySelectorAll('.mmp').forEach(e=>{const w=document.createElementNS('http://www.w3.org/2000/svg','g');e.parentNode.insertBefore(w,e);w.appendChild(e);w.animate([{transform:'scale(1)'},{transform:'scale(1.14)'},{transform:'scale(1)'}],{delay:t+900,duration:700,iterations:4});});}
+});
+// legendas
+const caps=document.getElementById('caps');
+TL.caps.forEach(c=>{const el=document.createElement('div');el.className='cap';el.textContent=c.t;caps.appendChild(el);
+  const d=(c.b-c.a)*1000;el.animate([{opacity:0},{opacity:1,offset:Math.min(.4,100/d)},{opacity:1,offset:.999},{opacity:0}],{delay:c.a*1000,duration:d,fill:'both'});});
+document.getElementById('bar').animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:TL.total*1000,fill:'both'});
+// grão de filme
+const g=document.getElementById('grain'),cx=g.getContext('2d'),im=cx.createImageData(740,460);let sd=5;
+for(let i=0;i<im.data.length;i+=4){sd=(sd*16807)%2147483647;const v=sd%256;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255}cx.putImageData(im,0,0);
+g.style.width='1480px';g.style.height='920px';
+const all=document.getAnimations();all.forEach(a=>a.pause());
+window.seek=ms=>{WIN.forEach(([el,a],k)=>{const nx=WIN[k+1];el.style.display=(ms>=a&&(!nx||ms<nx[1]+700))?'block':'none'});all.forEach(a=>a.currentTime=ms);
+  const f=Math.floor(ms/1000*12);g.style.transform=`translate(${(f*37)%90-45}px,${(f*53)%90-45}px)`};window.seek(0);
+</script></body></html>
