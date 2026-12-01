@@ -1,0 +1,481 @@
+titulo: E se VOCÊ ficasse 7 DIAS sem DORMIR? 😱
+titulo_short: E se VOCÊ ficasse 72 HORAS sem dormir? 😱
+slug: 7-dias-sem-dormir
+comentario: DORMIR
+comentario_motivo: se você também seria eliminado no primeiro dia!
+descricao: Um desafio na TV: um milhão para quem ficar 7 dias acordado. Sua família inteira topa... e só você sabe o que o corpo faz quando o sono não vem. A cada dia, uma regra: o cérebro cobra a conta, 24 horas acordado é como estar bêbado, o microssono desliga você, a fome manda e, depois de três dias, o cérebro começa a inventar coisas. No dia 7, o inimigo final é um sofá. 😴 Conteúdo educativo — não tente ficar sem dormir.
+hashtags: #ese #sono #curiosidades #corpohumano #ciencia
+enquete_story: Quantas horas você dormiu hoje? 😴
+elenco:
+  apresentador: pele=media cabelo=loiro/topete roupa=#d93a6a extra=gravata voz=-1 ritmo=0.96
+  sofa: voz=-7 ritmo=1.2
+
+=== LONGO musica=tensao
+## E se você ficasse 7 dias sem dormir?
+[quarto clima=noite cam=zoom]
++voce x=50 t=1.5 expr=choque
++⏰ x=80 y=30 t=20 anim=treme
+N: E se você ficasse *sete dias* sem dormir?
+[cidade clima=noite]
+!contador HORAS ACORDADO | 0 > 168 | h
++🌙 x=14 y=20 t=14 anim=flutua
+N: Cento e sessenta e oito horas. Sem fechar o olho.
+[sala musica=alegre trans=flash]
++pai x=18 expr=feliz pose=comemora
++mae x=36 expr=feliz pose=acena
++vovo x=54 expr=riso
++irma x=70 expr=neutro
++voce x=86 expr=medo
+N: E se a sua *família inteira* topasse o desafio junto?
+[cozinha]
++vovo x=50 t=1.4 expr=sono
+VOVO: Eu só vou descansar os olhos.
+[=]
++vovo expr=dorme
++💤 x=64 y=24 t=16 anim=flutua
+!onom RONC! x=28 y=28
+~0.7
+[palco cor=#f2a900]
++💰 x=50 y=48 t=44 brilho anim=flutua
+N: O prêmio? *Um milhão.*
+[cerebro clima=alerta musica=tensao trans=escuro]
++🧠 x=50 y=46 t=46 anim=pulsa
+N: Mas no dia sete, o seu próprio *cérebro* viraria o vilão.
+
+## Este é você
+[quarto musica=alegre trans=onda]
++voce x=40 t=1.3 expr=feliz
++📚 x=70 t=22
+N: Este é você. Você adora ler sobre o *corpo humano*.
+[tela cor=#7b3fe4 trans=flash]
++apresentador x=50 expr=feliz pose=cima
+!aviso DESAFIO: 7 dias acordado vale 1 MILHÃO
+APRESENTADOR: Atenção! Sete dias acordado. Um milhão de reais!
+[sala]
++pai x=20 expr=feliz pose=comemora nome=Pai_do_Café
++mae x=40 expr=feliz pose=comemora nome=Mãe
++vovo x=60 expr=riso pose=comemora nome=Vovô
++irma x=78 expr=pensa pose=pensa nome=Irmã
+PAI: Isso é MOLEZA!
+[=]
++pai pose=parado
++mae pose=aponta expr=esperto
++vovo pose=parado
+MAE: A gente já dorme pouco mesmo.
+[quarto cam=zoom]
++voce x=50 t=1.5 expr=medo
+VOCE: Gente... isso é uma *péssima* ideia.
+[sala cam=lento]
++pai x=18 expr=neutro vira
++mae x=36 expr=neutro
++vovo x=54 expr=neutro
++irma x=70 expr=neutro
++voce x=86 expr=pensa pose=pensa
+N: E todos olham para você. O único que sabe o que vem pela frente.
+[=]
++voce expr=esperto pose=aponta_e
+VOCE: Tá bom. Mas vocês vão seguir as *minhas regras*.
+
+## Dia 1: parece fácil
+[cozinha trans=onda]
+!dia 1 | Parece fácil
+!contador HORAS ACORDADO | 0 > 12 | h
++pai x=28 expr=feliz
++mae x=50 expr=feliz
++voce x=74 expr=neutro
+N: Dia um. Doze horas. Todo mundo ótimo.
+[=]
++pai x=50 t=1.4 expr=riso pose=segura segura=☕
+-mae
+-voce
+PAI: Mais um café!
+[cerebro]
+!regra 1 | O cérebro cobra a conta
++🧠 x=50 y=50 t=40 anim=pulsa
+N: Regra número um. O cérebro *cobra a conta*.
+[=]
++😴 x=22 y=30 t=13 anim=orbita
++😴 x=78 y=34 t=13 anim=orbita novo atraso=0.6
++😴 x=30 y=72 t=13 anim=orbita novo atraso=1.2
++😴 x=74 y=70 t=13 anim=orbita novo atraso=1.8
+!contador PRESSÃO DO SONO | 0 > 100 | %
+N: A cada hora acordado, uma substância chamada *adenosina* se acumula. É a pressão do sono.
+[=]
++☕ x=50 y=24 t=22 anim=cai
+N: E o café? Ele não paga a conta. Só *esconde o boleto*.
+[cozinha]
++pai x=50 t=1.4 expr=choque pose=treme
++☕ x=24 t=14
++☕ x=34 t=14 novo
++☕ x=74 t=14 novo
+PAI: Eu tô ÓTIMO!
+[quarto clima=noite]
++irma x=50 t=1.5 expr=sono pose=acena
+IRMA: Boa noite. Eu tenho *prova* amanhã.
+[=]
++irma expr=dorme pose=deitado x=30 y=14
++💤 x=50 y=40 t=14 anim=flutua
+N: Sua irmã desiste na primeira noite. Guarde essa informação.
+[sala clima=noite]
++vovo x=50 t=1.4 expr=sono
+VOVO: Só vou descansar os olhos.
+[=]
++vovo expr=dorme
++🐑 x=20 y=30 t=14 anim=voa
+!onom RONC! x=74 y=30
+!contador HORAS ACORDADO | 12 > 16 | h
+N: Vovô. *Eliminado.* Com dezesseis horas.
+
+## Dia 2: o cérebro bêbado
+[rua trans=onda]
+!dia 2 | 24 horas
+!contador HORAS ACORDADO | 16 > 24 | h
++voce x=30 expr=sono
++mae x=52 expr=sono
++pai x=74 expr=sono pose=segura segura=☕
+N: Dia dois. Vinte e quatro horas acordado.
+[cidade]
+!regra 2 | 24h acordado = cérebro bêbado
++🍺 x=26 t=22 anim=balanca
++🧠 x=66 y=46 t=34 anim=balanca
+N: Regra número dois. Depois de um dia inteiro sem dormir, seus reflexos ficam parecidos com os de quem *bebeu demais*.
+[rua cam=zoom]
++mae x=38 t=1.3 expr=pensa pose=aponta
++🚗 x=72 t=34
++🍌 x=52 y=58 t=12
+N: Sua mãe tenta ligar o carro... com uma *banana*.
+[=]
++mae expr=raiva
+MAE: Por que não pega?
+[=]
++voce x=14 ate=30 pose=corre expr=medo
+!onom NÃO! x=30 y=26 cor=#ff5a5a
+VOCE: Ninguém dirige. NINGUÉM!
+[rua cam=dir]
++voce x=24 ate=40 pose=anda expr=neutro
++mae x=44 ate=60 pose=anda expr=sono
++pai x=64 ate=80 pose=anda expr=sono
+N: Sono ao volante causa acidente de verdade. Aqui, todo mundo vai *a pé*.
+
+## Dia 3: o microssono
+[escritorio trans=onda musica=misterio]
+!dia 3 | A parte estranha
+!contador HORAS ACORDADO | 24 > 48 | h
++voce x=30 expr=sono
++pai x=66 expr=sono
+N: Dia três. Agora vem a parte estranha.
+[cerebro clima=escuro]
+!regra 3 | O microssono desliga você
++🧠 x=50 y=50 t=40 anim=pisca
+N: Regra número três: o *microssono*. O cérebro desliga sozinho. Por dois, três segundos.
+[cozinha musica=alegre]
++pai x=40 t=1.4 expr=feliz pose=aponta
++voce x=78 expr=neutro vira
+PAI: Então, como eu estava dizendo...
+[= clima=escuro]
++pai expr=dorme pose=parado
++💤 x=56 y=22 t=14 anim=flutua
+~1.1
+[= clima=nenhum]
++pai expr=choque
+-💤
+PAI: ...o quê?
+[=]
++voce expr=esperto
+N: Ele nem percebeu. Ninguém percebe.
+[=]
++pai expr=sono pose=segura segura=☕
+!barra ENERGIA DO PAI | 40 > 9
+PAI: Mais um café.
+
+## Dia 4: a fome manda
+[cozinha clima=noite trans=onda]
+!dia 4 | Três da manhã
+!contador HORAS ACORDADO | 48 > 72 | h
++pai x=62 expr=sono pose=anda vira
+N: Dia quatro. Três da manhã. A geladeira começa a chamar.
+[corpo]
+!regra 4 | Sem sono, a fome manda
++🍔 x=28 y=44 t=26 anim=sobe
++🥗 x=72 y=40 t=22 anim=cai
+N: Regra número quatro. Sem dormir, o hormônio da fome *sobe*. E o da saciedade *cai*.
+[cozinha cam=zoom]
++pai x=50 t=1.4 expr=riso pose=comemora
++🍕 x=22 y=40 t=18 anim=orbita
++🎂 x=78 y=40 t=18 anim=orbita
+N: Seu pai come uma pizza. Depois um bolo. Depois... a pizza de novo.
+[corpo cor=#2a6fd6]
++🛡️ x=30 y=50 t=28 anim=some
++🦠 x=70 y=46 t=24 anim=cresce
+N: E tem mais. Suas células de defesa ficam *mais lentas*.
+[sala]
++mae x=50 t=1.4 expr=dor
++🤧 x=76 y=30 t=16 anim=pulsa
+!onom ATCHIM! x=26 y=28
+N: Sua mãe pega um resfriado daqueles.
+[=]
++mae expr=triste
+-🤧
+MAE: Eu desisto. Vou pra cama.
+[quarto clima=noite]
++mae x=30 y=14 expr=dorme pose=deitado
++💤 x=50 y=40 t=14 anim=flutua
+N: Mamãe. *Eliminada.*
+
+## Recado rápido
+[tela cor=#ffb300 trans=flash]
++👍 x=50 y=42 t=26 anim=pulsa
+N: Ah! Quem se *inscrever* ganha uma boa noite de sono.
+[=]
+-👍
++vovo x=50 t=1.2 expr=dorme
+!onom RONC! x=72 y=26
+N: Não se inscreveu? O vovô vai roncar no seu ouvido.
+
+## Dia 5: o cérebro inventa
+[sala clima=noite trans=onda musica=misterio]
+!dia 5 | Sobraram dois
+!contador HORAS ACORDADO | 72 > 96 | h
++voce x=30 expr=sono
++pai x=68 expr=sono
+N: Dia cinco. Sobraram você e o seu pai.
+[cerebro clima=alerta]
+!regra 5 | O cérebro começa a inventar
++👻 x=24 y=40 t=20 anim=flutua
++🧠 x=56 y=50 t=36 anim=treme
++👁️ x=82 y=34 t=16 anim=pisca
+N: Regra número cinco. Depois de uns três dias, o cérebro começa a *inventar coisas*.
+[sala clima=noite]
++pai x=34 t=1.3 expr=medo pose=aponta
++🫠 x=72 y=58 t=26 anim=balanca
+PAI: Filho... por que o sofá tá *derretendo*?
+[=]
+-🫠
++💡 x=70 y=50 t=24 anim=pisca
++pai expr=feliz pose=acena
+PAI: Boa noite, doutor!
+[=]
++voce x=12 expr=choque
+N: Ele está conversando com o abajur.
+[laboratorio]
++cientista x=30 expr=pensa pose=pensa
++📋 x=64 y=46 t=24 anim=flutua
+N: Pesquisadores já registraram isso: visão distorcida, vultos e até vozes.
+[sala clima=noite]
++pai x=40 t=1.3 expr=sono
++💡 x=72 y=50 t=24
+PAI: O abajur mandou eu dormir.
+[=]
++pai expr=dorme
+!onom RONC! x=24 y=28
+N: Papai. *Eliminado.* Pelo abajur.
+
+## Dia 6: o caso real
+[quarto clima=noite trans=onda musica=tensao]
+!dia 6 | Só você
+!contador HORAS ACORDADO | 96 > 120 | h
++voce x=50 t=1.4 expr=sono pose=treme
+N: Dia seis. Agora é só você.
+[escola]
++amigo x=40 t=1.3 expr=sono
++"1964" x=74 y=36 t=17 cor=#ffd84a
+N: Em 1964{mil_novecentos_e_sessenta_e_quatro}, um estudante de 17{dezessete} anos, Randy{Rêndi} Gardner{Gárdner}, ficou *onze dias* acordado.
+[=]
++amigo expr=pensa pose=pensa
++❓ x=62 y=22 t=14 anim=flutua
+N: No fim, ele esquecia o que estava dizendo no meio da frase.
+[palco cor=#d93a3a]
++📖 x=38 y=50 t=34
++🚫 x=62 y=50 t=40 anim=cai
+N: Hoje, o livro dos recordes nem aceita mais essa prova. É *perigoso demais*.
+[quarto clima=noite cam=zoom]
++voce x=50 t=1.5 expr=sono pose=treme
+!barra SEU FOCO | 30 > 6
+VOCE: Eu consigo. Regra... qual era a regra mesmo?
+
+## Dia 7: a final
+[sala clima=noite trans=flash musica=epico]
+!dia 7 | A última noite
+!contador HORAS ACORDADO | 120 > 160 | h
++voce x=50 t=1.3 expr=sono
+N: Dia sete. A última noite.
+[tela cor=#7b3fe4]
++apresentador x=50 expr=esperto pose=aponta
+!aviso ÚLTIMA PROVA: fique acordado até o sol nascer
+APRESENTADOR: Última prova! É só ficar acordado... sentado no *sofá*.
+[sala clima=noite cam=foco:50,62,1.5]
++🛋️ x=50 y=66 t=52 brilho
+N: O sofá. Macio. Quentinho. O inimigo final.
+[cerebro clima=alerta]
+!regra 1 | O cérebro cobra a conta
+!contador PRESSÃO DO SONO | 100 > 700 | %
++🧠 x=50 y=52 t=38 anim=treme
+N: Regra um. A conta chegou. Sete dias de adenosina, *de uma vez*.
+[sala clima=noite cam=zoom]
++voce x=50 t=1.7 expr=sono
+!botao 👁️ | MANTER ABERTO x=50 y=24
+N: Você segura o olho aberto. Devagar. Devagar.
+[= clima=escuro]
+!regra 3 | O microssono desliga você
++voce expr=dorme
+N: Regra três. Um microssono.
+[= clima=noite]
++voce expr=choque
+N: Dois.
+[= clima=escuro]
++voce expr=dorme
+N: Três.
+[sala clima=alerta cam=treme]
+!regra 5 | O cérebro começa a inventar
++🛋️ x=62 y=62 t=44 anim=balanca
++voce x=22 t=1.2 expr=medo pose=medo
+SOFA: Deita aqui... só um pouquinho...
+[rua clima=por_do_sol musica=epico]
+!contador HORAS ACORDADO | 160 > 167 | h
++☀️ x=50 y=34 t=26 anim=flutua brilho
+N: Falta um minuto. O sol começa a nascer.
+[sala clima=por_do_sol cam=zoom]
++voce x=50 t=1.8 expr=sono pose=treme
+VOCE: Eu vou... conseguir...
+[= cam=lento musica=silencio]
+!contador SEGUNDOS | 50 > 40 | s
+N: Cinquenta segundos. Quarenta...
+[= clima=escuro pausa=1.6]
++voce expr=dorme
++💤 x=70 y=20 t=18 anim=flutua
+!onom RONC! x=28 y=26 em=0.5
+[sala musica=calmo trans=flash]
++voce x=40 y=10 expr=dorme pose=deitado
++🛋️ x=50 y=70 t=50 z=3
+N: Apagou. A quarenta segundos do milhão.
+
+## Quem ganhou?
+[tela cor=#7b3fe4 musica=alegre]
++apresentador x=50 expr=feliz pose=cima
+APRESENTADOR: Ninguém ficou acordado! Mas o prêmio vai para quem terminou a semana *melhor*.
+[escola trans=flash]
++irma x=40 t=1.5 expr=esperto pose=segura segura=🏆
++💯 x=74 y=40 t=22 anim=pulsa
+N: Sua irmã. Dormiu oito horas por noite, tirou dez na prova e nem bocejou.
+[=]
++irma expr=riso pose=comemora
+IRMA: Eu avisei que tinha prova.
+[cerebro clima=dourado musica=calmo]
++🧠 x=50 y=50 t=38 anim=respira brilho
++🧹 x=22 y=44 t=18 anim=balanca
++📚 x=80 y=44 t=18 anim=flutua
+N: Porque é dormindo que o cérebro *guarda* o que aprendeu. E faz a faxina do dia.
+[quarto cam=zoom]
+!placa DORMIR NÃO É PERDER TEMPO y=5
++voce x=50 expr=feliz t=0.9
+N: A regra final? Dormir não é perder tempo. É o que faz *todo o resto* funcionar.
+[quarto clima=noite]
++pai x=20 y=14 expr=dorme pose=deitado
++vovo x=78 expr=dorme
++💤 x=50 y=30 t=20 anim=flutua
+!contador HORAS DE SONO | 0 > 14 | h
+N: Naquela noite, a família inteira dormiu 14{catorze} horas. O vovô, 16{dezesseis}.
+[palco cor=#2bc48a musica=alegre]
+!placa COMENTE DORMIR | se você seria eliminado no dia 1 y=6
++vovo x=50 expr=dorme
+N: Comenta *DORMIR* se você também seria eliminado no primeiro dia.
+
+## Tudo normal?
+[quarto trans=flash]
++voce x=50 t=1.4 expr=feliz pose=cima
+N: Você acorda. Descansado. Tudo normal.
+[tela cor=#7b3fe4]
++apresentador x=50 expr=feliz pose=cima
+!aviso NOVO DESAFIO: 7 dias sem CELULAR
+APRESENTADOR: Atenção! Novo desafio: sete dias sem *celular*!
+[sala cam=lento]
++pai x=18 expr=choque vira
++mae x=36 expr=choque
++vovo x=54 expr=choque
++irma x=70 expr=choque
++voce x=86 expr=medo pose=medo
+N: A família inteira olha para você.
+[quarto cam=zoom]
++voce x=50 t=1.8 expr=medo
++📱 x=78 y=40 t=20 anim=treme
+VOCE: Ah, não. Esse eu NÃO aguento!
+
+=== SHORT cronometro musica=alegre
+[quarto clima=noite cam=zoom]
+!etapa 0 HORAS
++voce x=50 t=1.9 expr=feliz
+N: E se você ficasse *72{setenta_e_duas} horas* sem dormir?
+[=]
++voce expr=esperto pose=cruza
+VOCE: Moleza!
+[cozinha]
+!etapa 12 HORAS
++voce x=50 t=1.25 expr=riso pose=segura segura=☕
+N: Doze horas. Um café, e você se sente *invencível*.
+[cerebro musica=misterio]
+!etapa 24 HORAS
++🧠 x=36 y=46 t=40 anim=balanca
++🍺 x=74 y=50 t=26 anim=balanca
+N: Vinte e quatro horas. Seus reflexos já parecem os de quem *bebeu demais*.
+[rua]
++voce x=34 t=1.6 expr=pensa pose=aponta
++🚪 x=76 y=60 t=44
++🍌 x=56 y=50 t=16
+N: Você tenta abrir a porta... com uma banana.
+[corpo]
+!etapa 36 HORAS
++🍕 x=28 y=40 t=30 anim=orbita
++🍩 x=74 y=52 t=26 anim=orbita
+N: Trinta e seis horas. O hormônio da *fome* dispara.
+[cozinha clima=noite]
++voce x=50 t=1.25 expr=riso pose=segura segura=🍕
+VOCE: Só mais uma pizza!
+[escritorio musica=tensao]
+!etapa 48 HORAS
++voce x=50 t=1.8 expr=sono
+N: Quarenta e oito horas. *Microssono*: o cérebro desliga sozinho por alguns segundos.
+[= clima=escuro pausa=1.0]
++voce expr=dorme
++💤 x=74 y=30 t=20 anim=flutua
+!onom RONC! x=30 y=34
+[sala clima=alerta cam=treme]
+!etapa 72 HORAS
++voce x=28 t=1.5 expr=medo pose=medo
++🛋️ x=70 y=62 t=44 anim=balanca
+N: Setenta e duas horas. O cérebro começa a *inventar coisas*.
+[=]
+VOCE: Por que o sofá tá falando comigo?
+[palco cor=#d93a3a musica=alegre]
++📖 x=36 y=44 t=36
++🚫 x=64 y=44 t=42 anim=cai
+N: O recorde? Onze dias. E hoje nem é mais aceito: *perigoso demais*.
+[quarto clima=noite cam=zoom]
++voce x=50 t=1.9 expr=esperto pose=aponta
+N: Então, hoje à noite, só *dorme*. E se você ainda tá acordado vendo isso...
+
+=== STORY musica=misterio
+[palco cor=#7b3fe4]
+!placa QUANTAS HORAS | você dormiu hoje? y=30
++voce x=50 t=1.6 expr=sono
+N: Quantas horas você dormiu hoje?
+[cerebro]
++🧠 x=36 y=46 t=40 anim=balanca
++🍺 x=74 y=50 t=26 anim=balanca
+!contador HORAS ACORDADO | 0 > 24 | h
+N: Com vinte e quatro horas acordado, seu cérebro funciona como se você tivesse *bebido demais*.
+[sala clima=alerta cam=treme]
++voce x=28 t=1.5 expr=medo pose=medo
++🛋️ x=70 y=62 t=44 anim=balanca
+!contador HORAS ACORDADO | 24 > 72 | h
+N: Com setenta e duas, ele começa a *inventar coisas*.
+[tela cor=#ffb300 musica=alegre]
+!placa E EM 7 DIAS? | vídeo novo no canal y=52
++👆 x=50 y=80 t=22 anim=pula
+N: E em *sete dias*? Vídeo novo no canal. Corre lá!
+
+=== CAPA
+[palco cor=#5b2bd6 pausa=2]
++voce x=77 t=1.45 expr=choque pose=segura segura=⏰
++"7 DIAS" x=30 y=24 t=26 cor=#ffd84a
++"SEM" x=30 y=50 t=22 cor=#56d8ff
++"DORMIR?!" x=33 y=76 t=20 cor=#ff5a5a
