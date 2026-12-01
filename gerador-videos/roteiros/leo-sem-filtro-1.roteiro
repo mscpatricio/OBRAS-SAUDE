@@ -93,5 +93,5 @@ LEO: Sentir muito, não. *Respeitar*, sim. Dá menos trabalho.
 
 [palco cor=#7b3fe4 trans=flash]
 !placa COMENTE SINCERO | qual dessas você já ouviu? y=24
-+leo x=50 t=1.4 expr=esperto pose=acena
++leo x=50 t=0.85 expr=esperto pose=acena
 N: Qual dessas você já ouviu? Comenta *SINCERO*.

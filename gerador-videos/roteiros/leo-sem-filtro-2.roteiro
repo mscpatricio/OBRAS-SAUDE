@@ -1,0 +1,94 @@
+titulo: O Léo SEM FILTRO 😐 #2 — mais 5 respostas de um autista sincero
+titulo_short: O Léo SEM FILTRO 😐 #2 "Na brincadeira, os dois riem."
+slug: leo-sem-filtro-2
+comentario: SINCERO
+comentario_motivo: e conta qual dessas frases você já ouviu!
+descricao: O Léo é autista e não enrola. Festa barulhenta, plano mudado em cima da hora, telefone que não para, elogio torto e "é só uma brincadeira": cinco situações, cinco respostas secas. Humor para falar de respeito, limite e comunicação direta. Conteúdo educativo.
+hashtags: #autismo #tea #neurodiversidade #humor #respeito #shorts
+comentario_fixado: Qual dessas você já ouviu? Comente SINCERO 👇
+animo: 1
+voz_narrador: voz=+2 ritmo=0.9
+elenco:
+  leo: pele=morena cabelo=preto/cacheado roupa=#1fa3a3 simbolo=♾️ voz=+3 ritmo=1.0 animo=0.2
+  beto: pele=clara cabelo=castanho/topete roupa=#f28b30 extra=gravata,bigode voz=-1 ritmo=0.92
+  carla: pele=media cabelo=ruivo/longo roupa=#b78cf2 voz=+7 ritmo=0.9
+  tia: pele=clara cabelo=loiro/coque roupa=#ff7ac4 extra=oculos voz=+6 ritmo=0.92
+  duda: pele=escura cabelo=preto/espetado roupa=#2bc48a voz=+1 ritmo=0.9
+
+=== SHORT cronometro musica=alegre
+[cor cor=#1fa3a3 cam=zoom]
++leo x=50 t=1.8 expr=sono nome=Léo
+N: O Léo é autista. E *não enrola*.
+
+[cidade clima=noite trans=onda]
+!etapa A FESTA
++duda x=26 t=1.15 expr=riso pose=comemora
++leo x=75 t=1.15 expr=dor vira
++🔊 x=50 y=30 t=20 anim=treme
+DUDA: Bora, Léo! A festa tá *ótima*!
+[=]
++leo expr=medo
+LEO: Tá alto demais pra mim.
+[=]
++duda expr=esperto pose=cruza
+DUDA: Ih, que frescura!
+[cor cor=#1fa3a3 cam=zoom]
++leo x=50 t=1.8 expr=sono
+~0.45
+LEO: Frescura, não. Ouvido *funcionando*, sim.
+~0.55
+
+[rua trans=onda]
+!etapa MUDANÇA DE PLANO
++carla x=26 t=1.15 expr=feliz pose=acena
++leo x=75 t=1.15 expr=neutro vira
+CARLA: Mudei tudo! Agora a gente vai pro *outro lado* da cidade.
+[=]
++leo expr=choque
+LEO: Eu preciso de um minuto.
+[=]
++carla expr=raiva pose=cruza
+CARLA: Você é muito inflexível!
+[cor cor=#1fa3a3 cam=zoom]
++leo x=50 t=1.8 expr=sono
+~0.45
+LEO: Inflexível, não. Avisado com *cinco segundos*, sim.
+~0.55
+
+[escritorio trans=onda]
+!etapa O TELEFONE
++beto x=26 t=1.15 expr=raiva pose=segura segura=📱
++leo x=75 t=1.15 expr=neutro vira
+BETO: Eu te liguei *sete vezes*! Por que você não atende?
+[cor cor=#1fa3a3 cam=zoom]
++leo x=50 t=1.8 expr=sono
+~0.45
+LEO: Porque você sabe *escrever*.
+~0.55
+
+[sala trans=onda]
+!etapa O ELOGIO
++tia x=26 t=1.15 expr=feliz pose=aponta
++leo x=75 t=1.15 expr=neutro vira
+TIA: Mas você é tão *inteligente* pra ser autista!
+[cor cor=#1fa3a3 cam=zoom]
++leo x=50 t=1.8 expr=sono
+~0.45
+LEO: E a senhora, tão *vivida* pra dizer isso.
+~0.55
+
+[parque trans=onda musica=misterio]
+!etapa "É BRINCADEIRA"
++duda x=26 t=1.15 expr=riso pose=aponta
++leo x=75 t=1.15 expr=triste vira
+DUDA: Calma, Léo! É só uma *brincadeira*!
+[cor cor=#1fa3a3 cam=zoom musica=alegre]
++leo x=50 t=1.8 expr=sono
+~0.45
+LEO: Brincadeira, não. Na brincadeira, *os dois* riem.
+~0.55
+
+[palco cor=#7b3fe4 trans=flash]
+!placa COMENTE SINCERO | qual dessas você já ouviu? y=24
++leo x=50 t=0.85 expr=esperto pose=acena
+N: Qual dessas você já ouviu? Comenta *SINCERO*.
