@@ -1,0 +1,104 @@
+titulo: As Aventuras de LÉO & THÉO 🦸 contra o PRECONCEITO — Episódio 2
+titulo_short: LÉO & THÉO contra o PRECONCEITO 🦸 Ep. 2 "Tem um chá que cura." "Cura a sede."
+slug: aventuras-leo-theo-2
+comentario: SINCERO
+comentario_motivo: e conta qual vilão você encontra toda semana!
+descricao: Na cidade da opinião, o crime não dorme. Léo, Théo e o gato preto enfrentam o Curandeiro do Zap, a Fiscal da Fila, o Primo Comparador e a chefona Madame Vai-Passar. A arma continua a mesma: sarcasmo. Paródia de super-herói contra o preconceito no autismo; o alvo da piada é sempre o preconceito. Conteúdo educativo: autismo não tem "cura" e a pessoa autista tem direito a atendimento prioritário.
+hashtags: #autismo #tea #neurodiversidade #capacitismo #ironia #shorts
+comentario_fixado: Qual vilão você encontra toda semana? Comente SINCERO 👇
+animo: 1
+voz_narrador: voz=+2 ritmo=0.9
+elenco:
+  curandeiro: pele=clara cabelo=grisalho/longo roupa=#3a8a4a extra=barba chapeu=🍵 voz=-3 ritmo=0.95
+  fiscal: pele=media cabelo=preto/coque roupa=#5d6680 extra=oculos chapeu=🧢 voz=+5 ritmo=0.9
+  primo: pele=escura cabelo=preto/espetado roupa=#f28b30 voz=+0 ritmo=0.9
+  madame: pele=clara cabelo=roxo/longo roupa=#7b3fe4 chapeu=🔮 voz=+7 ritmo=1.0
+
+=== SHORT cronometro musica=epico
+[cidade clima=noite cam=sobe]
+!placa LÉO & THÉO | episódio 2 y=20
++leo x=30 t=1.15 expr=sono pose=cruza
++theo x=66 t=1.15 expr=esperto pose=cruza
++🐈‍⬛ x=88 y=73 t=12
+N: Na cidade da opinião, o crime *não dorme*.
+[cor cor=#ffb300 cam=zoom]
++theo x=42 t=1.75 expr=sono
++🐈‍⬛ x=78 y=64 t=20 anim=respira
+THEO: Nem eu. Mas é por *outro motivo*.
+
+[floresta clima=alerta trans=escuro musica=tensao]
+!etapa CURANDEIRO DO ZAP
+!aviso VILÃO 1: o Curandeiro do Zap | 🍵
++curandeiro x=50 t=1.35 expr=esperto pose=aponta
+CURANDEIRO: Recebi no grupo: tem um chá que *cura* autismo!
+[cor cor=#ffb300 cam=zoom musica=epico]
++theo x=42 t=1.75 expr=sono
++🍵 x=78 y=60 t=20 anim=flutua
+~0.4
+THEO: Tem. Cura a *sede*. De nada.
+[cor cor=#1fa3a3 cam=treme]
+!barra VIDA DO VILÃO | 100 > 0
+!onom POW! x=74 y=29 cor=#ff5a5a
++leo x=40 t=1.6 expr=esperto pose=aponta
+LEO: Golpe de *ciência*.
+
+[rua clima=alerta trans=escuro musica=tensao]
+!etapa FISCAL DA FILA
+!aviso VILÃ 2: a Fiscal da Fila | 📋
++fiscal x=50 t=1.35 expr=raiva pose=aponta
+FISCAL: Fila preferencial? Vocês não têm *cara* de autista!
+[cor cor=#1fa3a3 cam=zoom musica=epico]
++leo x=50 t=1.8 expr=sono
+~0.4
+LEO: E a senhora não tem cara de fiscal. Olha a gente se enganando com *cara*.
+[cor cor=#ffb300 cam=treme]
+!barra VIDA DA VILÃ | 100 > 0
+!onom POW! x=74 y=29 cor=#ff5a5a
++theo x=40 t=1.6 expr=riso pose=aponta
+THEO: Golpe de *tá na lei*!
+
+[parque clima=alerta trans=escuro musica=tensao]
+!etapa PRIMO COMPARADOR
+!aviso VILÃO 3: o Primo Comparador | ⚖️
++primo x=50 t=1.35 expr=esperto pose=cruza
+PRIMO: O filho da vizinha também é autista. E é *bem mais calmo*!
+[cor cor=#ffb300 cam=zoom musica=epico]
++theo x=42 t=1.75 expr=sono
++🐈‍⬛ x=78 y=64 t=20 anim=respira
+~0.4
+THEO: Que bom. E o marido da vizinha é bem mais *educado*. Quer comparar também?
+[cor cor=#1fa3a3 cam=treme]
+!barra VIDA DO VILÃO | 100 > 0
+!onom POW! x=74 y=29 cor=#ff5a5a
++leo x=40 t=1.6 expr=esperto pose=aponta
+LEO: Golpe de *espectro*.
+
+[palco cor=#3a0d2e clima=alerta trans=escuro musica=tensao]
+!etapa A CHEFONA
+!aviso CHEFONA: Madame Vai-Passar | 🔮
++madame x=50 t=1.35 expr=feliz pose=cima
+MADAME: Calma, mãezinha. Quando ele crescer, isso *passa*.
+[cor cor=#1fa3a3 cam=zoom musica=epico]
++leo x=50 t=1.8 expr=sono
+~0.5
+LEO: Passou. Olha eu aqui: cresci e continuei autista. Só fiquei mais *alto*.
+[cor cor=#ffb300 cam=treme]
+!barra VIDA DA CHEFONA | 100 > 0
+!onom BOOM! x=74 y=29 cor=#ff5a5a
++theo x=40 t=1.6 expr=riso pose=aponta
+THEO: Golpe final: *adulto autista existe*!
+
+[cidade trans=flash musica=alegre]
++leo x=30 t=1.15 expr=sono
++theo x=66 t=1.15 expr=feliz pose=comemora
++🐈‍⬛ x=88 y=73 t=12 anim=pula
+LEO: Eles sempre voltam.
+[cor cor=#ffb300 cam=zoom]
++theo x=42 t=1.75 expr=sono
++🍵 x=78 y=60 t=20 anim=flutua
+THEO: É. Preconceito não tem cura. Nem com *chá*.
+~0.6
+[palco cor=#7b3fe4 trans=flash]
+!placa COMENTE SINCERO | qual vilão você encontra? y=22
++🐈‍⬛ x=50 y=78 t=26 anim=pula
+N: Qual vilão você encontra toda semana? Comenta *SINCERO*.
