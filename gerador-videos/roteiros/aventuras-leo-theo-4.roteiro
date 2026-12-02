@@ -1,0 +1,119 @@
+titulo: As Aventuras de LÉO & THÉO 🦸 — Episódio 4: cinco vilões e o chefão SENSO COMUM
+titulo_short: LÉO & THÉO 🦸 Ep. 4 "Trato todo mundo igual." "Então manda a turma tirar os óculos."
+slug: aventuras-leo-theo-4
+comentario: SINCERO
+comentario_motivo: e conta qual vilão mora perto de você!
+descricao: Cinco vilões, um minuto. Léo, Théo e o gato preto enfrentam o Síndico do Barulho, a Professora Todo-Mundo-Igual, o Tio do Churrasco, a Vizinha Detetive e o chefão que comanda todos: o Senso Comum. Paródia de super-herói contra o preconceito no autismo; o alvo da piada é sempre o preconceito. Conteúdo educativo: adaptação não é privilégio, seletividade alimentar existe e todo mundo tem dia bom e dia ruim.
+hashtags: #autismo #tea #neurodiversidade #capacitismo #ironia #shorts
+comentario_fixado: Qual vilão mora perto de você? Comente SINCERO 👇
+animo: 1
+voz_narrador: voz=+2 ritmo=0.9
+elenco:
+  sindico: pele=clara cabelo=grisalho/calvo roupa=#5d6680 extra=bigode,gravata chapeu=📢 voz=-3 ritmo=0.92
+  professora: pele=media cabelo=castanho/coque roupa=#d93a6a extra=oculos chapeu=🍎 voz=+6 ritmo=0.9
+  churrasco: pele=morena cabelo=preto/curto roupa=#c1272d extra=barba chapeu=🍖 voz=-4 ritmo=0.95
+  vizinha: pele=clara cabelo=branco/coque roupa=#8f7fe0 extra=oculos chapeu=🔍 voz=+5 ritmo=0.92
+  senso: pele=cinza cabelo=roxo/espetado roupa=#2a1a3e chapeu=👑 voz=-6 ritmo=1.0
+
+=== SHORT cronometro musica=epico
+[cidade clima=noite cam=sobe]
+!placa LÉO & THÉO | episódio 4 y=20
++leo x=30 t=1.15 expr=sono pose=cruza
++theo x=66 t=1.15 expr=esperto pose=cruza
++🐈‍⬛ x=88 y=73 t=12
+N: Cinco vilões. *Um minuto.*
+[cor cor=#ffb300 cam=zoom]
++theo x=42 t=1.75 expr=sono
++🐈‍⬛ x=78 y=64 t=20 anim=respira
+THEO: Dá tempo. Eles *repetem* as falas.
+
+[rua clima=alerta trans=escuro musica=tensao]
+!etapa SÍNDICO DO BARULHO
+!aviso VILÃO 1: o Síndico do Barulho | 📢
++sindico x=50 t=1.35 expr=raiva pose=aponta
+SINDICO: Menino, tira esse fone! Aqui é área de *convivência*!
+[cor cor=#ffb300 cam=zoom musica=epico]
++theo x=42 t=1.75 expr=sono
++🎧 x=78 y=58 t=20 anim=flutua
+~0.35
+THEO: Tiro. Aí eu convivo com a sua furadeira das *sete da manhã*. Que privilégio.
+[cor cor=#1fa3a3 cam=treme]
+!barra VIDA DO VILÃO | 100 > 0
+!onom POW! x=74 y=29 cor=#ff5a5a
++leo x=40 t=1.6 expr=esperto pose=aponta
+LEO: Golpe de *acessibilidade*.
+
+[escola clima=alerta trans=escuro musica=tensao]
+!etapa PROFESSORA IGUAL
+!aviso VILÃ 2: a Professora Todo-Mundo-Igual | 🍎
++professora x=50 t=1.35 expr=feliz pose=cruza
+PROFESSORA: Na minha sala, eu trato todo mundo *igual*. Sem privilégio!
+[cor cor=#1fa3a3 cam=zoom musica=epico]
++leo x=50 t=1.8 expr=sono
+~0.35
+LEO: Ótimo. Então manda a turma inteira tirar os *óculos*.
+[cor cor=#ffb300 cam=treme]
+!barra VIDA DA VILÃ | 100 > 0
+!onom POW! x=74 y=29 cor=#ff5a5a
++theo x=40 t=1.6 expr=riso pose=aponta
+THEO: Golpe de *adaptação não é privilégio*!
+
+[quintal clima=alerta trans=escuro musica=tensao]
+!etapa TIO DO CHURRASCO
+!aviso VILÃO 3: o Tio do Churrasco | 🍖
++churrasco x=50 t=1.35 expr=riso pose=aponta
+CHURRASCO: Isso é *frescura*! Põe de tudo no prato que ele come!
+[cor cor=#ffb300 cam=zoom musica=epico]
++theo x=42 t=1.75 expr=sono
++🍖 x=78 y=58 t=20 anim=flutua
+~0.35
+THEO: Come o senhor esse argumento. Tá *cru*.
+[cor cor=#1fa3a3 cam=treme]
+!barra VIDA DO VILÃO | 100 > 0
+!onom POW! x=74 y=29 cor=#ff5a5a
++leo x=40 t=1.6 expr=esperto pose=aponta
+LEO: Golpe de *seletividade alimentar existe*.
+
+[parque clima=alerta trans=escuro musica=tensao]
+!etapa VIZINHA DETETIVE
+!aviso VILÃ 4: a Vizinha Detetive | 🔍
++vizinha x=50 t=1.35 expr=esperto pose=aponta
+VIZINHA: Autista? Mas ontem ele falou comigo *normal*!
+[cor cor=#1fa3a3 cam=zoom musica=epico]
++leo x=50 t=1.8 expr=sono
+~0.35
+LEO: Falou. E hoje a senhora falou *sem pensar*. A gente varia.
+[cor cor=#ffb300 cam=treme]
+!barra VIDA DA VILÃ | 100 > 0
+!onom POW! x=74 y=29 cor=#ff5a5a
++theo x=40 t=1.6 expr=riso pose=aponta
+THEO: Golpe de *dia bom e dia ruim*!
+
+[palco cor=#3a0d2e clima=alerta trans=escuro musica=tensao cam=treme]
+!etapa O SENSO COMUM
+!aviso CHEFÃO: o Senso Comum | 👑
++senso x=50 t=1.45 expr=raiva pose=cima
+SENSO: Não parece autista! É frescura! É falta de limite! Na minha época *não tinha*!
+[cor cor=#ffb300 cam=zoom musica=epico]
++theo x=42 t=1.75 expr=sono
++🐈‍⬛ x=78 y=64 t=20 anim=respira
+~0.4
+THEO: Nossa. Decorou todas. Pena que nenhuma é *verdade*.
+[cor cor=#1fa3a3 cam=treme]
+!barra VIDA DO CHEFÃO | 100 > 9
+!onom BOOM! x=74 y=29 cor=#ff5a5a
++leo x=40 t=1.6 expr=esperto pose=aponta
+LEO: Golpe final: *informação*.
+[palco cor=#3a0d2e clima=alerta musica=tensao]
+!barra VIDA DO CHEFÃO | 9 > 100
++senso x=50 t=1.45 expr=esperto pose=cruza
+SENSO: Eu sempre *volto*.
+[cor cor=#1fa3a3 cam=zoom musica=alegre]
++leo x=50 t=1.8 expr=sono
+~0.4
+LEO: A gente sabe. Por isso tem *episódio cinco*.
+~0.5
+[palco cor=#7b3fe4 trans=flash]
+!placa COMENTE SINCERO | qual vilão mora perto de você? y=22
++🐈‍⬛ x=50 y=78 t=26 anim=pula
+N: Qual vilão mora perto de você? Comenta *SINCERO*.

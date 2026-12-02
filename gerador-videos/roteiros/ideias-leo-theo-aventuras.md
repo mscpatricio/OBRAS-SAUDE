@@ -34,9 +34,20 @@ Fecho: Léo: "Eles sempre voltam." — Théo: "É. Preconceito não tem cura. Ne
 
 Fecho: "Nada disso é favor. Tá tudo na lei." — Théo: "Falta só o vilão ler."
 
+## Episódio 4 — cinco vilões em um minuto (feito)
+| Vilão | A frase | A resposta | O golpe |
+|---|---|---|---|
+| Síndico do Barulho | "Menino, tira esse fone! Aqui é área de convivência!" | Théo: "Tiro. Aí eu convivo com a sua furadeira das sete da manhã. Que privilégio." | acessibilidade |
+| Professora Todo-Mundo-Igual | "Na minha sala, eu trato todo mundo igual. Sem privilégio!" | Léo: "Ótimo. Então manda a turma inteira tirar os óculos." | adaptação não é privilégio |
+| Tio do Churrasco | "Isso é frescura! Põe de tudo no prato que ele come!" | Théo: "Come o senhor esse argumento. Tá cru." | seletividade alimentar existe |
+| Vizinha Detetive | "Autista? Mas ontem ele falou comigo normal!" | Léo: "Falou. E hoje a senhora falou sem pensar. A gente varia." | dia bom e dia ruim |
+| Senso Comum (chefão) | "Não parece autista! É frescura! É falta de limite! Na minha época não tinha!" | Théo: "Nossa. Decorou todas. Pena que nenhuma é verdade." | informação |
+
+Gancho: a barra do chefão cai a 9% e volta a 100% — "Eu sempre volto." — Léo: "A gente sabe. Por isso tem episódio cinco."
+
 ## Vilões para os próximos episódios
-- **O Síndico do Barulho** — reclama do fone/abafador → "Tiro. Aí escuto o senhor. Prefiro a britadeira."
-- **A Professora Todo-Mundo-Igual** — "Aqui eu trato todos iguais, sem privilégio." → "Ótimo. Então tira os óculos da turma toda."
-- **O Tio do Churrasco** — "Isso é frescura, come de tudo que passa." → "Come o senhor esse argumento, que tá cru."
-- **A Vizinha Detetive** — "Mas ele falou comigo normal ontem!" → "Falou. E hoje a senhora falou sem pensar. A gente varia."
-- **Chefão final da temporada: o Senso Comum** — fala todas as frases de uma vez.
+- **O Senso Comum volta** (episódio 5): precisa de algo além de informação para cair — convivência, escuta, exemplo.
+- **O Médico Apressado** — "Menina não tem autismo." → diagnóstico tardio em meninas e mulheres.
+- **A Avó Benzedeira** — "Isso é falta de reza."
+- **O Coach da Superação** — "Autismo é um dom, é só mudar o mindset."
+- **A Mãe do Grupo** — "Meu filho também faz isso e não é autista."
