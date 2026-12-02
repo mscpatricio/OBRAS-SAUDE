@@ -1,0 +1,105 @@
+titulo: As Aventuras de LÉO & THÉO 🦸 contra o PRECONCEITO — Episódio 1
+titulo_short: LÉO & THÉO contra o PRECONCEITO 🦸 Ep. 1 "Ele não lê."
+slug: aventuras-leo-theo-1
+comentario: SINCERO
+comentario_motivo: e conta qual vilão você encontra toda semana!
+descricao: Numa cidade cheia de opinião, dois heróis lutam sem capa (capa pinica). Léo, Théo e um gato preto enfrentam o Doutor Achismo, a Dona Coitadinha, o Capitão Na-Minha-Época e a chefona: a Especialista de Internet. A arma? Sarcasmo. Uma paródia de super-herói contra o preconceito no autismo; o alvo da piada é sempre o preconceito. Conteúdo educativo.
+hashtags: #autismo #tea #neurodiversidade #capacitismo #ironia #shorts
+comentario_fixado: Qual vilão você encontra toda semana? Comente SINCERO 👇
+animo: 1
+voz_narrador: voz=+2 ritmo=0.9
+elenco:
+  achismo: pele=clara cabelo=castanho/topete roupa=#5b3a8a extra=gravata,bigode chapeu=🎩 voz=-2 ritmo=0.92
+  coitadinha: pele=clara cabelo=loiro/coque roupa=#ff7ac4 extra=oculos chapeu=👒 voz=+6 ritmo=0.95
+  capitao: pele=clara cabelo=branco/calvo roupa=#6b7d3a extra=oculos,bigode chapeu=🪖 voz=-4 ritmo=1.0
+  especialista: pele=media cabelo=ruivo/longo roupa=#d93a6a voz=+7 ritmo=0.88
+
+=== SHORT cronometro musica=epico
+[cidade clima=por_do_sol cam=sobe]
+!placa LÉO & THÉO | contra o preconceito y=20
++leo x=30 t=1.15 expr=sono pose=cruza
++theo x=66 t=1.15 expr=esperto pose=cruza
++🐈‍⬛ x=88 y=73 t=12
+N: Numa cidade cheia de *opinião*, dois heróis lutam sem capa.
+[cor cor=#ffb300 cam=zoom]
++theo x=42 t=1.75 expr=sono
++🐈‍⬛ x=78 y=64 t=20 anim=respira
+THEO: Capa *pinica*.
+
+[cidade clima=alerta trans=escuro musica=tensao]
+!etapa DOUTOR ACHISMO
+!aviso VILÃO 1: Doutor Achismo | 🎩
++achismo x=50 t=1.35 expr=esperto pose=aponta
+ACHISMO: Eu li num grupo: autismo é culpa de *tela*!
+[cor cor=#1fa3a3 cam=zoom musica=epico]
++leo x=50 t=1.8 expr=sono
+~0.4
+LEO: Claro. Em 1943{mil_novecentos_e_quarenta_e_três}, quando descreveram o autismo, a criançada vivia no *tablet*.
+[cor cor=#ffb300 cam=treme]
+!barra VIDA DO VILÃO | 100 > 0
+!onom POW! x=70 y=36 cor=#ff5a5a
++theo x=40 t=1.6 expr=riso pose=aponta
+THEO: Golpe de *fonte confiável*!
+
+[parque clima=alerta trans=escuro musica=tensao]
+!etapa DONA COITADINHA
+!aviso VILÃ 2: Dona Coitadinha | 👒
++coitadinha x=50 t=1.35 expr=triste pose=cima
+COITADINHA: Coitadinhos! Tão especiais! Uns *anjinhos*!
+[cor cor=#ffb300 cam=zoom musica=epico]
++theo x=42 t=1.75 expr=sono
++🐈‍⬛ x=78 y=64 t=20 anim=respira
+~0.4
+THEO: Anjinho? Eu escondi o controle da TV *três vezes* só hoje.
+[cor cor=#1fa3a3 cam=treme]
+!barra VIDA DA VILÃ | 100 > 0
+!onom POW! x=70 y=36 cor=#ff5a5a
++leo x=40 t=1.6 expr=esperto pose=aponta
+LEO: Golpe de *tratar como gente*.
+
+[rua clima=alerta trans=escuro musica=tensao]
+!etapa CAPITÃO NA-MINHA-ÉPOCA
+!aviso VILÃO 3: Capitão Na-Minha-Época | 🪖
++capitao x=50 t=1.35 expr=raiva pose=aponta
+CAPITAO: Na minha época, isso se resolvia no *chinelo*!
+[cor cor=#1fa3a3 cam=zoom musica=epico]
++leo x=50 t=1.8 expr=sono
+~0.4
+LEO: E deu super certo. Olha o senhor: *equilibradíssimo*, gritando na rua com um gato.
+[cor cor=#ffb300 cam=treme]
+!barra VIDA DO VILÃO | 100 > 0
+!onom POW! x=70 y=36 cor=#ff5a5a
++theo x=40 t=1.6 expr=riso pose=aponta
+THEO: Golpe de *século vinte e um*!
+
+[palco cor=#3a0d2e clima=alerta trans=escuro musica=tensao]
+!etapa A CHEFONA
+!aviso CHEFONA: a Especialista de Internet | 📱
++especialista x=42 t=1.35 expr=esperto pose=aponta
++📱 x=80 y=52 t=20 anim=flutua brilho
+ESPECIALISTA: Eu vi um vídeo de *trinta segundos*. Já sei tudo sobre autismo.
+[cor cor=#ffb300 cam=zoom musica=epico]
++theo x=42 t=1.75 expr=sono
++🐈‍⬛ x=78 y=64 t=20 anim=respira
+~0.4
+THEO: Trinta segundos? Nossa. A minha médica só estudou *dez anos*. Amadora.
+[cor cor=#1fa3a3 cam=treme]
+!barra VIDA DA CHEFONA | 100 > 0
+!onom BOOM! x=70 y=36 cor=#ff5a5a
++leo x=40 t=1.6 expr=esperto pose=aponta
+LEO: Golpe final: *perguntar pra quem é autista*.
+
+[cidade trans=flash musica=alegre]
++leo x=30 t=1.15 expr=sono
++theo x=66 t=1.15 expr=feliz pose=comemora
++🐈‍⬛ x=88 y=73 t=12 anim=pula
+N: O preconceito foi derrotado. *Por hoje.*
+[cor cor=#ffb300 cam=zoom]
++theo x=42 t=1.75 expr=sono
++🐈‍⬛ x=78 y=64 t=20 anim=respira
+THEO: Amanhã ele volta. Ele *não lê*.
+~0.6
+[palco cor=#7b3fe4 trans=flash]
+!placa COMENTE SINCERO | qual vilão você encontra? y=22
++🐈‍⬛ x=50 y=78 t=26 anim=pula
+N: Qual vilão você encontra toda semana? Comenta *SINCERO*.
