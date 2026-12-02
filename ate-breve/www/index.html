@@ -28,7 +28,7 @@ body{
 .wrap{max-width:460px;margin:0 auto}
 header{display:flex;align-items:center;justify-content:space-between;padding:14px 0 6px}
 .brand{display:flex;align-items:center;gap:10px;font:600 20px/1 Georgia,"Times New Roman",serif;color:var(--gold2)}
-.brand img{width:30px;height:30px;border-radius:8px}
+.brand svg{width:30px;height:30px;border-radius:8px}
 .icon-btn{background:none;border:1px solid var(--line);color:var(--mut);width:42px;height:42px;border-radius:50%;font-size:19px;cursor:pointer}
 h1{font:600 30px/1.15 Georgia,"Times New Roman",serif;margin:18px 0 8px;text-wrap:balance}
 h1 em{color:var(--gold);font-style:italic}
@@ -88,7 +88,7 @@ textarea:focus,input:focus{outline:2px solid var(--gold);outline-offset:1px}
 
 /* geração */
 .stage{position:relative;aspect-ratio:9/16;margin:10px auto 0;border-radius:var(--r);overflow:hidden;background:#000;width:min(100%,calc(66vh * 9 / 16))}
-.stage canvas,.stage video{display:block;height:100%;width:100%;object-fit:cover}
+.stage canvas,.stage video{position:absolute;inset:0;height:100%;width:100%;object-fit:cover}
 .stage.loading canvas{filter:brightness(.45) blur(2px)}
 .ring{position:absolute;inset:0;display:grid;place-items:center}
 .ring svg{width:150px;height:150px;transform:rotate(-90deg)}
@@ -109,7 +109,7 @@ footer{color:#7f715c;font-size:12.5px;text-align:center;margin-top:30px}
 <body>
 <div class="wrap">
   <header>
-    <div class="brand"><img src="icon.svg" alt="">Até Breve</div>
+    <div class="brand"><svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" fill="#e9c46a"/><g fill="#fff8e1"><path d="M226 150h60l8 40h-76z"/><path d="M206 205h100l10 48H196z" opacity=".9"/><path d="M180 268h152l12 56H168z" opacity=".8"/><path d="M148 340h216l14 66H134z" opacity=".7"/><path d="M110 422h292l12 90H98z" opacity=".6"/></g><circle cx="256" cy="104" r="34" fill="#fffdf2"/></svg>Até Breve</div>
     <button class="icon-btn" id="openCfg" aria-label="Configurações">⚙</button>
   </header>
 
@@ -249,7 +249,7 @@ function buildPrompt(scene, secs, extra){
 }
 
 /* ---------- estado ---------- */
-const st = { photo: null, scene: "ceu", secs: 10, video: null, abort: null, timer: null };
+const st = { photo: null, scene: "ceu", secs: 10, video: null, run: 0, timer: null };
 
 /* ---------- foto ---------- */
 // Lê a foto de três jeitos, do mais direto ao mais compatível. Pré-visualizações embutidas
@@ -350,18 +350,19 @@ function apiError(status, body){
   if (status === 429) return "Limite de uso da API atingido. Aguarde um pouco ou verifique a cota da sua conta Google.";
   return m ? "A API respondeu: " + m : "Erro " + status + " ao falar com a API.";
 }
-async function callApi(key, model, body, signal){
+// Sem AbortSignal de propósito: visualizadores embutidos repassam o fetch por postMessage e o sinal não pode ser copiado.
+async function callApi(key, model, body, alive){
   const r = await fetch(API + "/interactions", {
-    method: "POST", signal,
+    method: "POST",
     headers: { "Content-Type": "application/json", "x-goog-api-key": key },
     body: JSON.stringify(body)
   });
   let json = await r.json().catch(() => null);
   if (!r.ok) throw new Error(apiError(r.status, json));
   // se a API devolver a tarefa ainda em andamento, acompanha até terminar
-  while (json && json.status === "in_progress" && json.id) {
+  while (json && json.status === "in_progress" && json.id && alive()) {
     await new Promise(ok => setTimeout(ok, 5000));
-    const p = await fetch(API + "/interactions/" + json.id, { signal, headers: { "x-goog-api-key": key } });
+    const p = await fetch(API + "/interactions/" + json.id, { headers: { "x-goog-api-key": key } });
     json = await p.json().catch(() => null);
     if (!p.ok) throw new Error(apiError(p.status, json));
   }
@@ -391,8 +392,8 @@ async function generate(){
     setPct(p);
     $("status").textContent = PHASES[Math.min(PHASES.length - 1, Math.floor(p / 20))] + "\nIsso costuma levar de 1 a 3 minutos. Mantenha o app aberto.";
   };
-  tick(); st.timer = setInterval(tick, 700);
-  st.abort = new AbortController();
+  clearInterval(st.timer); tick(); st.timer = setInterval(tick, 700);
+  const run = ++st.run, alive = () => run === st.run;
 
   try {
     const json = await callApi(key, store.get("model", DEFAULTS.model), {
@@ -402,7 +403,8 @@ async function generate(){
         { type: "text", text: buildPrompt(st.scene, st.secs, $("extra").value.trim()) }
       ],
       response_format: { type: "video", aspect_ratio: "9:16", duration: st.secs + "s" }
-    }, st.abort.signal);
+    }, alive);
+    if (!alive()) return;
 
     const v = findVideo(json);
     if (!v) throw new Error(json && json.status && json.status !== "completed"
@@ -411,7 +413,7 @@ async function generate(){
     let blob;
     if (v.data) blob = b64ToBlob(v.data, v.mime_type || "video/mp4");
     else {
-      const d = await fetch(v.uri, { headers: { "x-goog-api-key": key }, signal: st.abort.signal });
+      const d = await fetch(v.uri, { headers: { "x-goog-api-key": key } });
       if (!d.ok) throw new Error("O vídeo foi gerado, mas o download falhou (erro " + d.status + ").");
       blob = await d.blob();
     }
@@ -427,14 +429,14 @@ async function generate(){
     $("done").hidden = false;
     $("video").muted = true; $("video").play().catch(() => {});
   } catch (err) {
+    if (!alive()) return;
     clearInterval(st.timer);
-    if (err.name === "AbortError") return;
     $("ring").hidden = true; $("status").textContent = "";
-    $("workMsg").textContent = err instanceof TypeError ? "Sem conexão com a API. Verifique a internet e tente de novo." : err.message;
+    $("workMsg").textContent = err.name === "DataCloneError" || /clone/i.test(err.message || "") ? "Este visualizador não deixa a página falar com a internet. Abra o arquivo no Safari ou no Chrome." : err instanceof TypeError ? "Sem conexão com a API. Verifique a internet e tente de novo." : err.message;
     $("fail").hidden = false;
   }
 }
-function goHome(){ if (st.abort) st.abort.abort(); clearInterval(st.timer); $("video").pause(); show("s-home"); }
+function goHome(){ st.run++; clearInterval(st.timer); $("video").pause(); show("s-home"); }
 $("go").onclick = generate; $("again").onclick = generate; $("retry").onclick = generate;
 $("back").onclick = goHome; $("back2").onclick = goHome;
 
