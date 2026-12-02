@@ -183,7 +183,7 @@ footer{color:#7f715c;font-size:12.5px;text-align:center;margin-top:30px}
     </div>
   </section>
 
-  <footer>Vídeo criado por inteligência artificial a partir da sua foto — é uma homenagem, não um registro real.<br>A foto vai do seu aparelho direto para a API do Google Gemini; nada fica guardado em servidor nosso.</footer>
+  <footer><span id="ver"></span> Vídeo criado por inteligência artificial a partir da sua foto — é uma homenagem, não um registro real.<br>A foto vai do seu aparelho direto para a API do Google Gemini; nada fica guardado em servidor nosso.</footer>
 </div>
 
 <!-- CONFIGURAÇÕES -->
@@ -210,6 +210,7 @@ footer{color:#7f715c;font-size:12.5px;text-align:center;margin-top:30px}
 
 <script>
 "use strict";
+const VERSION = "v5";
 const API = "https://generativelanguage.googleapis.com/v1beta";
 const DEFAULTS = { model: "gemini-omni-1.2-flash", wm: "by Dr. Patrício Almeida" };
 const $ = id => document.getElementById(id);
@@ -350,21 +351,38 @@ function apiError(status, body){
   if (status === 429) return "Limite de uso da API atingido. Aguarde um pouco ou verifique a cota da sua conta Google.";
   return m ? "A API respondeu: " + m : "Erro " + status + " ao falar com a API.";
 }
+// Transporte: tenta fetch; se o ambiente o bloquear (visualizadores embutidos), tenta XMLHttpRequest.
+function viaXhr(method, url, headers, body, type){
+  return new Promise((res, rej) => {
+    const x = new XMLHttpRequest(); x.open(method, url); x.responseType = type; x.timeout = 600000;
+    for (const k in headers) x.setRequestHeader(k, headers[k]);
+    x.onload = () => res({ ok: x.status >= 200 && x.status < 300, status: x.status, data: x.response });
+    x.onerror = () => rej(new TypeError("xhr network error")); x.ontimeout = () => rej(new TypeError("xhr timeout"));
+    x.send(body || null);
+  });
+}
+async function http(method, url, headers, body, type){
+  try {
+    const r = await fetch(url, body ? { method, headers, body } : { method, headers });
+    const data = type === "blob" ? await r.blob() : await r.json().catch(() => null);
+    return { ok: r.ok, status: r.status, data };
+  } catch (e1) {
+    try { return await viaXhr(method, url, headers, body, type); }
+    catch (e2) { const e = new Error("net"); e.net = true; e.detail = (e1.name || "") + ": " + (e1.message || "") + " / " + (e2.message || ""); throw e; }
+  }
+}
 // Sem AbortSignal de propósito: visualizadores embutidos repassam o fetch por postMessage e o sinal não pode ser copiado.
 async function callApi(key, model, body, alive){
-  const r = await fetch(API + "/interactions", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-    body: JSON.stringify(body)
-  });
-  let json = await r.json().catch(() => null);
-  if (!r.ok) throw new Error(apiError(r.status, json));
+  const H = { "Content-Type": "application/json", "x-goog-api-key": key };
+  let r = await http("POST", API + "/interactions", H, JSON.stringify(body), "json");
+  if (!r.ok) throw new Error(apiError(r.status, r.data));
+  let json = r.data;
   // se a API devolver a tarefa ainda em andamento, acompanha até terminar
   while (json && json.status === "in_progress" && json.id && alive()) {
     await new Promise(ok => setTimeout(ok, 5000));
-    const p = await fetch(API + "/interactions/" + json.id, { headers: { "x-goog-api-key": key } });
-    json = await p.json().catch(() => null);
-    if (!p.ok) throw new Error(apiError(p.status, json));
+    r = await http("GET", API + "/interactions/" + json.id, { "x-goog-api-key": key }, null, "json");
+    if (!r.ok) throw new Error(apiError(r.status, r.data));
+    json = r.data;
   }
   return json;
 }
@@ -413,9 +431,9 @@ async function generate(){
     let blob;
     if (v.data) blob = b64ToBlob(v.data, v.mime_type || "video/mp4");
     else {
-      const d = await fetch(v.uri, { headers: { "x-goog-api-key": key } });
+      const d = await http("GET", v.uri, { "x-goog-api-key": key }, null, "blob");
       if (!d.ok) throw new Error("O vídeo foi gerado, mas o download falhou (erro " + d.status + ").");
-      blob = await d.blob();
+      blob = d.data;
     }
     st.video = { blob, url: URL.createObjectURL(blob), name: "ate-breve-" + new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-") + ".mp4" };
     clearInterval(st.timer); setPct(100);
@@ -432,7 +450,9 @@ async function generate(){
     if (!alive()) return;
     clearInterval(st.timer);
     $("ring").hidden = true; $("status").textContent = "";
-    $("workMsg").textContent = err.name === "DataCloneError" || /clone/i.test(err.message || "") ? "Este visualizador não deixa a página falar com a internet. Abra o arquivo no Safari ou no Chrome." : err instanceof TypeError ? "Sem conexão com a API. Verifique a internet e tente de novo." : err.message;
+    $("workMsg").textContent = (err.net
+      ? "A página não conseguiu falar com o Google a partir daqui. Se você está na pré-visualização de um app, ela bloqueia a internet: abra o app pelo link do site (veja o README)."
+      : err.message) + "\n\n[" + VERSION + (err.net ? " · " + err.detail : err.name && err.name !== "Error" ? " · " + err.name : "") + "]";
     $("fail").hidden = false;
   }
 }
@@ -470,6 +490,7 @@ const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platfor
 $("save").onclick = () => (cap || isIOS) ? share(true) : download();
 $("share").onclick = () => share(false);
 
+$("ver").textContent = "Até Breve " + VERSION + " ·";
 if ("serviceWorker" in navigator && !cap && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>
 </body>

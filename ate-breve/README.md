@@ -29,6 +29,13 @@ cd ate-breve
 npx serve www        # abre em http://localhost:3000
 ```
 
+### Link para abrir no iPhone (GitHub Pages)
+
+A pré-visualização de arquivos dentro de apps de chat bloqueia a internet, e o iPhone não roda
+um `.html` salvo em Arquivos. Para ter um link de verdade: no GitHub, **Settings → Pages →
+Deploy from a branch**, escolha o branch que contém esta pasta e a pasta `/ (root)`. Depois de
+um minuto o app abre em `https://mscpatricio.github.io/OBRAS-SAUDE/ate-breve/www/`.
+
 Para usar no celular como app (PWA), publique a pasta `www/` em qualquer hospedagem HTTPS
 (GitHub Pages, Netlify, Vercel…) e, no navegador do celular, escolha "Adicionar à Tela de Início".
 
