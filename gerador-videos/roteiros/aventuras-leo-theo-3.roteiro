@@ -1,0 +1,105 @@
+titulo: As Aventuras de LÉO & THÉO 🦸 — Episódio 3: os DIREITOS que ninguém respeita
+titulo_short: LÉO & THÉO 🦸 Ep. 3 "Tinha vaga até o senhor ler o laudo."
+slug: aventuras-leo-theo-3
+comentario: SINCERO
+comentario_motivo: e conta qual direito já tentaram te negar!
+descricao: Na cidade da opinião, a lei existe; só esqueceram de avisar o pessoal. Léo, Théo e o gato preto enfrentam o Diretor Sem-Vaga, a Tesoureira da Taxinha, o Plano Nega-Tudo e o chefão Doutor Não-Se-Encaixa. Paródia de super-herói sobre direitos da pessoa autista desrespeitados todo dia. Base legal citada: Lei 12.764/2012 (recusa de matrícula gera multa de 3 a 20 salários mínimos), Lei Brasileira de Inclusão 13.146/2015 (proíbe cobrança extra na escola; discriminar é crime) e normas da ANS sobre sessões de terapia sem limite. Conteúdo educativo; não substitui orientação jurídica.
+hashtags: #autismo #tea #direitos #inclusao #capacitismo #shorts
+comentario_fixado: Qual desses direitos já tentaram te negar? Comente SINCERO 👇
+animo: 1
+voz_narrador: voz=+2 ritmo=0.9
+elenco:
+  diretor: pele=clara cabelo=grisalho/curto roupa=#39406b extra=gravata,oculos chapeu=🎓 voz=-3 ritmo=0.95
+  tesoureira: pele=media cabelo=loiro/coque roupa=#2bc48a extra=oculos chapeu=💰 voz=+6 ritmo=0.9
+  plano: pele=cinza cabelo=preto/careca roupa=#2f6fed extra=gravata chapeu=☎️ voz=-6 ritmo=0.98
+  encaixa: pele=clara cabelo=preto/topete roupa=#2a1a3e extra=gravata,bigode chapeu=💼 voz=-2 ritmo=0.92
+
+=== SHORT cronometro musica=epico
+[cidade clima=por_do_sol cam=sobe]
+!placa LÉO & THÉO | episódio 3: os direitos y=20
++leo x=30 t=1.15 expr=sono pose=cruza
++theo x=66 t=1.15 expr=esperto pose=cruza
++🐈‍⬛ x=88 y=73 t=12
+N: Na cidade da opinião, a lei *existe*.
+[cor cor=#ffb300 cam=zoom]
++theo x=42 t=1.75 expr=sono
++🐈‍⬛ x=78 y=64 t=20 anim=respira
+THEO: Só esqueceram de *avisar* o pessoal.
+
+[escola clima=alerta trans=escuro musica=tensao]
+!etapa DIRETOR SEM-VAGA
+!aviso VILÃO 1: o Diretor Sem-Vaga | 🎓
++diretor x=50 t=1.35 expr=triste pose=cruza
+DIRETOR: Infelizmente, não temos *vaga* para esse perfil.
+[cor cor=#ffb300 cam=zoom musica=epico]
++theo x=42 t=1.75 expr=sono
++🐈‍⬛ x=78 y=64 t=20 anim=respira
+~0.4
+THEO: Engraçado. Tinha vaga até o senhor *ler o laudo*.
+[cor cor=#1fa3a3 cam=treme]
+!barra VIDA DO VILÃO | 100 > 0
+!onom POW! x=74 y=29 cor=#ff5a5a
++leo x=40 t=1.6 expr=esperto pose=aponta
+LEO: Golpe de *multa*. De três a vinte salários mínimos.
+
+[escritorio clima=alerta trans=escuro musica=tensao]
+!etapa TESOUREIRA DA TAXINHA
+!aviso VILÃ 2: a Tesoureira da Taxinha | 💰
++tesoureira x=50 t=1.35 expr=feliz pose=aponta
+TESOUREIRA: A gente aceita! Só tem uma *taxinha* a mais pelo profissional de apoio.
+[cor cor=#1fa3a3 cam=zoom musica=epico]
++leo x=50 t=1.8 expr=sono
+~0.4
+LEO: Claro. E a rampa do cadeirante, vocês cobram *por degrau*?
+[cor cor=#ffb300 cam=treme]
+!barra VIDA DA VILÃ | 100 > 0
+!onom POW! x=74 y=29 cor=#ff5a5a
++theo x=40 t=1.6 expr=riso pose=aponta
+THEO: Golpe de *cobrança proibida por lei*!
+
+[hospital clima=alerta trans=escuro musica=tensao]
+!etapa PLANO NEGA-TUDO
+!aviso VILÃO 3: o Plano Nega-Tudo | ☎️
++plano x=50 t=1.35 expr=neutro pose=parado
+PLANO: Seu plano cobre *dez sessões* por ano. Depois, só rezando.
+[cor cor=#ffb300 cam=zoom musica=epico]
++theo x=42 t=1.75 expr=sono
++🐈‍⬛ x=78 y=64 t=20 anim=respira
+~0.4
+THEO: Dez? E o boleto, vocês também só cobram *dez vezes*?
+[cor cor=#1fa3a3 cam=treme]
+!barra VIDA DO VILÃO | 100 > 0
+!onom POW! x=74 y=29 cor=#ff5a5a
++leo x=40 t=1.6 expr=esperto pose=aponta
+LEO: Golpe de *terapia sem limite de sessão*.
+
+[palco cor=#3a0d2e clima=alerta trans=escuro musica=tensao]
+!etapa O CHEFÃO
+!aviso CHEFÃO: Doutor Não-Se-Encaixa | 💼
++encaixa x=50 t=1.35 expr=esperto pose=cruza
+ENCAIXA: Seu currículo é ótimo. Mas você não se *encaixa* na nossa cultura.
+[cor cor=#1fa3a3 cam=zoom musica=epico]
++leo x=50 t=1.8 expr=sono
+~0.5
+LEO: Entendi. A cultura de vocês é *descumprir a lei*. Realmente, não encaixo.
+[cor cor=#ffb300 cam=treme]
+!barra VIDA DO CHEFÃO | 100 > 0
+!onom BOOM! x=74 y=29 cor=#ff5a5a
++theo x=40 t=1.6 expr=riso pose=aponta
+THEO: Golpe final: discriminar é *crime*!
+
+[cidade trans=flash musica=alegre]
++leo x=30 t=1.15 expr=sono
++theo x=66 t=1.15 expr=feliz pose=comemora
++🐈‍⬛ x=88 y=73 t=12 anim=pula
++⚖️ x=50 y=30 t=20 anim=balanca brilho
+N: Nada disso é favor. Tá tudo *na lei*.
+[cor cor=#ffb300 cam=zoom]
++theo x=42 t=1.75 expr=sono
++🐈‍⬛ x=78 y=64 t=20 anim=respira
+THEO: Falta só o vilão *ler*.
+~0.6
+[palco cor=#7b3fe4 trans=flash]
+!placa COMENTE SINCERO | qual direito já te negaram? y=22
++⚖️ x=50 y=78 t=26 anim=balanca brilho
+N: Qual direito já tentaram te negar? Comenta *SINCERO*.

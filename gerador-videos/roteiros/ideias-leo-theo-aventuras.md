@@ -24,6 +24,16 @@ Fecho: "O preconceito foi derrotado. Por hoje." — Théo: "Amanhã ele volta. E
 
 Fecho: Léo: "Eles sempre voltam." — Théo: "É. Preconceito não tem cura. Nem com chá."
 
+## Episódio 3 — direitos desrespeitados (feito)
+| Vilão | A frase | A resposta | O golpe | Base |
+|---|---|---|---|---|
+| Diretor Sem-Vaga | "Infelizmente, não temos vaga para esse perfil." | Théo: "Engraçado. Tinha vaga até o senhor ler o laudo." | multa de 3 a 20 salários mínimos | Lei 12.764/2012, art. 7º (conferido) |
+| Tesoureira da Taxinha | "Só tem uma taxinha a mais pelo profissional de apoio." | Léo: "Claro. E a rampa do cadeirante, vocês cobram por degrau?" | cobrança proibida por lei | Lei 13.146/2015, art. 28, §1º (conferido) |
+| Plano Nega-Tudo | "Seu plano cobre dez sessões por ano. Depois, só rezando." | Théo: "Dez? E o boleto, vocês também só cobram dez vezes?" | terapia sem limite de sessão | normas da ANS de 2022 (NÃO conferido no texto oficial) |
+| Doutor Não-Se-Encaixa (chefão) | "Você não se encaixa na nossa cultura." | Léo: "Entendi. A cultura de vocês é descumprir a lei. Realmente, não encaixo." | discriminar é crime | Lei 13.146/2015, art. 88 (conferido) |
+
+Fecho: "Nada disso é favor. Tá tudo na lei." — Théo: "Falta só o vilão ler."
+
 ## Vilões para os próximos episódios
 - **O Síndico do Barulho** — reclama do fone/abafador → "Tiro. Aí escuto o senhor. Prefiro a britadeira."
 - **A Professora Todo-Mundo-Igual** — "Aqui eu trato todos iguais, sem privilégio." → "Ótimo. Então tira os óculos da turma toda."
