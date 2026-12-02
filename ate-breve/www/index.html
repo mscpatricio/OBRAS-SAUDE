@@ -49,7 +49,10 @@ h2{font:600 15px/1 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppe
 .drop .tag{position:absolute;top:12px;left:50%;transform:translateX(-50%);background:#e8e2d6;color:#1b1610;font-weight:700;
   letter-spacing:.04em;padding:6px 14px;border-radius:8px;font-size:14px;white-space:nowrap}
 .drop.has .tag{display:none}
-.swap{display:none;position:absolute;bottom:10px;right:10px;background:rgba(0,0,0,.6);color:#fff;border:0;border-radius:99px;padding:8px 14px;font-size:13px}
+/* o seletor de arquivo cobre a área inteira: o toque vai direto nele, sem depender de JavaScript */
+.drop input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0}
+.drop:focus-within{outline:2px solid var(--gold);outline-offset:3px}
+.swap{display:none;pointer-events:none;position:absolute;bottom:10px;right:10px;background:rgba(0,0,0,.6);color:#fff;border:0;border-radius:99px;padding:8px 14px;font-size:13px}
 .drop.has .swap{display:block}
 
 .scenes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
@@ -113,13 +116,13 @@ footer{color:#7f715c;font-size:12.5px;text-align:center;margin-top:30px}
     <h1>Veja quem você ama dar um <em>último aceno</em>.</h1>
     <p class="lead">Envie uma foto. Em instantes, um vídeo mostra a pessoa sorrindo, acenando e subindo a escadaria de luz.</p>
 
-    <div class="drop" id="drop" role="button" tabindex="0" aria-label="Enviar foto">
+    <div class="drop" id="drop">
       <div class="tag">ENVIE SUA FOTO</div>
       <div class="hint"><div class="plus">+</div><p>Toque para escolher da galeria<br>ou tirar uma foto</p></div>
       <img id="preview" alt="Foto escolhida">
-      <button class="swap" type="button">Trocar foto</button>
+      <span class="swap">Trocar foto</span>
+      <input type="file" id="file" accept="image/*" aria-label="Enviar foto">
     </div>
-    <input type="file" id="file" accept="image/*" hidden>
 
     <h2>Cenário</h2>
     <div class="scenes" id="scenes">
@@ -142,7 +145,7 @@ footer{color:#7f715c;font-size:12.5px;text-align:center;margin-top:30px}
 
     <label class="chk"><input type="checkbox" id="ok"><span>A foto é de alguém da minha família ou tenho autorização para usá-la.</span></label>
 
-    <button class="btn pri" id="go" disabled>Criar vídeo</button>
+    <button class="btn pri" id="go">Criar vídeo</button>
     <div class="msg" id="homeMsg"></div>
   </section>
 
@@ -262,11 +265,10 @@ function loadPhoto(file){
     img.src = url;
   });
 }
-$("drop").onclick = () => $("file").click();
-$("drop").onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("file").click(); } };
 $("file").onchange = async e => {
   const f = e.target.files[0]; e.target.value = "";
   if (!f) return;
+  $("homeMsg").textContent = "Abrindo a foto…";
   try {
     st.photo = await loadPhoto(f);
     $("preview").src = st.photo.dataUrl; $("drop").classList.add("has"); $("homeMsg").textContent = "";
@@ -283,7 +285,7 @@ function pick(groupId, attr, cb){
 pick("scenes", "s", v => st.scene = v);
 pick("dur", "d", v => st.secs = +v);
 $("ok").onchange = refresh;
-function refresh(){ $("go").disabled = !(st.photo && $("ok").checked); }
+function refresh(){ if (st.photo && $("ok").checked) $("homeMsg").textContent = ""; }
 
 /* ---------- configurações ---------- */
 function openCfg(){
@@ -344,6 +346,8 @@ function b64ToBlob(b64, type){
 }
 
 async function generate(){
+  if (!st.photo) { $("homeMsg").textContent = "Escolha uma foto primeiro: toque no quadro \"ENVIE SUA FOTO\"."; return; }
+  if (!$("ok").checked) { $("homeMsg").textContent = "Marque a caixa confirmando que você pode usar esta foto."; return; }
   const key = store.get("key", "");
   if (!key) { $("homeMsg").textContent = "Antes de criar o vídeo, informe a sua chave da API Gemini."; openCfg(); return; }
   show("s-work");
