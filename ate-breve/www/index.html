@@ -70,6 +70,7 @@ h2{font:600 15px/1 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppe
 .seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px;flex:1}
 .seg button{flex:1;border:0;background:none;color:var(--mut);padding:10px 0;border-radius:9px;font:inherit;cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--gold);color:#2a1f0b;font-weight:600}
+.hint2{color:var(--mut);font-size:14px;margin:10px 0 0}
 label.chk{display:flex;gap:10px;align-items:flex-start;color:var(--mut);font-size:14px;margin:18px 0 0}
 label.chk input{width:20px;height:20px;accent-color:var(--gold);flex:none;margin-top:1px}
 textarea,input[type=text],input[type=password]{
@@ -116,7 +117,7 @@ footer{color:#7f715c;font-size:12.5px;text-align:center;margin-top:30px}
   <!-- 1. FOTO -->
   <section class="screen on" id="s-home">
     <h1>Veja quem você ama dar um <em>último aceno</em>.</h1>
-    <p class="lead">Envie uma foto. Em instantes, um vídeo mostra a pessoa sorrindo, acenando e subindo a escadaria de luz.</p>
+    <p class="lead">Envie uma foto. Em instantes, um vídeo mostra a pessoa diante da escadaria de luz, subindo até o céu.</p>
 
     <div class="drop" id="drop">
       <div class="tag">ENVIE SUA FOTO</div>
@@ -134,6 +135,13 @@ footer{color:#7f715c;font-size:12.5px;text-align:center;margin-top:30px}
       <button class="scene" data-s="mar" aria-pressed="false"><div class="sw mar"></div><span>Praia ao entardecer</span></button>
     </div>
 
+    <h2>Como criar</h2>
+    <div class="seg" id="mode">
+      <button data-m="local" aria-pressed="true">Animação grátis</button>
+      <button data-m="ia" aria-pressed="false">IA realista (paga)</button>
+    </div>
+    <p class="hint2" id="modeHint">Feito neste aparelho, sem chave e sem custo: a pessoa é recortada da foto, aparece diante da escadaria e sobe até a luz.</p>
+
     <h2>Duração</h2>
     <div class="seg" id="dur">
       <button data-d="6" aria-pressed="false">6 s</button>
@@ -141,7 +149,7 @@ footer{color:#7f715c;font-size:12.5px;text-align:center;margin-top:30px}
       <button data-d="15" aria-pressed="false">15 s</button>
     </div>
 
-    <div class="field">
+    <div class="field" id="iaOnly" hidden>
       <label for="extra">Detalhe opcional</label>
       <textarea id="extra" placeholder="Ex.: ele sempre usava um chapéu de palha; ela mandava beijo ao se despedir"></textarea>
     </div>
@@ -183,14 +191,14 @@ footer{color:#7f715c;font-size:12.5px;text-align:center;margin-top:30px}
     </div>
   </section>
 
-  <footer><span id="ver"></span> Vídeo criado por inteligência artificial a partir da sua foto — é uma homenagem, não um registro real.<br>A foto vai do seu aparelho direto para a API do Google Gemini; nada fica guardado em servidor nosso.</footer>
+  <footer><span id="ver"></span> Vídeo criado por inteligência artificial a partir da sua foto — é uma homenagem, não um registro real.<br>Na animação grátis a foto não sai do seu aparelho. No modo IA ela vai direto para a API do Google Gemini.</footer>
 </div>
 
 <!-- CONFIGURAÇÕES -->
 <dialog id="cfg">
   <h3>Configurações</h3>
   <div class="field">
-    <label for="key">Chave da API Gemini</label>
+    <label for="key">Chave da API Gemini (só para o modo IA)</label>
     <input type="password" id="key" autocomplete="off" placeholder="AIza…">
     <small>Crie a sua em <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>. Fica salva só neste aparelho. A geração de vídeo é cobrada pelo Google na sua conta.</small>
   </div>
@@ -210,7 +218,7 @@ footer{color:#7f715c;font-size:12.5px;text-align:center;margin-top:30px}
 
 <script>
 "use strict";
-const VERSION = "v5";
+const VERSION = "v6";
 const API = "https://generativelanguage.googleapis.com/v1beta";
 const DEFAULTS = { model: "gemini-omni-1.2-flash", wm: "by Dr. Patrício Almeida" };
 const $ = id => document.getElementById(id);
@@ -250,7 +258,7 @@ function buildPrompt(scene, secs, extra){
 }
 
 /* ---------- estado ---------- */
-const st = { photo: null, scene: "ceu", secs: 10, video: null, run: 0, timer: null };
+const st = { mode: "local", photo: null, scene: "ceu", secs: 10, video: null, run: 0, timer: null };
 
 /* ---------- foto ---------- */
 // Lê a foto de três jeitos, do mais direto ao mais compatível. Pré-visualizações embutidas
@@ -313,6 +321,11 @@ function pick(groupId, attr, cb){
 }
 pick("scenes", "s", v => st.scene = v);
 pick("dur", "d", v => st.secs = +v);
+pick("mode", "m", v => { st.mode = v; $("iaOnly").hidden = v !== "ia"; $("modeHint").textContent = HINT[v]; });
+const HINT = {
+  local: "Feito neste aparelho, sem chave e sem custo: a pessoa é recortada da foto, aparece diante da escadaria e sobe até a luz.",
+  ia: "Vídeo realista (a pessoa acena e caminha), gerado pelo Google Gemini. Exige chave da API com faturamento ativo; o Google cobra por vídeo."
+};
 $("ok").onchange = refresh;
 function refresh(){ if ($("ok").checked && /caixa/.test($("homeMsg").textContent)) $("homeMsg").textContent = ""; }
 
@@ -392,27 +405,263 @@ function b64ToBlob(b64, type){
   return new Blob([u8], { type });
 }
 
-async function generate(){
-  if (!st.photo) { $("homeMsg").textContent = "Escolha uma foto primeiro: toque no quadro \"ENVIE SUA FOTO\"."; return; }
-  if (!$("ok").checked) { $("homeMsg").textContent = "Marque a caixa confirmando que você pode usar esta foto."; return; }
-  const key = store.get("key", "");
-  if (!key) { $("homeMsg").textContent = "Antes de criar o vídeo, informe a sua chave da API Gemini."; openCfg(); return; }
+/* ---------- modo local: a animação é desenhada e gravada no próprio aparelho, sem chave e sem custo ---------- */
+const W = 720, H = 1280, FPS = 30;
+const PAL = {
+  ceu:    { top: "#fff3c2", mid: "#f3cf7c", low: "#c79646", glow: "255,246,205", a: "#fbeec4", b: "#c9a45a", stairs: true },
+  jardim: { top: "#fdf9df", mid: "#c6e09a", low: "#6f9c5c", glow: "255,251,215", a: "#eef5cf", b: "#86b06a", stairs: false },
+  mar:    { top: "#ffe3b3", mid: "#f4a26c", low: "#6f7fa6", glow: "255,228,176", a: "#ffe0b5", b: "#d98a63", stairs: false }
+};
+const MP = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
+const MP_MODEL = "https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite";
+let segmenter = null;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const smooth = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
+const lerp = (a, b, t) => a + (b - a) * t;
+const timeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), ms))]);
+
+async function getSegmenter(){
+  if (segmenter) return segmenter;
+  const m = await import(MP + "/vision_bundle.mjs");
+  const fileset = await m.FilesetResolver.forVisionTasks(MP + "/wasm");
+  segmenter = await m.ImageSegmenter.createFromOptions(fileset, {
+    baseOptions: { modelAssetPath: MP_MODEL, delegate: "CPU" },
+    runningMode: "IMAGE", outputCategoryMask: false, outputConfidenceMasks: true
+  });
+  return segmenter;
+}
+// Recorta a pessoa do fundo. Devolve um canvas com fundo transparente, ou null se não achar ninguém.
+async function cutout(src){
+  const seg = await timeout(getSegmenter(), 40000);
+  const res = seg.segment(src), mk = res.confidenceMasks[res.confidenceMasks.length - 1];
+  const mw = mk.width, mh = mk.height, f = mk.getAsFloat32Array();
+  const img = new ImageData(mw, mh); let x0 = mw, x1 = 0, y0 = mh, y1 = 0, area = 0;
+  for (let i = 0; i < f.length; i++) {
+    const a = f[i], x = i % mw, y = (i / mw) | 0;
+    img.data[i * 4 + 3] = smooth((a - .3) / .4) * 255;
+    if (a > .5) { area++; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  }
+  if (res.close) res.close();
+  const frac = area / f.length;
+  if (frac < .03 || frac > .97) return null;
+  const mask = document.createElement("canvas"); mask.width = mw; mask.height = mh; mask.getContext("2d").putImageData(img, 0, 0);
+  const full = document.createElement("canvas"); full.width = src.width; full.height = src.height;
+  const g = full.getContext("2d"); g.drawImage(src, 0, 0);
+  g.globalCompositeOperation = "destination-in"; g.imageSmoothingQuality = "high"; g.drawImage(mask, 0, 0, full.width, full.height);
+  const sx = src.width / mw, sy = src.height / mh, pad = 2;
+  const bx = Math.max(0, (x0 - pad) * sx), by = Math.max(0, (y0 - pad) * sy);
+  const bw = Math.min(src.width, (x1 + 1 + pad) * sx) - bx, bh = Math.min(src.height, (y1 + 1 + pad) * sy) - by;
+  const out = document.createElement("canvas"); out.width = Math.round(bw); out.height = Math.round(bh);
+  const o = out.getContext("2d"); o.drawImage(full, bx, by, bw, bh, 0, 0, out.width, out.height);
+  if (y1 >= mh - 3) { // corpo cortado pela borda da foto: desfaz a base em névoa
+    const gr = o.createLinearGradient(0, out.height * .8, 0, out.height);
+    gr.addColorStop(0, "rgba(0,0,0,1)"); gr.addColorStop(1, "rgba(0,0,0,0)");
+    o.globalCompositeOperation = "destination-in"; o.fillStyle = gr; o.fillRect(0, 0, out.width, out.height);
+  }
+  return out;
+}
+// Sem recorte disponível: usa a foto num retrato oval de bordas suaves.
+function oval(src){
+  const s = Math.min(src.width, src.height * .8), out = document.createElement("canvas");
+  out.width = Math.round(s); out.height = Math.round(s * 1.25);
+  const o = out.getContext("2d");
+  o.drawImage(src, (src.width - out.width) / 2, Math.max(0, (src.height - out.height) / 2), out.width, out.height, 0, 0, out.width, out.height);
+  o.globalCompositeOperation = "destination-in";
+  o.translate(out.width / 2, out.height / 2); o.scale(1, 1.25);
+  const r = out.width / 2, gr = o.createRadialGradient(0, 0, r * .62, 0, 0, r);
+  gr.addColorStop(0, "rgba(0,0,0,1)"); gr.addColorStop(1, "rgba(0,0,0,0)");
+  o.fillStyle = gr; o.fillRect(-r, -r, r * 2, r * 2);
+  return out;
+}
+
+function makeScene(kind, person, wmText){
+  const P = PAL[kind], vx = W / 2, vy = H * .29;
+  const rnd = (s => () => (s = (s * 16807) % 2147483647) / 2147483647)(7);
+  const halfW0 = y => lerp(46, W * .5, Math.pow(clamp((y - vy) / (H - vy), 0, 1), 1.15));
+  const clouds = Array.from({ length: 7 }, () => ({ x: rnd() * W, y: H * (.99 + rnd() * .06), r: 100 + rnd() * 120, v: (rnd() - .5) * 14 }));
+  // bancos de nuvens que ladeiam o caminho, mais largos embaixo
+  const banks = Array.from({ length: 46 }, (_, i) => { const k = rnd(), y = lerp(vy + 40, H * 1.02, k), side = i % 2 ? 1 : -1;
+    return { y, r: lerp(60, 210, k) * (.7 + rnd() * .6), dx: side * (halfW0(y) + lerp(20, 120, rnd())), p: rnd() * 6.3, a: .5 + rnd() * .4 }; });
+  const sparks = Array.from({ length: 46 }, () => ({ x: rnd() * W, y: rnd() * H, r: 1 + rnd() * 2.6, v: 18 + rnd() * 40, p: rnd() * 6.3 }));
+  const birds = Array.from({ length: 3 }, (_, i) => ({ x: rnd() * W, y: H * (.16 + i * .05), v: 26 + rnd() * 20, s: 10 + rnd() * 8, p: rnd() * 6 }));
+  const halfW = halfW0;
+  const ph = Math.min(H * .58, W * .92 * person.height / person.width), pw = ph * person.width / person.height;
+
+  function cloud(g, x, y, r, a){
+    const gr = g.createRadialGradient(x, y, 0, x, y, r);
+    gr.addColorStop(0, "rgba(255,255,255," + a + ")"); gr.addColorStop(1, "rgba(255,255,255,0)");
+    g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2);
+  }
+  return function draw(g, t, sec){
+    // céu
+    let gr = g.createLinearGradient(0, 0, 0, H);
+    gr.addColorStop(0, P.top); gr.addColorStop(.42, P.mid); gr.addColorStop(1, P.low);
+    g.globalAlpha = 1; g.globalCompositeOperation = "source-over"; g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    // raios girando devagar
+    g.save(); g.translate(vx, vy); g.rotate(sec * .03);
+    for (let i = 0; i < 14; i++) {
+      g.rotate(Math.PI * 2 / 14); g.beginPath(); g.moveTo(0, 0); g.lineTo(-70, H * 1.2); g.lineTo(70, H * 1.2); g.closePath();
+      g.fillStyle = "rgba(" + P.glow + "," + (.05 + .03 * Math.sin(sec * .7 + i)) + ")"; g.fill();
+    }
+    g.restore();
+    // clarão do portal
+    const R = 430 + 24 * Math.sin(sec * 1.1);
+    gr = g.createRadialGradient(vx, vy, 0, vx, vy, R);
+    gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(.18, "rgba(" + P.glow + ",.95)"); gr.addColorStop(1, "rgba(" + P.glow + ",0)");
+    g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    if (P.stairs) { // arco do portal
+      g.beginPath(); g.moveTo(vx - 92, vy + 70); g.lineTo(vx - 92, vy - 70); g.arc(vx, vy - 70, 92, Math.PI, 0); g.lineTo(vx + 92, vy + 70); g.closePath();
+      g.fillStyle = "rgba(255,255,255,.9)"; g.shadowColor = "rgba(255,250,220,1)"; g.shadowBlur = 60; g.fill(); g.shadowBlur = 0;
+    }
+    // escadaria ou caminho em perspectiva
+    const top = vy + 62;
+    if (P.stairs) {
+      const N = 18;
+      for (let i = 0; i < N; i++) {
+        const ya = lerp(top, H, Math.pow(i / N, 1.75)), yb = lerp(top, H, Math.pow((i + 1) / N, 1.75)), ym = lerp(ya, yb, .62);
+        const wa = halfW(ya), wb = halfW(yb), wm = halfW(ym);
+        g.beginPath(); g.moveTo(vx - wa, ya); g.lineTo(vx + wa, ya); g.lineTo(vx + wm, ym); g.lineTo(vx - wm, ym); g.closePath(); g.fillStyle = P.a; g.fill();
+        g.beginPath(); g.moveTo(vx - wm, ym); g.lineTo(vx + wm, ym); g.lineTo(vx + wb, yb); g.lineTo(vx - wb, yb); g.closePath(); g.fillStyle = P.b; g.fill();
+      }
+    } else {
+      g.beginPath(); g.moveTo(vx - halfW(top), top); g.lineTo(vx + halfW(top), top); g.lineTo(vx + halfW(H), H); g.lineTo(vx - halfW(H), H); g.closePath();
+      gr = g.createLinearGradient(0, top, 0, H); gr.addColorStop(0, "rgba(255,255,255,.95)"); gr.addColorStop(.5, P.a); gr.addColorStop(1, P.b);
+      g.fillStyle = gr; g.fill();
+    }
+    gr = g.createLinearGradient(0, top - 30, 0, top + 260); // os degraus mais altos se dissolvem na luz
+    gr.addColorStop(0, "rgba(" + P.glow + ",1)"); gr.addColorStop(1, "rgba(" + P.glow + ",0)");
+    g.fillStyle = gr; g.fillRect(0, top - 30, W, 290);
+    // nuvens laterais
+    for (const k of banks) cloud(g, vx + k.dx + Math.sin(sec * .35 + k.p) * 14, k.y + Math.cos(sec * .3 + k.p) * 6, k.r, k.a);
+    // aves ao longe
+    g.strokeStyle = "rgba(255,255,255,.85)"; g.lineWidth = 2.2; g.lineCap = "round";
+    for (const b of birds) {
+      const x = ((b.x + b.v * sec) % (W + 80)) - 40, fl = Math.sin(sec * 7 + b.p) * b.s * .5;
+      g.beginPath(); g.moveTo(x - b.s, b.y - fl); g.quadraticCurveTo(x - b.s * .4, b.y - b.s * .5, x, b.y); g.quadraticCurveTo(x + b.s * .4, b.y - b.s * .5, x + b.s, b.y - fl); g.stroke();
+    }
+    // a pessoa: surge, permanece, sobe e se desfaz na luz
+    const e = smooth((t - .42) / .46), sc = lerp(1, .16, e);
+    const al = smooth(t / .1) * (1 - smooth((t - .8) / .1));
+    if (al > 0) {
+      const feet = lerp(H * .95, top + 26, Math.pow(e, .9)), w = pw * sc, h = ph * sc;
+      const walk = e > 0 && e < 1 ? 1 : 0;
+      const x = vx + Math.sin(sec * 5.2) * 7 * sc * walk + Math.sin(sec * 1.1) * 3 * sc;
+      const y = feet - h + Math.abs(Math.sin(sec * 5.2)) * 6 * sc * walk + Math.sin(sec * 1.6) * 2;
+      g.save(); g.globalAlpha = al; g.shadowColor = "rgba(255,248,215,.95)"; g.shadowBlur = 38 + 60 * e;
+      g.translate(x, y + h); g.rotate(Math.sin(sec * 5.2) * .012 * walk); g.drawImage(person, -w / 2, -h, w, h); g.restore();
+      // quanto mais perto do portal, mais a luz a envolve
+      g.globalCompositeOperation = "lighter"; g.globalAlpha = al * e * .75;
+      gr = g.createRadialGradient(x, y + h * .5, 0, x, y + h * .5, Math.max(w, h) * .9);
+      gr.addColorStop(0, "rgba(" + P.glow + ",.9)"); gr.addColorStop(1, "rgba(" + P.glow + ",0)");
+      g.fillStyle = gr; g.fillRect(0, 0, W, H); g.globalCompositeOperation = "source-over"; g.globalAlpha = 1;
+    }
+    // névoa do primeiro plano e centelhas
+    for (const c of clouds) cloud(g, ((c.x + c.v * sec) % (W + 300) + W + 300) % (W + 300) - 150, c.y, c.r * 1.2, .6);
+    for (const s of sparks) {
+      const y = ((s.y - s.v * sec) % H + H) % H;
+      g.globalAlpha = .35 + .35 * Math.sin(sec * 2 + s.p); g.fillStyle = "#fff"; g.beginPath(); g.arc(s.x + Math.sin(sec + s.p) * 12, y, s.r, 0, 6.3); g.fill();
+    }
+    g.globalAlpha = 1;
+    // desfecho: tudo se abre em luz
+    const end = smooth((t - .86) / .12);
+    if (end > 0) {
+      g.fillStyle = "rgba(255,250,232," + end * .9 + ")"; g.fillRect(0, 0, W, H);
+      g.globalAlpha = smooth((t - .9) / .07); g.fillStyle = "#6b5326"; g.textAlign = "center";
+      g.font = "italic 600 76px Georgia, 'Times New Roman', serif"; g.fillText("Até breve", vx, H * .5); g.globalAlpha = 1;
+    }
+    if (wmText) {
+      g.font = "500 22px system-ui, -apple-system, sans-serif"; g.textAlign = "right";
+      g.shadowColor = "rgba(0,0,0,.55)"; g.shadowBlur = 5; g.fillStyle = "rgba(255,255,255,.8)"; g.fillText(wmText, W - 24, H - 28); g.shadowBlur = 0;
+    }
+  };
+}
+
+function record(canvas, draw, secs, alive, onProgress){
+  return new Promise((res, rej) => {
+    if (!canvas.captureStream || !window.MediaRecorder) return rej(new Error("Este navegador não consegue gravar o vídeo. Use o Safari (iPhone) ou o Chrome atualizados."));
+    const mime = ["video/mp4;codecs=avc1.42E01E", "video/mp4", "video/webm;codecs=vp9", "video/webm"].find(m => MediaRecorder.isTypeSupported(m));
+    if (!mime) return rej(new Error("Este navegador não tem um formato de vídeo para gravar."));
+    const g = canvas.getContext("2d"), stream = canvas.captureStream(FPS), chunks = [];
+    let rec;
+    try { rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 6e6 }); } catch (e) { return rej(e); }
+    rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+    rec.onerror = e => rej(e.error || new Error("Falha ao gravar o vídeo."));
+    rec.onstop = () => { stream.getTracks().forEach(t => t.stop()); res({ blob: new Blob(chunks, { type: mime.split(";")[0] }), ext: mime.startsWith("video/mp4") ? "mp4" : "webm" }); };
+    draw(g, 0, 0); rec.start(250);
+    const t0 = performance.now();
+    (function frame(){
+      if (!alive()) { try { rec.stop(); } catch {} return; }
+      const sec = (performance.now() - t0) / 1000, t = Math.min(1, sec / secs);
+      draw(g, t, sec); onProgress(t);
+      if (t < 1) requestAnimationFrame(frame); else setTimeout(() => rec.stop(), 200);
+    })();
+  });
+}
+
+/* ---------- geração ---------- */
+function startWork(){
   show("s-work");
   paint($("workImg"), st.photo);
   $("video").hidden = true; $("video").removeAttribute("src");
   $("stage").classList.add("loading"); $("ring").hidden = false; $("wm").hidden = true;
-  $("done").hidden = true; $("fail").hidden = true;
+  $("done").hidden = true; $("fail").hidden = true; setPct(0);
   if (st.video) { URL.revokeObjectURL(st.video.url); st.video = null; }
-
+  clearInterval(st.timer);
+  const run = ++st.run; return () => run === st.run;
+}
+function showVideo(blob, ext, overlayWm, note){
+  st.video = { blob, ext, type: blob.type || "video/" + ext, url: URL.createObjectURL(blob), name: "ate-breve-" + new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-") + "." + ext };
+  clearInterval(st.timer); setPct(100);
+  $("video").onerror = async () => { // onde blob: é bloqueado, toca a partir de data:
+    $("video").onerror = null; $("video").src = "data:" + st.video.type + ";base64," + await blobToB64(st.video.blob); $("video").play().catch(() => {});
+  };
+  $("video").src = st.video.url; $("video").hidden = false; $("workImg").hidden = true;
+  $("stage").classList.remove("loading"); $("ring").hidden = true;
+  const wm = overlayWm ? store.get("wm", DEFAULTS.wm) : ""; $("wm").textContent = wm; $("wm").hidden = !wm;
+  $("status").textContent = note; $("done").hidden = false;
+  $("video").muted = true; $("video").play().catch(() => {});
+}
+function showError(err){
+  clearInterval(st.timer);
+  $("ring").hidden = true; $("status").textContent = "";
+  $("workMsg").textContent = (err.net
+    ? "A página não conseguiu falar com o Google a partir daqui. Se você está na pré-visualização de um app, ela bloqueia a internet: abra o app pelo link do site (veja o README)."
+    : err.message) + "\n\n[" + VERSION + (err.net ? " · " + err.detail : err.name && err.name !== "Error" ? " · " + err.name : "") + "]";
+  $("fail").hidden = false;
+}
+function generate(){
+  if (!st.photo) { $("homeMsg").textContent = "Escolha uma foto primeiro: toque no quadro \"ENVIE SUA FOTO\"."; return; }
+  if (!$("ok").checked) { $("homeMsg").textContent = "Marque a caixa confirmando que você pode usar esta foto."; return; }
+  return st.mode === "ia" ? generateAI() : generateLocal();
+}
+async function generateLocal(){
+  if (!st.photo.canvas) { $("homeMsg").textContent = "Este formato de foto não abre neste navegador, então não dá para animar aqui. Escolha a foto em JPG ou PNG."; return; }
+  const alive = startWork();
+  try {
+    $("status").textContent = "Recortando a pessoa da foto…"; setPct(8);
+    let person = null, cut = true;
+    try { person = await cutout(st.photo.canvas); } catch (e) { console.warn("recorte indisponível:", e); }
+    if (!alive()) return;
+    if (!person) { person = oval(st.photo.canvas); cut = false; }
+    const c = $("workImg"); c.width = W; c.height = H;
+    $("stage").classList.remove("loading"); $("ring").hidden = true;
+    const out = await record(c, makeScene(st.scene, person, store.get("wm", DEFAULTS.wm)), st.secs, alive,
+      t => { $("status").textContent = "Gravando o vídeo… " + Math.round(t * 100) + "%\nMantenha esta tela aberta."; });
+    if (!alive()) return;
+    showVideo(out.blob, out.ext, false, cut ? "Pronto." : "Pronto. Não consegui recortar a pessoa do fundo, então usei a foto em moldura oval.");
+  } catch (err) { if (alive()) showError(err); }
+}
+async function generateAI(){
+  const key = store.get("key", "");
+  if (!key) { $("homeMsg").textContent = "Para o modo IA, informe a sua chave da API Gemini."; openCfg(); return; }
+  const alive = startWork();
   const t0 = Date.now(), expected = 60 + st.secs * 9;
   const tick = () => {
     const t = (Date.now() - t0) / 1000, p = 96 * (1 - Math.exp(-2.2 * t / expected));
     setPct(p);
     $("status").textContent = PHASES[Math.min(PHASES.length - 1, Math.floor(p / 20))] + "\nIsso costuma levar de 1 a 3 minutos. Mantenha o app aberto.";
   };
-  clearInterval(st.timer); tick(); st.timer = setInterval(tick, 700);
-  const run = ++st.run, alive = () => run === st.run;
-
+  tick(); st.timer = setInterval(tick, 700);
   try {
     const json = await callApi(key, store.get("model", DEFAULTS.model), {
       model: store.get("model", DEFAULTS.model),
@@ -423,7 +672,6 @@ async function generate(){
       response_format: { type: "video", aspect_ratio: "9:16", duration: st.secs + "s" }
     }, alive);
     if (!alive()) return;
-
     const v = findVideo(json);
     if (!v) throw new Error(json && json.status && json.status !== "completed"
       ? "A geração terminou com status \"" + json.status + "\". Tente de novo."
@@ -435,26 +683,8 @@ async function generate(){
       if (!d.ok) throw new Error("O vídeo foi gerado, mas o download falhou (erro " + d.status + ").");
       blob = d.data;
     }
-    st.video = { blob, url: URL.createObjectURL(blob), name: "ate-breve-" + new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-") + ".mp4" };
-    clearInterval(st.timer); setPct(100);
-    $("video").onerror = async () => { // onde blob: é bloqueado, toca a partir de data:
-      $("video").onerror = null; $("video").src = "data:video/mp4;base64," + await blobToB64(st.video.blob); $("video").play().catch(() => {});
-    };
-    $("video").src = st.video.url; $("video").hidden = false; $("workImg").hidden = true;
-    $("stage").classList.remove("loading"); $("ring").hidden = true;
-    const wm = store.get("wm", DEFAULTS.wm); $("wm").textContent = wm; $("wm").hidden = !wm;
-    $("status").textContent = "Pronto. Toque no vídeo para ouvir com som.";
-    $("done").hidden = false;
-    $("video").muted = true; $("video").play().catch(() => {});
-  } catch (err) {
-    if (!alive()) return;
-    clearInterval(st.timer);
-    $("ring").hidden = true; $("status").textContent = "";
-    $("workMsg").textContent = (err.net
-      ? "A página não conseguiu falar com o Google a partir daqui. Se você está na pré-visualização de um app, ela bloqueia a internet: abra o app pelo link do site (veja o README)."
-      : err.message) + "\n\n[" + VERSION + (err.net ? " · " + err.detail : err.name && err.name !== "Error" ? " · " + err.name : "") + "]";
-    $("fail").hidden = false;
-  }
+    showVideo(blob, "mp4", true, "Pronto. Toque no vídeo para ouvir com som.");
+  } catch (err) { if (alive()) showError(err); }
 }
 function goHome(){ st.run++; clearInterval(st.timer); $("video").pause(); show("s-home"); }
 $("go").onclick = generate; $("again").onclick = generate; $("retry").onclick = generate;
@@ -477,7 +707,7 @@ function download(){
 async function share(fallbackToDownload){
   try {
     if (cap) return await nativeShare();
-    const file = new File([st.video.blob], st.video.name, { type: "video/mp4" });
+    const file = new File([st.video.blob], st.video.name, { type: st.video.type });
     if (navigator.canShare && navigator.canShare({ files: [file] })) return await navigator.share({ files: [file], title: "Até Breve" });
     if (fallbackToDownload) return download();
     $("status").textContent = "Este navegador não compartilha arquivos. Use \"Salvar vídeo\" e envie pelo app que preferir.";

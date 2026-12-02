@@ -13,14 +13,16 @@ O mesmo código roda em três lugares:
 
 ## Como funciona
 
-1. A foto é reduzida no próprio aparelho (máx. 1536 px).
-2. Ela vai, junto com a descrição da cena, direto para a API do Google Gemini
-   (`POST /v1beta/interactions`, modelo `gemini-omni-1.2-flash`, formato 9:16, 6/10/15 s).
-3. O vídeo volta, toca no app e pode ser salvo ou compartilhado.
+Há dois modos, escolhidos na tela inicial:
 
-Não existe servidor próprio: cada pessoa usa a **sua chave da API Gemini**
-(⚙ Configurações → criar em <https://aistudio.google.com/apikey>). A geração de vídeo é paga e
-cobrada pelo Google na conta dona da chave.
+- **Animação grátis (padrão)** — tudo acontece no aparelho, sem chave e sem custo. A pessoa é
+  recortada da foto (MediaPipe, baixado na primeira vez), colocada diante do cenário desenhado
+  em canvas, sobe até a luz e o resultado é gravado em MP4 (720×1280) com a marca d'água. A foto
+  não sai do aparelho. Não é vídeo realista: a pessoa não acena nem anda de verdade.
+- **IA realista (paga)** — a foto vai para a API do Google Gemini (`gemini-omni-1.2-flash`), que
+  devolve um vídeo em que a pessoa acena e caminha. Exige chave própria
+  (<https://aistudio.google.com/apikey>) com faturamento ativo; sem isso a API responde
+  "limite de uso atingido".
 
 ## Usar a página
 
