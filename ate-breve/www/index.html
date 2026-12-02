@@ -117,7 +117,7 @@ footer{color:#7f715c;font-size:12.5px;text-align:center;margin-top:30px}
   <!-- 1. FOTO -->
   <section class="screen on" id="s-home">
     <h1>Veja quem você ama dar um <em>último aceno</em>.</h1>
-    <p class="lead">Envie uma foto. Em instantes, um vídeo mostra a pessoa diante da escadaria de luz, subindo até o céu.</p>
+    <p class="lead">Envie uma foto. Em instantes, um vídeo mostra a pessoa sorrindo, acenando e subindo a escadaria de luz.</p>
 
     <div class="drop" id="drop">
       <div class="tag">ENVIE SUA FOTO</div>
@@ -137,10 +137,10 @@ footer{color:#7f715c;font-size:12.5px;text-align:center;margin-top:30px}
 
     <h2>Como criar</h2>
     <div class="seg" id="mode">
-      <button data-m="local" aria-pressed="true">Animação grátis</button>
-      <button data-m="ia" aria-pressed="false">IA realista (paga)</button>
+      <button data-m="ia" aria-pressed="true">Vídeo realista (IA)</button>
+      <button data-m="local" aria-pressed="false">Animação simples</button>
     </div>
-    <p class="hint2" id="modeHint">Feito neste aparelho, sem chave e sem custo: a pessoa é recortada da foto, aparece diante da escadaria e sobe até a luz.</p>
+    <p class="hint2" id="modeHint"></p>
 
     <h2>Duração</h2>
     <div class="seg" id="dur">
@@ -149,7 +149,7 @@ footer{color:#7f715c;font-size:12.5px;text-align:center;margin-top:30px}
       <button data-d="15" aria-pressed="false">15 s</button>
     </div>
 
-    <div class="field" id="iaOnly" hidden>
+    <div class="field" id="iaOnly">
       <label for="extra">Detalhe opcional</label>
       <textarea id="extra" placeholder="Ex.: ele sempre usava um chapéu de palha; ela mandava beijo ao se despedir"></textarea>
     </div>
@@ -218,7 +218,7 @@ footer{color:#7f715c;font-size:12.5px;text-align:center;margin-top:30px}
 
 <script>
 "use strict";
-const VERSION = "v6";
+const VERSION = "v7";
 const API = "https://generativelanguage.googleapis.com/v1beta";
 const DEFAULTS = { model: "gemini-omni-1.2-flash", wm: "by Dr. Patrício Almeida" };
 const $ = id => document.getElementById(id);
@@ -258,7 +258,7 @@ function buildPrompt(scene, secs, extra){
 }
 
 /* ---------- estado ---------- */
-const st = { mode: "local", photo: null, scene: "ceu", secs: 10, video: null, run: 0, timer: null };
+const st = { mode: "ia", photo: null, scene: "ceu", secs: 10, video: null, run: 0, timer: null };
 
 /* ---------- foto ---------- */
 // Lê a foto de três jeitos, do mais direto ao mais compatível. Pré-visualizações embutidas
@@ -323,8 +323,8 @@ pick("scenes", "s", v => st.scene = v);
 pick("dur", "d", v => st.secs = +v);
 pick("mode", "m", v => { st.mode = v; $("iaOnly").hidden = v !== "ia"; $("modeHint").textContent = HINT[v]; });
 const HINT = {
-  local: "Feito neste aparelho, sem chave e sem custo: a pessoa é recortada da foto, aparece diante da escadaria e sobe até a luz.",
-  ia: "Vídeo realista (a pessoa acena e caminha), gerado pelo Google Gemini. Exige chave da API com faturamento ativo; o Google cobra por vídeo."
+  local: "Grátis e feita neste aparelho, mas é só a foto recortada subindo a escadaria: a pessoa não acena nem anda.",
+  ia: "Como no anúncio: a pessoa sorri, acena, vira e sobe a escadaria. Gerado pelo Google Gemini; exige chave da API com faturamento ativo (cerca de US$ 0,70 por vídeo de 10 s)."
 };
 $("ok").onchange = refresh;
 function refresh(){ if ($("ok").checked && /caixa/.test($("homeMsg").textContent)) $("homeMsg").textContent = ""; }
@@ -361,7 +361,7 @@ function apiError(status, body){
   const m = body && body.error && body.error.message;
   if (status === 400 && /API key/i.test(m || "")) return "A chave da API não é válida. Confira em Configurações (⚙).";
   if (status === 401 || status === 403) return "A chave da API foi recusada. Confira em Configurações (⚙) se ela está correta e com faturamento ativo.";
-  if (status === 429) return "Limite de uso da API atingido. Aguarde um pouco ou verifique a cota da sua conta Google.";
+  if (status === 429) return "O Google recusou por cota. A geração de vídeo não existe no plano gratuito da API Gemini: é preciso ativar o faturamento na chave (aistudio.google.com → Billing). Custa cerca de US$ 0,07 por segundo de vídeo." + (m ? "\n\nResposta do Google: " + m : "");
   return m ? "A API respondeu: " + m : "Erro " + status + " ao falar com a API.";
 }
 // Transporte: tenta fetch; se o ambiente o bloquear (visualizadores embutidos), tenta XMLHttpRequest.
@@ -720,6 +720,7 @@ const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platfor
 $("save").onclick = () => (cap || isIOS) ? share(true) : download();
 $("share").onclick = () => share(false);
 
+$("modeHint").textContent = HINT[st.mode];
 $("ver").textContent = "Até Breve " + VERSION + " ·";
 if ("serviceWorker" in navigator && !cap && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>

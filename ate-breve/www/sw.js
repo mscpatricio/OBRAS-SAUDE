@@ -1,5 +1,5 @@
 // Guarda a "casca" do app para abrir offline; chamadas à API nunca passam pelo cache.
-const CACHE = "ate-breve-v6";
+const CACHE = "ate-breve-v7";
 const SHELL = ["./", "index.html", "icon.svg", "icon-192.png", "icon-512.png", "manifest.webmanifest"];
 self.addEventListener("install", e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())));
 self.addEventListener("activate", e => e.waitUntil(
