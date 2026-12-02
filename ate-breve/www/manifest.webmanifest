@@ -1,0 +1,16 @@
+{
+  "name": "Até Breve",
+  "short_name": "Até Breve",
+  "description": "Transforme a foto de quem você ama em um vídeo de despedida: um aceno e a subida pela escadaria de luz.",
+  "lang": "pt-BR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#14100b",
+  "theme_color": "#14100b",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

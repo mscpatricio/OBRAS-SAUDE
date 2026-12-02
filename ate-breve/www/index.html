@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14100b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Até Breve">
+<title>Até Breve — um último aceno</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{
+  --bg:#14100b; --bg2:#1d1710; --card:#241c13; --line:#3a2e1f;
+  --gold:#e9c46a; --gold2:#f6e3a8; --ink:#f7efe0; --mut:#b5a58a; --err:#ff9b8a;
+  --r:18px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%}
+body{
+  background:radial-gradient(120% 60% at 50% -10%,#4a3a1c 0%,var(--bg) 60%) fixed,var(--bg);
+  color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  padding:env(safe-area-inset-top) 16px calc(env(safe-area-inset-bottom) + 24px);
+}
+.wrap{max-width:460px;margin:0 auto}
+header{display:flex;align-items:center;justify-content:space-between;padding:14px 0 6px}
+.brand{display:flex;align-items:center;gap:10px;font:600 20px/1 Georgia,"Times New Roman",serif;color:var(--gold2)}
+.brand img{width:30px;height:30px;border-radius:8px}
+.icon-btn{background:none;border:1px solid var(--line);color:var(--mut);width:42px;height:42px;border-radius:50%;font-size:19px;cursor:pointer}
+h1{font:600 30px/1.15 Georgia,"Times New Roman",serif;margin:18px 0 8px;text-wrap:balance}
+h1 em{color:var(--gold);font-style:italic}
+p.lead{color:var(--mut);margin:0 0 20px}
+h2{font:600 15px/1 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:26px 0 10px}
+.screen{display:none}.screen.on{display:block;animation:fade .35s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+.drop{
+  position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+  aspect-ratio:3/4;max-height:52vh;width:100%;margin:0 auto;border:2px dashed #7d6a45;border-radius:var(--r);
+  background:rgba(255,255,255,.03);color:var(--mut);cursor:pointer;overflow:hidden;text-align:center;padding:16px;
+}
+.drop.has{border-style:solid;border-color:var(--gold);padding:0}
+.drop img{width:100%;height:100%;object-fit:cover;display:none}
+.drop.has img{display:block}.drop.has .hint{display:none}
+.drop .plus{width:58px;height:58px;border-radius:50%;background:var(--gold);color:#2a1f0b;font-size:34px;line-height:56px}
+.drop .tag{position:absolute;top:12px;left:50%;transform:translateX(-50%);background:#e8e2d6;color:#1b1610;font-weight:700;
+  letter-spacing:.04em;padding:6px 14px;border-radius:8px;font-size:14px;white-space:nowrap}
+.drop.has .tag{display:none}
+.swap{display:none;position:absolute;bottom:10px;right:10px;background:rgba(0,0,0,.6);color:#fff;border:0;border-radius:99px;padding:8px 14px;font-size:13px}
+.drop.has .swap{display:block}
+
+.scenes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.scene{border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);padding:0;cursor:pointer;overflow:hidden;text-align:left;font:inherit}
+.scene .sw{height:70px}
+.scene span{display:block;padding:8px 10px 10px;font-size:13px;line-height:1.25}
+.scene[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 3px rgba(233,196,106,.18)}
+.sw.ceu{background:linear-gradient(180deg,#fff3c4,#e9b85a 55%,#8a6a35)}
+.sw.jardim{background:linear-gradient(180deg,#fdf6d8,#b9d58a 55%,#4f7a45)}
+.sw.mar{background:linear-gradient(180deg,#ffd9a0,#f08f5b 50%,#3c5a86)}
+
+.row{display:flex;gap:10px;align-items:center}
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px;flex:1}
+.seg button{flex:1;border:0;background:none;color:var(--mut);padding:10px 0;border-radius:9px;font:inherit;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--gold);color:#2a1f0b;font-weight:600}
+label.chk{display:flex;gap:10px;align-items:flex-start;color:var(--mut);font-size:14px;margin:18px 0 0}
+label.chk input{width:20px;height:20px;accent-color:var(--gold);flex:none;margin-top:1px}
+textarea,input[type=text],input[type=password]{
+  width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--ink);padding:12px 14px;font:inherit}
+textarea{min-height:64px;resize:vertical}
+textarea:focus,input:focus{outline:2px solid var(--gold);outline-offset:1px}
+.field{margin:14px 0}.field small{color:var(--mut);display:block;margin-top:6px;font-size:13px}
+.field label{display:block;font-weight:600;margin-bottom:6px;font-size:14px}
+
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:16px;font:600 17px/1 system-ui,sans-serif;cursor:pointer;margin-top:18px}
+.btn.pri{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#2a1f0b;box-shadow:0 8px 24px rgba(233,196,106,.25)}
+.btn.sec{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.45;box-shadow:none;cursor:not-allowed}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.msg{color:var(--err);font-size:14px;margin-top:12px;min-height:1em;white-space:pre-wrap}
+
+/* geração */
+.stage{position:relative;aspect-ratio:9/16;max-height:66vh;margin:10px auto 0;border-radius:var(--r);overflow:hidden;background:#000;width:fit-content;max-width:100%}
+.stage img,.stage video{display:block;height:100%;width:100%;object-fit:cover}
+.stage.loading img{filter:brightness(.45) blur(2px)}
+.ring{position:absolute;inset:0;display:grid;place-items:center}
+.ring svg{width:150px;height:150px;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:12}
+.ring .tr{stroke:rgba(255,255,255,.35)}
+.ring .pr{stroke:#58e06a;stroke-linecap:round;stroke-dasharray:377;stroke-dashoffset:377;transition:stroke-dashoffset .6s linear}
+.ring b{position:absolute;font-size:26px;color:#fff}
+.status{text-align:center;color:var(--mut);margin-top:14px;min-height:3em}
+.wm{position:absolute;right:12px;bottom:12px;color:rgba(255,255,255,.72);font:500 12px/1 system-ui,sans-serif;text-shadow:0 1px 3px rgba(0,0,0,.8);pointer-events:none}
+
+dialog{background:var(--bg2);color:var(--ink);border:1px solid var(--line);border-radius:20px;padding:22px;width:min(94vw,460px);max-height:90vh}
+dialog::backdrop{background:rgba(0,0,0,.65)}
+dialog h3{margin:0 0 6px;font:600 22px/1.2 Georgia,serif;color:var(--gold2)}
+a{color:var(--gold)}
+footer{color:#7f715c;font-size:12.5px;text-align:center;margin-top:30px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand"><img src="icon.svg" alt="">Até Breve</div>
+    <button class="icon-btn" id="openCfg" aria-label="Configurações">⚙</button>
+  </header>
+
+  <!-- 1. FOTO -->
+  <section class="screen on" id="s-home">
+    <h1>Veja quem você ama dar um <em>último aceno</em>.</h1>
+    <p class="lead">Envie uma foto. Em instantes, um vídeo mostra a pessoa sorrindo, acenando e subindo a escadaria de luz.</p>
+
+    <div class="drop" id="drop" role="button" tabindex="0" aria-label="Enviar foto">
+      <div class="tag">ENVIE SUA FOTO</div>
+      <div class="hint"><div class="plus">+</div><p>Toque para escolher da galeria<br>ou tirar uma foto</p></div>
+      <img id="preview" alt="Foto escolhida">
+      <button class="swap" type="button">Trocar foto</button>
+    </div>
+    <input type="file" id="file" accept="image/*" hidden>
+
+    <h2>Cenário</h2>
+    <div class="scenes" id="scenes">
+      <button class="scene" data-s="ceu" aria-pressed="true"><div class="sw ceu"></div><span>Escadaria do céu</span></button>
+      <button class="scene" data-s="jardim" aria-pressed="false"><div class="sw jardim"></div><span>Jardim de luz</span></button>
+      <button class="scene" data-s="mar" aria-pressed="false"><div class="sw mar"></div><span>Praia ao entardecer</span></button>
+    </div>
+
+    <h2>Duração</h2>
+    <div class="seg" id="dur">
+      <button data-d="6" aria-pressed="false">6 s</button>
+      <button data-d="10" aria-pressed="true">10 s</button>
+      <button data-d="15" aria-pressed="false">15 s</button>
+    </div>
+
+    <div class="field">
+      <label for="extra">Detalhe opcional</label>
+      <textarea id="extra" placeholder="Ex.: ele sempre usava um chapéu de palha; ela mandava beijo ao se despedir"></textarea>
+    </div>
+
+    <label class="chk"><input type="checkbox" id="ok"><span>A foto é de alguém da minha família ou tenho autorização para usá-la.</span></label>
+
+    <button class="btn pri" id="go" disabled>Criar vídeo</button>
+    <div class="msg" id="homeMsg"></div>
+  </section>
+
+  <!-- 2. GERANDO / RESULTADO -->
+  <section class="screen" id="s-work">
+    <div class="stage loading" id="stage">
+      <img id="workImg" alt="">
+      <video id="video" playsinline loop controls hidden></video>
+      <div class="ring" id="ring">
+        <svg viewBox="0 0 150 150"><circle class="tr" cx="75" cy="75" r="60"/><circle class="pr" id="arc" cx="75" cy="75" r="60"/></svg>
+        <b id="pct">0%</b>
+      </div>
+      <div class="wm" id="wm" hidden></div>
+    </div>
+    <div class="status" id="status"></div>
+    <div id="done" hidden>
+      <div class="btns">
+        <button class="btn pri" id="save">Salvar vídeo</button>
+        <button class="btn sec" id="share">Compartilhar</button>
+      </div>
+      <div class="btns">
+        <button class="btn sec" id="again">Gerar de novo</button>
+        <button class="btn sec" id="back">Outra foto</button>
+      </div>
+    </div>
+    <div id="fail" hidden>
+      <div class="msg" id="workMsg"></div>
+      <div class="btns">
+        <button class="btn pri" id="retry">Tentar de novo</button>
+        <button class="btn sec" id="back2">Voltar</button>
+      </div>
+    </div>
+  </section>
+
+  <footer>Vídeo criado por inteligência artificial a partir da sua foto — é uma homenagem, não um registro real.<br>A foto vai do seu aparelho direto para a API do Google Gemini; nada fica guardado em servidor nosso.</footer>
+</div>
+
+<!-- CONFIGURAÇÕES -->
+<dialog id="cfg">
+  <h3>Configurações</h3>
+  <div class="field">
+    <label for="key">Chave da API Gemini</label>
+    <input type="password" id="key" autocomplete="off" placeholder="AIza…">
+    <small>Crie a sua em <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>. Fica salva só neste aparelho. A geração de vídeo é cobrada pelo Google na sua conta.</small>
+  </div>
+  <div class="field">
+    <label for="wmText">Marca d'água (exibida sobre o vídeo no app)</label>
+    <input type="text" id="wmText">
+  </div>
+  <div class="field">
+    <label for="model">Modelo de vídeo</label>
+    <input type="text" id="model">
+  </div>
+  <div class="btns">
+    <button class="btn sec" id="cfgCancel">Cancelar</button>
+    <button class="btn pri" id="cfgSave">Salvar</button>
+  </div>
+</dialog>
+
+<script>
+"use strict";
+const API = "https://generativelanguage.googleapis.com/v1beta";
+const DEFAULTS = { model: "gemini-omni-1.2-flash", wm: "by Dr. Patrício Almeida" };
+const $ = id => document.getElementById(id);
+const store = {
+  get(k, d){ try { const v = localStorage.getItem("ab_" + k); return v === null ? d : v; } catch { return d; } },
+  set(k, v){ try { localStorage.setItem("ab_" + k, v); } catch {} }
+};
+
+const SCENES = {
+  ceu: {
+    place: "at the foot of a wide, ancient golden stone stairway that rises through glowing clouds toward a radiant gate of warm light in the sky; white flowers line the steps, soft clouds drift, a few white doves fly in the distance, golden-hour light with gentle god rays",
+    walk: "walks slowly and peacefully up the stairway toward the light"
+  },
+  jardim: {
+    place: "at the entrance of an endless blooming garden bathed in soft golden morning light, a stone path leading between flowering trees toward a bright luminous horizon, petals floating in the air",
+    walk: "walks slowly and peacefully down the garden path toward the light"
+  },
+  mar: {
+    place: "on a quiet beach at sunset, wet sand reflecting an orange and pink sky, calm waves, a shimmering path of sunlight on the water leading to the horizon",
+    walk: "walks slowly and peacefully along the shore toward the setting sun"
+  }
+};
+
+function buildPrompt(scene, secs, extra){
+  const s = SCENES[scene], a = Math.round(secs * .35), b = Math.round(secs * .6);
+  return [
+    "Use the attached photo only as the identity reference for the person: keep exactly the same face, age, hair, skin tone, glasses, body type and clothing. Do not show the original photo or its background.",
+    `Photorealistic, cinematic vertical video. The person stands, full body visible, ${s.place}.`,
+    `From 0s to ${a}s: the person faces the camera, smiles warmly and waves goodbye with one hand.`,
+    `From ${a}s to ${b}s: they lower their hand, give one last tender look, and turn around.`,
+    `From ${b}s to ${secs}s: seen from behind, the person ${s.walk}.`,
+    "Camera: almost static, a very slow gentle push-in. Natural, calm movement.",
+    "Audio: soft, emotional instrumental piano and strings. No speech, no narration.",
+    "No text, no captions, no logos, no extra people.",
+    extra ? `Additional detail from the family: ${extra}` : ""
+  ].filter(Boolean).join("\n");
+}
+
+/* ---------- estado ---------- */
+const st = { photo: null, scene: "ceu", secs: 10, video: null, abort: null, timer: null };
+
+/* ---------- foto ---------- */
+function loadPhoto(file){
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      const max = 1536, k = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      const dataUrl = c.toDataURL("image/jpeg", .9);
+      res({ dataUrl, b64: dataUrl.split(",")[1] });
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error("Não consegui abrir essa imagem. Tente outra foto (JPG ou PNG).")); };
+    img.src = url;
+  });
+}
+$("drop").onclick = () => $("file").click();
+$("drop").onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("file").click(); } };
+$("file").onchange = async e => {
+  const f = e.target.files[0]; e.target.value = "";
+  if (!f) return;
+  try {
+    st.photo = await loadPhoto(f);
+    $("preview").src = st.photo.dataUrl; $("drop").classList.add("has"); $("homeMsg").textContent = "";
+  } catch (err) { $("homeMsg").textContent = err.message; }
+  refresh();
+};
+function pick(groupId, attr, cb){
+  $(groupId).onclick = e => {
+    const b = e.target.closest("button"); if (!b) return;
+    [...$(groupId).children].forEach(x => x.setAttribute("aria-pressed", x === b));
+    cb(b.dataset[attr]);
+  };
+}
+pick("scenes", "s", v => st.scene = v);
+pick("dur", "d", v => st.secs = +v);
+$("ok").onchange = refresh;
+function refresh(){ $("go").disabled = !(st.photo && $("ok").checked); }
+
+/* ---------- configurações ---------- */
+function openCfg(){
+  $("key").value = store.get("key", "");
+  $("wmText").value = store.get("wm", DEFAULTS.wm);
+  $("model").value = store.get("model", DEFAULTS.model);
+  $("cfg").showModal();
+}
+$("openCfg").onclick = openCfg;
+$("cfgCancel").onclick = () => $("cfg").close();
+$("cfgSave").onclick = () => {
+  store.set("key", $("key").value.trim());
+  store.set("wm", $("wmText").value.trim());
+  store.set("model", $("model").value.trim() || DEFAULTS.model);
+  $("cfg").close();
+};
+
+/* ---------- geração ---------- */
+function show(id){ document.querySelectorAll(".screen").forEach(s => s.classList.toggle("on", s.id === id)); scrollTo(0, 0); }
+function setPct(p){ $("pct").textContent = Math.round(p) + "%"; $("arc").style.strokeDashoffset = 377 * (1 - p / 100); }
+const PHASES = ["Olhando a foto com carinho…", "Preparando o cenário…", "Dando vida ao aceno…", "Subindo os degraus…", "Últimos retoques…"];
+
+function findVideo(json){
+  for (const step of json.steps || []) {
+    if (step.type !== "model_output") continue;
+    for (const c of step.content || []) if (c.type === "video" && (c.data || c.uri)) return c;
+  }
+  return json.output_video || null;
+}
+function apiError(status, body){
+  const m = body && body.error && body.error.message;
+  if (status === 400 && /API key/i.test(m || "")) return "A chave da API não é válida. Confira em Configurações (⚙).";
+  if (status === 401 || status === 403) return "A chave da API foi recusada. Confira em Configurações (⚙) se ela está correta e com faturamento ativo.";
+  if (status === 429) return "Limite de uso da API atingido. Aguarde um pouco ou verifique a cota da sua conta Google.";
+  return m ? "A API respondeu: " + m : "Erro " + status + " ao falar com a API.";
+}
+async function callApi(key, model, body, signal){
+  const r = await fetch(API + "/interactions", {
+    method: "POST", signal,
+    headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+    body: JSON.stringify(body)
+  });
+  let json = await r.json().catch(() => null);
+  if (!r.ok) throw new Error(apiError(r.status, json));
+  // se a API devolver a tarefa ainda em andamento, acompanha até terminar
+  while (json && json.status === "in_progress" && json.id) {
+    await new Promise(ok => setTimeout(ok, 5000));
+    const p = await fetch(API + "/interactions/" + json.id, { signal, headers: { "x-goog-api-key": key } });
+    json = await p.json().catch(() => null);
+    if (!p.ok) throw new Error(apiError(p.status, json));
+  }
+  return json;
+}
+function b64ToBlob(b64, type){
+  const bin = atob(b64), u8 = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+  return new Blob([u8], { type });
+}
+
+async function generate(){
+  const key = store.get("key", "");
+  if (!key) { $("homeMsg").textContent = "Antes de criar o vídeo, informe a sua chave da API Gemini."; openCfg(); return; }
+  show("s-work");
+  $("workImg").src = st.photo.dataUrl; $("workImg").hidden = false;
+  $("video").hidden = true; $("video").removeAttribute("src");
+  $("stage").classList.add("loading"); $("ring").hidden = false; $("wm").hidden = true;
+  $("done").hidden = true; $("fail").hidden = true;
+  if (st.video) { URL.revokeObjectURL(st.video.url); st.video = null; }
+
+  const t0 = Date.now(), expected = 60 + st.secs * 9;
+  const tick = () => {
+    const t = (Date.now() - t0) / 1000, p = 96 * (1 - Math.exp(-2.2 * t / expected));
+    setPct(p);
+    $("status").textContent = PHASES[Math.min(PHASES.length - 1, Math.floor(p / 20))] + "\nIsso costuma levar de 1 a 3 minutos. Mantenha o app aberto.";
+  };
+  tick(); st.timer = setInterval(tick, 700);
+  st.abort = new AbortController();
+
+  try {
+    const json = await callApi(key, store.get("model", DEFAULTS.model), {
+      model: store.get("model", DEFAULTS.model),
+      input: [
+        { type: "image", data: st.photo.b64, mime_type: "image/jpeg" },
+        { type: "text", text: buildPrompt(st.scene, st.secs, $("extra").value.trim()) }
+      ],
+      response_format: { type: "video", aspect_ratio: "9:16", duration: st.secs + "s" }
+    }, st.abort.signal);
+
+    const v = findVideo(json);
+    if (!v) throw new Error(json && json.status && json.status !== "completed"
+      ? "A geração terminou com status \"" + json.status + "\". Tente de novo."
+      : "A API não devolveu um vídeo. Isso acontece quando o filtro de segurança bloqueia a foto (por exemplo, pessoas públicas ou crianças). Tente outra foto.");
+    let blob;
+    if (v.data) blob = b64ToBlob(v.data, v.mime_type || "video/mp4");
+    else {
+      const d = await fetch(v.uri, { headers: { "x-goog-api-key": key }, signal: st.abort.signal });
+      if (!d.ok) throw new Error("O vídeo foi gerado, mas o download falhou (erro " + d.status + ").");
+      blob = await d.blob();
+    }
+    st.video = { blob, url: URL.createObjectURL(blob), name: "ate-breve-" + new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-") + ".mp4" };
+    clearInterval(st.timer); setPct(100);
+    $("video").src = st.video.url; $("video").hidden = false; $("workImg").hidden = true;
+    $("stage").classList.remove("loading"); $("ring").hidden = true;
+    const wm = store.get("wm", DEFAULTS.wm); $("wm").textContent = wm; $("wm").hidden = !wm;
+    $("status").textContent = "Pronto. Toque no vídeo para ouvir com som.";
+    $("done").hidden = false;
+    $("video").muted = true; $("video").play().catch(() => {});
+  } catch (err) {
+    clearInterval(st.timer);
+    if (err.name === "AbortError") return;
+    $("ring").hidden = true; $("status").textContent = "";
+    $("workMsg").textContent = err instanceof TypeError ? "Sem conexão com a API. Verifique a internet e tente de novo." : err.message;
+    $("fail").hidden = false;
+  }
+}
+function goHome(){ if (st.abort) st.abort.abort(); clearInterval(st.timer); $("video").pause(); show("s-home"); }
+$("go").onclick = generate; $("again").onclick = generate; $("retry").onclick = generate;
+$("back").onclick = goHome; $("back2").onclick = goHome;
+
+/* ---------- salvar / compartilhar ---------- */
+const cap = window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() ? window.Capacitor : null;
+function blobToB64(blob){
+  return new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result.split(",")[1]); fr.onerror = rej; fr.readAsDataURL(blob); });
+}
+async function nativeShare(){
+  const { Filesystem, Share } = cap.Plugins;
+  const w = await Filesystem.writeFile({ path: st.video.name, data: await blobToB64(st.video.blob), directory: "CACHE" });
+  await Share.share({ title: "Até Breve", files: [w.uri] });
+}
+function download(){
+  const a = document.createElement("a"); a.href = st.video.url; a.download = st.video.name;
+  document.body.appendChild(a); a.click(); a.remove();
+}
+async function share(fallbackToDownload){
+  try {
+    if (cap) return await nativeShare();
+    const file = new File([st.video.blob], st.video.name, { type: "video/mp4" });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) return await navigator.share({ files: [file], title: "Até Breve" });
+    if (fallbackToDownload) return download();
+    $("status").textContent = "Este navegador não compartilha arquivos. Use \"Salvar vídeo\" e envie pelo app que preferir.";
+  } catch (err) {
+    if (err.name !== "AbortError" && !/cancel/i.test(err.message || "")) $("status").textContent = "Não foi possível compartilhar: " + err.message;
+  }
+}
+// No app nativo e no iPhone, "Salvar" abre a folha do sistema (Salvar vídeo / Fotos); no computador, baixa o arquivo.
+const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+$("save").onclick = () => (cap || isIOS) ? share(true) : download();
+$("share").onclick = () => share(false);
+
+if ("serviceWorker" in navigator && !cap && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>
