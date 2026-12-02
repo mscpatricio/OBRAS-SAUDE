@@ -104,7 +104,7 @@ VOCE: NÃO pode ser!
 Elenco pronto: `voce mae pai vovo vovo2 irma amigo amiga medico medica cientista professor chefe
 vilao robo`.
 Série "O Léo sem filtro": `leo` (protagonista), `theo` (o menino, sempre com o gato preto `🐈‍⬛`), `beto carla tia duda`.
-Na série, **não** abrir o vídeo dizendo que o Léo é autista: entrar direto na situação. Novos em `elenco:` com `pele=clara|media|morena|escura|cinza|verde`,
+Na série, **não** abrir o vídeo dizendo que o Léo é autista: entrar direto na situação. Todo vídeo trata de autismo, com ironia e sarcasmo fortes; o alvo é sempre o preconceito. Novos em `elenco:` com `pele=clara|media|morena|escura|cinza|verde`,
 `cabelo=cor/tipo` (cores: castanho preto loiro ruivo grisalho branco azul rosa roxo; tipos: curto
 longo coque rabo cacheado espetado topete calvo careca), `roupa=#hex`, `simbolo=⚡`,
 `extra=oculos,bigode,barba,faixa,jaleco,gravata`, `chapeu=👑`, `altura=0.8`, `voz=+3` (semitons),

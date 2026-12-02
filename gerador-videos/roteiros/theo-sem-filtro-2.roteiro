@@ -1,0 +1,100 @@
+titulo: O Théo SEM FILTRO 😼 #2 — "Autismo pega?"
+titulo_short: O Théo SEM FILTRO 😼 "Autismo pega?" "Pega. Encostou, já começa a respeitar."
+slug: theo-sem-filtro-2
+comentario: SINCERO
+comentario_motivo: e conta qual dessas você já ouviu sobre uma criança autista!
+descricao: O Théo é autista, tem um gato preto e zero paciência. "Autismo pega?", "mas ele é tão inteligente!", "coitadinho, não brinca", "é só uma festinha", "isso é manha" e "que menino respondão": seis frases que famílias de crianças autistas ouvem todo dia, respondidas com sarcasmo no talo. O alvo da piada é o preconceito, nunca a criança. Conteúdo educativo.
+hashtags: #autismo #tea #autismoinfantil #capacitismo #ironia #shorts
+comentario_fixado: Qual dessas você já ouviu? Comente SINCERO 👇
+animo: 1
+voz_narrador: voz=+2 ritmo=0.9
+
+=== SHORT cronometro musica=alegre
+[cor cor=#ffb300 cam=zoom]
++theo x=42 t=1.75 expr=sono nome=Théo
++🐈‍⬛ x=78 y=64 t=20 anim=respira
+N: O Théo tem um gato. E *zero* paciência.
+
+[parque trans=onda]
+!etapa "PEGA?"
++carla x=26 t=1.15 expr=medo pose=medo
++theo x=72 t=1.15 expr=neutro vira
+CARLA: Ele é autista? Ai... isso *pega*?
+[cor cor=#ffb300 cam=zoom]
++theo x=42 t=1.75 expr=sono
++🐈‍⬛ x=78 y=64 t=20 anim=respira
+~0.45
+THEO: Pega. Encostou, a pessoa já começa a *respeitar os outros*. É horrível.
+~0.55
+
+[escola trans=onda]
+!etapa "TÃO INTELIGENTE"
++beto x=26 t=1.15 expr=choque pose=aponta
++theo x=72 t=1.15 expr=neutro vira
+BETO: Autista? Mas ele é tão *inteligente*!
+[cor cor=#ffb300 cam=zoom]
++theo x=42 t=1.75 expr=esperto
++🐈‍⬛ x=78 y=64 t=20 anim=respira
+~0.45
+THEO: As duas coisas cabem na mesma criança. *Chocante*, né?
+~0.55
+
+[parque trans=onda]
+!etapa "COITADINHO"
++tia x=26 t=1.15 expr=triste pose=aponta
++theo x=72 t=1.15 expr=feliz vira
++🐈‍⬛ x=90 y=72 t=12
+TIA: Ele não brinca com as outras crianças. *Coitadinho!*
+[cor cor=#ffb300 cam=zoom]
++theo x=42 t=1.75 expr=sono
++🐈‍⬛ x=78 y=64 t=20 anim=dorme
+~0.45
+THEO: Eu tô no silêncio. Eles tão gritando. Quem é o *coitado* aqui?
+~0.55
+
+[sala trans=onda]
+!etapa A FESTINHA
++duda x=26 t=1.15 expr=riso pose=comemora
++theo x=72 t=1.15 expr=medo vira
++🎈 x=50 y=30 t=16 anim=flutua
++🔊 x=50 y=52 t=14 anim=treme
+DUDA: É só uma festinha! Balão estourando, som no talo. Que criança *não gosta*?
+[cor cor=#ffb300 cam=zoom]
++theo x=42 t=1.75 expr=sono
++🐈‍⬛ x=78 y=64 t=20 anim=treme
+~0.45
+THEO: Verdade. Só faltou uma *britadeira*. Aí ficava perfeito.
+~0.55
+
+[rua trans=onda musica=misterio]
+!etapa "É MANHA"
++vovo x=26 t=1.15 expr=raiva pose=cruza
++theo x=72 t=1.15 expr=dor vira
+VOVO: Isso aí não é crise. É *manha*!
+[cor cor=#ffb300 cam=zoom]
++theo x=42 t=1.75 expr=sono
++🐈‍⬛ x=78 y=64 t=20 anim=respira
+~0.5
+THEO: É. Meu cérebro travou de propósito. Só pra estragar a *sua* tarde.
+~0.6
+
+[sala trans=onda musica=alegre]
+!etapa "RESPONDÃO"
++tia x=26 t=1.15 expr=choque pose=cima
++theo x=72 t=1.15 expr=neutro vira
+TIA: Nossa, que menino *respondão*!
+[cor cor=#ffb300 cam=zoom]
++theo x=42 t=1.75 expr=esperto pose=cruza
++🐈‍⬛ x=78 y=64 t=20 anim=respira
+~0.6
+THEO: Respondão, não. Eu só respondo o que perguntam. O problema é a *pergunta*.
+~0.4
+[cor cor=#1fa3a3 cam=zoom]
++leo x=50 t=1.8 expr=sono
+LEO: Aprendeu comigo.
+~0.5
+
+[palco cor=#7b3fe4 trans=flash]
+!placa COMENTE SINCERO | qual dessas você já ouviu? y=22
++🐈‍⬛ x=50 y=78 t=26 anim=pula
+N: Qual dessas você já ouviu? Comenta *SINCERO*.

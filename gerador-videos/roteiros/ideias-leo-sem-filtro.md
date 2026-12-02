@@ -83,3 +83,16 @@ Mesma lógica de três tempos, com frases que toda criança ouve de adulto. O L�
 | Resposta pra tudo | "Esse menino tem resposta pra tudo!" | "Pra tudo, não. Só pra pergunta boba. Por isso parece muito." |
 
 Livres para o próximo do Théo: "Nossa, como você cresceu!" → "Cresci, tia. Faz parte do contrato." · "Dá um beijo na tia!" · "Vai brincar lá fora!" · "Quando você for adulto, vai entender."
+
+## O Théo sem filtro 2 — autismo, sarcasmo no talo
+
+Regra da série: **todo vídeo trata de autismo**, com ironia e sarcasmo fortes; o alvo é sempre o preconceito.
+
+| Situação | A fala do adulto | A resposta do Théo |
+|---|---|---|
+| "Pega?" | "Ele é autista? Ai... isso pega?" | "Pega. Encostou, a pessoa já começa a respeitar os outros. É horrível." |
+| "Tão inteligente" | "Autista? Mas ele é tão inteligente!" | "As duas coisas cabem na mesma criança. Chocante, né?" |
+| "Coitadinho" | "Ele não brinca com as outras crianças. Coitadinho!" | "Eu tô no silêncio. Eles tão gritando. Quem é o coitado aqui?" |
+| A festinha | "Balão estourando, som no talo. Que criança não gosta?" | "Verdade. Só faltou uma britadeira. Aí ficava perfeito." |
+| "É manha" | "Isso aí não é crise. É manha!" | "É. Meu cérebro travou de propósito. Só pra estragar a sua tarde." |
+| "Respondão" | "Nossa, que menino respondão!" | "Respondão, não. Eu só respondo o que perguntam. O problema é a pergunta." |
