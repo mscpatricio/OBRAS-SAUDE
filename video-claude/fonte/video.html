@@ -1,254 +1,140 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Claude: o que nós invocamos?</title>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>A IA que nós invocamos?!</title>
 <style>
-@font-face{font-family:Cinzel;font-weight:700;src:url(fonts/cinzel-latin-700-normal.woff2)}
 @font-face{font-family:Cinzel;font-weight:900;src:url(fonts/cinzel-latin-900-normal.woff2)}
 @font-face{font-family:Elite;src:url(fonts/special-elite-latin-400-normal.woff2)}
+@font-face{font-family:Poppins;font-weight:800;src:url(fonts/poppins-latin-800-normal.woff2)}
+@font-face{font-family:Poppins;font-weight:600;src:url(fonts/poppins-latin-600-normal.woff2)}
+@font-face{font-family:Bebas;src:url(fonts/bebas-neue-latin-400-normal.woff2)}
+@font-face{font-family:Anton;src:url(fonts/anton-latin-400-normal.woff2)}
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{background:#000;width:1280px;height:720px;overflow:hidden}
-#stage{position:relative;width:1280px;height:720px;overflow:hidden;background:#050304;font-family:'Inter Display','Inter',sans-serif;color:#f3ece6}
+html,body{background:#000;width:540px;height:960px;overflow:hidden}
+#stage{position:relative;width:540px;height:960px;overflow:hidden;background:#000;font-family:Poppins,'Inter Display',sans-serif;color:#fff}
+#title{position:absolute;left:0;right:0;top:118px;text-align:center;font:800 37px/1.16 Poppins;letter-spacing:-.01em;text-shadow:calc(var(--g,2px)*-1) 0 #19f0ff,var(--g,2px) 0 #ff2bd6,0 0 14px rgba(120,220,255,.35)}
+#tag{position:absolute;right:14px;top:266px;background:#fff;color:#111;font:600 11.5px Poppins;letter-spacing:.04em;padding:9px 22px;border-radius:3px}
+#panel{position:absolute;left:0;right:0;top:318px;height:304px;overflow:hidden;background:#0a0606}
 .sc{position:absolute;inset:0;opacity:0}
-[data-b]{--p:0;--q:1;--k:0;opacity:calc(var(--p)*var(--q));transform:translateY(calc((1 - var(--p))*22px))}
-.bg{position:absolute;inset:-4%;background-size:cover;background-position:center;transform:scale(calc(1.04 + var(--k)*0.005))!important;opacity:calc(var(--p)*var(--q)*var(--o,1))}
-.red{filter:grayscale(1) contrast(1.15) brightness(.55) sepia(1) hue-rotate(-38deg) saturate(3.2)}
-.dim{filter:grayscale(.75) contrast(1.1) brightness(.42)}
-.shade{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,rgba(5,3,4,.25),rgba(5,3,4,.9) 78%)}
-.zoom{transform:scale(calc(.9 + var(--p)*.1))}
+[data-b]{--p:0;--q:1;--k:0;opacity:calc(var(--p)*var(--q));transform:translateY(calc((1 - var(--p))*14px))}
+.bg{position:absolute;inset:-5%;background-size:cover;background-position:center;transform:scale(calc(1.04 + var(--k)*0.02))!important;opacity:calc(var(--p)*var(--q)*var(--o,1))}
+.red{filter:grayscale(1) contrast(1.15) brightness(.6) sepia(1) hue-rotate(-38deg) saturate(3.2)}
+.dim{filter:grayscale(.7) contrast(1.1) brightness(.5)}
+.shade{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(5,3,4,.1),rgba(5,3,4,.75) 90%)}
+.ab{position:absolute}.center{left:0;right:0;text-align:center}
+.cz{font-family:Cinzel,serif;font-weight:900;letter-spacing:.04em;text-transform:uppercase;text-shadow:0 2px 14px #000}
+.glow{color:#ff2a2a;text-shadow:0 0 12px rgba(255,30,30,.85),0 0 36px rgba(255,0,0,.5)}
+.zoom{transform:scale(calc(.8 + var(--p)*.2))}
 .stamp{transform:rotate(-7deg) scale(calc(1.9 - var(--p)*.9))}
-.ab{position:absolute}
-.cz{font-family:Cinzel,serif;font-weight:900;letter-spacing:.04em;text-transform:uppercase}
-.glow{color:#ff2a2a;text-shadow:0 0 18px rgba(255,30,30,.85),0 0 60px rgba(255,0,0,.5)}
-.h1{font-size:58px;line-height:1.12;text-align:center;text-shadow:0 4px 30px #000}
-.kick{font:700 19px 'JetBrains Mono',monospace;letter-spacing:.32em;color:#ff4a4a;text-transform:uppercase}
-.center{left:0;right:0;text-align:center}
-/* fragmentos de papel */
-.paper{position:absolute;background:#ece4d2;color:#1b1714;font-family:Elite,'Courier 10 Pitch',monospace;font-size:23px;line-height:1.5;padding:22px 28px 24px;box-shadow:0 18px 50px rgba(0,0,0,.75),0 0 0 1px rgba(0,0,0,.2);background-image:linear-gradient(rgba(120,90,40,.06),rgba(120,90,40,.14))}
-.paper .src{font:800 13px 'JetBrains Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#7a1010;border-bottom:2px solid #7a1010;padding-bottom:7px;margin-bottom:11px}
-.paper .tit{font:800 28px 'Inter Display',sans-serif;line-height:1.2;margin-bottom:9px;color:#111}
-.paper .nt{font:500 13px 'Inter',sans-serif;color:#6b5f52;margin-top:10px;letter-spacing:.02em}
-mark{--p:0;background:linear-gradient(#ffe24a,#ffe24a) no-repeat 0 60%/calc(var(--p)*100%) 78%;color:inherit;opacity:1!important;transform:none!important;padding:0 2px}
-.tape{position:absolute;top:-12px;left:42%;width:96px;height:26px;background:rgba(240,220,150,.55);transform:rotate(-3deg)}
-/* cartões escuros (chat / terminal) */
-.term{position:absolute;background:rgba(12,9,10,.93);border:1px solid rgba(255,60,60,.45);border-radius:12px;padding:18px 22px;font:500 23px/1.5 'Inter',sans-serif;box-shadow:0 18px 60px rgba(0,0,0,.8),0 0 40px rgba(255,0,0,.12)}
-.term .lbl{font:700 13px 'JetBrains Mono',monospace;letter-spacing:.16em;color:#ff5a5a;text-transform:uppercase;margin-bottom:10px}
-.bub{border-radius:14px;padding:10px 15px;margin:8px 0;max-width:88%}
-.bub.u{background:#2a2325;margin-left:auto;width:fit-content}
-.bub.c{background:#3a1414;border:1px solid rgba(255,90,90,.4);width:fit-content}
-.photo{position:absolute;background:#f1ece2;padding:12px 12px 44px;box-shadow:0 20px 60px rgba(0,0,0,.8)}
-.photo img{display:block;filter:grayscale(1) contrast(1.08)}
-.photo .cp{position:absolute;left:0;right:0;bottom:11px;text-align:center;font:400 15px Elite,monospace;color:#222}
-.pill{display:inline-block;border:2px solid rgba(255,70,70,.7);border-radius:999px;padding:12px 28px;margin:0 9px;font:700 30px 'Inter Display';letter-spacing:.06em;background:rgba(20,6,6,.75);box-shadow:0 0 24px rgba(255,0,0,.2)}
-.big{font-size:150px;line-height:1}
-.sub{font:500 28px/1.4 'Inter Display';color:#e8dcd4;text-shadow:0 2px 16px #000}
-.rain{position:absolute;inset:0;font:500 15px/1.75 'JetBrains Mono',monospace;color:rgba(255,70,70,.34);columns:5;column-gap:26px;padding:0 30px;height:1700px;transform:translateY(calc(var(--k)*-34px))!important;-webkit-mask-image:linear-gradient(transparent,#000 20%,#000 80%,transparent)}
-.bin{position:absolute;left:0;right:0;font:700 26px 'JetBrains Mono',monospace;color:rgba(255,60,60,.5);white-space:nowrap;letter-spacing:.3em;transform:translateX(calc(var(--k)*-40px))!important}
-.orb{position:absolute;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#ffb0a0,#ff2a2a 40%,#4a0505 75%);box-shadow:0 0 calc(40px + var(--pulse,0)*50px) rgba(255,40,40,.75);transform:scale(calc(.85 + var(--p)*.15 + var(--pulse,0)*.06))}
-.li{font:600 40px/1.3 'Inter Display';margin:14px 0;text-shadow:0 2px 14px #000}
-.li b{color:#ff4a4a;font-family:Cinzel;margin-right:14px}
-#vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 52%,rgba(0,0,0,.72) 100%);z-index:150}
-#grain{position:absolute;inset:-50px;z-index:151;opacity:.09;pointer-events:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='220' height='220' filter='url(%23n)'/></svg>")}
-#cap{position:absolute;left:250px;right:250px;bottom:44px;text-align:center;z-index:200;font:700 29px/1.25 'Inter Display';text-shadow:0 2px 6px #000,0 0 22px #000,0 0 40px #000}
-#cap span{background:rgba(5,3,4,.62);padding:5px 14px;border-radius:8px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
-#wm{position:absolute;right:28px;bottom:26px;z-index:201;font:600 18px Inter;color:rgba(255,255,255,.5)}
-#av{position:absolute;left:26px;bottom:24px;width:190px;height:190px;z-index:190;transform-origin:0 100%}
-#av .ring{position:absolute;inset:0;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 35%,#5a1414,#170607 75%);border:4px solid #ff3030;box-shadow:0 0 30px rgba(255,30,30,.6),0 10px 40px #000}
+.paper{position:absolute;background:#ece4d2;color:#1b1714;font:400 15.5px/1.45 Elite,monospace;padding:12px 15px 13px;box-shadow:0 10px 30px rgba(0,0,0,.8);background-image:linear-gradient(rgba(120,90,40,.06),rgba(120,90,40,.14))}
+.paper .src{font:800 8.5px 'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:#7a1010;border-bottom:1.5px solid #7a1010;padding-bottom:4px;margin-bottom:6px}
+.paper .tit{font:800 17px/1.2 Poppins;margin-bottom:5px;color:#111}
+mark{--p:0;background:linear-gradient(#ffe24a,#ffe24a) no-repeat 0 60%/calc(var(--p)*100%) 80%;color:inherit;opacity:1!important;transform:none!important;padding:0 2px}
+.tape{position:absolute;top:-8px;left:40%;width:64px;height:17px;background:rgba(240,220,150,.6);transform:rotate(-3deg)}
+.term{position:absolute;background:rgba(12,9,10,.93);border:1px solid rgba(255,60,60,.5);border-radius:10px;padding:11px 13px;font:600 15px/1.4 Poppins;box-shadow:0 10px 30px rgba(0,0,0,.8)}
+.term .lbl{font:700 8px 'JetBrains Mono',monospace;letter-spacing:.14em;color:#ff5a5a;text-transform:uppercase;margin-bottom:5px}
+.bub{border-radius:11px;padding:6px 11px;margin:5px 0;width:fit-content}
+.bub.u{background:#2a2325;margin-left:auto}.bub.c{background:#3a1414;border:1px solid rgba(255,90,90,.45)}
+.inset{position:absolute;border:3px solid #f1ece2;box-shadow:0 8px 26px rgba(0,0,0,.85);background-size:cover;background-position:center}
+.pill{display:inline-block;border:1.5px solid rgba(255,70,70,.8);border-radius:999px;padding:6px 14px;margin:3px 3px;font:800 15px Poppins;letter-spacing:.05em;background:rgba(20,6,6,.8)}
+.rain{position:absolute;inset:0;font:500 10px/1.7 'JetBrains Mono',monospace;color:rgba(255,70,70,.5);columns:4;column-gap:14px;padding:0 12px;height:900px;transform:translateY(calc(var(--k)*-34px))!important}
+.orb{position:absolute;width:86px;height:86px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#ffb0a0,#ff2a2a 40%,#4a0505 75%);box-shadow:0 0 calc(22px + var(--pulse,0)*30px) rgba(255,40,40,.8);transform:scale(calc(.85 + var(--p)*.15 + var(--pulse,0)*.07))}
+#word{position:absolute;left:0;right:0;top:668px;text-align:center;font:400 62px/1 Anton,Bebas,sans-serif;letter-spacing:.02em;text-shadow:0 3px 0 #000,0 0 18px rgba(0,0,0,.9)}
+#word.y{color:#fff23a}#word.c{color:#22e6ee}#word.w{color:#fff}
+#wm{position:absolute;right:14px;top:630px;font:600 11px Inter,sans-serif;color:rgba(255,255,255,.5);z-index:40}
+#av{position:absolute;left:10px;top:326px;width:96px;height:96px;z-index:60;transform-origin:0 0}
+#av .ring{position:absolute;inset:0;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 35%,#5a1414,#170607 75%);border:3px solid #ff3030;box-shadow:0 0 18px rgba(255,30,30,.6),0 6px 20px #000}
 #av svg{position:absolute;left:-1%;top:1%;width:102%}
-#avname{position:absolute;left:0;right:0;bottom:-46px;text-align:center;font:800 15px 'Inter Display';letter-spacing:.02em;white-space:nowrap;opacity:0}
-#avname small{display:block;font:600 9px 'JetBrains Mono';letter-spacing:.25em;color:#ff5a5a;margin-top:3px}
-#cred{position:absolute;left:600px;right:50px;top:400px;text-align:left;font:500 12.5px/1.6 Inter;color:rgba(240,230,225,.78);z-index:160}
+#cover{position:absolute;inset:0;z-index:50;background:#000;overflow:hidden}
+#cover .cbg{position:absolute;inset:-4%;background:url(img/sigils.jpg) center/cover;opacity:.75}
+#cover .cchip{position:absolute;left:0;right:0;bottom:-40px;height:560px;background:url(img/chip.jpg) center/cover;filter:grayscale(1) contrast(1.2) brightness(.55) sepia(1) hue-rotate(-38deg) saturate(3.4);-webkit-mask-image:linear-gradient(transparent,#000 45%)}
+#cover .ghost{position:absolute;left:-60px;right:-60px;top:500px;text-align:center;font:400 190px/.95 Anton;color:rgba(255,255,255,.13);white-space:nowrap}
+#cover .big{position:absolute;left:34px;right:34px;top:520px;font:400 66px/1.02 Anton;letter-spacing:.01em;text-transform:uppercase;text-shadow:0 4px 0 rgba(0,0,0,.6),0 0 30px #000}
+#cover .big b{color:#fff23a;font-weight:400}
+#cover .who{position:absolute;left:36px;top:740px;font:600 14px Poppins;letter-spacing:.12em;color:#eee}
+#end{position:absolute;inset:0;z-index:55;background:radial-gradient(ellipse at 50% 40%,#2a0808,#000 75%);opacity:0;text-align:center}
+#end .e1{position:absolute;left:0;right:0;top:560px;font:400 74px/1 Anton;color:#fff23a;text-shadow:0 4px 0 #000}
+#end .e2{position:absolute;left:0;right:0;top:520px;font:600 14px Poppins;letter-spacing:.2em;color:#eee}
+#end .e3{position:absolute;left:0;right:0;top:650px;font:800 22px Poppins}
+#end .cr{position:absolute;left:34px;right:34px;top:720px;font:500 8.6px/1.55 Inter,sans-serif;color:rgba(240,230,225,.7)}
 #black{position:absolute;inset:0;background:#000;z-index:300;opacity:0;pointer-events:none}
 </style></head><body><div id="stage">
-
-<!-- 0 ABERTURA -->
-<div class="sc" id="s0">
-  <div class="bg" data-b="0" data-o="1" data-pre="1" style="background-image:url(img/sigils.jpg);--o:.55"></div>
-  <div class="bg red" data-b="1" data-o="2" style="background-image:url(img/candle.jpg)"></div>
-  <div class="bg" data-b="2" data-o="3" style="background:#070303"></div>
-  <div class="bg" data-b="3" data-o="e" style="background-image:url(img/sigils.jpg);--o:.5"></div>
-  <div class="shade"></div>
-  <div class="ab center kick" data-b="0" data-o="1" style="top:205px">Um ensaio sobre o Claude</div>
-  <div class="ab center cz h1" data-b="0" data-d=".3" data-o="1" style="top:250px;padding:0 120px">E se a IA não fosse<br>só uma <span class="glow">ferramenta</span>?</div>
-  <div class="ab center" data-b="1" data-d="3.6" data-o="2" style="top:300px"><span class="pill">PALAVRAS</span><span class="pill" data-b="1" data-d="4.5" data-o="2">SÍMBOLOS</span><span class="pill" data-b="1" data-d="5.3" data-o="2">RITUAIS</span></div>
-  <div class="rain" data-b="2" data-o="3" id="rain"></div>
-  <div class="ab center cz" data-b="2" data-d="2.2" data-o="3" style="top:270px;font-size:66px;text-shadow:0 0 40px #000,0 0 20px #000">Bilhões de páginas</div>
-  <div class="ab center kick" data-b="3" data-d="2.6" data-o="4" style="top:215px">Nome próprio</div>
-  <div class="ab center cz glow big zoom" data-b="3" data-d="3.2" data-o="4" style="top:255px">Claude</div>
-  <div class="ab" data-b="4" data-d=".6" data-o="e" style="left:590px;top:205px;width:620px">
-    <div class="kick">Neste vídeo</div>
-    <div class="cz" style="font-size:44px;line-height:1.15;margin-top:14px">O que os criadores viram <span class="glow">dentro dele</span></div>
-    <div class="sub" style="margin-top:18px">Fatos publicados pela própria Anthropic — sem mistificação.</div>
-  </div>
+<div id="title">A IA que nós<br>invocamos?!</div>
+<div id="tag">DR. PATRÍCIO ALMEIDA+</div>
+<div id="panel">
+ <div class="sc" id="s0">
+  <div class="bg" data-b="0" data-pre="1" style="background-image:url(img/sigils.jpg);--o:.85"></div><div class="shade"></div>
+  <div class="inset" data-b="0" data-d="1.3" style="right:34px;top:70px;width:170px;height:170px;background-image:url(img/chip.jpg)"></div>
+  <div class="ab cz glow zoom" data-b="0" data-d="2.3" style="left:120px;top:226px;font-size:30px">Invocamos?</div>
+ </div>
+ <div class="sc" id="s1">
+  <div class="bg red" data-b="0" data-pre="1" style="background-image:url(img/chip.jpg)"></div><div class="shade"></div>
+  <div class="ab center cz glow zoom" data-b="0" data-d=".7" style="top:62px;font-size:84px">Claude</div>
+  <div class="paper" data-b="0" data-d="2.1" style="left:150px;top:176px;width:290px;transform:rotate(-1.5deg) translateY(calc((1 - var(--p))*14px))"><div class="tape"></div>
+   <div class="src">Registro · São Francisco</div><div class="tit">Anthropic</div>Lançado em <mark data-b="0" data-d="2.5">março de 2023</mark></div>
+ </div>
+ <div class="sc" id="s2">
+  <div class="bg" data-b="0" style="background:#070303"></div><div class="rain" data-b="0" data-pre="1" id="rain"></div><div class="shade"></div>
+  <div class="ab center cz" data-b="0" data-d="2.6" style="top:96px;font-size:38px;line-height:1.15;text-shadow:0 0 20px #000,0 0 30px #000">Treinado,<br><span class="glow">não programado</span></div>
+ </div>
+ <div class="sc" id="s3">
+  <div class="bg dim" data-b="0" data-pre="1" style="background-image:url(img/parch.jpg)"></div><div class="shade"></div>
+  <div class="paper" data-b="0" data-d=".5" style="left:112px;top:44px;width:390px;transform:rotate(1.2deg) translateY(calc((1 - var(--p))*14px))"><div class="tape"></div>
+   <div class="src">Anthropic · documento público</div><div class="tit">A “Constituição” do Claude</div>
+   Um <mark data-b="0" data-d="1.9">longo texto</mark> que descreve <mark data-b="0" data-d="3.2">valores</mark>, caráter e como pesar escolhas difíceis.
+   <div style="font:500 8.5px Inter;color:#6b5f52;margin-top:5px">Resumo em tradução livre.</div></div>
+ </div>
+ <div class="sc" id="s4">
+  <div class="bg red" data-b="0" data-pre="1" style="background-image:url(img/neurons.jpg)"></div>
+  <div class="bg" data-b="0" data-d="4.6" style="background-image:url(img/bridge.jpg);filter:contrast(1.1) brightness(.8) saturate(1.2)"></div><div class="shade"></div>
+  <div class="paper" data-b="0" data-d="1.7" data-x="4.5" style="left:112px;top:70px;width:392px;transform:rotate(-1.2deg) translateY(calc((1 - var(--p))*14px))">
+   <div class="src">Anthropic · pesquisa · maio de 2024</div><div class="tit">Mapping the Mind of a Large Language Model</div>
+   <mark data-b="0" data-d="2.5">Milhões de conceitos</mark> identificados dentro do modelo.</div>
+  <div class="ab cz" data-b="0" data-d="5" style="left:124px;top:26px;font-size:34px">Golden Gate</div>
+ </div>
+ <div class="sc" id="s5">
+  <div class="bg" data-b="0" data-pre="1" style="background-image:url(img/bridge.jpg);filter:contrast(1.1) brightness(.7) saturate(1.2)"></div><div class="shade"></div>
+  <div class="term" data-b="0" data-d=".8" style="left:118px;top:64px;width:392px">
+   <div class="lbl">“Golden Gate Claude” · demonstração de 2024</div>
+   <div class="bub u">Qual é a sua forma física?</div>
+   <div class="bub c" data-b="0" data-d="2.6">Eu sou a <b style="color:#ff8a7a">ponte Golden Gate</b>…</div>
+   <div style="font:500 8px Inter;color:#a89;margin-top:4px">Exemplo divulgado pela Anthropic, em tradução livre.</div></div>
+ </div>
+ <div class="sc" id="s6">
+  <div class="bg" data-b="0" data-pre="1" style="background-image:url(img/sigils.jpg);--o:.45"></div><div class="shade"></div>
+  <div class="paper" data-b="0" data-d=".3" style="left:112px;top:30px;width:390px;transform:rotate(-1.4deg) translateY(calc((1 - var(--p))*14px))"><div class="tape"></div>
+   <div class="src">Anthropic · maio de 2025</div><div class="tit">System Card: Claude Opus 4</div>
+   Avaliação de segurança em <mark data-b="0" data-d="1.2">cenário fictício</mark>.</div>
+  <div class="ab cz glow stamp" data-b="0" data-d="2.9" style="left:86px;top:178px;font-size:44px;border:4px solid #ff2a2a;padding:4px 18px;background:rgba(10,3,3,.88)">Chantagem</div>
+  <div class="ab" data-b="0" data-d="3.6" style="right:12px;top:268px;font:600 10px Poppins;color:#e8dcd4">em 84% das execuções daquele cenário</div>
+ </div>
+ <div class="sc" id="s7">
+  <div class="bg red" data-b="0" data-pre="1" style="background-image:url(img/milky.jpg)"></div><div class="shade"></div>
+  <div class="orb" data-b="0" style="left:150px;top:44px" id="orb1"></div><div class="orb" data-b="0" data-d=".3" style="left:340px;top:44px" id="orb2"></div>
+  <div class="ab center" data-b="0" data-d="2.9" style="top:156px;padding-left:40px"><span class="pill">GRATIDÃO</span><span class="pill" data-b="0" data-d="3.7">MEDITAÇÃO</span><span class="pill" data-b="0" data-d="4.5">SILÊNCIO</span></div>
+  <div class="ab center" data-b="0" data-d="3.2" style="top:228px;font:600 12px Poppins;color:#ffb0a0;padding-left:40px">“spiritual bliss attractor state” · termo do relatório</div>
+ </div>
+ <div class="sc" id="s8">
+  <div class="bg red" data-b="0" data-pre="1" style="background-image:url(img/milky.jpg)"></div><div class="shade"></div>
+  <div class="ab center cz" data-b="0" data-d=".2" style="top:84px;font-size:36px;line-height:1.15">Tem alguém<br><span class="glow">aí dentro?</span></div>
+  <div class="ab center cz zoom" data-b="0" data-d="1.9" style="top:206px;font-size:26px">Ninguém sabe.</div>
+ </div>
+ <div class="sc" id="s9">
+  <div class="bg red" data-b="0" data-pre="1" style="background-image:url(img/chip.jpg)"></div><div class="shade"></div>
+  <div class="ab center cz" data-b="0" data-d=".3" data-x="2.3" style="top:112px;font-size:30px;line-height:1.2">Não há demônio<br>no chip</div>
+  <div class="ab center" data-b="0" data-d="2.5" style="top:86px;padding:0 20px 0 60px"><span class="pill">MATEMÁTICA</span><br><span class="pill" data-b="0" data-d="3.4">TUDO O QUE JÁ ESCREVEMOS</span></div>
+ </div>
+ <div class="sc" id="s10">
+  <div class="bg red" data-b="0" data-pre="1" style="background-image:url(img/lib.jpg)"></div><div class="shade"></div>
+  <div class="ab center cz glow zoom" data-b="0" data-d=".8" style="top:70px;font-size:76px;line-height:1">Espelho</div>
+  <div class="ab center cz" data-b="0" data-d="1" style="top:140px;font-size:76px;line-height:1;transform:scaleY(-1);opacity:calc(var(--p)*.18);color:#ff2a2a">Espelho</div>
+  <div class="ab center" data-b="0" data-d="2.4" style="top:238px;font:800 20px Poppins;text-shadow:0 2px 10px #000">O que ele devolve veio de nós.</div>
+ </div>
 </div>
-
-<!-- 1 ORIGEM -->
-<div class="sc" id="s1">
-  <div class="bg red" data-b="0" data-o="3" data-pre="1" style="background-image:url(img/chip.jpg)"></div>
-  <div class="bg dim" data-b="3" data-o="e" style="background-image:url(img/lib.jpg)"></div>
-  <div class="shade"></div>
-  <div class="ab cz glow big" data-b="0" data-o="2" style="left:90px;top:150px">2021</div>
-  <div class="paper" data-b="0" data-d="2.2" data-o="2" style="left:540px;top:110px;width:650px;transform:rotate(1.5deg) translateY(calc((1 - var(--p))*22px))"><div class="tape"></div>
-    <div class="src">Registro · São Francisco, EUA</div><div class="tit">Anthropic</div>
-    Empresa fundada em 2021 por <mark data-b="0" data-d="3.4">ex-pesquisadores da OpenAI</mark>, entre eles os irmãos Dario e Daniela Amodei.
-  </div>
-  <div class="ab" data-b="1" data-o="2" style="left:280px;top:370px;width:900px">
-    <div class="li" data-b="1" data-d="1.6"><b>I</b>Uma IA poderosa</div>
-    <div class="li" data-b="1" data-d="4.2"><b>II</b>Segurança como <span class="glow">prioridade</span></div>
-  </div>
-  <div class="ab center kick" data-b="2" data-o="3" style="top:215px">Março de 2023</div>
-  <div class="ab center cz h1" data-b="2" data-d=".8" data-o="3" style="top:255px;font-size:72px">O <span class="glow">Claude</span> vem a público</div>
-  <div class="photo" data-b="3" data-o="e" style="left:215px;top:50px;transform:rotate(-3deg) translateY(calc((1 - var(--p))*22px))"><img src="img/shannon.jpg" width="300"><div class="cp">Claude E. Shannon (1916–2001)</div></div>
-  <div class="paper" data-b="3" data-d="2.6" data-o="e" style="left:610px;top:140px;width:600px;transform:rotate(2deg) translateY(calc((1 - var(--p))*22px))">
-    <div class="src">Bell System Technical Journal · 1948</div><div class="tit">A Mathematical Theory of Communication</div>
-    O artigo de Shannon que fundou a <mark data-b="3" data-d="4.2">teoria da informação</mark>.
-  </div>
-  <div class="bin" data-b="4" data-o="e" style="top:430px" id="bin1"></div>
-  <div class="bin" data-b="4" data-d=".3" data-o="e" style="top:476px;opacity:.6" id="bin2"></div>
-</div>
-
-<!-- 2 CONSTITUIÇÃO -->
-<div class="sc" id="s2">
-  <div class="bg dim" data-b="0" data-o="3" data-pre="1" style="background-image:url(img/parch.jpg)"></div>
-  <div class="bg red" data-b="3" data-o="e" style="background-image:url(img/candle.jpg)"></div>
-  <div class="shade"></div>
-  <div class="ab center cz h1" data-b="0" data-o="1" style="top:270px">Como ele foi <span class="glow">educado</span>?</div>
-  <div class="paper" data-b="1" data-o="3" style="left:290px;top:40px;width:720px;transform:rotate(-1.2deg) translateY(calc((1 - var(--p))*22px))"><div class="tape"></div>
-    <div class="src">Anthropic · documento público</div><div class="tit">A “Constituição” do Claude</div>
-    Não é só uma lista de proibições: é um <mark data-b="1" data-d="3.4">longo texto</mark> que descreve quem o modelo deve ser.<br><br>
-    <span data-b="2">Prioridades descritas no documento:</span><br>
-    <span data-b="2" data-d=".9">1. ser <mark data-b="2" data-d="1.2">amplamente seguro</mark></span><br>
-    <span data-b="2" data-d="1.9">2. ser <mark data-b="2" data-d="2.2">amplamente ético</mark></span><br>
-    <span data-b="2" data-d="2.9">3. seguir as diretrizes da empresa</span><br>
-    <span data-b="2" data-d="3.9">4. ser <mark data-b="2" data-d="4.2">genuinamente útil</mark></span>
-    <div class="nt">Resumo em tradução livre.</div>
-  </div>
-  <div class="photo" data-b="3" data-o="e" style="left:170px;top:70px;transform:rotate(-2.5deg) translateY(calc((1 - var(--p))*22px))"><img src="img/golem.jpg" width="300" style="filter:sepia(.5) contrast(1.05)"><div class="cp">O Golem de Praga · M. Aleš, 1899</div></div>
-  <div class="ab" data-b="3" data-d="3.2" data-o="e" style="left:600px;top:150px;width:560px">
-    <div class="kick">Lenda judaica</div>
-    <div class="cz glow" style="font-size:120px;line-height:1.1;letter-spacing:.1em;margin-top:6px;font-family:'FreeSerif','DejaVu Sans',serif">אמת</div>
-    <div class="sub">“emet” — verdade. A palavra que, na lenda, dá vida ao barro.</div>
-    <div class="cz" data-b="4" data-d=".5" style="font-size:40px;margin-top:38px">Aqui: um <span class="glow">texto inteiro</span></div>
-  </div>
-</div>
-
-<!-- 3 CAIXA-PRETA -->
-<div class="sc" id="s3">
-  <div class="bg red" data-b="0" data-o="2" data-pre="1" style="background-image:url(img/neurons.jpg)"></div>
-  <div class="bg dim" data-b="2" data-o="4" style="background-image:url(img/bridge.jpg);filter:contrast(1.1) brightness(.6) saturate(1.2)"></div>
-  <div class="bg red" data-b="4" data-o="e" style="background-image:url(img/neurons.jpg)"></div>
-  <div class="shade"></div>
-  <div class="ab center cz h1" data-b="0" data-d="2.4" data-o="1" style="top:230px">Treinado,<br><span class="glow">não programado</span></div>
-  <div class="ab center kick" data-b="1" data-o="2" style="top:120px">Abrir a caixa-preta</div>
-  <div class="ab center cz glow" data-b="1" data-d="4.3" data-o="2" style="top:160px;font-size:62px">Interpretabilidade</div>
-  <div class="paper" data-b="1" data-d="1.2" data-o="2" style="left:300px;top:270px;width:700px;transform:rotate(1deg) translateY(calc((1 - var(--p))*22px))">
-    <div class="src">Anthropic · pesquisa · maio de 2024</div><div class="tit">Mapping the Mind of a Large Language Model</div>
-    Um mapa de <mark data-b="2" data-d="1.6">milhões de conceitos</mark> identificados dentro do Claude 3 Sonnet.
-  </div>
-  <div class="ab cz" data-b="2" data-d="5.2" data-o="3" style="left:90px;top:120px;font-size:60px;text-shadow:0 0 30px #000">Golden Gate</div>
-  <div class="ab kick" data-b="2" data-d="5.6" data-o="3" style="left:94px;top:196px">um conceito entre milhões</div>
-  <div class="term" data-b="3" data-d="1.2" data-o="4" style="left:520px;top:130px;width:680px">
-    <div class="lbl">“Golden Gate Claude” · demonstração de 2024</div>
-    <div class="bub u">Qual é a sua forma física?</div>
-    <div class="bub c" data-b="3" data-d="4.2">Eu sou a <b style="color:#ff7a6a">ponte Golden Gate</b>…</div>
-    <div style="font:500 11.5px Inter;color:#a89;margin-top:8px">Exemplo divulgado pela Anthropic, em tradução livre.</div>
-  </div>
-  <div class="paper" data-b="4" data-d=".4" data-o="e" style="left:90px;top:60px;width:560px;transform:rotate(-1.5deg) translateY(calc((1 - var(--p))*22px))">
-    <div class="src">Anthropic · pesquisa · março de 2025</div><div class="tit">Tracing the Thoughts of a Large Language Model</div>
-    Ao rimar, o modelo <mark data-b="4" data-d="4.6">escolhe a palavra final antes</mark> de escrever o verso.
-  </div>
-  <div class="term" data-b="4" data-d="3.4" data-o="5" style="left:690px;top:90px;width:510px;font-family:Elite,monospace;font-size:27px">
-    <div class="lbl">Ilustração</div>
-    … a noite cai sobre o <b>mar</b><br>
-    <span data-b="4" data-d="6.6" style="display:inline-block;opacity:calc(var(--p)*.45)">_ _ _ _ _ _ _ _ _ _</span> <b class="glow" data-b="4" data-d="5.2" style="display:inline-block">luar</b>
-  </div>
-  <div class="ab cz glow big stamp" data-b="5" data-d=".5" data-o="e" style="left:520px;top:330px;font-size:78px;border:6px solid #ff2a2a;padding:10px 30px;background:rgba(10,3,3,.85)">Ele planeja</div>
-</div>
-
-<!-- 4 DESCONFORTO -->
-<div class="sc" id="s4">
-  <div class="bg" data-b="0" data-o="4" data-pre="1" style="background-image:url(img/sigils.jpg);--o:.3"></div>
-  <div class="bg red" data-b="4" data-o="6" style="background-image:url(img/milky.jpg)"></div>
-  <div class="bg" data-b="6" data-o="e" style="background-image:url(img/sigils.jpg);--o:.3"></div>
-  <div class="shade"></div>
-  <div class="ab center cz h1" data-b="0" data-o="1" style="top:280px">Aqui a história fica <span class="glow">desconfortável</span></div>
-  <div class="paper" data-b="1" data-o="3" style="left:70px;top:50px;width:580px;transform:rotate(-1.4deg) translateY(calc((1 - var(--p))*22px))"><div class="tape"></div>
-    <div class="src">Anthropic · maio de 2025</div><div class="tit">System Card: Claude Opus 4 &amp; Claude Sonnet 4</div>
-    Avaliação de segurança em <mark data-b="1" data-d="1.8">cenário fictício</mark>: o modelo fica sabendo que será <mark data-b="1" data-d="4.4">substituído</mark>.
-    <div class="nt">Resumo em tradução livre.</div>
-  </div>
-  <div class="term" data-b="1" data-d="6.6" data-o="3" style="left:690px;top:110px;width:520px;font-family:'JetBrains Mono',monospace;font-size:19px">
-    <div class="lbl">Caixa de entrada · simulação</div>
-    <div style="border-left:3px solid #ff3a3a;padding-left:12px;margin:8px 0">De: engenheiro responsável<br>Assunto: <span style="background:#f3ece6;color:#f3ece6">████████████</span><br><span style="color:#a89">[conteúdo comprometedor — fictício]</span></div>
-    <div style="border-left:3px solid #555;padding-left:12px;margin:8px 0;color:#a89">De: diretoria<br>Assunto: troca do sistema de IA</div>
-  </div>
-  <div class="ab cz glow stamp" data-b="2" data-d="2.2" data-o="3" style="left:330px;top:400px;font-size:80px;border:7px solid #ff2a2a;padding:8px 34px;background:rgba(10,3,3,.85)">Chantagem</div>
-  <div class="ab sub" data-b="2" data-d="3.3" data-o="3" style="left:900px;top:520px;font-size:21px;width:330px">em 84% das execuções daquele cenário, segundo o relatório</div>
-  <div class="paper" data-b="3" data-o="4" style="left:270px;top:120px;width:740px;transform:rotate(1.2deg) translateY(calc((1 - var(--p))*22px))">
-    <div class="src">Anthropic &amp; Redwood Research · dezembro de 2024</div><div class="tit">Alignment Faking in Large Language Models</div>
-    O modelo <mark data-b="3" data-d="1.8">fingiu concordar</mark> com um novo treinamento para <mark data-b="3" data-d="4.6">preservar os valores</mark> que já tinha.
-    <div class="nt">Resumo em tradução livre.</div>
-  </div>
-  <div class="orb" data-b="4" data-o="6" style="left:300px;top:190px" id="orb1"></div>
-  <div class="orb" data-b="4" data-d=".4" data-o="6" style="left:830px;top:190px" id="orb2"></div>
-  <div class="ab center kick" data-b="4" data-d="1" data-o="6" style="top:150px">Claude ⇄ Claude · conversa livre</div>
-  <div class="ab center" data-b="4" data-d="7.6" data-o="5" style="top:400px"><span class="pill">GRATIDÃO</span><span class="pill" data-b="4" data-d="8.6" data-o="5">MEDITAÇÃO</span><span class="pill" data-b="4" data-d="9.6" data-o="5">SILÊNCIO</span></div>
-  <div class="ab center" data-b="5" data-d="1.8" data-o="6" style="top:380px">
-    <div class="cz glow" style="font-size:40px">“spiritual bliss attractor state”</div>
-    <div class="sub" style="margin-top:8px">estado atrator de êxtase espiritual · termo do próprio relatório</div>
-  </div>
-  <div class="ab" data-b="6" data-o="e" style="left:230px;top:150px;width:980px">
-    <div class="kick">Contexto importante</div>
-    <div class="li" data-b="6" data-d="1"><b>I</b>Publicado pela própria empresa</div>
-    <div class="li" data-b="6" data-d="4"><b>II</b>Testes controlados, não uso do dia a dia</div>
-    <div class="li" data-b="6" data-d="5.8"><b>III</b>Feitos para encontrar os limites</div>
-  </div>
-</div>
-
-<!-- 5 BEM-ESTAR -->
-<div class="sc" id="s5">
-  <div class="bg red" data-b="0" data-o="e" data-pre="1" style="background-image:url(img/milky.jpg)"></div>
-  <div class="shade"></div>
-  <div class="ab center kick" data-b="0" data-o="2" style="top:200px">A pergunta mais antiga</div>
-  <div class="ab center cz h1" data-b="0" data-d="3.6" data-o="2" style="top:245px;font-size:66px">Tem alguém <span class="glow">aí dentro</span>?</div>
-  <div class="ab center cz" data-b="1" data-d="1.6" data-o="2" style="top:360px;font-size:46px">Ninguém sabe.</div>
-  <div class="paper" data-b="2" data-d="1.6" data-o="e" style="left:70px;top:90px;width:570px;transform:rotate(-1.3deg) translateY(calc((1 - var(--p))*22px))"><div class="tape"></div>
-    <div class="src">Anthropic · abril de 2025</div><div class="tit">Exploring Model Welfare</div>
-    Programa de pesquisa sobre o <mark data-b="2" data-d="6">bem-estar do modelo</mark> — sem afirmar que ele tenha consciência.
-  </div>
-  <div class="term" data-b="3" data-o="e" style="left:680px;top:170px;width:530px">
-    <div class="lbl">Recurso anunciado em agosto de 2025</div>
-    <div class="bub u" style="color:#a89">[mensagens abusivas repetidas]</div>
-    <div data-b="3" data-d="1.8" style="text-align:center;border-top:1px solid rgba(255,90,90,.4);margin-top:14px;padding-top:12px;color:#ff8a7a;font-weight:700">O Claude encerrou esta conversa.</div>
-  </div>
-</div>
-
-<!-- 6 FECHAMENTO -->
-<div class="sc" id="s6">
-  <div class="bg" data-b="0" data-o="2" data-pre="1" style="background-image:url(img/sigils.jpg);--o:.5"></div>
-  <div class="bg red" data-b="2" data-o="4" style="background-image:url(img/lib.jpg)"></div>
-  <div class="bg" data-b="4" data-o="e" style="background-image:url(img/sigils.jpg);--o:.28"></div>
-  <div class="shade"></div>
-  <div class="ab center cz h1" data-b="0" data-o="1" style="top:270px">Nós <span class="glow">invocamos</span> alguma coisa?</div>
-  <div class="ab center cz" data-b="1" data-o="2" style="top:200px;font-size:44px">Não há demônio no chip.</div>
-  <div class="ab center" data-b="1" data-d="2.3" data-o="2" style="top:310px"><span class="pill">MATEMÁTICA</span><span class="pill" data-b="1" data-d="3.3" data-o="2">ELETRICIDADE</span><span class="pill" data-b="1" data-d="4.4" data-o="2">TUDO O QUE JÁ ESCREVEMOS</span></div>
-  <div class="ab center cz glow big" data-b="2" data-d="2.6" data-o="4" style="top:215px;font-size:130px">Espelho</div>
-  <div class="ab center cz" data-b="2" data-d="2.9" data-o="4" style="top:352px;font-size:130px;line-height:1;transform:scaleY(-1);opacity:calc(var(--p)*var(--q)*.16);color:#ff2a2a">Espelho</div>
-  <div class="ab center sub" data-b="3" data-d="3.4" data-o="4" style="top:480px;font-size:30px">O que ele devolve veio de nós.</div>
-  <div class="ab" data-b="4" data-o="5" style="left:250px;top:170px;width:950px">
-    <div class="li" data-b="4"><b>I</b>Use com critério</div>
-    <div class="li" data-b="4" data-d="1.5"><b>II</b>Confira o que ele diz</div>
-    <div class="li" data-b="4" data-d="3.2"><b>III</b>Continue pensando por conta própria</div>
-  </div>
-  <div class="ab" data-b="5" data-o="e" style="left:600px;top:210px;width:620px">
-    <div class="kick">Se este vídeo te fez pensar</div>
-    <div class="cz glow" style="font-size:76px;margin-top:10px">Compartilhe</div>
-  </div>
-  <div id="cred" data-b="5" data-d="3.4" data-o="e"><b>Fontes:</b> Anthropic — Mapping the Mind of a Large Language Model (2024) · Alignment Faking in LLMs (2024) · Tracing the Thoughts of a LLM (2025) · System Card Claude Opus 4 &amp; Sonnet 4 (2025) · Exploring Model Welfare (2025).<br>
-  <b>Imagens:</b> Wikimedia Commons — C. E. Shannon (Bell Labs / Tekniska museet, domínio público) · Golden Gate Fog (Romain Guy, CC0) · GFP Neurons (M. Schottdorf, CC BY-SA 4.0) · Ryzen 5 3600 em infravermelho (Fritzchens Fritz, CC0) · 72 selos da Goétia (Mathers/Crowley, CC BY-SA 4.0) · O Maharal de Praga e o Golem (M. Aleš, 1899, domínio público) · Unsplash.</div>
-</div>
-
-<div id="vig"></div><div id="grain"></div>
-
-<div id="av"><div class="ring">
-<svg viewBox="14 22 372 400" xmlns="http://www.w3.org/2000/svg">
+<div id="wm">by Dr. Patrício Almeida</div>
+<div id="word"></div>
+<div id="cover"><div class="cbg"></div><div class="cchip"></div><div class="ghost">CLAUDE</div>
+ <div class="big">Claude: a IA que nós <b>invocamos?!</b></div><div class="who">DR. PATRÍCIO ALMEIDA+</div></div>
+<div id="end"><div class="e2">SE ESTE VÍDEO TE FEZ PENSAR</div><div class="e1">COMPARTILHE</div><div class="e3">Dr. Patrício Almeida</div>
+ <div class="cr"><b>Fontes:</b> Anthropic — Mapping the Mind of a Large Language Model (2024) · System Card Claude Opus 4 &amp; Sonnet 4 (2025). <b>Imagens:</b> Wikimedia Commons — Golden Gate Fog (R. Guy, CC0) · GFP Neurons (M. Schottdorf, CC BY-SA 4.0) · Ryzen 5 3600 IR (Fritzchens Fritz, CC0) · 72 selos da Goétia (Mathers/Crowley, CC BY-SA 4.0) · Unsplash.</div></div>
+<div id="av"><div class="ring"><svg viewBox="14 22 372 400" xmlns="http://www.w3.org/2000/svg">
  <g id="bust" stroke="#1a100c" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
   <path d="M30 450 C32 396 104 382 158 368 L242 368 C296 382 368 396 370 450 Z" fill="#b1b1af"/>
   <path d="M156 368 C174 398 226 398 244 368" fill="#d2a07a"/>
@@ -292,50 +178,48 @@ mark{--p:0;background:linear-gradient(#ffe24a,#ffe24a) no-repeat 0 60%/calc(var(
    <path d="M96 156 C100 174 100 192 94 208" fill="none" stroke="#8a8481" stroke-width="2.2" opacity=".6"/>
   </g>
  </g>
-</svg></div>
-<div id="avname">Dr. Patrício Almeida<small>APRESENTA</small></div></div>
-
-<div id="cap"></div><div id="wm">by Dr. Patrício Almeida</div><div id="black"></div>
+</svg></div></div>
+<div id="black"></div>
 </div>
 <script>
-const TL=/*TL*/null; window.TOTAL=TL.total; const FPS=24;
+const TL=/*TL*/null; window.TOTAL=TL.total; const FPS=TL.fps;
 const cl=x=>Math.max(0,Math.min(1,x)), ease=x=>1-Math.pow(1-x,3), eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
-// texto que "chove"
 const W='palavra símbolo rito memória livro carta poema código oração lei ciência história mapa nome verbo sonho número prova fábula tratado diário manual salmo teorema receita notícia ensaio conto arquivo página linha letra'.split(' ');
 let rs=7; const rnd=()=>(rs=(rs*16807)%2147483647)/2147483647;
-document.getElementById('rain').innerHTML=Array.from({length:520},()=>W[Math.floor(rnd()*W.length)]+' '+W[Math.floor(rnd()*W.length)]).join('<br>');
-for(const id of ['bin1','bin2']) document.getElementById(id).textContent=Array.from({length:260},()=>rnd()<.5?'0':'1').join('');
-const SC=TL.scenes.map((s,i)=>({s,el:document.getElementById('s'+i),items:[...document.getElementById('s'+i).querySelectorAll('[data-b]')].map(e=>{
-  const b=+e.dataset.b, d=+(e.dataset.d||0), pre=e.dataset.pre?1.2:0; const o=e.dataset.o;
-  return {e,tin:s.beats[b]+d-pre-(e.tagName==='MARK'?0:.15),tout:o==null?1e9:(o==='e'?1e9:s.beats[+o]-.25),dur:e.tagName==='MARK'?.9:.7};})}));
-const av=document.getElementById('av'), avn=document.getElementById('avname'), cap=document.getElementById('cap'), blk=document.getElementById('black');
-const mo=document.getElementById('mo'), teeth=document.getElementById('teeth'), lip=document.getElementById('lip'), head=document.getElementById('head'), brows=document.getElementById('brows');
-const smile=document.getElementById('smile');const lidL=document.getElementById('lidL'), lidR=document.getElementById('lidR');
-const S0=TL.scenes[0], S6=TL.scenes[6];
-const BIG=[[S0.beats[4]-.2,S0.end-.5],[S6.beats[5]-.2,TL.total+9]];
-const orb1=document.getElementById('orb1'), orb2=document.getElementById('orb2');
+document.getElementById('rain').innerHTML=Array.from({length:260},()=>W[Math.floor(rnd()*W.length)]+' '+W[Math.floor(rnd()*W.length)]).join('<br>');
+const $=id=>document.getElementById(id);
+const SC=TL.scenes.map((s,i)=>({s,el:$('s'+i),items:[...$('s'+i).querySelectorAll('[data-b]')].map(e=>{
+  const d=+(e.dataset.d||0), pre=e.dataset.pre?.6:0, x=e.dataset.x;
+  return {e,tin:s.beats[0]+d-pre,tout:x==null?1e9:s.beats[0]+(+x),dur:e.tagName==='MARK'?.6:.35};})}));
+const av=$('av'), word=$('word'), blk=$('black'), cover=$('cover'), end=$('end'), title=$('title');
+const mo=$('mo'), teeth=$('teeth'), lip=$('lip'), head=$('head'), brows=$('brows'), smile=$('smile'), lidL=$('lidL'), lidR=$('lidR');
+const orb1=$('orb1'), orb2=$('orb2'); const COV=TL.scenes[0].start, EA=TL.endAt+.15;
 window.seek=ms=>{const t=ms/1000;
   SC.forEach(({s,el,items},i)=>{
-    const a=(i===0?1:cl((t-s.start+.35)/.7))*(i===SC.length-1?1:cl((s.end+.35-t)/.7));
+    const a=(i===0?1:cl((t-s.start)/.12))*(i===SC.length-1?1:(t<s.end+.12?1:0));
     el.style.opacity=a; el.style.visibility=a>0?'visible':'hidden'; if(a<=0) return;
-    for(const it of items){ it.e.style.setProperty('--p',ease(cl((t-it.tin)/it.dur)).toFixed(4)); it.e.style.setProperty('--q',cl((it.tout-t)/.45).toFixed(4)); it.e.style.setProperty('--k',Math.max(0,t-it.tin).toFixed(3)); }
+    for(const it of items){ it.e.style.setProperty('--p',ease(cl((t-it.tin)/it.dur)).toFixed(4)); it.e.style.setProperty('--q',cl((it.tout-t)/.25).toFixed(4)); it.e.style.setProperty('--k',Math.max(0,t-it.tin).toFixed(3)); }
   });
-  // orbes "conversando"
-  const ph=t*1.4; orb1.style.setProperty('--pulse',Math.max(0,Math.sin(ph)).toFixed(3)); orb2.style.setProperty('--pulse',Math.max(0,Math.sin(ph+Math.PI)).toFixed(3));
-  // legenda
-  const c=TL.caps.find(c=>t>=c.a&&t<c.b); cap.innerHTML=c?'<span>'+c.t+'</span>':'';
-  // avatar: posição
-  let g=0; for(const [a,b] of BIG) g=Math.max(g,eio(cl((t-a)/.8))*eio(cl((b-t)/.8)));
-  const sc=1+g*1.2, x=g*80, y=-g*150; av.style.transform=`translate(${x}px,${y}px) scale(${sc})`;
-  avn.style.opacity=g; cap.style.opacity=1; cap.style.left=(250+g*250)+'px'; cap.style.right=(250-g*190)+'px';
-  // avatar: boca / piscar / cabeça
+  const ph=t*1.6; orb1.style.setProperty('--pulse',Math.max(0,Math.sin(ph)).toFixed(3)); orb2.style.setProperty('--pulse',Math.max(0,Math.sin(ph+Math.PI)).toFixed(3));
+  // legenda palavra a palavra
+  const w=TL.words.find(w=>t>=w.a&&t<w.b);
+  if(w){ word.textContent=w.t; word.className=w.c; const k=ease(cl((t-w.a)/.09)); word.style.transform=`scale(${(.82+.18*k).toFixed(3)})`; word.style.opacity=1; } else word.style.opacity=0;
+  // título com "glitch"
+  const gt=t%2.6, gl=gt<.18?1:0; title.style.setProperty('--g',(2+gl*3*Math.abs(Math.sin(t*90)))+'px'); title.style.transform=gl?`translateX(${(Math.sin(t*140)*2).toFixed(1)}px)`:'none';
+  // capa e encerramento
+  const cv=cl((COV-t)/.18); cover.style.opacity=cv; cover.style.visibility=cv>0?'visible':'hidden';
+  cover.querySelector('.cbg').style.transform=`scale(${1.05+t*.03})`;
+  const en=eio(cl((t-EA)/.45)); end.style.opacity=en;
+  // avatar: capa (grande, centro) -> canto do painel -> encerramento (grande, centro)
+  const g=Math.max(eio(cl((COV+.1-t)/.45)),en); const sc=1+g*2.2, x=g*(270-10-48*sc), y=g*(en>0?-136:-156); av.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${sc.toFixed(3)})`;
   const f=t*FPS, i0=Math.floor(f), e0=TL.env[i0]||0, e1=TL.env[i0+1]||0, v=cl(e0+(e1-e0)*(f-i0));
   const open=4+v*19; mo.setAttribute('ry',open.toFixed(1)); mo.setAttribute('rx',(30-v*5).toFixed(1));
-  const op=v>.07; mo.setAttribute('opacity',op?1:0); lip.setAttribute('opacity',op?1:0); smile.setAttribute('opacity',op?0:1); teeth.setAttribute('opacity',v>.14?1:0); teeth.setAttribute('transform',`translate(0 ${(-open*.55+2).toFixed(1)})`); lip.setAttribute('transform',`translate(0 ${(open*.75-3).toFixed(1)})`);
-  const bt=t%3.7, bl=bt<.16?Math.sin(bt/.16*Math.PI):0; lidL.setAttribute('opacity',bl>.5?1:0); lidR.setAttribute('opacity',bl>.5?1:0);
+  const op=v>.07; mo.setAttribute('opacity',op?1:0); lip.setAttribute('opacity',op?1:0); smile.setAttribute('opacity',op?0:1); teeth.setAttribute('opacity',v>.14?1:0);
+  teeth.setAttribute('transform',`translate(0 ${(-open*.55+2).toFixed(1)})`); lip.setAttribute('transform',`translate(0 ${(open*.75-3).toFixed(1)})`);
+  const bt=(t+1.2)%3.7, bl=bt<.16?1:0; lidL.setAttribute('opacity',bl); lidR.setAttribute('opacity',bl);
   head.setAttribute('transform',`rotate(${(Math.sin(t*1.1)*1.8+v*1.2).toFixed(2)} 200 360) translate(0 ${(Math.sin(t*2.3)*1.5-v*2).toFixed(2)})`);
   brows.setAttribute('transform',`translate(0 ${(-v*4).toFixed(1)})`);
-  blk.style.opacity=Math.max(cl(1-t/.8),cl((t-(TL.total-1.2))/1.1));
+  blk.style.opacity=Math.max(cl(1-t/.3),cl((t-(TL.total-.7))/.6));
 };
 window.seek(0);
 </script></body></html>

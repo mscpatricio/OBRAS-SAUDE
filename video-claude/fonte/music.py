@@ -26,7 +26,7 @@ while t<TOTAL:
     if b%2==0: add(bell(c[2]+12),t+3.0,.045)
     if b%4==3: add(bell(74),t+6.5,.03)
     t+=9.0; b+=1
-for s in TL['scenes']: add(boom(),max(0,s['start']-.1),.5); add(bell(38,9),max(0,s['start']),.10)
+for s in TL['scenes']: add(boom(),max(0,s['start']-.05),.34)
 y=out[:N]; y[-int(SR*4):]*=np.linspace(1,0,int(SR*4))**2; y[:int(SR*1.5)]*=np.linspace(0,1,int(SR*1.5))
 y=np.tanh(y*1.3); y/=np.abs(y).max()*1.05
 w=wave.open('music.wav','wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((y*32767).astype('<i2').tobytes()); w.close(); print('ok',len(y)/SR)
