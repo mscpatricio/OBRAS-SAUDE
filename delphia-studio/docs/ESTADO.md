@@ -1,14 +1,65 @@
 # Estado do DELPHIA Studio
 
-Atualizado em 04/12/2026, ao fim da sessão da Fase 2.
+Atualizado em 04/12/2026, ao fim da sessão da Fase 3.
 
 ## Fase atual
 
-**Fase 2 (Designer): pronta em Linux, com uma ressalva no critério de pronto.** O critério pede "form desenhado abre
-igual no Lazarus". O que foi verificado: o formulário desenhado compila e é carregado pela LCL (o mesmo leitor de .lfm
-que o Lazarus usa), e a janela real coincide com o desenho. **Não foi aberto na IDE Lazarus** (ela não está instalada
-neste ambiente); falta essa conferência manual. As Fases 0 a 2 continuam sem verificação em Windows.
-Próxima sessão: Fase 3 (Agente) — começar por `packages/providers` e `packages/agent`.
+**Fase 3 (Agente): código pronto e testado, mas o critério de pronto NÃO foi cumprido com um modelo de verdade.**
+O critério pede "um cadastro de clientes com SQLite gerado só pela descrição, compilado e rodando". O ciclo inteiro
+(Arquiteto → aprovação → Construtor → build → Corretor → entrega em `dist/`) foi exercitado com compilação real, na
+suíte e na janela da IDE, mas com um **modelo roteirizado** que devolve o cadastro de `packages/agent/test/fixtures`.
+Nenhuma chamada foi feita ao Claude nem a um Ollama de verdade: o ambiente de desenvolvimento não tinha chave da API
+nem Ollama. **Primeira tarefa da próxima sessão:** abrir a IDE com uma chave (Ajustes do chat) ou com Ollama, pedir o
+cadastro de clientes pela descrição e registrar aqui o resultado; ajustar prompts conforme o que o modelo errar.
+As Fases 0 a 3 continuam sem verificação em Windows. Só depois disso: Fase 4 (Classes e Git).
+
+## Fase 3 — o que ficou pronto
+
+- `packages/providers` (novo): contrato único `Provedor.conversar` (texto em fluxo, chamadas de ferramenta, uso de tokens).
+  - `claude.ts` — SDK da Anthropic em fluxo, raciocínio adaptativo, cache do prompt, erros traduzidos
+    (chave recusada, limite, rede, cancelado); a resposta do modelo volta à API sem alteração no pedido seguinte.
+  - `ollama.ts` — `POST /api/chat` em NDJSON com ferramentas; explica modelo não baixado e servidor fora do ar.
+- `packages/agent` (novo):
+  - As nove ferramentas: `listar_projeto`, `ler_unit`, `criar_unit`, `criar_form`, `editar_trecho`, `compilar`,
+    `executar`, `diagrama_classes`, `perguntar_pessoa`. Entrada validada contra o esquema; caminhos presos à pasta do
+    projeto (inclusive por link simbólico), só extensões de fonte; gravação atômica.
+  - `criar_unit` e `criar_form` registram a unit no `.lpr` e no `.lpi` (e o `Application.CreateForm`).
+  - `ControleDeBuild`: commit git "agente: antes do build N" antes de cada build, conferência .lfm × classe do
+    formulário antes do lazbuild, erros novos (com 20 linhas de contexto) separados dos que continuam, limite de
+    tentativas do `delphia.json` (8), erro que sobrevive a 3 builds vira pergunta à pessoa.
+  - `ciclo.ts`: Arquiteto só com ferramentas de leitura e plano JSON gravado em `delphia.json`; Construtor recusa
+    plano não aprovado; build final feito pela IDE mesmo que o modelo não compile; Corretor chamado pela IDE;
+    entrega copia o executável para `dist/` e gera `dist/LEIA-ME.txt`. Registro em `.delphia/log/*.jsonl`.
+  - Prompts em `src/prompts/` (base, arquiteto, construtor, corretor, revisor, professor).
+- `packages/pascal-parser`: `extrairClasses` (classes, herança, membros) para o diagrama Mermaid.
+- IDE: chat lateral (`Chat.tsx`) com modos Arquiteto, Construtor, Revisor e Professor; texto do agente em fluxo;
+  linha por ferramenta; resultado de cada build; cartão do plano com "Aprovar e construir"; cartão de pergunta com
+  opções e resposta livre; cancelar; nova conversa; Ajustes (provedor, modelo, chave, endereço do Ollama).
+  Arquivos que o agente altera são recarregados no editor e a lista de arquivos é atualizada.
+- Chave da API (`apps/ide/src/main/agente.ts`): cifrada pelo `safeStorage` em `userData/chave-anthropic.bin`;
+  sem cofre de senhas (Linux em `basic_text`) fica só na memória até fechar a IDE; também aceita `ANTHROPIC_API_KEY`.
+  Nunca vai para o renderer nem para arquivo do projeto.
+
+### Verificações da Fase 3 (Ubuntu 24.04, FPC 3.2.2, Lazarus 3.0, Electron 45)
+
+- `pnpm test`: 82 testes passam (1 pulado); typecheck e build passam.
+- Adaptadores testados contra servidores HTTP locais que imitam o formato de cada API (não contra as APIs reais).
+- `packages/agent/test/ciclo.test.ts`, com modelo roteirizado e lazbuild de verdade: plano gravado, recusa sem
+  aprovação, cadastro escrito com dois erros de propósito, correção, entrega; `--autoteste` do cadastro grava e lê
+  no SQLite; erro repetido gera pergunta no 3º e no 6º build e para no 8º.
+- IDE dirigida com Playwright/Electron em Xvfb, com um servidor local no lugar do Ollama: aviso de chave ausente,
+  chave digitada não aparece em nenhum arquivo, pedido ao Arquiteto, cartão do plano, aprovar, construção com
+  4 builds (2 com erro), Corretor, cartão de entrega, editor recarregado sem marca de alterado, Executar abre o
+  cadastro. Sem erros no console.
+
+### O que faltou na Fase 3
+
+- **Rodar com modelo de verdade** (ver "Fase atual"). Os prompts nunca foram lidos por um modelo.
+- Modos Revisor e Professor têm prompt e ferramentas de leitura, mas só o envio foi exercitado; são da Fase 4.
+- A conversa não sobrevive a fechar a IDE (o plano sim, em `delphia.json`).
+- A aba Problemas não lista os erros dos builds do agente (o rodapé e o chat mostram a contagem; a Saída, o texto).
+- `executar` não é uma sandbox de sistema operacional: roda só o executável do projeto, na pasta dele, por até 30 s.
+- O teste de ponta a ponta da IDE continua script avulso, fora do repositório.
 
 ## Fase 2 — o que ficou pronto
 
@@ -139,8 +190,10 @@ Próxima sessão: Fase 3 (Agente) — começar por `packages/providers` e `packa
 | react, react-dom, @vitejs/plugin-react | apps/ide | Interface do renderer (stack decidida) |
 | @types/react, @types/react-dom | apps/ide | Tipos do React |
 | monaco-editor | apps/ide | Editor de código (stack decidida) |
+| @anthropic-ai/sdk | packages/providers | SDK oficial da API da Anthropic para o agente (stack decidida) |
 
 A Fase 2 não acrescentou dependências externas (só os pacotes internos `@delphia/lfm` e `@delphia/pascal-parser`).
+O adaptador do Ollama usa o `fetch` do Node, sem dependência.
 
 ## Decisões tomadas na sessão
 
@@ -151,3 +204,9 @@ A Fase 2 não acrescentou dependências externas (só os pacotes internos `@delp
 - O contador de erros considera só os erros com arquivo e linha; as linhas-resumo do lazbuild
   ("Compilation aborted", "failed compiling of project") só contam quando não há nenhum erro com posição.
 - `DELPHIA_DIR_PROJETOS` troca a pasta padrão de projetos (Documentos/DELPHIA); usada nos testes da IDE.
+- (Fase 3) O Corretor recebe `ler_unit` além de `editar_trecho`: sem ler o arquivo ele não acerta o trecho exato.
+- (Fase 3) O commit antes de cada build só acontece quando o projeto tem repositório git próprio (criado pela IDE
+  na pasta do projeto); nunca usa o repositório de uma pasta acima.
+- (Fase 3) Modelo padrão do Claude: `claude-sonnet-5-5`; a lista do chat oferece também Opus e Haiku.
+- (Fase 3) Programas gerados seguem a convenção `--autoteste` (unit `uAutoteste`, resultado em `autoteste.log`),
+  para o agente conferir o banco sem depender de cliques na janela.

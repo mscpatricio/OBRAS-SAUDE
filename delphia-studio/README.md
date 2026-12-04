@@ -4,9 +4,10 @@ IDE para Object Pascal compatível com a sintaxe Delphi, com um agente de IA que
 desenha os formulários, escreve o código, compila com Free Pascal/Lazarus e entrega o executável nativo.
 Autor: Prof. Dr. Patrício Almeida.
 
-O projeto está na **Fase 2 (Designer)**: a IDE cria um projeto a partir de modelo, desenha os formulários
-(paleta, inspetor de propriedades e de eventos, gerando .lfm e os métodos no .pas), edita os fontes no Monaco,
-compila com o lazbuild, sublinha os erros na linha e roda o executável. O agente de IA chega na Fase 3 — veja
+O projeto está na **Fase 3 (Agente)**: a IDE cria um projeto a partir de modelo, desenha os formulários,
+compila com o lazbuild, sublinha os erros na linha e roda o executável; no chat lateral, o agente propõe um plano,
+escreve units e formulários, compila e corrige (Claude pela API da Anthropic ou modelo local pelo Ollama).
+O agente ainda não foi validado com um modelo de verdade — veja
 `docs/ESTADO.md` para o que está pronto e o que falta, e `CLAUDE.md` para o plano completo.
 
 ## Rodar
