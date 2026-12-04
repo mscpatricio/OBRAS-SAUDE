@@ -1,0 +1,21 @@
+{
+  "name": "@pascalina/agent",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Agente da IDE: ferramentas sobre o projeto, prompts dos modos e laço de correção do build",
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@pascalina/build": "workspace:*",
+    "@pascalina/lfm": "workspace:*",
+    "@pascalina/pascal-parser": "workspace:*",
+    "@pascalina/providers": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11"
+  }
+}

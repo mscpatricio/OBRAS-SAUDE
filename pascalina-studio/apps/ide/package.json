@@ -1,0 +1,33 @@
+{
+  "name": "@pascalina/ide",
+  "version": "0.1.0",
+  "private": true,
+  "description": "PASCALINA Studio — casca Electron da IDE",
+  "author": "Prof. Dr. Patrício Almeida",
+  "main": "./out/main/index.js",
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "start": "electron-vite preview",
+    "typecheck": "tsc -p tsconfig.node.json && tsc -p tsconfig.web.json"
+  },
+  "dependencies": {
+    "@pascalina/agent": "workspace:*",
+    "@pascalina/build": "workspace:*",
+    "@pascalina/lfm": "workspace:*",
+    "@pascalina/pascal-parser": "workspace:*",
+    "@pascalina/providers": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "electron": "^45.6.1",
+    "electron-vite": "^6.0.0",
+    "monaco-editor": "^0.58.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "vite": "^8.4.1"
+  }
+}
