@@ -12,9 +12,11 @@
     "typecheck": "tsc -p tsconfig.node.json && tsc -p tsconfig.web.json"
   },
   "dependencies": {
+    "@delphia/agent": "workspace:*",
     "@delphia/build": "workspace:*",
     "@delphia/lfm": "workspace:*",
-    "@delphia/pascal-parser": "workspace:*"
+    "@delphia/pascal-parser": "workspace:*",
+    "@delphia/providers": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",

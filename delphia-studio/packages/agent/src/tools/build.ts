@@ -69,6 +69,7 @@ export const compilar: Ferramenta = {
       erros: relatorio.errosNovos.length + relatorio.errosQueContinuam.length,
       tentativa: relatorio.tentativa,
       maximo: relatorio.maximo,
+      duracaoMs: relatorio.duracaoMs,
     });
     return relatorioParaModelo(relatorio, await perguntarSobreRepetidos(relatorio, ctx));
   },

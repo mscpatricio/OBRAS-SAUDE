@@ -13,7 +13,7 @@ export type EventoAgente =
   | { tipo: 'resultado'; id: string; nome: string; ok: boolean; resumo: string }
   | { tipo: 'arquivo'; arquivo: string; acao: 'criado' | 'alterado' }
   | { tipo: 'plano'; plano: Plano }
-  | { tipo: 'build'; ok: boolean; erros: number; tentativa: number; maximo: number }
+  | { tipo: 'build'; ok: boolean; erros: number; tentativa: number; maximo: number; duracaoMs: number }
   | { tipo: 'entrega'; executavel: string; leiame: string }
   | { tipo: 'aviso'; texto: string };
 

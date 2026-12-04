@@ -8,9 +8,10 @@ import type {
   ResumoBuild,
 } from '../../comum/api';
 
+import { Chat } from './Chat';
 import { Designer } from './Designer';
 import { Editor, type Alvo } from './Editor';
-import { aplicarMensagens, arquivosSujos, criarModelo, estaSujo, fecharModelo, fecharTodos, marcarSalvo, modeloDe } from './editor';
+import { aplicarMensagens, arquivosSujos, criarModelo, estaSujo, fecharModelo, fecharTodos, marcarSalvo, modeloDe, recarregar } from './editor';
 
 const api = window.delphia;
 const LIMITE_LINHAS = 4000;
@@ -56,6 +57,8 @@ export function App() {
   const [compilando, setCompilando] = useState(false);
   const [rodando, setRodando] = useState(false);
   const [aba, setAba] = useState<Aba>('saida');
+  /** O agente esta trabalhando no projeto: compilar e executar ficam com ele. */
+  const [agente, setAgente] = useState(false);
 
   const avisar = useCallback((texto: string, erro = false) => {
     setLinhas((atual) => [...atual, { origem: 'ide', texto, erro }]);
@@ -123,12 +126,35 @@ export function App() {
     [avisar, atualizarSujos],
   );
 
-  const salvarTudo = async (): Promise<boolean> => {
+  const salvarTudo = useCallback(async (): Promise<boolean> => {
     for (const nome of arquivosSujos()) {
       if (!(await salvar(nome))) return false;
     }
     return true;
-  };
+  }, [salvar]);
+
+  /** O agente criou ou alterou um arquivo: atualiza a lista e o que estiver aberto no editor. */
+  const aoAgenteMudarArquivo = useCallback(
+    async (nome: string) => {
+      const p = await api.atualizarProjeto();
+      if (p) setProjeto(p);
+      if (!modeloDe(nome)) return;
+      const r = await api.lerArquivo(nome);
+      if (r.ok) recarregar(nome, r.valor);
+      atualizarSujos();
+    },
+    [atualizarSujos],
+  );
+
+  const aoAgenteCompilar = useCallback((b: { ok: boolean; erros: number; duracaoMs: number }) => {
+    aplicarMensagens([]);
+    setBuild({ ok: b.ok, cancelado: false, duracaoMs: b.duracaoMs, totalErros: b.erros, mensagens: [], executavel: null });
+  }, []);
+
+  const aoAgenteTerminar = useCallback(async () => {
+    const p = await api.atualizarProjeto();
+    if (p) setProjeto(p);
+  }, []);
 
   // o designer edita o .lfm e a unit juntos: carrega a unit quando um formulario fica ativo
   useEffect(() => {
@@ -251,7 +277,7 @@ export function App() {
         <div className="nome-projeto">{projeto ? projeto.nome : 'nenhum projeto aberto'}</div>
         {projeto && (
           <>
-            <button className="botao" onClick={() => void fecharProjeto()} disabled={compilando || rodando}>
+            <button className="botao" onClick={() => void fecharProjeto()} disabled={compilando || rodando || agente}>
               Fechar projeto
             </button>
             <button className="botao" onClick={() => void api.mostrarPasta()}>
@@ -266,10 +292,10 @@ export function App() {
               </button>
             ) : (
               <>
-                <button className="botao" onClick={() => void compilar(true)} disabled={semToolchain || rodando}>
+                <button className="botao" onClick={() => void compilar(true)} disabled={semToolchain || rodando || agente}>
                   Reconstruir
                 </button>
-                <button className="botao primario" onClick={() => void compilar(false)} disabled={semToolchain || rodando}>
+                <button className="botao primario" onClick={() => void compilar(false)} disabled={semToolchain || rodando || agente}>
                   Compilar
                 </button>
               </>
@@ -279,7 +305,7 @@ export function App() {
                 Parar
               </button>
             ) : (
-              <button className="botao" onClick={() => void executar()} disabled={compilando || !build?.ok}>
+              <button className="botao" onClick={() => void executar()} disabled={compilando || agente || !build?.ok}>
                 Executar
               </button>
             )}
@@ -416,6 +442,16 @@ export function App() {
             )}
           </section>
         </div>
+
+        <Chat
+          projeto={projeto?.dir ?? null}
+          ocupado={compilando || rodando}
+          aoPreparar={salvarTudo}
+          aoTrabalhar={setAgente}
+          aoMudarArquivo={(nome) => void aoAgenteMudarArquivo(nome)}
+          aoCompilar={aoAgenteCompilar}
+          aoTerminar={() => void aoAgenteTerminar()}
+        />
       </div>
 
       <footer className="rodape">
@@ -430,13 +466,14 @@ export function App() {
         )}
         {compilando && <span>Compilando…</span>}
         {rodando && <span>Programa em execução</span>}
+        {agente && <span>Agente trabalhando…</span>}
         {build && !compilando && (
           <span className={build.ok ? 'ok' : 'falta'}>
             {build.ok ? `Último build: ok em ${(build.duracaoMs / 1000).toFixed(1)} s` : `Último build: ${totalErros} erro(s)`}
           </span>
         )}
         <span className="direita">
-          {ativo && !noDesigner && `Ln ${cursor.linha}, Col ${cursor.coluna} · `}Fase 2 · Designer
+          {ativo && !noDesigner && `Ln ${cursor.linha}, Col ${cursor.coluna} · `}Fase 3 · Agente
         </span>
       </footer>
     </div>

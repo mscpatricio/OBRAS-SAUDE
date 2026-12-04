@@ -13,6 +13,7 @@ import {
   type Toolchain,
 } from '@delphia/build';
 import { encontrarDeclaracoes } from '@delphia/pascal-parser';
+import { agenteTrabalhando, registrarAgente, reiniciarAgente } from './agente';
 import { CANAIS, type EstadoToolchain, type LinhaConsole, type LocalDeclaracao, type ProjetoAberto, type Resposta, type ResumoBuild } from '../comum/api';
 
 interface Projeto {
@@ -109,6 +110,7 @@ async function descreverProjeto(p: Projeto): Promise<ProjetoAberto> {
 }
 
 function trocarProjeto(novo: Projeto): void {
+  reiniciarAgente();
   programa?.parar();
   buildEmCurso?.abort();
   projeto = novo;
@@ -203,6 +205,7 @@ function registrarIpc(): void {
   });
 
   ipcMain.handle(CANAIS.fecharProjeto, () => {
+    reiniciarAgente();
     programa?.parar();
     buildEmCurso?.abort();
     projeto = null;
@@ -246,6 +249,7 @@ function registrarIpc(): void {
     try {
       if (!projeto) throw new Error('Nenhum projeto aberto.');
       if (buildEmCurso) throw new Error('Já existe um build em andamento.');
+      if (agenteTrabalhando()) throw new Error('O agente está trabalhando no projeto; espere ele terminar ou cancele.');
       if (!toolchain) await verificarToolchain();
       if (!toolchain) throw new Error('Toolchain não encontrada: instale o Lazarus ou aponte a pasta dele.');
       const p = projeto;
@@ -319,6 +323,24 @@ function registrarIpc(): void {
   ipcMain.handle(CANAIS.mostrarPasta, () => {
     if (projeto) void shell.openPath(projeto.dir);
   });
+
+  ipcMain.handle(CANAIS.atualizarProjeto, async (): Promise<ProjetoAberto | null> => (projeto ? descreverProjeto(projeto) : null));
+
+  registrarAgente({
+    projeto: () => projeto,
+    toolchain: async () => {
+      if (!toolchain) await verificarToolchain();
+      return toolchain;
+    },
+    ocupado: () => buildEmCurso !== null || programa !== null,
+    enviar: (canal, dado) => {
+      if (janela && !janela.isDestroyed()) janela.webContents.send(canal, dado);
+    },
+    enviarLinha,
+    aoGerarExecutavel: (caminho) => {
+      ultimoExecutavel = caminho;
+    },
+  });
 }
 
 // ---------- janela ----------
@@ -368,6 +390,7 @@ void app.whenReady().then(() => {
 });
 
 app.on('window-all-closed', () => {
+  reiniciarAgente();
   programa?.parar();
   buildEmCurso?.abort();
   if (process.platform !== 'darwin') app.quit();

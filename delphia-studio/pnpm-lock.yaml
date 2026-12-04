@@ -20,6 +20,9 @@ importers:
 
   apps/ide:
     dependencies:
+      '@delphia/agent':
+        specifier: workspace:*
+        version: link:../../packages/agent
       '@delphia/build':
         specifier: workspace:*
         version: link:../../packages/build
@@ -29,6 +32,9 @@ importers:
       '@delphia/pascal-parser':
         specifier: workspace:*
         version: link:../../packages/pascal-parser
+      '@delphia/providers':
+        specifier: workspace:*
+        version: link:../../packages/providers
     devDependencies:
       '@types/node':
         specifier: ^26.6.11

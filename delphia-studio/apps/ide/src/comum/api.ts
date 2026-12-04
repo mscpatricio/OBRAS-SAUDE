@@ -4,8 +4,9 @@
 import type { DescricaoModelo, MensagemCompilador, OrigemToolchain } from '@delphia/build';
 
 import type { Declaracao } from '@delphia/pascal-parser';
+import type { EventoAgente, ModoEscolhido, Plano, Situacao } from '@delphia/agent';
 
-export type { DescricaoModelo, MensagemCompilador };
+export type { DescricaoModelo, MensagemCompilador, EventoAgente, Plano, Situacao };
 
 /** Declaracao encontrada em um arquivo do projeto. */
 export interface LocalDeclaracao extends Declaracao {
@@ -47,6 +48,42 @@ export interface LinhaConsole {
   erro?: boolean;
 }
 
+// ---------- agente ----------
+
+/** Modos que a pessoa escolhe no chat; o Corretor entra sozinho quando o build falha. */
+export type ModoAgente = ModoEscolhido;
+export type NomeProvedor = 'claude' | 'ollama';
+
+/** Configuracao do agente como o renderer a ve: a chave em si nunca sai do processo principal. */
+export interface ConfigDoAgente {
+  provedor: NomeProvedor;
+  modeloClaude: string;
+  modeloOllama: string;
+  urlOllama: string;
+  modelosClaude: string[];
+  modelosOllama: string[];
+  /** 'guardada' = cifrada pelo sistema operacional; 'sessao' = so na memoria ate fechar a IDE; 'ambiente' = variavel ANTHROPIC_API_KEY. */
+  chave: 'guardada' | 'sessao' | 'ambiente' | 'nenhuma';
+  /** false quando o sistema nao oferece cofre de senhas: a chave vale so ate fechar a IDE. */
+  cofreDisponivel: boolean;
+}
+
+export interface EstadoDoPlano {
+  plano: Plano | null;
+  aprovado: boolean;
+}
+
+/** O que o processo principal conta ao chat enquanto o agente trabalha. */
+export type EventoDoChat = EventoAgente | { tipo: 'pergunta'; id: number; pergunta: string; opcoes: string[] };
+
+export interface FimDoAgente {
+  situacao: Situacao;
+  erro?: string;
+  entrega: { executavel: string; leiame: string } | null;
+  /** Tokens de entrada e de saida gastos neste pedido. */
+  uso: { entrada: number; saida: number };
+}
+
 export type Resposta<T> = { ok: true; valor: T } | { ok: false; erro: string };
 
 export interface ApiDelphia {
@@ -65,6 +102,21 @@ export interface ApiDelphia {
   executar(): Promise<Resposta<null>>;
   pararPrograma(): Promise<void>;
   mostrarPasta(): Promise<void>;
+  /** Relista os arquivos do projeto aberto (o agente cria units). */
+  atualizarProjeto(): Promise<ProjetoAberto | null>;
+  agenteConfig(): Promise<ConfigDoAgente>;
+  agenteConfigurar(mudanca: Partial<Pick<ConfigDoAgente, 'provedor' | 'modeloClaude' | 'modeloOllama' | 'urlOllama'>>): Promise<ConfigDoAgente>;
+  /** Guarda a chave da API da Anthropic; texto vazio apaga a chave guardada. */
+  agenteDefinirChave(chave: string): Promise<ConfigDoAgente>;
+  agentePlano(): Promise<EstadoDoPlano>;
+  agenteAprovarPlano(): Promise<Resposta<null>>;
+  /** Envia o pedido da pessoa; a resposta chega quando o agente termina. O andamento vem por aoEventoDoAgente. */
+  agenteEnviar(modo: ModoAgente, texto: string): Promise<Resposta<FimDoAgente>>;
+  agenteCancelar(): Promise<void>;
+  agenteResponder(id: number, resposta: string): Promise<void>;
+  /** Esquece a conversa do modo (ou de todos) e comeca outra. */
+  agenteNovaConversa(): Promise<void>;
+  aoEventoDoAgente(ouvinte: (evento: EventoDoChat) => void): () => void;
   aoReceberLinha(ouvinte: (linha: LinhaConsole) => void): () => void;
   aoEncerrarPrograma(ouvinte: (codigoSaida: number | null) => void): () => void;
 }
@@ -85,6 +137,17 @@ export const CANAIS = {
   executar: 'projeto:executar',
   pararPrograma: 'projeto:parar',
   mostrarPasta: 'projeto:mostrar-pasta',
+  atualizarProjeto: 'projeto:atualizar',
+  agenteConfig: 'agente:config',
+  agenteConfigurar: 'agente:configurar',
+  agenteDefinirChave: 'agente:chave',
+  agentePlano: 'agente:plano',
+  agenteAprovarPlano: 'agente:aprovar-plano',
+  agenteEnviar: 'agente:enviar',
+  agenteCancelar: 'agente:cancelar',
+  agenteResponder: 'agente:responder',
+  agenteNovaConversa: 'agente:nova-conversa',
+  eventoDoAgente: 'agente:evento',
   linha: 'console:linha',
   programaEncerrado: 'programa:encerrado',
 } as const;

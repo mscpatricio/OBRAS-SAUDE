@@ -172,6 +172,14 @@ export function substituirTexto(nome: string, texto: string): void {
   modelo.pushStackElement();
 }
 
+/** O arquivo mudou no disco (o agente editou): o editor passa a mostrar o conteudo novo, ja como salvo. */
+export function recarregar(nome: string, conteudo: string): void {
+  const modelo = modeloDe(nome);
+  if (!modelo) return;
+  substituirTexto(nome, conteudo);
+  versaoSalva.set(nome, modelo.getAlternativeVersionId());
+}
+
 // undo/redo existem no modelo de texto do Monaco, mas nao estao na tipagem publica
 type ModeloComHistorico = monaco.editor.ITextModel & { undo(): void | Promise<void>; redo(): void | Promise<void> };
 

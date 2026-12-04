@@ -180,6 +180,7 @@ async function compilarEAvisar(ctx: Contexto): Promise<RelatorioDeBuild> {
     erros: relatorio.errosNovos.length + relatorio.errosQueContinuam.length,
     tentativa: relatorio.tentativa,
     maximo: relatorio.maximo,
+    duracaoMs: relatorio.duracaoMs,
   });
   return relatorio;
 }
