@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@delphia/build": "workspace:*",
+    "@delphia/lfm": "workspace:*",
     "@delphia/pascal-parser": "workspace:*"
   },
   "devDependencies": {

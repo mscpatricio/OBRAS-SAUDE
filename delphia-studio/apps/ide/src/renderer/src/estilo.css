@@ -132,3 +132,102 @@ dl.fatos dd { margin: 0; font-family: var(--mono); font-size: 12px; word-break: 
 .rodape .ok { color: var(--ok); }
 .rodape .falta { color: var(--erro); }
 .rodape .direita { margin-left: auto; }
+
+/* ---------- designer de formularios ---------- */
+.modo-lfm { margin-left: auto; display: flex; align-items: center; gap: 2px; padding: 0 8px; }
+.dsg { display: grid; grid-template-columns: 150px 1fr 270px; min-width: 0; min-height: 0; }
+.dsg h2, .insp h2 { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--texto-2); font-weight: 600; margin: 8px 10px 6px; }
+.dsg-paleta { background: var(--painel); border-right: 1px solid var(--borda); overflow: auto; }
+.dsg-item-paleta {
+  display: grid; width: 100%; text-align: left; padding: 5px 10px; border: 0; background: none; cursor: grab;
+  border-left: 2px solid transparent;
+}
+.dsg-item-paleta:hover { background: var(--painel-2); }
+.dsg-item-paleta.armado { background: var(--painel-2); border-left-color: var(--destaque); }
+.dsg-item-paleta:focus-visible, .insp-no:focus-visible, .dsg-superficie:focus-visible { outline: 2px solid var(--azul); outline-offset: -2px; }
+.dsg-classe { font-family: var(--mono); font-size: 12px; }
+.dsg-rotulo { font-size: 11px; color: var(--texto-2); }
+
+.dsg-superficie { position: relative; overflow: auto; padding: 28px; background: #2a2e38; outline: none; }
+.dsg-superficie.colocando, .dsg-superficie.colocando * { cursor: crosshair !important; }
+.dsg-aviso { position: sticky; top: 0; z-index: 5; margin: -16px 0 12px; padding: 6px 10px; border-radius: 6px; background: #4a1f1d; color: #ffd9d6; border: 1px solid var(--erro); }
+.dsg-erro { padding: 28px; overflow: auto; }
+.dsg-erro p { font-family: var(--mono); font-size: 12px; color: var(--erro); }
+
+/* o formulario e desenhado claro, como a janela que o programa vai abrir */
+.dsg-janela { box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45); border: 1px solid #5a6072; background: #ececec; color: #1c1c1c; font: 13px/1.3 'Segoe UI', system-ui, sans-serif; user-select: none; }
+.dsg-titulo { height: 28px; padding: 0 10px; display: flex; align-items: center; background: #3b4252; color: #f2f4f8; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dsg-menu { display: flex; align-items: center; gap: 2px; padding: 0 4px; background: #f6f6f6; border-bottom: 1px solid #c9c9c9; }
+.dsg-item-menu { padding: 2px 8px; cursor: default; }
+.dsg-item-menu.marcada { outline: 1px solid #1a73e8; background: #dbe8fb; }
+.dsg-cliente {
+  position: relative; overflow: hidden; background-color: #ececec;
+  background-image: radial-gradient(#b9b9b9 1px, transparent 1px); background-size: 8px 8px;
+}
+.dsg-cliente.marcada { outline: 1px solid #1a73e8; overflow: visible; }
+.dsg-peca { position: absolute; box-sizing: border-box; overflow: hidden; display: flex; align-items: center; cursor: move; }
+.dsg-peca.marcada { outline: 1px solid #1a73e8; overflow: visible; z-index: 2; }
+.dsg-peca.apagada { opacity: 0.5; }
+.dsg-texto { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
+.dsg-auto, .dsg-auto .dsg-texto { overflow: visible; }
+.dsg-dica { color: #8a8a8a; }
+.dsg-centro { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+.dsg-tedit, .dsg-tcombobox, .dsg-tmemo, .dsg-tdbgrid { background: #fff; border: 1px solid #9a9a9a; border-radius: 2px; }
+.dsg-tedit, .dsg-tcombobox { padding: 0 6px; }
+.dsg-tcombobox { justify-content: space-between; }
+.dsg-seta { color: #555; pointer-events: none; }
+.dsg-tbutton { justify-content: center; background: linear-gradient(#fbfbfb, #dedede); border: 1px solid #8f8f8f; border-radius: 3px; }
+.dsg-tcheckbox { gap: 6px; }
+.dsg-caixa { width: 14px; height: 14px; flex: none; background: #fff; border: 1px solid #7a7a7a; border-radius: 2px; font-size: 11px; line-height: 12px; text-align: center; pointer-events: none; }
+.dsg-tmemo { align-items: flex-start; padding: 3px 6px; }
+.dsg-linhas { white-space: pre; }
+.dsg-tdbgrid { align-items: flex-start; background-image: linear-gradient(#e4e4e4 1px, transparent 1px); background-size: 100% 22px; background-position: 0 21px; }
+.dsg-cabecalho-grade { display: flex; height: 22px; width: 100%; background: #e9e9e9; border-bottom: 1px solid #b5b5b5; pointer-events: none; }
+.dsg-cabecalho-grade span { flex: none; padding: 2px 6px; border-right: 1px solid #b5b5b5; white-space: nowrap; overflow: hidden; }
+.dsg-tpanel { box-shadow: inset 0 0 0 1px #a8a8a8; background: #ececec; }
+.dsg-tpagecontrol { display: block; }
+.dsg-abas { display: flex; align-items: flex-end; gap: 2px; padding: 0 4px; border-bottom: 1px solid #a8a8a8; box-sizing: border-box; }
+.dsg-aba { padding: 3px 10px; border: 1px solid #a8a8a8; border-bottom: 0; border-radius: 3px 3px 0 0; background: #dcdcdc; cursor: pointer; white-space: nowrap; }
+.dsg-aba.ativa { background: #f4f4f4; font-weight: 600; }
+.dsg-ttabsheet { display: block; background: #f4f4f4; box-shadow: inset 0 0 0 1px #a8a8a8; cursor: default; }
+.dsg-desconhecido { box-shadow: inset 0 0 0 1px #8a8a8a; background: repeating-linear-gradient(45deg, #e2e2e2, #e2e2e2 6px, #ececec 6px, #ececec 12px); }
+.dsg-nao-visual {
+  position: absolute; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; cursor: move;
+  background: #fff7d6; border: 1px solid #b89b2e; border-radius: 4px; font: 600 11px var(--mono); color: #6b5710; z-index: 3;
+}
+.dsg-nao-visual.marcada { outline: 2px solid #1a73e8; }
+.dsg-alca { position: absolute; width: 7px; height: 7px; background: #fff; border: 1px solid #1a73e8; z-index: 4; }
+.dsg-alca-no { left: -4px; top: -4px; cursor: nwse-resize; }
+.dsg-alca-n { left: calc(50% - 4px); top: -4px; cursor: ns-resize; }
+.dsg-alca-ne { right: -4px; top: -4px; cursor: nesw-resize; }
+.dsg-alca-l { right: -4px; top: calc(50% - 4px); cursor: ew-resize; }
+.dsg-alca-se { right: -4px; bottom: -4px; cursor: nwse-resize; }
+.dsg-alca-s { left: calc(50% - 4px); bottom: -4px; cursor: ns-resize; }
+.dsg-alca-so { left: -4px; bottom: -4px; cursor: nesw-resize; }
+.dsg-alca-o { left: -4px; top: calc(50% - 4px); cursor: ew-resize; }
+
+/* inspetor */
+.insp { background: var(--painel); border-left: 1px solid var(--borda); overflow: auto; padding-bottom: 16px; }
+.insp-arvore { max-height: 180px; overflow: auto; border-bottom: 1px solid var(--borda); padding-bottom: 6px; }
+.insp-no { display: block; width: 100%; text-align: left; border: 0; background: none; cursor: pointer; padding: 2px 10px; font-family: var(--mono); font-size: 12px; white-space: nowrap; }
+.insp-no small { color: var(--texto-2); font-family: system-ui, sans-serif; }
+.insp-no:hover { background: var(--painel-2); }
+.insp-no.ativo { background: var(--painel-2); box-shadow: inset 2px 0 0 var(--destaque); }
+.insp-cabecalho { display: grid; gap: 3px; padding: 10px 10px 6px; }
+.insp-cabecalho label, .insp-linha label { color: var(--texto-2); font-size: 12px; }
+.insp-cabecalho small { color: var(--texto-2); }
+.insp-acoes { display: flex; gap: 6px; padding: 0 10px 8px; }
+.insp-acoes .botao { height: 24px; font-size: 12px; }
+.insp-abas { display: flex; gap: 4px; padding: 4px 8px; border-top: 1px solid var(--borda); border-bottom: 1px solid var(--borda); }
+.insp-grade { padding: 6px 10px; display: grid; gap: 5px; }
+.insp-linha { display: grid; grid-template-columns: 96px 1fr; gap: 6px; align-items: center; }
+.insp-linha.insp-evento { grid-template-columns: 82px 1fr auto; }
+.insp-linha .botao { height: 24px; padding: 0 8px; font-size: 12px; }
+.insp input[type='text'], .insp input[type='number'], .insp select, .insp textarea {
+  width: 100%; min-width: 0; height: 24px; padding: 0 6px; border-radius: 4px; border: 1px solid var(--borda); background: var(--fundo);
+  font-family: var(--mono); font-size: 12px;
+}
+.insp textarea { height: auto; padding: 4px 6px; resize: vertical; }
+.insp input[readonly] { color: var(--texto-2); }
+.insp input[type='checkbox'] { justify-self: start; }
+.insp-nota { color: var(--texto-2); font-size: 12px; padding: 8px 10px 0; margin: 0; }

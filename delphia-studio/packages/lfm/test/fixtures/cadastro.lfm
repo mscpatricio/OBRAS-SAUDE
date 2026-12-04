@@ -1,0 +1,147 @@
+object FrmCadastro: TFrmCadastro
+  Left = 320
+  Height = 420
+  Top = 180
+  Width = 640
+  Caption = 'Cadastro de clientes — "aspas" e ''apóstrofo'''
+  ClientHeight = 420
+  ClientWidth = 640
+  Font.Height = -13
+  Font.Name = 'Segoe UI'
+  Menu = mnuPrincipal
+  OnCreate = FormCreate
+  Position = poScreenCenter
+  LCLVersion = '3.0.0.3'
+  object pnlTopo: TPanel
+    Left = 0
+    Height = 56
+    Top = 0
+    Width = 640
+    Align = alTop
+    BevelOuter = bvNone
+    Caption = 'Clientes'
+    Font.Style = [fsBold, fsItalic]
+    ParentFont = False
+    TabOrder = 0
+  end
+  object pgcDados: TPageControl
+    Left = 8
+    Height = 348
+    Top = 64
+    Width = 624
+    ActivePage = tabDados
+    Anchors = [akTop, akLeft, akRight, akBottom]
+    TabIndex = 0
+    TabOrder = 1
+    object tabDados: TTabSheet
+      Caption = 'Dados'
+      ClientHeight = 320
+      ClientWidth = 616
+      object lblNome: TLabel
+        Left = 16
+        Height = 17
+        Top = 16
+        Width = 39
+        Caption = 'Nome:'
+        ParentColor = False
+      end
+      object edtNome: TEdit
+        Left = 16
+        Height = 28
+        Top = 36
+        Width = 280
+        OnChange = edtNomeChange
+        TabOrder = 0
+        TextHint = 'Nome completo'
+      end
+      object cbxTipo: TComboBox
+        Left = 312
+        Height = 28
+        Top = 36
+        Width = 160
+        ItemHeight = 0
+        ItemIndex = 0
+        Items.Strings = (
+          'Pessoa física'
+          'Pessoa jurídica'
+        )
+        Style = csDropDownList
+        TabOrder = 1
+        Text = 'Pessoa física'
+      end
+      object chkAtivo: TCheckBox
+        Left = 488
+        Height = 21
+        Top = 40
+        Width = 56
+        Caption = 'Ativo'
+        Checked = True
+        State = cbChecked
+        TabOrder = 2
+      end
+      object memObs: TMemo
+        Left = 16
+        Height = 90
+        Top = 80
+        Width = 456
+        Lines.Strings = (
+          'Linha com uma descrição bem comprida que passa de sessenta e quatro caracteres para testar a quebra'
+          ''
+          'Tabulação:'#9'fim'
+        )
+        ScrollBars = ssAutoVertical
+        TabOrder = 3
+      end
+      object btnSalvar: TButton
+        Left = 488
+        Height = 32
+        Top = 80
+        Width = 112
+        Caption = '&Salvar'
+        Default = True
+        OnClick = btnSalvarClick
+        TabOrder = 4
+      end
+    end
+    object tabLista: TTabSheet
+      Caption = 'Lista'
+      ClientHeight = 320
+      ClientWidth = 616
+      object grdClientes: TDBGrid
+        Left = 0
+        Height = 320
+        Top = 0
+        Width = 616
+        Align = alClient
+        Color = clWindow
+        Columns = <        
+          item
+            Title.Caption = 'Código'
+            Width = 80
+            FieldName = 'id'
+          end        
+          item
+            Title.Caption = 'Nome'
+            Width = 300
+            FieldName = 'nome'
+          end>
+        TabOrder = 0
+      end
+    end
+  end
+  object mnuPrincipal: TMainMenu
+    Left = 560
+    Top = 8
+    object mniArquivo: TMenuItem
+      Caption = '&Arquivo'
+      object mniSair: TMenuItem
+        Caption = 'Sai&r'
+        ShortCut = 16465
+        OnClick = mniSairClick
+      end
+    end
+    object mniAjuda: TMenuItem
+      Caption = 'A&juda'
+    end
+  end
+end

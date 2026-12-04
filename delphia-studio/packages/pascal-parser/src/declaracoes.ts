@@ -17,7 +17,7 @@ function escapar(texto: string): string {
 }
 
 /** Tira comentarios de linha e de bloco na mesma linha, e o conteudo de strings, preservando as colunas. */
-function limpar(linha: string): string {
+export function limpar(linha: string): string {
   return linha
     .replace(/'(?:[^']|'')*'/g, (s) => "'" + ' '.repeat(s.length - 2) + "'")
     .replace(/\{[^$}][^}]*\}|\(\*.*?\*\)/g, (s) => ' '.repeat(s.length))

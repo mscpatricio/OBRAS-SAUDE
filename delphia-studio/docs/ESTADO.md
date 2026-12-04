@@ -1,11 +1,57 @@
 # Estado do DELPHIA Studio
 
-Atualizado em 04/12/2026, ao fim da sessão da Fase 1.
+Atualizado em 04/12/2026, ao fim da sessão da Fase 2.
 
 ## Fase atual
 
-**Fase 1 (Editor e build): critério de pronto atendido em Linux.** As Fases 0 e 1 continuam sem verificação em Windows.
-Próxima sessão: Fase 2 (Designer) — começar por `packages/lfm` (parser e gerador de .lfm com fixtures reais).
+**Fase 2 (Designer): pronta em Linux, com uma ressalva no critério de pronto.** O critério pede "form desenhado abre
+igual no Lazarus". O que foi verificado: o formulário desenhado compila e é carregado pela LCL (o mesmo leitor de .lfm
+que o Lazarus usa), e a janela real coincide com o desenho. **Não foi aberto na IDE Lazarus** (ela não está instalada
+neste ambiente); falta essa conferência manual. As Fases 0 a 2 continuam sem verificação em Windows.
+Próxima sessão: Fase 3 (Agente) — começar por `packages/providers` e `packages/agent`.
+
+## Fase 2 — o que ficou pronto
+
+- `packages/lfm` (novo):
+  - `parser.ts` / `gerador.ts` — leem e regravam .lfm com textos (aspas, `#nn`, UTF-8, continuação com `+`),
+    inteiros, reais, enumerados, conjuntos, listas, coleções e dados binários. Cada valor guarda o texto original:
+    o que não foi alterado sai idêntico, e propriedades desconhecidas nunca se perdem.
+  - `catalogo.ts` — os dez componentes da paleta, o formulário, `TTabSheet` e `TMenuItem`: propriedades com editor
+    e valor padrão da LCL, eventos com assinatura, unit de cada classe, quem pode conter quem.
+  - `operacoes.ts` — definir propriedade na ordem em que o Lazarus grava, adicionar, remover (com filhos e
+    referências), renomear, nomes livres. `leiaute.ts` — posição de cada componente, com `Align` e página ativa.
+- `packages/pascal-parser/src/formulario.ts` — campo do componente na classe do formulário, método de evento
+  (declaração e corpo vazio), `uses`, renomear identificador no código.
+- `apps/ide/src/comum/designer.ts` — ações que mexem no .lfm e no .pas juntos (adicionar, remover, renomear, ligar evento).
+- Designer visual (`Designer.tsx`, `Inspetor.tsx`): abrir um .lfm mostra o formulário (alternável com Texto);
+  paleta por clique ou arrastar-e-soltar; selecionar, mover e redimensionar com grade de 8 px; setas e Delete;
+  componentes dentro de painel e de página; abas clicáveis; barra de menu; ícone para não visuais; árvore de estrutura;
+  inspetor de propriedades e de eventos (Criar gera o método e abre o editor no corpo); desfazer e refazer.
+  O designer não guarda estado do formulário: lê e grava o texto do próprio .lfm no editor.
+
+### Verificações da Fase 2 (Ubuntu 24.04, FPC 3.2.2, Lazarus 3.0, Electron 45)
+
+- `pnpm test`: 51 testes passam; typecheck e build passam.
+- Ida e volta: os 374 arquivos .lfm da instalação do Lazarus desta máquina são lidos e regravados idênticos
+  (o teste roda onde houver Lazarus instalado e é pulado onde não houver).
+- `apps/ide/test/designer-integracao.test.ts`: formulário montado só pelas ações do designer, com os dez componentes
+  da paleta, painel e página com filhos, menu com submenu, eventos, renomeação e remoção; compila, e o programa
+  confirma em tempo de execução que a LCL criou os 20 componentes esperados.
+- IDE dirigida com Playwright/Electron em Xvfb: redimensionar o formulário pela alça, criar checkbox por clique,
+  painel por arrastar-e-soltar, botão dentro do painel, mover, desfazer e refazer, excluir com Delete, menu com
+  itens, evento OnClick criado e editado, renomear componente, Ctrl+S gravando .lfm e .pas, compilar e executar.
+  A captura da janela real mostra os mesmos componentes nas mesmas posições do desenho. Sem erros no console.
+
+### O que faltou na Fase 2
+
+- **Abrir na IDE Lazarus** o formulário desenhado e comparar (ver ressalva acima).
+- Mover um componente para outro pai arrastando (hoje: excluir e criar de novo no destino).
+- Colunas do TDBGrid e atalhos de menu só pela visão de texto; não há editor de coleções.
+- Renomear o formulário (o nome dele é o da classe) e excluir o método ao desligar um evento não são feitos.
+- Desfazer no designer desfaz o .lfm; a mudança correspondente no .pas (campo, método) precisa ser desfeita no editor.
+- O desenho é uma aproximação: fontes, cores e tamanhos automáticos da LCL não são reproduzidos pixel a pixel
+  (o rótulo cresce com o texto; checkbox e botão usam o tamanho gravado).
+- Sem copiar/colar, seleção múltipla, alinhamento entre componentes e ordem de tabulação visual.
 
 ## Fase 1 — o que ficou pronto
 
@@ -93,6 +139,8 @@ Próxima sessão: Fase 2 (Designer) — começar por `packages/lfm` (parser e ge
 | react, react-dom, @vitejs/plugin-react | apps/ide | Interface do renderer (stack decidida) |
 | @types/react, @types/react-dom | apps/ide | Tipos do React |
 | monaco-editor | apps/ide | Editor de código (stack decidida) |
+
+A Fase 2 não acrescentou dependências externas (só os pacotes internos `@delphia/lfm` e `@delphia/pascal-parser`).
 
 ## Decisões tomadas na sessão
 

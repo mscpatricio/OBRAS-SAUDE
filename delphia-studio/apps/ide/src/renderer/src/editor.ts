@@ -156,3 +156,35 @@ export function aplicarMensagens(mensagens: MensagemCompilador[]): void {
     if (modelo) marcar(nome, modelo);
   }
 }
+
+// ---------- acesso ao texto para o designer ----------
+
+export function textoDe(nome: string): string | null {
+  return modeloDe(nome)?.getValue() ?? null;
+}
+
+/** Troca o texto do arquivo como uma edicao comum: entra no desfazer e marca o arquivo como alterado. */
+export function substituirTexto(nome: string, texto: string): void {
+  const modelo = modeloDe(nome);
+  if (!modelo || modelo.getValue() === texto) return;
+  modelo.pushStackElement();
+  modelo.pushEditOperations([], [{ range: modelo.getFullModelRange(), text: texto }], () => null);
+  modelo.pushStackElement();
+}
+
+// undo/redo existem no modelo de texto do Monaco, mas nao estao na tipagem publica
+type ModeloComHistorico = monaco.editor.ITextModel & { undo(): void | Promise<void>; redo(): void | Promise<void> };
+
+export function desfazer(nome: string): void {
+  void (modeloDe(nome) as ModeloComHistorico | null)?.undo();
+}
+
+export function refazer(nome: string): void {
+  void (modeloDe(nome) as ModeloComHistorico | null)?.redo();
+}
+
+/** Avisa a cada mudanca de conteudo do arquivo; devolve a funcao que cancela o aviso. */
+export function aoMudar(nome: string, ouvinte: () => void): () => void {
+  const assinatura = modeloDe(nome)?.onDidChangeContent(ouvinte);
+  return () => assinatura?.dispose();
+}

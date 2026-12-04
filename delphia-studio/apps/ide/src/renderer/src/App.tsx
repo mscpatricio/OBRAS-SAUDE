@@ -8,11 +8,16 @@ import type {
   ResumoBuild,
 } from '../../comum/api';
 
+import { Designer } from './Designer';
 import { Editor, type Alvo } from './Editor';
 import { aplicarMensagens, arquivosSujos, criarModelo, estaSujo, fecharModelo, fecharTodos, marcarSalvo, modeloDe } from './editor';
 
 const api = window.delphia;
 const LIMITE_LINHAS = 4000;
+
+const ehFormulario = (nome: string): boolean => /\.lfm$/i.test(nome);
+/** Unit que acompanha o formulario: uFrmX.lfm -> uFrmX.pas. */
+const unitDe = (lfm: string): string => lfm.replace(/\.lfm$/i, '.pas');
 
 type Aba = 'saida' | 'problemas';
 
@@ -42,6 +47,10 @@ export function App() {
   const [alvo, setAlvo] = useState<Alvo | null>(null);
   const [cursor, setCursor] = useState({ linha: 1, coluna: 1 });
   const seqAlvo = useRef(0);
+  /** Formularios que a pessoa pediu para ver como texto; os demais abrem no designer. */
+  const [comoTexto, setComoTexto] = useState<string[]>([]);
+  /** Formulario cuja unit ja esta carregada (o designer precisa dos dois arquivos). */
+  const [parPronto, setParPronto] = useState<string | null>(null);
   const [linhas, setLinhas] = useState<LinhaConsole[]>([]);
   const [build, setBuild] = useState<ResumoBuild | null>(null);
   const [compilando, setCompilando] = useState(false);
@@ -71,22 +80,30 @@ export function App() {
     setSujos((antes) => (antes.join('\n') === agora.join('\n') ? antes : agora));
   }, []);
 
+  /** Carrega o arquivo em um modelo do editor, sem abrir aba. */
+  const carregar = useCallback(
+    async (nome: string, silencioso = false): Promise<boolean> => {
+      if (modeloDe(nome)) return true;
+      const r = await api.lerArquivo(nome);
+      if (!r.ok) {
+        if (!silencioso) avisar(`Não foi possível abrir ${nome}: ${r.erro}`, true);
+        return false;
+      }
+      // outra chamada pode ter criado o modelo enquanto o arquivo era lido
+      if (!modeloDe(nome)) criarModelo(nome, r.valor).onDidChangeContent(atualizarSujos);
+      return true;
+    },
+    [avisar, atualizarSujos],
+  );
+
   const abrirArquivo = useCallback(
     async (nome: string, linha: number | null = null, coluna: number | null = null) => {
-      if (!modeloDe(nome)) {
-        const r = await api.lerArquivo(nome);
-        if (!r.ok) {
-          avisar(`Não foi possível abrir ${nome}: ${r.erro}`, true);
-          return;
-        }
-        // outra chamada pode ter criado o modelo enquanto o arquivo era lido
-        if (!modeloDe(nome)) criarModelo(nome, r.valor).onDidChangeContent(atualizarSujos);
-      }
+      if (!(await carregar(nome))) return;
       setAbas((atual) => (atual.includes(nome) ? atual : [...atual, nome]));
       setAtivo(nome);
       setAlvo(linha ? { linha, coluna: coluna ?? 1, seq: ++seqAlvo.current } : null);
     },
-    [avisar, atualizarSujos],
+    [carregar],
   );
 
   const salvar = useCallback(
@@ -113,9 +130,39 @@ export function App() {
     return true;
   };
 
+  // o designer edita o .lfm e a unit juntos: carrega a unit quando um formulario fica ativo
+  useEffect(() => {
+    if (!ativo || !ehFormulario(ativo)) return;
+    let cancelado = false;
+    void carregar(unitDe(ativo), true).then((ok) => {
+      if (cancelado) return;
+      setParPronto(ok ? ativo : null);
+      if (!ok) setComoTexto((atual) => (atual.includes(ativo) ? atual : [...atual, ativo]));
+    });
+    return () => {
+      cancelado = true;
+    };
+  }, [ativo, carregar]);
+
+  const noDesigner = ativo !== null && ehFormulario(ativo) && !comoTexto.includes(ativo) && parPronto === ativo;
+  /** Arquivos que o botao Salvar grava: no designer, o formulario e a unit. */
+  const alvosDeSalvar = ativo ? (noDesigner ? [ativo, unitDe(ativo)] : [ativo]) : [];
+
+  const salvarAtivo = async () => {
+    for (const nome of alvosDeSalvar) await salvar(nome);
+  };
+
   const fecharAba = (nome: string) => {
-    if (estaSujo(nome) && !window.confirm(`${nome} tem alterações não salvas. Fechar mesmo assim?`)) return;
-    fecharModelo(nome);
+    const restantesAbertos = abas.filter((a) => a !== nome);
+    // unit de um formulario aberto: sai a aba, mas o modelo fica porque o designer depende dele
+    const emUsoPeloDesigner = restantesAbertos.some((a) => ehFormulario(a) && unitDe(a) === nome);
+    // fechar o formulario leva junto a unit carregada so para o designer
+    const junto = ehFormulario(nome) && !restantesAbertos.includes(unitDe(nome)) && modeloDe(unitDe(nome)) ? [unitDe(nome)] : [];
+    if (!emUsoPeloDesigner) {
+      const alterados = [nome, ...junto].filter(estaSujo);
+      if (alterados.length > 0 && !window.confirm(`${alterados.join(' e ')}: há alterações não salvas. Fechar mesmo assim?`)) return;
+      for (const n of [nome, ...junto]) fecharModelo(n);
+    }
     const restantes = abas.filter((a) => a !== nome);
     setAbas(restantes);
     if (ativo === nome) setAtivo(restantes[Math.min(abas.indexOf(nome), restantes.length - 1)] ?? null);
@@ -128,6 +175,8 @@ export function App() {
     setAtivo(null);
     setSujos([]);
     setAlvo(null);
+    setComoTexto([]);
+    setParPronto(null);
     setBuild(null);
     setRodando(false);
   }, []);
@@ -208,7 +257,7 @@ export function App() {
             <button className="botao" onClick={() => void api.mostrarPasta()}>
               Abrir pasta
             </button>
-            <button className="botao" onClick={() => ativo && void salvar(ativo)} disabled={!ativo || !sujos.includes(ativo)}>
+            <button className="botao" onClick={() => void salvarAtivo()} disabled={!alvosDeSalvar.some((n) => sujos.includes(n))}>
               Salvar
             </button>
             {compilando ? (
@@ -260,7 +309,16 @@ export function App() {
 
         <div className="centro">
           {projeto ? (
-            <div className="area-editor">
+            <div
+              className="area-editor"
+              onKeyDown={(e) => {
+                // Ctrl+S tambem vale no designer (no editor de texto o proprio Monaco trata)
+                if (noDesigner && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+                  e.preventDefault();
+                  void salvarAtivo();
+                }
+              }}
+            >
               <div className="abas" role="tablist">
                 {abas.map((nome) => (
                   <div key={nome} className={`aba-arquivo${ativo === nome ? ' ativa' : ''}`}>
@@ -273,8 +331,25 @@ export function App() {
                     </button>
                   </div>
                 ))}
+                {ativo && ehFormulario(ativo) && parPronto === ativo && (
+                  <div className="modo-lfm" role="group" aria-label="Como ver o formulário">
+                    <button className={`aba${noDesigner ? ' ativa' : ''}`} onClick={() => setComoTexto((atual) => atual.filter((a) => a !== ativo))}>
+                      Formulário
+                    </button>
+                    <button className={`aba${noDesigner ? '' : ' ativa'}`} onClick={() => setComoTexto((atual) => [...atual.filter((a) => a !== ativo), ativo])}>
+                      Texto
+                    </button>
+                  </div>
+                )}
               </div>
-              {ativo ? (
+              {ativo && noDesigner ? (
+                <Designer
+                  arquivoLfm={ativo}
+                  arquivoPas={unitDe(ativo)}
+                  aoAbrirCodigo={(arquivo, linha, coluna) => void abrirArquivo(arquivo, linha, coluna)}
+                  aoVerTexto={() => setComoTexto((atual) => [...atual.filter((a) => a !== ativo), ativo])}
+                />
+              ) : ativo ? (
                 <Editor
                   arquivo={ativo}
                   alvo={alvo}
@@ -361,7 +436,7 @@ export function App() {
           </span>
         )}
         <span className="direita">
-          {ativo && `Ln ${cursor.linha}, Col ${cursor.coluna} · `}Fase 1 · Editor e build
+          {ativo && !noDesigner && `Ln ${cursor.linha}, Col ${cursor.coluna} · `}Fase 2 · Designer
         </span>
       </footer>
     </div>
