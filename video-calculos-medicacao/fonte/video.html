@@ -1,0 +1,119 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Cálculo de medicação</title>
+<style>
+@font-face{font-family:Elite;src:url(fonts/special-elite-latin-400-normal.woff2)}
+@font-face{font-family:Poppins;font-weight:800;src:url(fonts/poppins-latin-800-normal.woff2)}
+@font-face{font-family:Poppins;font-weight:600;src:url(fonts/poppins-latin-600-normal.woff2)}
+@font-face{font-family:Anton;src:url(fonts/anton-latin-400-normal.woff2)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#000;width:540px;height:960px;overflow:hidden}
+#stage{position:relative;width:540px;height:960px;overflow:hidden;background:#000;font-family:Poppins,'Inter Display',sans-serif;color:#fff}
+#title{position:absolute;left:0;right:0;top:92px;text-align:center;font:800 37px/1.16 Poppins;letter-spacing:-.01em;text-shadow:calc(var(--g,2px)*-1) 0 #19f0ff,var(--g,2px) 0 #ff2bd6,0 0 14px rgba(120,220,255,.35)}
+#panel{position:absolute;left:0;right:0;top:226px;height:304px;overflow:hidden;background:#06141a}
+.sc{position:absolute;inset:0;opacity:0}
+[data-w]{--p:0;--q:1;--k:0;opacity:calc(var(--p)*var(--q));transform:translateY(calc((1 - var(--p))*14px))}
+.bg{position:absolute;inset:-5%;background-size:cover;background-position:center;transform:scale(calc(1.04 + var(--k)*0.012))!important}
+.grid{background:linear-gradient(rgba(79,227,240,.07) 1px,transparent 1px) 0 0/27px 27px,linear-gradient(90deg,rgba(79,227,240,.07) 1px,transparent 1px) 0 0/27px 27px,radial-gradient(ellipse at 50% 40%,#0f4a55,#04161b 85%)}
+.shade{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(0,0,0,.05),rgba(0,0,0,.6) 95%)}
+.ab{position:absolute}.center{left:0;right:0;text-align:center}
+.anton{font-family:Anton,sans-serif;letter-spacing:.02em;text-shadow:0 3px 0 rgba(0,0,0,.6)}
+.cz{font-family:Anton,sans-serif;letter-spacing:.03em;text-shadow:0 3px 0 rgba(0,0,0,.6),0 0 24px #000}
+.chip{background:#19c7d6;color:#031b20;font:800 15px Poppins;letter-spacing:.08em;padding:6px 14px;border-radius:4px}
+.eqs{font:400 60px Anton;margin:0 14px;vertical-align:14px}
+.stamp{transform:rotate(-5deg) scale(calc(1.9 - var(--p)*.9))}
+.stamp2{transform:rotate(-4deg) scale(calc(2 - var(--p)))}
+.paper{position:absolute;background:#ece4d2;color:#1b1714;font:400 17px/1.45 Elite,monospace;padding:14px 18px 16px;box-shadow:0 10px 30px rgba(0,0,0,.8);background-image:linear-gradient(rgba(120,90,40,.06),rgba(120,90,40,.14))}
+.paper .src{font:800 9.5px 'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:#0b5c66;border-bottom:1.5px solid #0b5c66;padding-bottom:4px;margin-bottom:6px}
+.paper .tit{font:800 24px/1.2 Poppins;margin-bottom:6px;color:#111}
+.paper .big{font:400 28px/1.5 Elite,monospace}
+mark{--p:0;background:linear-gradient(#ffe24a,#ffe24a) no-repeat 0 60%/calc(var(--p)*100%) 80%;color:inherit;opacity:1!important;transform:none!important;padding:0 3px}
+.tape{position:absolute;top:-8px;left:40%;width:64px;height:17px;background:rgba(240,220,150,.6);transform:rotate(-3deg)}
+.eq{display:flex;align-items:center;justify-content:center;gap:12px;font:400 27px Elite,monospace;margin-top:8px}
+.fr{display:inline-flex;flex-direction:column;align-items:center}.fr .n{padding:0 10px 3px}.fr .d{border-top:3px solid #1b1714;padding:5px 10px 0}
+.strike{text-decoration:line-through;text-decoration-color:#d11;text-decoration-thickness:3px;color:#888}
+.calc{position:absolute;left:24px;top:44px;width:330px;background:rgba(3,22,27,.9);border:1.5px solid rgba(79,227,240,.55);border-radius:12px;padding:12px 18px 14px;box-shadow:0 10px 30px rgba(0,0,0,.7)}
+.calc{width:350px}.calc .lbl{font:800 10px 'JetBrains Mono',monospace;letter-spacing:.14em;color:#4fe3f0;text-transform:uppercase;margin-bottom:4px}
+.calc .ln{font:600 27px/1.55 Poppins}.calc .ln b{color:#fff23a;font-weight:800}
+.res{position:absolute;right:16px;top:196px;font:400 46px/1 Anton;color:#fff23a;border:4px solid #fff23a;padding:8px 16px;background:rgba(3,22,27,.92);transform-origin:70% 50%}
+.pump{position:absolute;left:130px;top:104px;width:280px;height:180px;background:linear-gradient(#e9eef0,#b9c4c8);border-radius:16px;box-shadow:0 12px 30px rgba(0,0,0,.7);padding:14px 16px}
+.pump .pl{font:800 10px 'JetBrains Mono',monospace;letter-spacing:.14em;color:#234}
+.pump .pd{margin-top:8px;height:92px;border-radius:8px;background:#04161b;color:#4fe3f0;font:400 68px/92px Anton;text-align:center;box-shadow:inset 0 0 18px rgba(79,227,240,.35)}
+.pump .pd small{font:800 20px Poppins}
+.pump .pb{display:flex;gap:10px;margin-top:10px}.pump .pb i{flex:1;height:22px;border-radius:6px;background:#19c7d6}.pump .pb i:last-child{background:#e24}
+.tbl{position:absolute;left:18px;right:18px;top:16px}
+.tbl .th{font:400 26px Anton;letter-spacing:.04em;color:#fff23a;margin-bottom:8px;text-align:center}
+.tbl table{width:100%;border-collapse:collapse;font:800 21px Poppins;text-align:center}
+.tbl td{border:1.5px solid rgba(79,227,240,.6);padding:12px 6px;background:rgba(3,22,27,.85)}
+.tbl td.h{font:800 12px Poppins;letter-spacing:.06em;color:#4fe3f0}
+.tbl .tf{font:600 12.5px Poppins;text-align:center;margin-top:10px;color:#dff}
+#word{position:absolute;left:0;right:0;top:550px;text-align:center;font:400 60px/1 Anton,sans-serif;letter-spacing:.02em;text-shadow:0 3px 0 #000,0 0 18px rgba(0,0,0,.9);white-space:nowrap}
+#word.y{color:#fff23a}#word.c{color:#22e6ee}#word.w{color:#fff}
+#wm{position:absolute;right:14px;top:536px;font:600 11px Inter,sans-serif;color:rgba(255,255,255,.5);z-index:40}
+#av{position:absolute;left:118px;top:648px;width:304px;z-index:60;transform-origin:50% 100%}
+#av{height:314px}#av img{width:100%;display:block;position:absolute;left:0;top:0;visibility:hidden}
+#cover{position:absolute;inset:0;z-index:50;background:#000;overflow:hidden}
+#cover .cbg{position:absolute;inset:-4%;background:url(img/academia.jpg) 22% center/cover;filter:brightness(.42) saturate(1.1)}
+#cover .cg{position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.2),rgba(0,0,0,.2) 40%,rgba(0,0,0,.9) 75%)}
+#cover .ghost{position:absolute;left:-60px;right:-60px;top:110px;text-align:center;font:400 150px/.95 Anton;color:rgba(255,255,255,.1);white-space:nowrap}
+#cover .big{position:absolute;left:30px;right:30px;top:150px;font:400 70px/1.02 Anton;letter-spacing:.01em;text-transform:uppercase;text-shadow:0 4px 0 rgba(0,0,0,.6),0 0 30px #000}
+#cover .big b{color:#fff23a;font-weight:400}
+#cover .who{position:absolute;left:32px;top:392px;font:800 16px Poppins;letter-spacing:.1em;background:#19c7d6;color:#031b20;padding:6px 14px;border-radius:4px}
+#end{position:absolute;inset:0;z-index:55;background:radial-gradient(ellipse at 50% 40%,#0f4a55,#000 78%);opacity:0;text-align:center}
+#end .e2{position:absolute;left:0;right:0;top:150px;font:600 15px Poppins;letter-spacing:.2em;color:#dff}
+#end .e1{position:absolute;left:0;right:0;top:186px;font:400 76px/1.05 Anton;color:#fff23a;text-shadow:0 4px 0 #000}
+#end .cr{position:absolute;left:34px;right:34px;top:400px;font:500 9px/1.55 Inter,sans-serif;color:rgba(230,245,248,.7)}
+#black{position:absolute;inset:0;background:#000;z-index:300;opacity:0;pointer-events:none}
+</style></head><body><div id="stage">
+<div id="title">Cálculo de medicação:<br>as 4 contas da SESA!</div>
+<div id="panel">
+<div class="sc" id="s0"><div class="bg" data-w="0" data-pre="1" style="background-image:url(img/iv2.jpg);filter:brightness(.4) saturate(.9)"></div><div class="shade"></div><svg class="ab" style="left:44px;top:14px" width="110" height="280" viewBox="0 0 110 280"><rect x="40" y="4" width="30" height="10" rx="3" fill="#bff"/><rect x="51" y="14" width="8" height="36" fill="#bff"/><rect x="30" y="50" width="50" height="8" rx="3" fill="#bff"/><rect x="34" y="58" width="42" height="130" rx="6" fill="rgba(180,235,240,.2)" stroke="#bff" stroke-width="3"/><rect x="37" y="104" width="36" height="81" rx="4" fill="rgba(60,200,220,.6)"/><path d="M44 80h12M44 100h8M44 120h12M44 140h8M44 160h12" stroke="#bff" stroke-width="2"/><rect x="49" y="188" width="12" height="12" fill="#bff"/><path d="M55 200v46" stroke="#dff" stroke-width="2.5"/><path id="drop" d="M55 236 c-5 7 -6 10 -6 13 a6 6 0 0 0 12 0 c0 -3 -1 -6 -6 -13z" fill="#4fe3f0"/></svg><div class="ab cz" data-w="0" style="left:176px;top:54px;font-size:42px;line-height:1.02">CÁLCULO DE<br><span style="color:#fff23a">MEDICAÇÃO</span></div><div class="ab chip" data-w="7" style="left:178px;top:158px">CONCURSO SESA/AP</div><div class="ab anton stamp" data-w="9" style="left:186px;top:204px;font-size:44px;color:#22e6ee;transform-origin:0 50%">4 CONTAS</div></div>
+<div class="sc" id="s1"><div class="bg grid" data-w="0" data-pre="1"></div><div class="paper" data-w="0" style="left:50px;top:40px;width:440px;transform:rotate(-1.2deg) translateY(calc((1 - var(--p))*14px))"><div class="tape"></div><div class="src">Aula 14 · Redimensionamento de doses</div><div class="tit">Regra de três</div><div class="eq" style="font-size:22px;gap:8px"><span class="lhs">mL =</span><span class="fr"><span class="n"><span data-w="7">Dose prescrita</span> <span data-w="9">×</span> <mark data-w="11">Volume</mark></span><span class="d"><span data-w="14">Dose disponível</span></span></span></div></div></div>
+<div class="sc" id="s2"><div class="bg grid" data-w="0" data-pre="1"></div><div class="calc" data-w="0"><div class="lbl">Aula 14 · ampola</div><div class="ln" data-w="0"><b>500 mg</b> em <b data-w="4">2 mL</b></div><div class="ln" data-w="5">Prescrito: <b data-w="6">125 mg</b></div><div class="ln" data-w="7">125 × 2 <span data-w="9">÷ 500</span></div></div><div class="res stamp" data-w="12" style="top:196px">0,5 mL</div></div>
+<div class="sc" id="s3"><div class="bg grid" data-w="0" data-pre="1"></div><div class="calc" data-w="0"><div class="lbl">Aula 14 · frasco em pó (reconstituição)</div><div class="ln" data-w="3"><b>1 g</b> em <b data-w="5">10 mL</b></div><div class="ln" data-w="6">= <b data-w="7">100 mg/mL</b></div><div class="ln" data-w="10">400 ÷ 100</div></div><div class="res stamp" data-w="13" style="top:196px">4 mL</div></div>
+<div class="sc" id="s4"><div class="bg grid" data-w="0" data-pre="1"></div><div class="calc" data-w="0"><div class="lbl">Aula 14 · dose por peso</div><div class="ln" data-w="3"><b>5 mg/kg</b></div><div class="ln" data-w="6">Paciente: <b data-w="8">70 kg</b></div><div class="ln" data-w="9">5 × 70</div></div><div class="res stamp" data-w="10" style="top:196px">350 mg</div></div>
+<div class="sc" id="s5"><div class="bg grid" data-w="0" data-pre="1"></div><div class="calc" data-w="0"><div class="lbl">Aula 14 · do peso para o volume</div><div class="ln" data-w="0"><b>1000 mg</b> em <b data-w="4">5 mL</b></div><div class="ln" data-w="0">Dose: <b>350 mg</b></div><div class="ln" data-w="4">350 × 5 ÷ 1000</div></div><div class="res stamp" data-w="5" style="top:196px">1,75 mL</div></div>
+<div class="sc" id="s6"><div class="bg grid" data-w="0" data-pre="1"></div><div class="ab center anton" data-w="3" style="top:22px;font-size:38px"><span style="color:#22e6ee">mL/h</span> = VOLUME <span data-w="4" style="display:inline-block">÷ <span style="color:#fff23a">HORAS</span></span></div><div class="pump" data-w="7" style="top:92px;height:196px"><div class="pl">BOMBA DE INFUSÃO · 1500 mL <span data-w="9">÷ 12 h</span></div><div class="pd"><span data-w="10">125</span><small> mL/h</small></div><div class="pb"><i></i><i></i><i></i></div></div></div>
+<div class="sc" id="s7"><div class="bg grid" data-w="0" data-pre="1"></div><div class="paper" data-w="0" style="left:50px;top:14px;width:440px;transform:rotate(1deg) translateY(calc((1 - var(--p))*14px))"><div class="tape"></div><div class="src">Aula 15 · Tempo de infusão (macrogotas)</div><div class="tit">Tempo em horas</div><div class="eq" style="font-size:22px;margin-top:2px"><span class="lhs">T (h) =</span><span class="fr"><span class="n"><span data-w="3">V (mL)</span></span><span class="d"><span data-w="6">gotas/min</span> <mark data-w="7">× 3</mark></span></span></div><div class="big" data-w="8" style="font-size:22px;margin-top:4px;text-align:center">1000 ÷ (<span data-w="10">35 × 3</span>) = 9,52 h</div></div><div class="res stamp" data-w="11" style="top:226px;font-size:38px">≈ 9 h 31 min</div></div>
+<div class="sc" id="s8"><div class="bg" data-w="0" data-pre="1" style="background:radial-gradient(ellipse at 50% 40%,#5a0d0d,#140303 80%)"></div><div class="ab center anton stamp2" data-w="0" style="top:22px;font-size:54px;color:#ff3b3b">ATENÇÃO!</div><div class="ab center anton" data-w="2" style="top:112px;font-size:56px">1 g <span style="color:#22e6ee">=</span> <span data-w="4" style="color:#fff23a;display:inline-block">1000 mg</span></div><div class="ab center" data-w="5" style="top:212px;font:800 21px Poppins">mesma unidade <span style="color:#fff23a">antes</span> da conta</div></div>
+<div class="sc" id="s9"><div class="bg grid" data-w="0" data-pre="1"></div><div class="tbl" data-w="0" style="top:12px"><div class="th">RESUMO · 4 CONTAS</div><table style="font-size:17px"><tr><td class="h">DOSE → VOLUME</td><td style="padding:9px 6px">prescrita × volume ÷ disponível</td></tr><tr><td class="h">DOSE POR PESO</td><td style="padding:9px 6px">mg/kg × peso (kg)</td></tr><tr><td class="h">BOMBA (mL/h)</td><td style="padding:9px 6px">volume ÷ horas</td></tr><tr><td class="h">TEMPO (h)</td><td style="padding:9px 6px">volume ÷ (gotas/min × 3)</td></tr></table><div class="tf">1 g = 1000 mg · confira a unidade antes de calcular</div></div></div>
+</div>
+<div id="wm">by Dr. Patrício Almeida</div>
+<div id="word"></div>
+<div id="cover"><div class="cbg"></div><div class="cg"></div><div class="ghost">DOSES</div>
+ <div class="big">Cálculo de <b>medicação</b>: as 4 contas da SESA</div><div class="who">CONCURSO SESA/AP · ENFERMAGEM</div></div>
+<div id="end"><div class="e2">VAI FAZER A SESA?</div><div class="e1">SALVE<br>E REVISE</div>
+ <div class="cr">Fórmulas e exemplos das apostilas do Preparatório SESA/AP — Aulas 14 e 15 (Prof. Dr. Patrício Almeida). Confira o edital e a bibliografia da sua prova. Imagem: “ICU IV 1”, Calleamanecer, CC BY-SA 3.0 (Wikimedia Commons).</div></div>
+<div id="av"><img src="img/av0.png" id="avf0"><img src="img/av1.png" id="avf1"><img src="img/av2.png" id="avf2"><img src="img/av3.png" id="avf3"><img src="img/av4.png" id="avf4"><img src="img/av5.png" id="avf5"><img src="img/av6.png" id="avf6"></div>
+<div id="black"></div>
+</div>
+<script>
+const TL=/*TL*/null; window.TOTAL=TL.total; const FPS=TL.fps;
+const cl=x=>Math.max(0,Math.min(1,x)), ease=x=>1-Math.pow(1-x,3), eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const $=id=>document.getElementById(id);
+const WT=(s,i)=>{const w=TL.words.find(w=>w.s===s&&w.i===i); if(!w) throw new Error('sem palavra '+s+':'+i); return w.a;};
+const SC=TL.scenes.map((s,i)=>({s,el:$('s'+i),items:[...$('s'+i).querySelectorAll('[data-w]')].map(e=>{
+  const pre=e.dataset.pre?.5:0, x=e.dataset.xw;
+  return {e,tin:WT(i,+e.dataset.w)-.06-pre,tout:x==null?1e9:WT(i,+x)-.15,dur:e.tagName==='MARK'?.5:.3};})}));
+const av=$('av'), word=$('word'), blk=$('black'), cover=$('cover'), end=$('end'), title=$('title'), drop=$('drop');
+const AVF=[0,1,2,3,4,5,6].map(k=>$('avf'+k)); const COV=TL.scenes[0].start, EA=TL.endAt+.15;
+window.seek=ms=>{const t=ms/1000;
+  SC.forEach(({s,el,items},i)=>{
+    const a=(i===0?1:cl((t-s.start)/.12))*(i===SC.length-1?1:(t<s.end+.12?1:0));
+    el.style.opacity=a; el.style.visibility=a>0?'visible':'hidden'; if(a<=0) return;
+    for(const it of items){ it.e.style.setProperty('--p',ease(cl((t-it.tin)/it.dur)).toFixed(4)); it.e.style.setProperty('--q',cl((it.tout-t)/.2).toFixed(4)); it.e.style.setProperty('--k',Math.max(0,t-it.tin).toFixed(3)); }
+  });
+  const dp=(t*1.25)%1; drop.setAttribute('transform',`translate(0 ${(dp*dp*30).toFixed(1)})`); drop.setAttribute('opacity',dp<.92?1:0);
+  const w=TL.words.find(w=>t>=w.a&&t<w.b);
+  if(w){ word.textContent=w.t; word.className=w.c; const k=ease(cl((t-w.a)/.09)); word.style.transform=`scale(${(.82+.18*k).toFixed(3)})`; word.style.opacity=1; } else word.style.opacity=0;
+  const gt=t%2.6, gl=gt<.18?1:0; title.style.setProperty('--g',(2+gl*3*Math.abs(Math.sin(t*90)))+'px'); title.style.transform=gl?`translateX(${(Math.sin(t*140)*2).toFixed(1)}px)`:'none';
+  const cv=cl((COV-t)/.18); cover.style.opacity=cv; cover.style.visibility=cv>0?'visible':'hidden'; cover.querySelector('.cbg').style.transform=`scale(${1.05+t*.03})`;
+  const en=eio(cl((t-EA)/.45)); end.style.opacity=en;
+  // avatar: grande na capa e no fim; fala = leve balanço com o áudio
+  const g=Math.max(eio(cl((COV+.1-t)/.45)),en);
+  const f=t*FPS, i0=Math.floor(f), e0=TL.env[i0]||0, e1=TL.env[i0+1]||0, v=cl(e0+(e1-e0)*(f-i0));
+  const mk=v<.06?5:Math.max(0,Math.min(4,Math.round((1-Math.min(1,v*1.25))*4))); for(let k=0;k<7;k++) AVF[k].style.visibility=k===mk?'visible':'hidden';
+  const sc=1+g*.42, y=-g*40-v*7+Math.sin(t*2.1)*2, r=Math.sin(t*1.3)*1.3+v*1.1;
+  av.style.transform=`translateY(${y.toFixed(1)}px) rotate(${r.toFixed(2)}deg) scale(${(sc*(1+v*.025)).toFixed(4)},${(sc*(1+v*.045)).toFixed(4)})`;
+  blk.style.opacity=Math.max(cl(1-t/.3),cl((t-(TL.total-.7))/.6));
+};
+window.seek(0);
+</script></body></html>
