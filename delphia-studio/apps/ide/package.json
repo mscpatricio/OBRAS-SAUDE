@@ -12,7 +12,8 @@
     "typecheck": "tsc -p tsconfig.node.json && tsc -p tsconfig.web.json"
   },
   "dependencies": {
-    "@delphia/build": "workspace:*"
+    "@delphia/build": "workspace:*",
+    "@delphia/pascal-parser": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
@@ -21,6 +22,7 @@
     "@vitejs/plugin-react": "^6.3.1",
     "electron": "^45.6.1",
     "electron-vite": "^6.0.0",
+    "monaco-editor": "^0.58.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "vite": "^8.4.1"

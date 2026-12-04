@@ -8,17 +8,13 @@ import type {
   ResumoBuild,
 } from '../../comum/api';
 
+import { Editor, type Alvo } from './Editor';
+import { aplicarMensagens, arquivosSujos, criarModelo, estaSujo, fecharModelo, fecharTodos, marcarSalvo, modeloDe } from './editor';
+
 const api = window.delphia;
 const LIMITE_LINHAS = 4000;
 
 type Aba = 'saida' | 'problemas';
-
-interface ArquivoAberto {
-  nome: string;
-  conteudo: string;
-  /** Linha a destacar (erro do compilador). */
-  linha: number | null;
-}
 
 const ROTULO_ORIGEM: Record<string, string> = {
   embarcada: 'embarcada na IDE',
@@ -39,7 +35,13 @@ export function App() {
   const [modelos, setModelos] = useState<DescricaoModelo[]>([]);
   const [pastaProjetos, setPastaProjetos] = useState('');
   const [projeto, setProjeto] = useState<ProjetoAberto | null>(null);
-  const [arquivo, setArquivo] = useState<ArquivoAberto | null>(null);
+  /** Arquivos abertos em abas; cada um tem um modelo do Monaco. */
+  const [abas, setAbas] = useState<string[]>([]);
+  const [ativo, setAtivo] = useState<string | null>(null);
+  const [sujos, setSujos] = useState<string[]>([]);
+  const [alvo, setAlvo] = useState<Alvo | null>(null);
+  const [cursor, setCursor] = useState({ linha: 1, coluna: 1 });
+  const seqAlvo = useRef(0);
   const [linhas, setLinhas] = useState<LinhaConsole[]>([]);
   const [build, setBuild] = useState<ResumoBuild | null>(null);
   const [compilando, setCompilando] = useState(false);
@@ -64,25 +66,80 @@ export function App() {
     };
   }, []);
 
+  const atualizarSujos = useCallback(() => {
+    const agora = arquivosSujos();
+    setSujos((antes) => (antes.join('\n') === agora.join('\n') ? antes : agora));
+  }, []);
+
   const abrirArquivo = useCallback(
-    async (nome: string, linha: number | null = null) => {
-      const r = await api.lerArquivo(nome);
-      if (r.ok) setArquivo({ nome, conteudo: r.valor, linha });
-      else avisar(`Não foi possível abrir ${nome}: ${r.erro}`, true);
+    async (nome: string, linha: number | null = null, coluna: number | null = null) => {
+      if (!modeloDe(nome)) {
+        const r = await api.lerArquivo(nome);
+        if (!r.ok) {
+          avisar(`Não foi possível abrir ${nome}: ${r.erro}`, true);
+          return;
+        }
+        // outra chamada pode ter criado o modelo enquanto o arquivo era lido
+        if (!modeloDe(nome)) criarModelo(nome, r.valor).onDidChangeContent(atualizarSujos);
+      }
+      setAbas((atual) => (atual.includes(nome) ? atual : [...atual, nome]));
+      setAtivo(nome);
+      setAlvo(linha ? { linha, coluna: coluna ?? 1, seq: ++seqAlvo.current } : null);
     },
-    [avisar],
+    [avisar, atualizarSujos],
   );
+
+  const salvar = useCallback(
+    async (nome: string): Promise<boolean> => {
+      const modelo = modeloDe(nome);
+      if (!modelo || !estaSujo(nome)) return true;
+      const versao = modelo.getAlternativeVersionId();
+      const r = await api.gravarArquivo(nome, modelo.getValue());
+      if (!r.ok) {
+        avisar(`Não foi possível salvar ${nome}: ${r.erro}`, true);
+        return false;
+      }
+      marcarSalvo(nome, versao);
+      atualizarSujos();
+      return true;
+    },
+    [avisar, atualizarSujos],
+  );
+
+  const salvarTudo = async (): Promise<boolean> => {
+    for (const nome of arquivosSujos()) {
+      if (!(await salvar(nome))) return false;
+    }
+    return true;
+  };
+
+  const fecharAba = (nome: string) => {
+    if (estaSujo(nome) && !window.confirm(`${nome} tem alterações não salvas. Fechar mesmo assim?`)) return;
+    fecharModelo(nome);
+    const restantes = abas.filter((a) => a !== nome);
+    setAbas(restantes);
+    if (ativo === nome) setAtivo(restantes[Math.min(abas.indexOf(nome), restantes.length - 1)] ?? null);
+    atualizarSujos();
+  };
+
+  const limparEditor = useCallback(() => {
+    fecharTodos();
+    setAbas([]);
+    setAtivo(null);
+    setSujos([]);
+    setAlvo(null);
+    setBuild(null);
+    setRodando(false);
+  }, []);
 
   const receberProjeto = useCallback(
     (p: ProjetoAberto) => {
+      limparEditor();
       setProjeto(p);
-      setBuild(null);
-      setRodando(false);
-      setArquivo(null);
       const principal = p.arquivos.find((a) => a.endsWith('.pas')) ?? p.arquivos[0];
       if (principal) void abrirArquivo(principal);
     },
-    [abrirArquivo],
+    [abrirArquivo, limparEditor],
   );
 
   const abrirProjeto = async () => {
@@ -92,7 +149,16 @@ export function App() {
     else avisar(r.erro, true);
   };
 
+  const fecharProjeto = async () => {
+    if (sujos.length > 0 && !window.confirm('Há alterações não salvas. Fechar o projeto mesmo assim?')) return;
+    limparEditor();
+    setProjeto(null);
+    await api.fecharProjeto();
+  };
+
   const compilar = async (reconstruir: boolean) => {
+    // o compilador le do disco: salva tudo antes
+    if (!(await salvarTudo())) return;
     setCompilando(true);
     setAba('saida');
     const r = await api.compilar(reconstruir);
@@ -102,14 +168,19 @@ export function App() {
       return;
     }
     setBuild(r.valor);
-    const primeiroErro = r.valor.mensagens.find((m) => m.nivel === 'erro' || m.nivel === 'fatal');
-    if (primeiroErro) {
-      setAba('problemas');
-      if (primeiroErro.arquivo && primeiroErro.linha) void abrirArquivo(primeiroErro.arquivo, primeiroErro.linha);
-    } else if (arquivo) {
-      // build limpo: tira o destaque de erro antigo
-      setArquivo({ ...arquivo, linha: null });
-    }
+    aplicarMensagens(r.valor.mensagens);
+    const erros = r.valor.mensagens.filter((m) => m.nivel === 'erro' || m.nivel === 'fatal');
+    if (erros.length > 0) setAba('problemas');
+    const comPosicao = erros.find((m) => m.arquivo && m.linha);
+    if (comPosicao?.arquivo) void abrirArquivo(comPosicao.arquivo, comPosicao.linha, comPosicao.coluna);
+  };
+
+  const irParaDeclaracao = async (identificador: string, linhaAtual: number) => {
+    const locais = await api.procurarDeclaracao(identificador);
+    // se o cursor ja esta numa declaracao, vai para a proxima (ex.: do corpo do metodo para o cabecalho)
+    const destino = locais.find((l) => !(l.arquivo === ativo && l.linha === linhaAtual));
+    if (destino) void abrirArquivo(destino.arquivo, destino.linha, destino.coluna);
+    else avisar(`Declaração de "${identificador}" não encontrada nos arquivos salvos do projeto.`);
   };
 
   const executar = async () => {
@@ -131,11 +202,14 @@ export function App() {
         <div className="nome-projeto">{projeto ? projeto.nome : 'nenhum projeto aberto'}</div>
         {projeto && (
           <>
-            <button className="botao" onClick={() => setProjeto(null)} disabled={compilando || rodando}>
+            <button className="botao" onClick={() => void fecharProjeto()} disabled={compilando || rodando}>
               Fechar projeto
             </button>
             <button className="botao" onClick={() => void api.mostrarPasta()}>
               Abrir pasta
+            </button>
+            <button className="botao" onClick={() => ativo && void salvar(ativo)} disabled={!ativo || !sujos.includes(ativo)}>
+              Salvar
             </button>
             {compilando ? (
               <button className="botao perigo" onClick={() => void api.cancelarBuild()}>
@@ -171,11 +245,12 @@ export function App() {
             projeto.arquivos.map((nome) => (
               <button
                 key={nome}
-                className={`arquivo${arquivo?.nome === nome ? ' ativo' : ''}`}
+                className={`arquivo${ativo === nome ? ' ativo' : ''}`}
                 onClick={() => void abrirArquivo(nome)}
                 title={nome}
               >
                 {nome}
+                {sujos.includes(nome) && <span className="sujo" aria-label="não salvo" />}
               </button>
             ))
           ) : (
@@ -185,7 +260,34 @@ export function App() {
 
         <div className="centro">
           {projeto ? (
-            <Codigo arquivo={arquivo} />
+            <div className="area-editor">
+              <div className="abas" role="tablist">
+                {abas.map((nome) => (
+                  <div key={nome} className={`aba-arquivo${ativo === nome ? ' ativa' : ''}`}>
+                    <button role="tab" aria-selected={ativo === nome} className="nome" onClick={() => void abrirArquivo(nome)}>
+                      {nome}
+                      {sujos.includes(nome) && <span className="sujo" aria-label="não salvo" />}
+                    </button>
+                    <button className="fechar" aria-label={`Fechar ${nome}`} onClick={() => fecharAba(nome)}>
+                      ×
+                    </button>
+                  </div>
+                ))}
+              </div>
+              {ativo ? (
+                <Editor
+                  arquivo={ativo}
+                  alvo={alvo}
+                  aoSalvar={() => void salvar(ativo)}
+                  aoIrParaDeclaracao={(id, linha) => void irParaDeclaracao(id, linha)}
+                  aoMoverCursor={(linha, coluna) => setCursor({ linha, coluna })}
+                />
+              ) : (
+                <div className="vazio" style={{ padding: 24 }}>
+                  Escolha um arquivo ao lado.
+                </div>
+              )}
+            </div>
           ) : (
             <Inicio
               toolchain={toolchain}
@@ -227,7 +329,7 @@ export function App() {
                       key={i}
                       className="problema"
                       disabled={!m.arquivo || !m.linha}
-                      onClick={() => m.arquivo && void abrirArquivo(m.arquivo, m.linha)}
+                      onClick={() => m.arquivo && void abrirArquivo(m.arquivo, m.linha, m.coluna)}
                     >
                       <span className={`nivel ${m.nivel}`}>{ROTULO_NIVEL[m.nivel]}</span>
                       <span className="onde">{m.arquivo ? `${m.arquivo}${m.linha ? `:${m.linha}:${m.coluna}` : ''}` : '—'}</span>
@@ -258,7 +360,9 @@ export function App() {
             {build.ok ? `Último build: ok em ${(build.duracaoMs / 1000).toFixed(1)} s` : `Último build: ${totalErros} erro(s)`}
           </span>
         )}
-        <span className="direita">Fase 0 · Fundação</span>
+        <span className="direita">
+          {ativo && `Ln ${cursor.linha}, Col ${cursor.coluna} · `}Fase 1 · Editor e build
+        </span>
       </footer>
     </div>
   );
@@ -278,34 +382,6 @@ function Saida({ linhas }: { linhas: LinhaConsole[] }) {
           {l.origem === 'ide' ? `› ${l.texto}` : l.texto}
         </div>
       ))}
-    </div>
-  );
-}
-
-function Codigo({ arquivo }: { arquivo: ArquivoAberto | null }) {
-  const destaque = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    destaque.current?.scrollIntoView({ block: 'center' });
-  }, [arquivo]);
-  if (!arquivo) return <div className="codigo vazio" style={{ padding: 24 }}>Escolha um arquivo ao lado.</div>;
-  const linhas = arquivo.conteudo.replace(/\r\n/g, '\n').split('\n');
-  return (
-    <div className="codigo">
-      <div className="codigo-titulo">
-        {arquivo.nome}
-        <small>somente leitura — o editor chega na Fase 1</small>
-      </div>
-      <div className="linhas">
-        {linhas.map((texto, i) => {
-          const comErro = arquivo.linha === i + 1;
-          return (
-            <div key={i} className={`linha${comErro ? ' com-erro' : ''}`} ref={comErro ? destaque : undefined}>
-              <span className="num">{i + 1}</span>
-              <span className="txt">{texto || ' '}</span>
-            </div>
-          );
-        })}
-      </div>
     </div>
   );
 }

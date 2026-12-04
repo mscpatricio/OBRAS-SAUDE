@@ -3,7 +3,14 @@
 
 import type { DescricaoModelo, MensagemCompilador, OrigemToolchain } from '@delphia/build';
 
+import type { Declaracao } from '@delphia/pascal-parser';
+
 export type { DescricaoModelo, MensagemCompilador };
+
+/** Declaracao encontrada em um arquivo do projeto. */
+export interface LocalDeclaracao extends Declaracao {
+  arquivo: string;
+}
 
 export interface EstadoToolchain {
   encontrada: boolean;
@@ -49,7 +56,10 @@ export interface ApiDelphia {
   pastaDeProjetos(): Promise<string>;
   novoProjeto(modelo: string, nome: string): Promise<Resposta<ProjetoAberto>>;
   abrirProjeto(): Promise<Resposta<ProjetoAberto> | null>;
+  fecharProjeto(): Promise<void>;
   lerArquivo(relativo: string): Promise<Resposta<string>>;
+  gravarArquivo(relativo: string, conteudo: string): Promise<Resposta<null>>;
+  procurarDeclaracao(identificador: string): Promise<LocalDeclaracao[]>;
   compilar(reconstruir: boolean): Promise<Resposta<ResumoBuild>>;
   cancelarBuild(): Promise<void>;
   executar(): Promise<Resposta<null>>;
@@ -66,7 +76,10 @@ export const CANAIS = {
   pastaDeProjetos: 'projeto:pasta-padrao',
   novoProjeto: 'projeto:novo',
   abrirProjeto: 'projeto:abrir',
+  fecharProjeto: 'projeto:fechar',
   lerArquivo: 'projeto:ler',
+  gravarArquivo: 'projeto:gravar',
+  procurarDeclaracao: 'projeto:declaracao',
   compilar: 'projeto:compilar',
   cancelarBuild: 'projeto:cancelar-build',
   executar: 'projeto:executar',

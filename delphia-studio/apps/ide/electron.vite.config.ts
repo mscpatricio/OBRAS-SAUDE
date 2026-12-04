@@ -4,7 +4,7 @@ import { defineConfig } from 'electron-vite';
 export default defineConfig({
   main: {
     // os pacotes do monorepo sao TypeScript puro: entram no bundle em vez de ficar externos
-    build: { externalizeDeps: { exclude: ['@delphia/build'] } },
+    build: { externalizeDeps: { exclude: ['@delphia/build', '@delphia/pascal-parser'] } },
   },
   preload: {},
   renderer: {

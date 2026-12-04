@@ -1,11 +1,43 @@
 # Estado do DELPHIA Studio
 
-Atualizado em 04/12/2026, ao fim da sessão da Fase 0.
+Atualizado em 04/12/2026, ao fim da sessão da Fase 1.
 
 ## Fase atual
 
-**Fase 0 (Fundação): critério de pronto atendido em Linux; falta verificar em Windows.**
-Próxima sessão: fechar as pendências de Windows abaixo, se houver máquina Windows, e começar a Fase 1.
+**Fase 1 (Editor e build): critério de pronto atendido em Linux.** As Fases 0 e 1 continuam sem verificação em Windows.
+Próxima sessão: Fase 2 (Designer) — começar por `packages/lfm` (parser e gerador de .lfm com fixtures reais).
+
+## Fase 1 — o que ficou pronto
+
+- Editor Monaco 0.58 no renderer (`apps/ide/src/renderer/src/editor.ts` e `Editor.tsx`): realce Pascal
+  (.pas, .pp, .lpr, .inc), XML para .lpi, gramática própria para .lfm, dobra de código por indentação, tema da IDE.
+- Abas com um modelo por arquivo (cursor, rolagem e desfazer preservados ao trocar), indicador de não salvo
+  na aba e na lista de arquivos, Salvar (botão e Ctrl+S) e confirmação ao fechar com alterações.
+- Compilar salva tudo antes; as mensagens do FPC viram marcadores do Monaco (erro, aviso, nota, dica)
+  sublinhando o símbolo na linha e coluna; o primeiro erro com posição abre o arquivo no ponto certo.
+- Ir para declaração (F12 e menu de contexto): `packages/pascal-parser` (novo) procura tipo, corpo e cabeçalho
+  de rotina, propriedade, campo, variável e unit nos fontes do projeto; F12 de novo alterna corpo e cabeçalho.
+- IPC novo: `gravarArquivo` (gravação atômica, só dentro do projeto e só extensões conhecidas),
+  `procurarDeclaracao` e `fecharProjeto` (fecha de fato no processo principal — pendência da Fase 0 resolvida).
+- Rodapé mostra linha e coluna do cursor.
+
+### Verificações da Fase 1 (Ubuntu 24.04, FPC 3.2.2, Lazarus 3.0, Electron 45)
+
+- `pnpm test`: 22 testes passam (7 novos de declarações, sobre a unit real do modelo Olá); typecheck e build passam.
+- IDE dirigida com Playwright/Electron em Xvfb: digitar `Inexistente := 1;` na linha 35, compilar (salva sozinho),
+  problema listado como `uFrmPrincipal.pas:35:3`, sublinhado vermelho na linha 35 do editor, cursor em Ln 35, Col 3;
+  desfazer + Ctrl+S grava; build limpo remove o marcador; F12 em `MontarSaudacao` vai para a linha 38 (corpo) e
+  depois 21 (cabeçalho); .lfm abre em segunda aba. Sem erros no console do renderer.
+
+### O que faltou na Fase 1
+
+- Ir para declaração lê os arquivos **salvos** em disco; alterações ainda não salvas não entram na busca.
+  A busca é por nome, sem escopo: dois métodos homônimos em classes diferentes aparecem os dois, na ordem dos arquivos.
+- Se um arquivo aberto mudar no disco por fora da IDE, o editor não recarrega (necessário na Fase 3, quando o agente editar).
+- Fechar a janela com alterações não salvas não pede confirmação (fechar aba e fechar projeto pedem).
+- Não há criar, renomear ou excluir arquivo pela IDE.
+- O bundle do renderer ficou com 8 MB porque carrega todos os recursos do Monaco; aceitável em desktop, revisar na Fase 5.
+- O teste de ponta a ponta continua sendo script avulso, fora do repositório.
 
 ## Fase 0 — o que ficou pronto
 
@@ -26,7 +58,7 @@ Próxima sessão: fechar as pendências de Windows abaixo, se houver máquina Wi
 - `scripts/toolchain.mjs` — mostra a toolchain; `--vincular` (Linux/macOS) e `--baixar` (Windows).
 - `.github/workflows/ci.yml` — instala FPC/Lazarus, roda typecheck, testes e build.
 
-## Verificações feitas nesta sessão (Ubuntu 24.04, FPC 3.2.2, Lazarus 3.0, Electron 45)
+## Verificações da Fase 0 (Ubuntu 24.04, FPC 3.2.2, Lazarus 3.0, Electron 45)
 
 - `pnpm test`: 15 testes passam. O de integração cria o projeto a partir do modelo Olá, compila de verdade,
   abre o executável (em Xvfb) e confirma que um erro proposital volta com arquivo, linha e coluna certos.
@@ -35,7 +67,7 @@ Próxima sessão: fechar as pendências de Windows abaixo, se houver máquina Wi
 - IDE dirigida de ponta a ponta com Playwright/Electron em Xvfb: criar projeto, compilar (1,4 s), executar,
   parar, erro proposital listado em Problemas e destacado na linha 35. Sem erros no console do renderer.
 
-## O que faltou
+## O que faltou na Fase 0 (ainda vale)
 
 - **Windows não foi testado.** Nada aqui rodou em Windows: nem a IDE, nem o `scripts/toolchain.mjs --baixar`
   (download e instalação silenciosa do Lazarus), nem `taskkill` no encerramento de processos. O critério
@@ -47,7 +79,6 @@ Próxima sessão: fechar as pendências de Windows abaixo, se houver máquina Wi
   estar na raiz de um repositório próprio).
 - O teste de ponta a ponta da IDE foi feito por script avulso, fora do repositório. Avaliar na Fase 1 se
   vale adicionar o Playwright como dependência para mantê-lo na suíte.
-- "Fechar projeto" só limpa a tela; o processo principal continua com o projeto anterior até outro ser aberto.
 - macOS não foi testado.
 
 ## Dependências e por quê
@@ -61,6 +92,7 @@ Próxima sessão: fechar as pendências de Windows abaixo, se houver máquina Wi
 | electron-vite, vite | apps/ide | Empacota main, preload e renderer com um só comando e recarga em desenvolvimento |
 | react, react-dom, @vitejs/plugin-react | apps/ide | Interface do renderer (stack decidida) |
 | @types/react, @types/react-dom | apps/ide | Tipos do React |
+| monaco-editor | apps/ide | Editor de código (stack decidida) |
 
 ## Decisões tomadas na sessão
 

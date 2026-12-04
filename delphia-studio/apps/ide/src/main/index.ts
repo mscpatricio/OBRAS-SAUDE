@@ -1,6 +1,6 @@
 import { app, BrowserWindow, dialog, ipcMain, shell } from 'electron';
 import { existsSync } from 'node:fs';
-import { mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, rename, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import {
   errosDeOrigem,
@@ -12,7 +12,8 @@ import {
   type Execucao,
   type Toolchain,
 } from '@delphia/build';
-import { CANAIS, type EstadoToolchain, type LinhaConsole, type ProjetoAberto, type Resposta, type ResumoBuild } from '../comum/api';
+import { encontrarDeclaracoes } from '@delphia/pascal-parser';
+import { CANAIS, type EstadoToolchain, type LinhaConsole, type LocalDeclaracao, type ProjetoAberto, type Resposta, type ResumoBuild } from '../comum/api';
 
 interface Projeto {
   nome: string;
@@ -81,6 +82,7 @@ async function verificarToolchain(): Promise<EstadoToolchain> {
 // ---------- projeto ----------
 
 const EXTENSOES = new Set(['.lpi', '.lpr', '.pas', '.pp', '.lfm', '.inc', '.json', '.txt', '.md', '.sql']);
+const FONTES_PASCAL = new Set(['.pas', '.pp', '.lpr', '.inc']);
 const PASTAS_IGNORADAS = new Set(['lib', 'bin', 'dist', 'backup', 'node_modules']);
 
 async function listarArquivos(dir: string, prefixo = '', nivel = 0): Promise<string[]> {
@@ -198,6 +200,46 @@ function registrarIpc(): void {
     } catch (e) {
       return falha(e);
     }
+  });
+
+  ipcMain.handle(CANAIS.fecharProjeto, () => {
+    programa?.parar();
+    buildEmCurso?.abort();
+    projeto = null;
+    ultimoExecutavel = null;
+    janela?.setTitle('DELPHIA Studio');
+  });
+
+  ipcMain.handle(CANAIS.gravarArquivo, async (_e, relativo: string, conteudo: unknown): Promise<Resposta<null>> => {
+    try {
+      const caminho = dentroDoProjeto(relativo);
+      if (!caminho || typeof conteudo !== 'string') throw new Error('Arquivo fora do projeto.');
+      if (!EXTENSOES.has(path.extname(caminho).toLowerCase())) throw new Error('Tipo de arquivo não editável pela IDE.');
+      if (!existsSync(caminho)) throw new Error('O arquivo não existe mais no disco.');
+      // grava ao lado e troca, para nunca deixar a unit pela metade
+      const temporario = `${caminho}.delphia-tmp`;
+      await writeFile(temporario, conteudo, 'utf8');
+      await rename(temporario, caminho);
+      return { ok: true, valor: null };
+    } catch (e) {
+      return falha(e);
+    }
+  });
+
+  ipcMain.handle(CANAIS.procurarDeclaracao, async (_e, identificador: unknown): Promise<LocalDeclaracao[]> => {
+    if (!projeto || typeof identificador !== 'string') return [];
+    const dir = projeto.dir;
+    const achados: LocalDeclaracao[] = [];
+    for (const arquivo of await listarArquivos(dir)) {
+      if (!FONTES_PASCAL.has(path.extname(arquivo).toLowerCase())) continue;
+      try {
+        const fonte = await readFile(path.join(dir, arquivo), 'utf8');
+        for (const d of encontrarDeclaracoes(fonte, identificador)) achados.push({ ...d, arquivo });
+      } catch {
+        // arquivo sumiu entre a listagem e a leitura: segue para o proximo
+      }
+    }
+    return achados;
   });
 
   ipcMain.handle(CANAIS.compilar, async (_e, reconstruir: unknown): Promise<Resposta<ResumoBuild>> => {
