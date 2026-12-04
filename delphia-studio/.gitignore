@@ -1,0 +1,15 @@
+node_modules/
+out/
+dist/
+*.tsbuildinfo
+# toolchain embarcada: baixada por scripts/, nunca versionada
+resources/toolchain/*
+!resources/toolchain/LEIA-ME.md
+# artefatos de build do Free Pascal/Lazarus
+lib/
+bin/
+*.res
+*.lps
+*.compiled
+*.o
+*.ppu

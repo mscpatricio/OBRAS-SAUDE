@@ -1,0 +1,6 @@
+{
+  "id": "ola",
+  "titulo": "Olá (aplicação de formulários)",
+  "descricao": "Um formulário LCL com campo de nome e botão Saudar. Serve de ponto de partida e de teste da toolchain.",
+  "base": "Ola"
+}

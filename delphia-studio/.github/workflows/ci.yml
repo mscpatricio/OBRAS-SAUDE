@@ -1,0 +1,29 @@
+# Este workflow so e executado pelo GitHub quando o DELPHIA Studio estiver na raiz
+# de um repositorio proprio (.github/ precisa estar na raiz).
+name: CI
+on:
+  push:
+  pull_request:
+jobs:
+  testes:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Free Pascal, lazbuild e LCL
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends fp-compiler fp-units-rtl fp-units-base fp-units-fcl \
+            fp-units-db fp-units-gtk2 fp-units-misc fp-units-fv fp-units-net fp-units-gfx fp-units-math \
+            fp-units-multimedia fp-utils lcl-utils lcl-gtk2 lcl-units lcl-nogui libgtk2.0-dev libsqlite3-dev xvfb
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - name: Testes (o de integracao compila o modelo Ola de verdade)
+        run: pnpm test
+        env:
+          DELPHIA_EXIGE_TOOLCHAIN: '1'
+      - run: pnpm build
