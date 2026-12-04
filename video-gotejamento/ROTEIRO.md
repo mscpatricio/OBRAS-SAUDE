@@ -1,8 +1,8 @@
 # Cálculo de gotejamento em 90 segundos (Short · concurso SESA)
 
-Short vertical (1 min 31 s, 1080×1920) no molde dos Shorts do canal A Chave Mestra: título fixo no topo, painel de imagens e fragmentos no meio e legenda palavra por palavra. O apresentador é o avatar oficial do Prof. Patrício Almeida (`fonte/img/avatar.png`, extraído dos slides da Academia), sem etiqueta de nome no topo.
+Short vertical (1 min 26 s, 1080×1920) no molde dos Shorts do canal A Chave Mestra: título fixo no topo, painel de imagens e fragmentos no meio e legenda palavra por palavra. O apresentador é o avatar oficial do Prof. Patrício Almeida (`fonte/img/avatar.png`, extraído dos slides da Academia), sem etiqueta de nome no topo.
 
-- Narração: Piper `pt_BR-faber-medium`. Trilha original sintetizada. Marca d’água: “by Dr. Patrício Almeida”.
+- Narração: Piper `pt_BR-faber-medium`. Trilha original alegre sintetizada (116 BPM). A boca do avatar abre e fecha com a fala (`fonte/img/av0..6.png`, gerados a partir do desenho original). Marca d’água: “by Dr. Patrício Almeida”.
 
 ## Roteiro (texto da legenda)
 

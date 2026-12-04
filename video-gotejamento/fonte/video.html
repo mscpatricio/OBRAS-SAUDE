@@ -45,11 +45,11 @@ mark{--p:0;background:linear-gradient(#ffe24a,#ffe24a) no-repeat 0 60%/calc(var(
 .tbl td{border:1.5px solid rgba(79,227,240,.6);padding:12px 6px;background:rgba(3,22,27,.85)}
 .tbl td.h{font:800 12px Poppins;letter-spacing:.06em;color:#4fe3f0}
 .tbl .tf{font:600 12.5px Poppins;text-align:center;margin-top:10px;color:#dff}
-#word{position:absolute;left:0;right:0;top:556px;text-align:center;font:400 60px/1 Anton,sans-serif;letter-spacing:.02em;text-shadow:0 3px 0 #000,0 0 18px rgba(0,0,0,.9);white-space:nowrap}
+#word{position:absolute;left:0;right:0;top:550px;text-align:center;font:400 60px/1 Anton,sans-serif;letter-spacing:.02em;text-shadow:0 3px 0 #000,0 0 18px rgba(0,0,0,.9);white-space:nowrap}
 #word.y{color:#fff23a}#word.c{color:#22e6ee}#word.w{color:#fff}
 #wm{position:absolute;right:14px;top:536px;font:600 11px Inter,sans-serif;color:rgba(255,255,255,.5);z-index:40}
-#av{position:absolute;left:125px;top:650px;width:290px;z-index:60;transform-origin:50% 100%}
-#av img{width:100%;display:block}
+#av{position:absolute;left:118px;top:648px;width:304px;z-index:60;transform-origin:50% 100%}
+#av{height:314px}#av img{width:100%;display:block;position:absolute;left:0;top:0;visibility:hidden}
 #cover{position:absolute;inset:0;z-index:50;background:#000;overflow:hidden}
 #cover .cbg{position:absolute;inset:-4%;background:url(img/academia.jpg) 22% center/cover;filter:brightness(.42) saturate(1.1)}
 #cover .cg{position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.2),rgba(0,0,0,.2) 40%,rgba(0,0,0,.9) 75%)}
@@ -85,7 +85,7 @@ mark{--p:0;background:linear-gradient(#ffe24a,#ffe24a) no-repeat 0 60%/calc(var(
  <div class="big">Cálculo de <b>gotejamento</b> em 90 segundos</div><div class="who">CONCURSO SESA · ENFERMAGEM</div></div>
 <div id="end"><div class="e2">VAI FAZER A SESA?</div><div class="e1">SALVE<br>E REVISE</div>
  <div class="cr">Fórmulas usuais de cálculo de gotejamento em enfermagem (1 mL = 20 gotas = 60 microgotas). Confira o edital e a bibliografia da sua prova. Imagem: “ICU IV 1”, Calleamanecer, CC BY-SA 3.0 (Wikimedia Commons).</div></div>
-<div id="av"><img src="img/avatar.png"></div>
+<div id="av"><img src="img/av0.png" id="avf0"><img src="img/av1.png" id="avf1"><img src="img/av2.png" id="avf2"><img src="img/av3.png" id="avf3"><img src="img/av4.png" id="avf4"><img src="img/av5.png" id="avf5"><img src="img/av6.png" id="avf6"></div>
 <div id="black"></div>
 </div>
 <script>
@@ -97,7 +97,7 @@ const SC=TL.scenes.map((s,i)=>({s,el:$('s'+i),items:[...$('s'+i).querySelectorAl
   const pre=e.dataset.pre?.5:0, x=e.dataset.xw;
   return {e,tin:WT(i,+e.dataset.w)-.06-pre,tout:x==null?1e9:WT(i,+x)-.15,dur:e.tagName==='MARK'?.5:.3};})}));
 const av=$('av'), word=$('word'), blk=$('black'), cover=$('cover'), end=$('end'), title=$('title'), drop=$('drop');
-const COV=TL.scenes[0].start, EA=TL.endAt+.15;
+const AVF=[0,1,2,3,4,5,6].map(k=>$('avf'+k)); const COV=TL.scenes[0].start, EA=TL.endAt+.15;
 window.seek=ms=>{const t=ms/1000;
   SC.forEach(({s,el,items},i)=>{
     const a=(i===0?1:cl((t-s.start)/.12))*(i===SC.length-1?1:(t<s.end+.12?1:0));
@@ -113,6 +113,7 @@ window.seek=ms=>{const t=ms/1000;
   // avatar: grande na capa e no fim; fala = leve balanço com o áudio
   const g=Math.max(eio(cl((COV+.1-t)/.45)),en);
   const f=t*FPS, i0=Math.floor(f), e0=TL.env[i0]||0, e1=TL.env[i0+1]||0, v=cl(e0+(e1-e0)*(f-i0));
+  const mk=v<.06?5:Math.max(0,Math.min(4,Math.round((1-Math.min(1,v*1.25))*4))); for(let k=0;k<7;k++) AVF[k].style.visibility=k===mk?'visible':'hidden';
   const sc=1+g*.42, y=-g*40-v*7+Math.sin(t*2.1)*2, r=Math.sin(t*1.3)*1.3+v*1.1;
   av.style.transform=`translateY(${y.toFixed(1)}px) rotate(${r.toFixed(2)}deg) scale(${(sc*(1+v*.025)).toFixed(4)},${(sc*(1+v*.045)).toFixed(4)})`;
   blk.style.opacity=Math.max(cl(1-t/.3),cl((t-(TL.total-.7))/.6));

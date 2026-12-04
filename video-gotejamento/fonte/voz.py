@@ -1,7 +1,7 @@
 """Short: narração (Piper pt_BR-faber-medium) + legenda palavra a palavra + envelope de áudio.
 Marcação: [voz|legenda] agrupa palavras faladas numa só palavra de legenda; *amarelo* ~ciano~."""
 import subprocess, json, wave, numpy as np, os, re
-SR=44100; LEAD=1.7; GAP=0.3; END=3.6; FPS=30
+SR=44100; LEAD=1.7; GAP=0.24; END=3.6; FPS=30
 F=[
  "Cálculo de *gotejamento* cai muito em ~prova~ de enfermagem. Vai fazer a *SESA*? ~Decora~ comigo.",
  "Primeiro, as ~equivalências~. [Um mililitro|*1 mL*] tem [vinte gotas,|*20 GOTAS*] ou [sessenta microgotas.|~60 MICROGOTAS~]",
@@ -42,8 +42,8 @@ def segs(a):
 os.makedirs('seg',exist_ok=True); t=LEAD; sc=[]; clips=[]; words=[]
 for i,src in enumerate(F):
     tk=parse(src); txt=' '.join(v for v,_,_ in tk); raw=f'seg/r{i}.wav'; out=f'seg/v{i}.wav'
-    subprocess.run(["piper","-m","vozes/pt_BR-faber-medium.onnx","-f",raw,"--length-scale","1.06","--sentence-silence","0.3"],input=txt.encode(),check=True,capture_output=True)
-    subprocess.run(["ffmpeg","-v","error","-y","-i",raw,"-af","asetrate=22050*0.94,aresample=22050,atempo=1/0.94,highpass=f=60,bass=g=3:f=120,acompressor=threshold=-20dB:ratio=3:attack=8:release=160,volume=1.7","-ar",str(SR),"-ac","1",out],check=True)
+    subprocess.run(["piper","-m","vozes/pt_BR-faber-medium.onnx","-f",raw,"--length-scale","0.99","--noise-scale","0.85","--sentence-silence","0.26"],input=txt.encode(),check=True,capture_output=True)
+    subprocess.run(["ffmpeg","-v","error","-y","-i",raw,"-af","asetrate=22050*1.05,aresample=22050,atempo=1/1.05,highpass=f=70,treble=g=2.5:f=3500,acompressor=threshold=-20dB:ratio=3:attack=8:release=160,volume=1.7","-ar",str(SR),"-ac","1",out],check=True)
     w=wave.open(out); a=np.frombuffer(w.readframes(w.getnframes()),'<i2').astype(np.float32)/32768; w.close()
     d=len(a)/SR; clips.append((t,a)); sg=segs(a); groups=None
     for P in (',.:?!','.:?!','.?!'):
