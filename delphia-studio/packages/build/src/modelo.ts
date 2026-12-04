@@ -22,7 +22,10 @@ export interface ConfigProjeto {
   modelo: string;
   criadoEm: string;
   descricao: string;
-  planoAprovado: unknown | null;
+  /** Plano proposto pelo Arquiteto (formato em @delphia/agent). */
+  plano: unknown | null;
+  /** true depois que a pessoa aprova o plano. */
+  planoAprovado: boolean;
   provedor: 'claude' | 'ollama' | null;
   tentativasPorBuild: number;
 }
@@ -115,12 +118,13 @@ export async function criarProjetoDeModelo(opcoes: {
     modelo: modelo.id,
     criadoEm: new Date().toISOString(),
     descricao: '',
-    planoAprovado: null,
+    plano: null,
+    planoAprovado: false,
     provedor: null,
     tentativasPorBuild: 8,
   };
   await writeFile(path.join(dirDestino, 'delphia.json'), JSON.stringify(config, null, 2) + '\n', 'utf8');
-  await writeFile(path.join(dirDestino, '.gitignore'), 'lib/\nbin/\n*.res\n*.lps\n*.compiled\n.delphia/log/\n', 'utf8');
+  await writeFile(path.join(dirDestino, '.gitignore'), 'lib/\nbin/\ndist/\nbackup/\n*.res\n*.lps\n*.compiled\n*.delphia-tmp\n.delphia/log/\n', 'utf8');
 
   return { dir: dirDestino, lpi: path.join(dirDestino, `${nome}.lpi`), nome };
 }

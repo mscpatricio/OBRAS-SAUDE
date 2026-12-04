@@ -1,0 +1,96 @@
+object FrmPrincipal: TFrmPrincipal
+  Left = 320
+  Height = 420
+  Top = 180
+  Width = 640
+  Caption = 'Cadastro de clientes'
+  ClientHeight = 420
+  ClientWidth = 640
+  OnCreate = FormCreate
+  OnDestroy = FormDestroy
+  Position = poScreenCenter
+  LCLVersion = '3.0.0.3'
+  object lblNome: TLabel
+    Left = 16
+    Height = 17
+    Top = 16
+    Width = 40
+    Caption = 'Nome'
+    ParentColor = False
+  end
+  object edtNome: TEdit
+    Left = 16
+    Height = 28
+    Top = 36
+    Width = 296
+    TabOrder = 0
+  end
+  object lblEmail: TLabel
+    Left = 328
+    Height = 17
+    Top = 16
+    Width = 40
+    Caption = 'E-mail'
+    ParentColor = False
+  end
+  object edtEmail: TEdit
+    Left = 328
+    Height = 28
+    Top = 36
+    Width = 296
+    TabOrder = 1
+  end
+  object lblTelefone: TLabel
+    Left = 16
+    Height = 17
+    Top = 76
+    Width = 56
+    Caption = 'Telefone'
+    ParentColor = False
+  end
+  object edtTelefone: TEdit
+    Left = 16
+    Height = 28
+    Top = 96
+    Width = 200
+    TabOrder = 2
+  end
+  object btnNovo: TButton
+    Left = 328
+    Height = 30
+    Top = 95
+    Width = 90
+    Caption = 'Novo'
+    OnClick = btnNovoClick
+    TabOrder = 3
+  end
+  object btnSalvar: TButton
+    Left = 431
+    Height = 30
+    Top = 95
+    Width = 90
+    Caption = 'Salvar'
+    OnClick = btnSalvarClick
+    TabOrder = 4
+  end
+  object btnExcluir: TButton
+    Left = 534
+    Height = 30
+    Top = 95
+    Width = 90
+    Caption = 'Excluir'
+    OnClick = btnExcluirClick
+    TabOrder = 5
+  end
+  object grdClientes: TDBGrid
+    Left = 16
+    Height = 260
+    Top = 144
+    Width = 608
+    Color = clWindow
+    Columns = <>
+    Options = [dgTitles, dgIndicator, dgColumnResize, dgColLines, dgRowLines, dgRowSelect, dgAlwaysShowSelection, dgConfirmDelete, dgCancelOnExit]
+    ReadOnly = True
+    TabOrder = 6
+  end
+end

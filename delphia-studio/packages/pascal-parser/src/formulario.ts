@@ -203,3 +203,34 @@ export function garantirUses(fonte: string, unit: string): string {
   }
   throw new Error('A cláusula uses não termina com ponto e vírgula.');
 }
+
+/** Garante a unit na clausula uses do programa (.lpr). */
+export function garantirUsesDoPrograma(fonte: string, unit: string): string {
+  const f = abrir(fonte);
+  const usesEm = f.linhas.findIndex((l) => /^\s*uses\b/i.test(limpar(l)));
+  if (usesEm === -1) throw new Error('O programa não tem cláusula uses.');
+  const palavra = new RegExp(`\\b${escapar(unit)}\\b`, 'i');
+  for (let i = usesEm; i < f.linhas.length; i++) {
+    const linha = limpar(f.linhas[i]!);
+    if (palavra.test(i === usesEm ? linha.replace(/^\s*uses\b/i, '') : linha)) return fonte;
+    const pontoEVirgula = linha.indexOf(';');
+    if (pontoEVirgula !== -1) {
+      const original = f.linhas[i]!;
+      f.linhas[i] = `${original.slice(0, pontoEVirgula).trimEnd()}, ${unit}${original.slice(pontoEVirgula)}`;
+      return fechar(f);
+    }
+  }
+  throw new Error('A cláusula uses do programa não termina com ponto e vírgula.');
+}
+
+/** Garante "Application.CreateForm(TClasse, Variavel);" no programa, depois dos formularios ja criados. */
+export function garantirCriacaoDoFormulario(fonte: string, classe: string, variavel: string): string {
+  const f = abrir(fonte);
+  const ja = new RegExp(`Application\\s*\\.\\s*CreateForm\\s*\\(\\s*${escapar(classe)}\\s*,`, 'i');
+  if (f.linhas.some((l) => ja.test(limpar(l)))) return fonte;
+  const executa = f.linhas.findIndex((l) => /^\s*Application\s*\.\s*Run\s*;/i.test(limpar(l)));
+  if (executa === -1) throw new Error('O programa não tem "Application.Run;".');
+  const recuo = /^\s*/.exec(f.linhas[executa]!)![0];
+  f.linhas.splice(executa, 0, `${recuo}Application.CreateForm(${classe}, ${variavel});`);
+  return fechar(f);
+}
