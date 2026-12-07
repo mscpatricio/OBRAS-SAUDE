@@ -19,10 +19,12 @@ canvas{image-rendering:pixelated;background:#000;width:min(100vw,calc(100vh*256/
   #padL{display:grid}#padR{display:flex}
   @media (orientation:portrait){#wrap{align-items:flex-start}}
 }
+#snd{position:fixed;top:10px;right:10px;width:44px;height:44px;border-radius:50%;border:2px solid rgba(255,255,255,.6);background:rgba(30,30,50,.7);color:#fff;font-size:20px;z-index:5;cursor:pointer}
 </style>
 </head>
 <body>
 <div id="wrap"><canvas id="g"></canvas></div>
+<button id="snd" title="Som">🔊</button>
 <div id="padL" class="pad">
   <span></span><button data-k="u">▲</button><span></span>
   <button data-k="l">◀</button><button data-k="d">▼</button><button data-k="r">▶</button>
@@ -113,9 +115,11 @@ document.querySelectorAll('.pad button').forEach(b=>{const k=b.dataset.k;
 cv.addEventListener('pointerdown',()=>{kd('s');setTimeout(()=>ku('s'),80)});
 
 /* ---------- som ---------- */
+let acBorn=-1e9;
 let AC=null,mute=false,MG=null,MUS=null,SFX=null,REV=null,NOISE=null;
 function audioInit(){
- if(AC){if(AC.state==='suspended')AC.resume().catch(()=>{});return}
+ if(AC){if(AC.state!=='running'){acBorn=performance.now();AC.resume().catch(()=>{})}return}
+ acBorn=performance.now();
  try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){AC=null;return}
  MG=AC.createGain();MG.gain.value=mute?0:0.9;const cmp=AC.createDynamicsCompressor();MG.connect(cmp);cmp.connect(AC.destination);
  MUS=AC.createGain();MUS.gain.value=0.55;MUS.connect(MG);SFX=AC.createGain();SFX.gain.value=0.75;SFX.connect(MG);
@@ -123,8 +127,11 @@ function audioInit(){
  for(let c=0;c<2;c++){const d=ib.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.6)}
  const conv=AC.createConvolver();conv.buffer=ib;REV=AC.createGain();REV.gain.value=0.24;REV.connect(conv);conv.connect(MG);
  NOISE=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const nd=NOISE.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
- setInterval(schedule,40)}
-function setMute(m){mute=m;if(MG)MG.gain.value=m?0:0.9}
+ setInterval(schedule,40);if(AC.state!=='running')AC.resume().catch(()=>{})}
+['pointerup','click','touchend','mousedown','keyup'].forEach(ev=>addEventListener(ev,()=>audioInit(),true));
+function setMute(m){mute=m;if(MG)MG.gain.value=m?0:0.9;const b=document.getElementById('snd');if(b)b.textContent=m?'🔇':'🔊'}
+const sndOn=()=>!!AC&&AC.state==='running';
+document.getElementById('snd').addEventListener('click',e=>{const fresh=performance.now()-acBorn<600;audioInit();if(fresh||!sndOn()){setMute(false);setTimeout(()=>sfx('select'),150)}else{setMute(!mute);if(!mute)sfx('select')}e.currentTarget.blur()});
 const N=m=>440*Math.pow(2,(m-69)/12);
 function tone(o){try{
  const t=o.t||AC.currentTime,d=o.d||.1,r=o.r||.08,a=o.a||.005,v=o.v||.1,s=o.s==null?.7:o.s,g=AC.createGain();
@@ -558,6 +565,7 @@ function render(){
  mctx.setTransform(1,0,0,1,0,0);mctx.imageSmoothingEnabled=false;mctx.drawImage(wc,0,0,VW*SC,VH*SC);
  ctx=mctx;ctx.setTransform(SC,0,0,SC,0,0);
  if(play)drawHUD();else if(st==='title')titleText();else storyText();
+ if(!sndOn()&&G.frame%60<42)txt(coarse?'TOQUE NO BOTÃO 🔊 PARA LIGAR O SOM':'CLIQUE NO JOGO OU NO 🔊 PARA LIGAR O SOM',VW/2,play?30:11,'#ffffff',F2(),'center');
  if(G.fade>0){ctx.fillStyle='rgba(10,8,20,'+(G.fade/18)+')';ctx.fillRect(0,0,VW,VH)}
 }
 const LEVELS_NAMES=['Vale do Umbuzeiro','Torre dos Cipós','Picos Gelados','Ninho do Corvo Granizo'];
