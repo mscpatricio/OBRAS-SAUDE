@@ -117,7 +117,15 @@ cv.addEventListener('pointerdown',()=>{kd('s');setTimeout(()=>ku('s'),80)});
 /* ---------- som ---------- */
 let acBorn=-1e9;
 let AC=null,mute=false,MG=null,MUS=null,SFX=null,REV=null,NOISE=null;
+let unlockEl=null;
+function iosUnlock(){
+ try{if(navigator.audioSession&&navigator.audioSession.type!=='playback')navigator.audioSession.type='playback'}catch(e){}
+ try{if(!unlockEl){const n=4000,b=new Uint8Array(44+n),v=new DataView(b.buffer),w=(o,t)=>{for(let i=0;i<t.length;i++)b[o+i]=t.charCodeAt(i)};
+   w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);b.fill(128,44);
+   unlockEl=document.createElement('audio');unlockEl.setAttribute('playsinline','');unlockEl.setAttribute('webkit-playsinline','');unlockEl.loop=true;unlockEl.preload='auto';unlockEl.src=URL.createObjectURL(new Blob([b],{type:'audio/wav'}));document.body.appendChild(unlockEl)}
+  if(unlockEl.paused){const pr=unlockEl.play();if(pr&&pr.catch)pr.catch(()=>{})}}catch(e){}}
 function audioInit(){
+ iosUnlock();
  if(AC){if(AC.state!=='running'){acBorn=performance.now();AC.resume().catch(()=>{})}return}
  acBorn=performance.now();
  try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){AC=null;return}
@@ -127,8 +135,10 @@ function audioInit(){
  for(let c=0;c<2;c++){const d=ib.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.6)}
  const conv=AC.createConvolver();conv.buffer=ib;REV=AC.createGain();REV.gain.value=0.24;REV.connect(conv);conv.connect(MG);
  NOISE=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const nd=NOISE.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
- setInterval(schedule,40);if(AC.state!=='running')AC.resume().catch(()=>{})}
-['pointerup','click','touchend','mousedown','keyup'].forEach(ev=>addEventListener(ev,()=>audioInit(),true));
+ setInterval(schedule,40);if(AC.state!=='running')AC.resume().catch(()=>{});
+ try{const s0=AC.createBufferSource();s0.buffer=AC.createBuffer(1,1,22050);s0.connect(AC.destination);s0.start(0)}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&AC&&AC.state!=='running')AC.resume().catch(()=>{})});
+['pointerup','click','touchend','touchstart','mousedown','keyup'].forEach(ev=>addEventListener(ev,()=>audioInit(),true));
 function setMute(m){mute=m;if(MG)MG.gain.value=m?0:0.9;const b=document.getElementById('snd');if(b)b.textContent=m?'🔇':'🔊'}
 const sndOn=()=>!!AC&&AC.state==='running';
 document.getElementById('snd').addEventListener('click',e=>{const fresh=performance.now()-acBorn<600;audioInit();if(fresh||!sndOn()){setMute(false);setTimeout(()=>sfx('select'),150)}else{setMute(!mute);if(!mute)sfx('select')}e.currentTarget.blur()});
