@@ -542,7 +542,7 @@ function titleText(){const lf=ps?'24px "Press Start 2P"':'bold 28px monospace';
  const g=ctx.createLinearGradient(0,28,0,52);g.addColorStop(0,'#fff7b0');g.addColorStop(.55,'#f6c12b');g.addColorStop(1,'#e8792b');txt('PIPA',VW/2,52,g,lf,'center',1.34);
  txt('e as Raízes do Trovão',VW/2,68,'#ffffff',F1(),'center');
  if(coarse){txt('A: pular (pise nos inimigos)   B: arrancar / arremessar',VW/2,196,'#ffffff',F2(),'center');txt('▼ parado: carrega o super salto   ▲: cipós e portas',VW/2,206,'#ffffff',F2(),'center')}
- else{txt('SETAS: andar · Z/ESPAÇO: pular e pisar · X: arrancar/arremessar',VW/2,196,'#ffffff',F2(),'center');txt('▼ parado: super salto · ▲: cipós e portas · M: som',VW/2,206,'#ffffff',F2(),'center')}
+ else{txt('SETAS: andar · Z/ESPAÇO: pular/pisar · X: arrancar/lançar',VW/2,196,'#ffffff',F2(),'center');txt('▼ parado: super salto · ▲: cipós e portas · M: som',VW/2,206,'#ffffff',F2(),'center')}
  blink(coarse?'TOQUE PARA COMEÇAR':'ESPAÇO PARA COMEÇAR',219)}
 function storyText(){
  if(G.state==='over'){txt('FIM DE JOGO',VW/2,96,'#ff6b6b',ps?'16px "Press Start 2P"':'bold 18px monospace','center',1);txt('A seca continua... por enquanto.',VW/2,118,'#ffffff',F2(),'center');txt('PONTOS '+G.score,VW/2,136,'#fff3c4',F1(),'center');blink('TENTAR DE NOVO',166);return}
