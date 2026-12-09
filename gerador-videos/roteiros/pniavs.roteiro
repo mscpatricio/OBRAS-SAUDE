@@ -343,7 +343,7 @@ N: Política Nacional de Inteligência Aplicada à Vigilância em Saúde.
 
 === CAPA
 [palco cor=#1fa3a3 pausa=2]
-+agente x=80 t=1.45 expr=feliz pose=segura segura=📱
++agente x=80 t=1.1 expr=feliz pose=segura segura=📱
 +"PNIAVS" x=32 y=26 t=24 cor=#ffd84a
 +"INTELIGÊNCIA" x=33 y=52 t=13 cor=#ffffff
 +"NA VIGILÂNCIA" x=33 y=74 t=13 cor=#5df27a
