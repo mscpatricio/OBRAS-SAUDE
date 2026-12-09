@@ -1,0 +1,349 @@
+titulo: PNIAVS: inteligência aplicada à vigilância em saúde, explicada em 4 minutos
+slug: pniavs
+descricao: O Brasil tem dados de saúde abundantes, mas ainda decide com atraso. Este vídeo explica o Projeto de Lei que institui a Política Nacional de Inteligência Aplicada à Vigilância em Saúde (PNIAVS), no âmbito do SUS: os sete eixos de atuação, as linhas prioritárias (malária e Amazônia Legal, cobertura vacinal, arboviroses, emergências), os limites para a inteligência artificial, a governança e o financiamento. Conteúdo informativo, baseado no texto do projeto e na sua justificação.
+hashtags: #SUS #VigilânciaEmSaúde #SaúdeDigital #InteligênciaArtificial #Malária #Vacinação #PNIAVS
+comentario_fixado: Qual dos sete eixos faria mais diferença na sua região? 👇
+marca: nenhuma
+animo: 0
+elenco:
+  agente: pele=morena cabelo=preto/rabo roupa=#2f9e6b simbolo=🩺 voz=+5
+  epi: pele=escura cabelo=preto/curto roupa=#2f6fed extra=jaleco,oculos voz=-1
+  gestora: pele=media cabelo=castanho/coque roupa=#7b3fe4 voz=+4
+  micro: pele=clara cabelo=grisalho/curto roupa=#2bb3a3 extra=jaleco voz=-2
+  dados: pele=media cabelo=ruivo/cacheado roupa=#f28b30 extra=oculos voz=+3
+
+=== LONGO musica=misterio
+## Dados abundantes, decisões tardias
+[floresta cam=zoom]
++agente x=30 t=1.3 expr=pensa pose=pensa nome=Agente_de_saúde
++📋 x=52 y=44 t=18 anim=flutua
++🛶 x=78 t=24
+N: Numa comunidade *ribeirinha*, um caso de doença é anotado numa ficha de papel.
+[= cam=dir]
++agente expr=triste
+-📋
++🛶 x=62 ate=92
++"DIAS" x=50 y=26 t=16 cor=#ffd84a atraso=1.6
+N: Até ser digitada, essa ficha pode levar *dias*.
+[cidade clima=alerta trans=escuro]
++🦠 x=26 y=40 t=18 anim=cresce
++🦠 x=54 y=30 t=14 anim=cresce novo atraso=0.5
++🦠 x=78 y=46 t=20 anim=cresce novo atraso=1.0
+N: Enquanto isso, o surto *se espalha*.
+[escritorio]
++epi x=34 t=1.3 expr=sono pose=parado nome=Epidemiologista
++📄 x=62 t=16
++📄 x=70 t=16 novo
++📄 x=78 t=16 novo
++📊 x=70 y=34 t=16 anim=flutua
+N: E um boletim epidemiológico ainda consome *semanas* de tabulação manual.
+[= cam=zoom]
++epi expr=triste
++⌨️ x=56 y=44 t=16 anim=treme
+N: As equipes gastam boa parte do tempo *digitando*. E não investigando.
+[palco cor=#d93a6a trans=flash]
+!placa DADOS ABUNDANTES | decisões tardias
+N: O Brasil tem dados *abundantes*. Mas decisões *tardias*.
+
+## Os dados já existem
+[tela cor=#2f6fed trans=onda musica=alegre]
++"4,4 BILHÕES" x=50 y=36 t=15 cor=#ffd84a anim=cresce
++"de registros" x=50 y=54 t=7 cor=#ffffff atraso=0.8
+N: Em março de 2026{dois_mil_e_vinte_e_seis}, a Rede Nacional de Dados em Saúde reunia mais de 4,4{quatro_vírgula_quatro} *bilhões* de registros.
+[tela cor=#1fa3a3]
++💉 x=22 y=40 t=20 anim=balanca
++"1,6 BILHÃO" x=58 y=36 t=14 cor=#5df27a anim=cresce
++"de imunobiológicos" x=58 y=54 t=6.5 cor=#ffffff atraso=0.6
+N: Só de vacinas e outros imunobiológicos, 1,6{um_vírgula_seis} *bilhão*.
+[cor cor=#7b3fe4 cam=zoom]
++epi x=50 t=1.5 expr=pensa pose=pensa
++📈 x=78 y=34 t=18 anim=flutua
+N: A matéria-prima para *prever* já existe.
+[=]
++epi expr=esperto pose=aponta
++❓ x=22 y=32 t=18 anim=pulsa
+N: Falta uma *política* que oriente o seu uso.
+
+## O projeto de lei
+[templo trans=flash musica=epico]
++📜 x=50 y=58 t=30 anim=flutua brilho
+!placa PROJETO DE LEI | Deputado Dorinaldo Malafaia · PDT/AP y=12
+N: É o que propõe o projeto de lei do deputado *Dorinaldo Malafaia*, do PDT{pê_dê_tê} do Amapá.
+[palco cor=#1fa3a3]
+!placa PNIAVS | Política Nacional de Inteligência Aplicada à Vigilância em Saúde y=30
+N: A Política Nacional de *Inteligência Aplicada* à Vigilância em Saúde.
+[hospital musica=alegre]
++epi x=22 expr=feliz nome=Epidemiologia
++dados x=50 expr=feliz pose=segura segura=💻 nome=Ciência_de_dados
++robo x=78 expr=feliz pose=acena nome=Inteligência_artificial
+N: Dentro do SUS, ela une *epidemiologia*, ciência de dados e inteligência artificial.
+[= cam=zoom]
++epi pose=comemora
++dados pose=comemora
++robo pose=comemora
++⚡ x=50 y=22 t=16 anim=pulsa brilho
+N: Para detectar, analisar, prever, comunicar e responder *mais rápido*.
+
+## Sete eixos de atuação
+[palco cor=#2f6fed trans=onda]
+!placa 7 EIXOS | como a política funciona na prática y=30
+N: Na prática, a política se organiza em *sete eixos*.
+[tela cor=#1fa3a3 trans=onda]
+!dia EIXO 1 | Integração | 🔗
++💻 x=24 y=42 t=20
++🔗 x=50 y=42 t=16 anim=pulsa
++🗄️ x=76 y=42 t=20
+N: Um: *integrar* os sistemas de informação entre si e com a Rede Nacional de Dados.
+[floresta trans=onda]
+!dia EIXO 2 | Notificação digital assistida | 📱
++agente x=36 t=1.1 expr=feliz pose=segura segura=📱
++📋 x=70 t=20
+N: Dois: a notificação digital *assistida*.
+[=]
++agente expr=esperto
++📸 x=56 y=36 t=14 anim=pulsa
+!onom CLIQUE! x=72 y=28
+N: A foto da ficha de papel vira *registro*. Mesmo sem internet.
+[hospital]
++medica x=40 t=1.4 expr=esperto pose=aponta nome=Profissional_de_saúde
++📱 x=72 y=44 t=20
++✅ x=72 y=24 t=14 anim=pulsa atraso=fala2
+N: Mas ele só segue depois de *conferido* por um profissional de saúde.
+MEDICA: Conferido. Pode enviar.
+[tela cor=#7b3fe4 trans=onda]
+!dia EIXO 3 | Predição e alerta precoce | 📈
++robo x=28 t=1.2 expr=pensa pose=aponta
++📈 x=66 y=40 t=26 anim=pulsa
+N: Três: *prever* e alertar cedo.
+[= clima=alerta]
++robo expr=choque pose=cima
++epi x=86 expr=choque entra=dir vira
+!aviso ALERTA PRECOCE: limiar ultrapassado | 🚨
+N: Quando os casos passam de um *limiar* definido e publicado, a equipe recebe o alerta.
+[= clima=nenhum]
++robo expr=neutro pose=parado
++epi expr=pensa pose=pensa
++📋 x=60 y=64 t=14 anim=flutua
+N: Junto vêm a margem de *incerteza* e o protocolo de resposta.
+[escritorio trans=onda]
+!dia EIXO 4 | Indicadores e planejamento | 📊
++gestora x=32 t=1.3 expr=esperto pose=aponta nome=Gestora
++📊 x=68 y=40 t=26 anim=pulsa
+N: Quatro: monitorar os *indicadores* e apoiar o planejamento do SUS.
+[laboratorio trans=onda]
+!dia EIXO 5 | Apoio diagnóstico | 🔬
++micro x=30 t=1.1 expr=pensa pose=segura segura=📱
++🔬 x=66 t=26
+N: Cinco: apoio ao *diagnóstico*. Como a leitura de lâminas pela câmera do celular.
+[=]
++micro expr=esperto pose=aponta
++robo x=86 expr=feliz entra=dir vira
+N: Sempre como *complemento* ao exame do profissional habilitado.
+[cidade trans=onda]
+!dia EIXO 6 | Transparência e comunicação | 📢
++mae x=26 expr=feliz pose=aponta
++📊 x=58 y=38 t=24 anim=flutua
++📰 x=82 y=42 t=18 anim=flutua
+N: Seis: *transparência*. Painéis e boletins públicos, em linguagem acessível.
+[=]
++mae expr=esperto pose=cruza
+-📊
+-📰
++📢 x=60 y=40 t=24 anim=treme
++💉 x=84 y=36 t=16 anim=pulsa
+N: E comunicação de risco, inclusive contra a *desinformação* sobre vacinas.
+[escola trans=onda]
+!dia EIXO 7 | Formação, pesquisa e inovação | 🎓
++professor x=24 expr=feliz pose=aponta
++agente x=58 expr=feliz chapeu=🎓
++epi x=80 expr=feliz chapeu=🎓
+N: Sete: *formar* profissionais e fomentar pesquisa e inovação.
+
+## As prioridades
+[floresta trans=onda musica=misterio]
+!dia fim
++🦟 x=30 y=34 t=16 anim=voa
++🦟 x=70 y=44 t=12 anim=voa_e novo
+!placa PRIORIDADE | malária e Amazônia Legal y=12
+N: As prioridades começam pela *malária* e pelas doenças endêmicas da Amazônia Legal.
+[cor cor=#2f9e6b cam=zoom]
++"1979" x=24 y=42 t=11 cor=#ffffff
++➡️ x=50 y=42 t=12 anim=pulsa
++"2025" x=76 y=42 t=13 cor=#ffd84a anim=cresce
++📉 x=50 y=70 t=14 anim=flutua
+N: Em 2025{dois_mil_e_vinte_e_cinco}, o Brasil teve o *menor* número de casos desde 1979{mil_novecentos_e_setenta_e_nove}.
+[palco cor=#2bb3a3 trans=flash]
++🎯 x=50 y=66 t=22 anim=pulsa brilho
+!placa META 2035 | eliminar a malária y=12
+N: A meta, agora, é *eliminar* a doença até 2035{dois_mil_e_trinta_e_cinco}.
+[floresta]
++agente x=16 ate=46 pose=corre expr=esperto
++🦟 x=74 y=36 t=14 anim=treme
++⏱️ x=84 y=64 t=14 anim=pulsa
+N: Nessa fase, *cada caso* importa.
+[=]
++agente pose=segura segura=📱 expr=feliz
++🔍 x=74 y=36 t=20 anim=pulsa
+-🦟
+N: É preciso notificar no *mesmo dia* e achar os focos antes que cresçam.
+[hospital trans=onda musica=alegre]
++mae x=22 expr=feliz
++irma x=40 expr=neutro
++medica x=74 expr=feliz pose=segura segura=💉 vira
+!barra META DE COBERTURA VACINAL | 0 > 95
+N: Na vacinação, a meta é alcançar *noventa e cinco por cento* de cobertura.
+[=]
++irma expr=feliz
++"BCG" x=34 y=22 t=9 cor=#ffd84a
++"Hepatite B" x=62 y=22 t=9 cor=#5df27a atraso=1.6
+N: Dados preliminares de 2025{dois_mil_e_vinte_e_cinco}: só a BCG{bê_cê_gê} e a hepatite B{bê} ao nascer chegaram lá.
+[cidade]
++agente x=18 ate=44 pose=anda expr=esperto
++🏠 x=72 t=30
++🔍 x=56 y=40 t=14 anim=pulsa
+N: Saber onde estão as crianças não vacinadas permite a *busca ativa*.
+[palco cor=#f28b30 trans=onda]
++🦟 x=20 y=40 t=20 anim=flutua
++"ARBOVIROSES" x=20 y=62 t=5 cor=#ffffff
++🚨 x=50 y=40 t=20 anim=pulsa atraso=1.8
++"EMERGÊNCIAS" x=50 y=62 t=5 cor=#ffffff atraso=1.8
++🩺 x=80 y=40 t=20 anim=flutua atraso=4.2
++"SAÚDE INDÍGENA" x=80 y=62 t=5 cor=#ffffff atraso=4.2
+N: Também são prioridade as *arboviroses*, as emergências em saúde pública e a saúde dos povos indígenas.
+[palco cor=#7b3fe4]
++🚗 x=20 y=40 t=20 anim=treme
++"ACIDENTES" x=20 y=62 t=5 cor=#ffffff
++✋ x=50 y=40 t=20 anim=pulsa atraso=1.9
++"VIOLÊNCIAS" x=50 y=62 t=5 cor=#ffffff atraso=1.9
++🌪️ x=80 y=40 t=20 anim=gira atraso=3.2
++"CLIMA EXTREMO" x=80 y=62 t=5 cor=#ffffff atraso=3.2
+N: E ainda os acidentes de transporte, as violências e os eventos *climáticos extremos*.
+
+## Limites para a inteligência artificial
+[cor cor=#39406b cam=zoom trans=escuro musica=tensao]
++robo x=50 t=1.6 expr=neutro
+N: E a inteligência artificial? Ela tem *limites claros*.
+[hospital]
+!regra 1 | Nenhuma decisão só da máquina
++robo x=28 expr=neutro pose=aponta
++medica x=72 expr=esperto pose=cruza vira
+N: Regra um. Nenhuma notificação, nenhum diagnóstico e nenhuma decisão que afete direitos será definida *só* por um sistema automatizado.
+[= cam=zoom]
++robo expr=feliz pose=parado
++medica pose=aponta_e
+ROBO: Eu sugiro.
+MEDICA: E eu *decido*.
+[=]
+!placa SUPERVISÃO HUMANA | obrigatória y=10
++medica expr=feliz pose=cima
+N: A supervisão humana é *obrigatória*.
+[tela cor=#f2a900 trans=onda]
+!regra 2 | Risco baixo, médio ou alto
++🟢 x=24 y=38 t=18 anim=pulsa
++"BAIXO" x=24 y=58 t=5 cor=#ffffff
++🟡 x=50 y=38 t=18 anim=pulsa atraso=0.4
++"MÉDIO" x=50 y=58 t=5 cor=#ffffff atraso=0.4
++🔴 x=76 y=38 t=18 anim=pulsa atraso=0.8
++"ALTO" x=76 y=58 t=5 cor=#ffffff atraso=0.8
+N: Regra dois. Cada solução é classificada por risco: *baixo, médio ou alto*.
+[laboratorio]
++dados x=30 t=1.3 expr=pensa pose=pensa nome=Validação_independente
++📋 x=50 y=46 t=16 anim=flutua
++🔍 x=68 y=38 t=24 anim=pulsa
+N: As de médio e alto risco só entram em rotina depois de validação *independente* e de avaliação de impacto algorítmico.
+[cor cor=#1b2a57 trans=onda]
+!regra 3 | Dados protegidos, sob controle público
++🔒 x=50 y=50 t=36 anim=pulsa brilho
+N: Regra três. Os dados seguem a Lei Geral de Proteção de Dados e ficam sob governança do *poder público*.
+[palco cor=#d93a6a trans=flash]
+!regra 4 | Usos proibidos
++💰 x=22 y=40 t=20
++"COMERCIAL" x=22 y=64 t=5 cor=#ffffff
++⛓️ x=50 y=40 t=20
++"PUNITIVO" x=50 y=64 t=5 cor=#ffffff
++👥 x=78 y=40 t=20
++"DISCRIMINATÓRIO" x=78 y=64 t=5 cor=#ffffff
++🚫 x=22 y=40 t=28 anim=cai atraso=4.2
++🚫 x=50 y=40 t=28 anim=cai novo atraso=5.2
++🚫 x=78 y=40 t=28 anim=cai novo atraso=6.2
+N: Regra quatro. É *proibido* usar os dados para fins comerciais, punitivos ou discriminatórios.
+[cor cor=#3a1c5c cam=zoom]
++👁️ x=50 y=46 t=34 anim=pulsa
++🚫 x=50 y=46 t=46 anim=cai atraso=1.2
+N: E para *vigiar pessoas* fora da finalidade sanitária.
+
+## Quem executa, quem acompanha, quem paga
+[templo trans=onda musica=calmo]
++chefe x=22 expr=feliz nome=União
++gestora x=50 expr=feliz pose=acena nome=Estados
++amigo x=78 expr=feliz nome=Municípios
++🤝 x=50 y=24 t=16 anim=pulsa
+N: A execução é *descentralizada*: pactuada entre União, estados e municípios.
+[sala]
++vovo2 x=20 expr=feliz pose=cima
++amiga x=40 expr=esperto pose=aponta
++pai x=60 expr=feliz
++agente x=80 expr=feliz pose=acena
+!placa CONTROLE SOCIAL | conselhos de saúde y=10
+N: Os *conselhos de saúde* acompanham a implementação.
+[templo]
++📄 x=20 y=44 t=20 ate=62 anim=flutua
++🏛️ x=80 y=44 t=30
+N: Todo ano, um relatório vai ao Congresso Nacional e ao Conselho Nacional de Saúde.
+[cor cor=#2f6fed cam=zoom]
++dados x=34 t=1.1 expr=esperto pose=segura segura=🔍
++"A CADA 4 ANOS" x=70 y=40 t=9 cor=#ffd84a
+N: E, a cada *quatro anos*, há uma avaliação independente.
+[palco cor=#2bc48a trans=onda]
+!placa SEM NOVOS CARGOS | nem órgãos, nem despesas obrigatórias y=28
+N: O projeto não cria órgãos, cargos nem despesas obrigatórias.
+[fazenda]
++⚖️ x=50 y=40 t=30 anim=balanca
++agente x=20 expr=feliz pose=acena
+N: E o financiamento segue a *equidade*: prioridade para quem tem mais doença e menos estrutura.
+
+## Já funciona no Amapá
+[palco cor=#f2a900 trans=flash musica=alegre]
+!placa NÃO É TEORIA | já funciona no Amapá y=28
+N: E não é *teoria*.
+[floresta]
++agente x=34 t=1.1 expr=feliz pose=segura segura=📱
++📋 x=68 t=20
++📸 x=54 y=34 t=14 anim=pulsa
+!onom CLIQUE! x=76 y=26
+N: No Amapá, soluções já em uso leem fichas de papel *por foto*, com conferência humana obrigatória.
+[tela cor=#1fa3a3]
++🦟 x=24 y=42 t=18
++🔗 x=50 y=42 t=16 anim=pulsa
++💻 x=76 y=42 t=22
+N: Integram os dados da *malária* aos sistemas estaduais.
+[escritorio]
++epi x=32 t=1.3 expr=feliz pose=comemora
++📰 x=68 y=30 t=24 anim=cai
+N: E geram boletins *automaticamente*.
+
+## Dados que já existem, decisões a tempo
+[cidade clima=dourado trans=onda musica=epico]
++agente x=16 expr=feliz
++epi x=36 expr=feliz
++medica x=56 expr=feliz
++gestora x=74 expr=feliz
++robo x=90 expr=feliz
+N: Dados que *já existem*.
+[= cam=zoom]
++agente pose=comemora
++epi pose=comemora
++medica pose=comemora
++gestora pose=comemora
++robo pose=comemora
+N: Decisões que chegam *a tempo*.
+[palco cor=#1fa3a3 trans=flash pausa=6]
+!placa PNIAVS | Política Nacional de Inteligência Aplicada à Vigilância em Saúde y=30
+N: Política Nacional de Inteligência Aplicada à Vigilância em Saúde.
+
+=== CAPA
+[palco cor=#1fa3a3 pausa=2]
++agente x=80 t=1.45 expr=feliz pose=segura segura=📱
++"PNIAVS" x=32 y=26 t=24 cor=#ffd84a
++"INTELIGÊNCIA" x=33 y=52 t=13 cor=#ffffff
++"NA VIGILÂNCIA" x=33 y=74 t=13 cor=#5df27a

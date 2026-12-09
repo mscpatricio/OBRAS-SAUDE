@@ -1,0 +1,11 @@
+{
+  "name": "gerador-videos-motor",
+  "private": true,
+  "description": "Fontes e emojis vetoriais usados pelo palco do gerador de vídeos",
+  "dependencies": {
+    "@fontsource/baloo-2": "^5.0.0",
+    "@fontsource/fredoka": "^5.0.0",
+    "@fontsource/lilita-one": "^5.0.0",
+    "@twemoji/svg": "^15.0.0"
+  }
+}
