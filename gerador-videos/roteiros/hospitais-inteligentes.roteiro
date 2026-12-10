@@ -152,8 +152,8 @@ N: Assistência, fluxo de leitos, diagnóstico, proteção do paciente e abastec
 +"FINANÇAS" x=50 y=60 t=4.2 cor=#ffffff atraso=1.2
 +💬 x=70 y=38 t=13 atraso=1.8
 +"PACIENTE" x=70 y=68 t=4.2 cor=#ffffff atraso=1.8
-+🎓 x=88 y=38 t=13 atraso=2.8
-+"CONHECIMENTO" x=88 y=60 t=3.8 cor=#ffffff atraso=2.8
++🎓 x=87 y=38 t=13 atraso=2.8
++"CONHECIMENTO" x=86 y=60 t=3.6 cor=#ffffff atraso=2.8
 N: Pessoas, estrutura, finanças, relação com o paciente e conhecimento.
 [tela cor=#1fa3a3 trans=onda]
 +💻 x=24 y=42 t=20
