@@ -36,6 +36,13 @@ Como funciona: extrai o sinal óptico em escala logarítmica (canal conforme a f
 monta uma pirâmide gaussiana e aplica um detector de vales tubulares em 3 escalas × 4 orientações, com rejeição
 de bordas, pintas e silhuetas; o limiar se adapta à resposta média do quadro.
 
+Correção anatômica ("Correção por IA", ligada por padrão): filtro morfológico de pelos; máscara de pele;
+histerese direcional que completa trechos fracos ligados a um trecho forte e descarta fragmentos soltos;
+penalização de linhas transversais ao eixo dominante (pregas de flexão); e, quando há uma mão na imagem,
+um modelo de marcos da mão (MediaPipe Hand Landmarker, executado no aparelho, carregado de jsDelivr e
+storage.googleapis.com) que distingue palma de dorso e exclui pregas palmares, articulações e unhas.
+O modelo reconhece a anatomia da mão, não as veias; sem rede ele não carrega e as demais regras seguem valendo.
+
 Limites: a câmera traseira dos celulares bloqueia o infravermelho próximo, então o modo padrão trabalha com luz
 visível. Infravermelho real exige iluminador de 850 nm e câmera sem filtro IV (modo "Infravermelho (câmera NIR)").
 Ferramenta de apoio visual — não é dispositivo médico.
