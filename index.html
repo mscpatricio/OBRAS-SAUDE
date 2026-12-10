@@ -73,6 +73,13 @@
   .row.two { grid-template-columns: 112px 1fr; }
   select { width: 100%; background: #101c19; border: 1px solid var(--line); border-radius: 10px; padding: 9px 10px; }
   input[type=range] { width: 100%; accent-color: var(--vein); height: 28px; margin: 0; }
+  .switch { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+  .switch input { position: absolute; opacity: 0; pointer-events: none; }
+  .switch .track { width: 46px; height: 28px; border-radius: 99px; background: #26332f; border: 1px solid var(--line); position: relative; transition: background .15s; flex: none; }
+  .switch .track::after { content: ""; position: absolute; left: 3px; top: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform .15s; }
+  .switch input:checked + .track { background: var(--vein); }
+  .switch input:checked + .track::after { transform: translateX(18px); }
+  .switch .lbl { font-size: 12px; color: var(--dim); }
   .sheet .foot { display: flex; justify-content: space-between; align-items: center; padding-top: 6px; }
   .link { background: none; border: 0; color: var(--vein); padding: 8px 0; cursor: pointer; font-size: 13px; }
 
@@ -141,6 +148,10 @@
       <option value="2">Somente vasos</option>
     </select>
   </div>
+  <div class="row two">
+    <label for="anat">Correção por IA</label>
+    <label class="switch"><input id="anat" type="checkbox"><span class="track"></span><span class="lbl" id="oAnat"></span></label>
+  </div>
   <div class="row"><label for="sens">Sensibilidade</label><input id="sens" type="range" min="0" max="100" step="1"><output id="oSens"></output></div>
   <div class="row"><label for="cal">Calibre do vaso</label><input id="cal" type="range" min="0.6" max="2.2" step="0.05"><output id="oCal"></output></div>
   <div class="row"><label for="hair">Filtro de pelos</label><input id="hair" type="range" min="0" max="4" step="0.25"><output id="oHair"></output></div>
@@ -186,13 +197,22 @@
       <li><strong>Filtro de pelos:</strong> apaga traços finos antes da análise. Aumente em pele com muitos pelos; reduza para enxergar veias muito finas.</li>
       <li><strong>Transiluminação:</strong> em ambiente escuro, encoste a lanterna de outro celular por baixo da mão ou do dedo e escolha “Transiluminação / luz vermelha”. Excelente em crianças.</li>
     </ul>
+    <h2>Correção por IA e anatomia</h2>
+    <p>Com a correção ligada, o que é pintado de verde passa por regras de anatomia, quadro a quadro:</p>
+    <ul>
+      <li><strong>Continuidade:</strong> veia é um tubo contínuo. Trechos fracos ligados a um trecho forte são completados; fragmentos soltos somem.</li>
+      <li><strong>Direção:</strong> as veias correm ao longo do membro; linhas transversais (pregas de flexão) precisam de evidência bem maior.</li>
+      <li><strong>Só pele:</strong> fundo, lençol e objetos não são analisados.</li>
+      <li><strong>Mão (rede neural):</strong> um modelo de IA localiza os 21 marcos da mão, distingue palma de dorso e exclui pregas palmares, pregas das articulações e unhas. No dorso, a rede venosa fica livre.</li>
+    </ul>
+    <p>O modelo de IA roda no aparelho (é baixado na primeira vez; as imagens continuam sem sair do celular) e reconhece mãos — no antebraço e na fossa cubital valem as três primeiras regras. Ele reconhece a anatomia da <strong>mão</strong>, não as veias: não é uma rede treinada para segmentar vasos.</p>
     <h2>Sobre o infravermelho</h2>
     <p>A câmera traseira da maioria dos celulares tem um filtro que bloqueia o infravermelho próximo. Por isso o modo padrão trabalha com luz visível: usa a diferença de absorção da hemoglobina e um detector de estruturas tubulares para marcar os vasos.</p>
     <p>Para infravermelho <strong>real</strong> é preciso um iluminador LED de 850 nm e uma câmera que enxergue IV (algumas câmeras frontais, lentes mono/profundidade ou webcam NIR via cabo OTG). <strong>Teste:</strong> aponte um controle remoto para a câmera e aperte um botão — se aparecer uma luz piscando, aquela lente enxerga IV. Toque em <strong>Câmera</strong> para percorrer todas as lentes e selecione “Infravermelho (câmera NIR)”.</p>
     <h2>Limitações</h2>
     <p>Pregas, sombras, tatuagens e pelos muito densos podem ser marcados como vaso. Veias profundas, pele espessa e tecido adiposo reduzem o contraste. O app não distingue veia de artéria e não mede profundidade.</p>
     <button class="btn primary" id="bHelpClose">Entendi</button>
-    <p style="text-align:center;font-size:11px;margin:12px 0 0">Venoscópio v1.1</p>
+    <p style="text-align:center;font-size:11px;margin:12px 0 0">Venoscópio v1.2</p>
   </div>
 </div>
 
@@ -206,7 +226,7 @@ const canvas = $('view'), video = $('cam');
 
 /* ---------- estado ---------- */
 const CFG_KEY = 'venoscopio.cfg.v2';   // muda quando os padrões são recalibrados, para valerem a todos
-const DEFAULTS = { mode: 0, view: 0, sens: 60, cal: 1, hair: 2, opac: 0.85, smooth: 0.6, contrast: 14 };
+const DEFAULTS = { mode: 0, view: 0, anat: true, sens: 60, cal: 1, hair: 2, opac: 0.85, smooth: 0.6, contrast: 14 };
 const S = Object.assign({}, DEFAULTS);
 try { Object.assign(S, JSON.parse(localStorage.getItem(CFG_KEY) || '{}')); } catch (e) {}
 const save = () => { try { localStorage.setItem(CFG_KEY, JSON.stringify(S)); } catch (e) {} };
@@ -230,7 +250,7 @@ void main(){ vUv = aPos*0.5+0.5; gl_Position = vec4(aPos,0.,1.); }`;
 const FS_EXTRACT = `#version 300 es
 precision highp float;
 in vec2 vUv; out vec4 o;
-uniform sampler2D uSrc, uPrev; uniform int uMode; uniform float uAlpha;
+uniform sampler2D uSrc, uPrev; uniform int uMode; uniform float uAlpha, uSkin;
 void main(){
   vec3 c = texture(uSrc, vUv).rgb;
   float v, lo, hi, L;
@@ -240,7 +260,11 @@ void main(){
   // log centrado no tom médio da pele: valores perto de zero preservam a precisão do float de 16 bits
   if (uMode == 3) L = (log2(max(c.r,.02)) - log2(max(c.g,.02)) - .38) * (2.2/12.);
   else L = log2(max(v,.02) / .6) * (2.2/12.);
-  o = mix(texture(uPrev, vUv), vec4(L, lo, hi, 1.), uAlpha);
+  // cor de pele (qualquer fototipo): vermelho acima do azul e não abaixo do verde. Só rejeita o que
+  // claramente não é pele (fundo branco/cinza, azulado, esverdeado). Desligado em luz vermelha/IV.
+  float mx = max(max(c.r, c.g), max(c.b, .05));
+  float sk = smoothstep(.03, .09, (c.r - c.b) / mx) * smoothstep(-.05, -.01, (c.r - c.g) / mx);
+  o = mix(texture(uPrev, vUv), vec4(L, lo, hi, mix(1., sk, uSkin)), uAlpha);
 }`;
 
 /* 2) desfoque gaussiano separável (17 amostras) */
@@ -293,17 +317,24 @@ vec3 probe(sampler2D T, float c, vec2 dir){
 float score(vec3 across, vec3 along){
   return across.x - .5*across.y - 1.5*max(across.z - .0024, 0.) - abs(along.x) - along.y;
 }
-float ridge(sampler2D T, float d){
+// devolve (resposta, direção do vaso como vetor de ângulo duplo ponderado pelas 4 orientações)
+vec3 ridge(sampler2D T, float d){
   vec2 e = uTexel*d, k = e*.7071;
   float c = texture(T, vUv).r;
   vec3 a0 = probe(T, c, vec2(e.x, 0.)), a1 = probe(T, c, k);
   vec3 a2 = probe(T, c, vec2(0., e.y)), a3 = probe(T, c, vec2(-k.x, k.y));
-  return max(max(max(score(a0,a2), score(a1,a3)), max(score(a2,a0), score(a3,a1))), 0.);
+  // s0: corte horizontal => vaso vertical (90°) … s2: corte vertical => vaso horizontal (0°)
+  float s0 = max(score(a0,a2), 0.), s1 = max(score(a1,a3), 0.), s2 = max(score(a2,a0), 0.), s3 = max(score(a3,a1), 0.);
+  return vec3(max(max(s0,s1), max(s2,s3)), s2 - s0, s3 - s1);
 }
 void main(){
-  float v = max(.8*ridge(uT1, uSig.x), max(ridge(uT2, uSig.y), ridge(uT3, uSig.z)));
+  vec3 r1 = ridge(uT1, uSig.x), r2 = ridge(uT2, uSig.y), r3 = ridge(uT3, uSig.z);
+  float v = max(.8*r1.x, max(r2.x, r3.x));
+  vec2 dir = .8*r1.yz + r2.yz + r3.yz;
+  dir /= max(length(dir), 1e-7);
   vec4 s = texture(uT3, vUv);
   float gate = smoothstep(.14, .28, s.g) * (1. - smoothstep(.93, .985, texture(uT1, vUv).b));
+  gate *= smoothstep(.30, .60, s.a);   // só sobre pele
   // contornos fortes (silhueta do membro, objetos): gradiente na escala maior
   vec2 e = uTexel*uSig.z;
   vec2 gb = vec2(texture(uT3, vUv+vec2(e.x,0.)).r - texture(uT3, vUv-vec2(e.x,0.)).r,
@@ -314,7 +345,8 @@ void main(){
   gate *= 1. - smoothstep(.10, .22, (texture(uBg, vUv).r - s.r) * 8.318);
   // 12*ln2 converte para contraste relativo em luz linear; x8 para caber em 8 bits
   float V = v * 8.318 * 8. * gate;
-  o = vec4(min(V, .32), gate, 0., 1.);  // limitada: um contorno residual não domina a estatística
+  V = min(V, .32);                      // limitada: um contorno residual não domina a estatística
+  o = vec4(V, gate, V*dir);             // .ba: direção do vaso (cos 2θ, sen 2θ) ponderada pela resposta
 }`;
 
 /* 4) reduções para estimar o nível médio de resposta (limiar adaptativo) */
@@ -341,12 +373,49 @@ void main(){
   o = acc / 256.;
 }`;
 
+/* 4b) correção anatômica: decide o que é vaso usando o que se sabe de veias superficiais.
+       - continuidade: veia é um tubo contínuo. Trechos fortes (sementes) só valem se continuam
+         ao longo da própria direção; trechos fracos são aceitos quando ligados a uma semente
+         (histerese direcional, propagada quadro a quadro) — fecha falhas e apaga fragmentos soltos
+       - direção: veias do membro correm ao longo dele; pregas de flexão são transversais e
+         precisam de evidência bem maior
+       - mapa anatômico da mão (modelo de IA): palma, articulações e unhas não têm veia visível */
+const FS_TRACK = `#version 300 es
+precision highp float;
+in vec2 vUv; out vec4 o;
+uniform sampler2D uVes, uPrev, uMean, uAnat;
+uniform vec2 uTexel; uniform float uThrK, uFloor, uOn, uStep, uLen, uHand;
+void main(){
+  vec4 vc = texture(uVes, vUv); float V = vc.r;
+  vec4 m = texture(uMean, vec2(.5));
+  float T = max(m.r / max(m.g, .05) * uThrK, uFloor * 8.);
+  if (uOn < .5) { float k = smoothstep(T, T*2.1, V); o = vec4(k, k, 0., 1.); return; }
+  T *= 1.3;   // a histerese abaixo recupera os trechos fracos; o limiar de semente pode ser mais exigente
+  float dl = length(vc.ba);
+  vec2 d2 = dl > 1e-6 ? vc.ba / dl : vec2(-1., 0.);
+  float ang = .5 * atan(d2.y, d2.x);
+  vec2 st = vec2(cos(ang), sin(ang)) * uTexel;          // um pixel ao longo do vaso
+  // direção dominante do quadro (eixo do membro), só quando há consenso claro e não há mão mapeada
+  float ml = length(m.ba);
+  float consenso = smoothstep(.25, .50, ml / max(m.r, 1e-6)) * (1. - uHand);
+  float transversal = smoothstep(-.55, -.90, dot(d2, m.ba / max(ml, 1e-7)));   // > ~62° do eixo
+  T *= 1. + 1.2 * transversal * consenso;
+  T *= 1. + 8. * texture(uAnat, vUv).r;                 // regiões sem veia visível (mapa da mão)
+  float Tl = .45 * T;
+  float cont = max(texture(uVes, vUv + st*uLen).r, texture(uVes, vUv - st*uLen).r);
+  float seed = smoothstep(T, 1.7*T, V) * smoothstep(.5*Tl, Tl, cont);
+  float weak = smoothstep(Tl, 1.3*Tl, V);
+  float viz = max(texture(uPrev, vUv + st*uStep).r, texture(uPrev, vUv - st*uStep).r);
+  float c = max(seed, weak * max(.93*viz, .85*texture(uPrev, vUv).r));
+  o = vec4(c, smoothstep(.30, .60, c), 0., 1.);
+}`;
+
 /* 5) composição final na tela */
 const FS_SHOW = `#version 300 es
 precision highp float;
 in vec2 vUv; out vec4 o;
-uniform sampler2D uVideo, uFine, uVar, uBg, uVes, uMean;
-uniform vec2 uScale; uniform float uFlip, uThrK, uFloor, uOpacity, uContrast; uniform int uView;
+uniform sampler2D uVideo, uFine, uVar, uBg, uVes, uTrack;
+uniform vec2 uScale; uniform float uFlip, uOpacity, uContrast; uniform int uView;
 void main(){
   vec2 uv = (vUv - .5) * uScale + .5;
   if (uv.x < 0. || uv.x > 1. || uv.y < 0. || uv.y > 1.) { o = vec4(0.,0.,0.,1.); return; }
@@ -354,11 +423,7 @@ void main(){
   vec3 base = texture(uVideo, uv).rgb;
   vec4 fine = texture(uFine, uv);
   vec4 vc = texture(uVes, uv);
-  float V = vc.r;
-  vec4 m = texture(uMean, vec2(.5));
-  float mean = m.r / max(m.g, .05);
-  float T = max(mean * uThrK, uFloor * 8.);
-  float mask = smoothstep(T, T*2.1, V) * vc.g;
+  float mask = texture(uTrack, uv).g * vc.g;
   if (uView == 1) {
     // contraste local dividido pelo desvio-padrão da vizinhança (equalização adaptativa):
     // as veias escurecem por igual em qualquer iluminação e as silhuetas não estouram
@@ -405,11 +470,12 @@ function target(w, h) {
 }
 function freeTarget(t) { if (t) { gl.deleteTexture(t.tex); gl.deleteFramebuffer(t.fbo); } }
 
-let P = null, videoTex = null, R = null; // programas, textura da fonte, alvos de render
+let P = null, videoTex = null, anatTex = null, R = null; // programas, texturas da fonte e do mapa anatômico, alvos
+let handSeen = false;   // o modelo de IA está vendo uma mão neste momento
 function initGL() {
   if (PREC === 16) { const t = target(4, 4); freeTarget(t); if (!t.ok) PREC = 8; }
   P = { extract: program(FS_EXTRACT), morph: program(FS_MORPH), blur: program(FS_BLUR), vessel: program(FS_VESSEL),
-        down: program(FS_DOWN), sq: program(FS_SQ), mean: program(FS_MEAN), show: program(FS_SHOW) };
+        down: program(FS_DOWN), sq: program(FS_SQ), mean: program(FS_MEAN), track: program(FS_TRACK), show: program(FS_SHOW) };
   const vb = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, vb);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
@@ -417,6 +483,13 @@ function initGL() {
   videoTex = gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D, videoTex);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  anatTex = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, anatTex);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
@@ -435,7 +508,7 @@ function setupTargets(sw, sh) {
         sigA: target(w, h), sigB: target(w, h), tmp: target(w, h), mA: target(w, h), mB: target(w, h),
         b1: target(w, h), b2: target(w, h), b3: target(w, h),
         bgT: target(q(w), q(h)), bg: target(q(w), q(h)), varr: target(q(w), q(h)),
-        ves: target(w, h), vesS: target(w, h), vq: target(q(w), q(h)), mean: target(1, 1) };
+        ves: target(w, h), vesS: target(w, h), trA: target(w, h), trB: target(w, h), vq: target(q(w), q(h)), mean: target(1, 1) };
   resetEma = 3;
 }
 
@@ -490,11 +563,13 @@ function render() {
   }
 
   // 1) sinal + média temporal (ping-pong)
+  const anatOn = !!S.anat && PREC > 8;
   const alpha = resetEma > 0 ? 1 : 1 - S.smooth;
   if (resetEma > 0) resetEma--;
   pass(P.extract, R.sigB.fbo, R.w, R.h);
   bind(P.extract, 'uSrc', 0, videoTex); bind(P.extract, 'uPrev', 1, R.sigA.tex);
-  gl.uniform1i(P.extract.u.uMode, S.mode); gl.uniform1f(P.extract.u.uAlpha, alpha); tri();
+  gl.uniform1i(P.extract.u.uMode, S.mode); gl.uniform1f(P.extract.u.uAlpha, alpha);
+  gl.uniform1f(P.extract.u.uSkin, anatOn && (S.mode === 0 || S.mode === 3) ? 1 : 0); tri();
   [R.sigA, R.sigB] = [R.sigB, R.sigA];
 
   // 2) pirâmide de escalas
@@ -533,19 +608,28 @@ function render() {
   pass(P.mean, R.mean.fbo, 1, 1);
   bind(P.mean, 'uTex', 0, R.vq.tex); tri();
 
+  // 4b) correção anatômica (ou limiar simples, se desligada)
+  const t = S.sens / 100;
+  pass(P.track, R.trB.fbo, R.w, R.h);
+  bind(P.track, 'uVes', 0, R.vesS.tex); bind(P.track, 'uPrev', 1, R.trA.tex);
+  bind(P.track, 'uMean', 2, R.mean.tex); bind(P.track, 'uAnat', 3, anatTex);
+  gl.uniform2f(P.track.u.uTexel, 1 / R.w, 1 / R.h);
+  gl.uniform1f(P.track.u.uThrK, 6.0 * Math.pow(0.1, t));          // limiar = 6x a resposta média (baixa) … 0,6x (alta)
+  gl.uniform1f(P.track.u.uFloor, 0.012 * Math.pow(0.02, t));      // piso de contraste: 1,2 % … 0,024 %
+  gl.uniform1f(P.track.u.uOn, anatOn ? 1 : 0); gl.uniform1f(P.track.u.uHand, handSeen ? 1 : 0);
+  gl.uniform1f(P.track.u.uStep, 2 * q); gl.uniform1f(P.track.u.uLen, 9 * q); tri();
+  [R.trA, R.trB] = [R.trB, R.trA];
+
   // 5) tela
   const cw = canvas.width, ch = canvas.height, ca = cw / ch, sa = sw / sh;
   let sx = 1, sy = 1;
   if (sourceKind === 'camera') { if (ca > sa) sy = sa / ca; else sx = ca / sa; }   // preencher
   else { if (ca > sa) sx = ca / sa; else sy = sa / ca; }                           // caber inteiro
-  const t = S.sens / 100;
   pass(P.show, null, cw, ch);
   bind(P.show, 'uVideo', 0, videoTex); bind(P.show, 'uFine', 1, R.b1.tex); bind(P.show, 'uBg', 2, R.bg.tex);
-  bind(P.show, 'uVes', 3, R.vesS.tex); bind(P.show, 'uMean', 4, R.mean.tex); bind(P.show, 'uVar', 5, R.varr.tex);
+  bind(P.show, 'uVes', 3, R.vesS.tex); bind(P.show, 'uTrack', 4, R.trA.tex); bind(P.show, 'uVar', 5, R.varr.tex);
   gl.uniform2f(P.show.u.uScale, sx, sy);
   gl.uniform1f(P.show.u.uFlip, mirror ? 1 : 0);
-  gl.uniform1f(P.show.u.uThrK, 6.0 * Math.pow(0.1, t));           // limiar = 6x a resposta média (baixa) … 0,6x (alta)
-  gl.uniform1f(P.show.u.uFloor, 0.012 * Math.pow(0.02, t));       // piso de contraste: 1,2 % … 0,024 %
   gl.uniform1f(P.show.u.uOpacity, S.opac); gl.uniform1f(P.show.u.uContrast, S.contrast);
   gl.uniform1i(P.show.u.uView, S.view); tri();
   return true;
@@ -558,12 +642,14 @@ function loop() {
   if (render()) {
     frames++;
     const now = performance.now();
+    tickAI(now);
     if (now - lastFps > 1000) {
       fps = Math.round(frames * 1000 / (now - lastFps)); frames = 0; lastFps = now;
       // aparelho lento: reduz a resolução de análise (a imagem exibida continua nítida)
       slow = fps < 17 && document.visibilityState === 'visible' ? slow + 1 : 0;
       if (slow >= 3 && SHORT > 240 && sourceKind === 'camera') { SHORT -= 60; slow = 0; }
-      $('chip').textContent = (sourceKind === 'camera' ? 'ao vivo' : sourceKind === 'video' ? 'vídeo' : 'foto') + ' · ' + fps + ' fps' + (PREC > 8 ? '' : ' · precisão reduzida');
+      const iaTxt = !S.anat ? '' : ai.state === 'loading' ? ' · IA carregando' : ai.state === 'ready' ? ' · IA' + (ai.side ? ': ' + ai.side : '') : '';
+      $('chip').textContent = (sourceKind === 'camera' ? 'ao vivo' : sourceKind === 'video' ? 'vídeo' : 'foto') + ' · ' + fps + ' fps' + iaTxt + (PREC > 8 ? '' : ' · precisão reduzida');
     }
   }
 }
@@ -571,6 +657,86 @@ function fitCanvas() {
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   const w = Math.round(canvas.clientWidth * dpr), h = Math.round(canvas.clientHeight * dpr);
   if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+}
+
+/* ---------- IA: anatomia da mão ----------
+   Modelo de marcos da mão (MediaPipe Hand Landmarker, rede neural que roda no próprio aparelho).
+   Dos 21 marcos saem: qual face da mão está voltada para a câmera (palma x dorso) e onde ficam
+   articulações e unhas. Isso vira um mapa de regiões onde não há veia superficial visível —
+   pregas palmares, pregas das articulações, unhas — que o rastreio passa a ignorar. */
+const MP_BASE = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+const MP_MODEL = 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
+const ai = { state: 'off', det: null, last: 0, ts: 0, cost: 0, seen: 0, fails: 0, side: '', hinted: false };
+const anatCv = document.createElement('canvas'), anatCtx = anatCv.getContext('2d');
+
+async function loadAI() {
+  if (ai.state !== 'off' || !S.anat || PREC <= 8) return;
+  ai.state = 'loading';
+  try {
+    const mp = await import(MP_BASE + '/vision_bundle.mjs');
+    const files = await mp.FilesetResolver.forVisionTasks(MP_BASE + '/wasm');
+    ai.det = await mp.HandLandmarker.createFromOptions(files, {
+      baseOptions: { modelAssetPath: MP_MODEL, delegate: 'CPU' }, runningMode: 'VIDEO', numHands: 2 });
+    ai.state = 'ready';
+  } catch (e) { ai.state = 'failed'; }   // sem rede ou sem suporte: seguem valendo as regras anatômicas da GPU
+}
+function clearAnat() {
+  if (!gl || !anatTex) return;
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, anatTex);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+  handSeen = false; ai.side = '';
+}
+function tickAI(now) {
+  if (ai.state !== 'ready' || !S.anat || frozen || !source) return;
+  if (source.tagName === 'VIDEO' && source.readyState < 2) return;
+  if (now - ai.last < Math.max(sourceKind === 'image' ? 600 : 130, ai.cost * 3)) return;   // no máx. ~1/3 do tempo de CPU
+  ai.last = now; ai.ts = Math.max(ai.ts + 1, Math.round(now));
+  let res;
+  const t0 = performance.now();
+  try { res = ai.det.detectForVideo(source, ai.ts); ai.fails = 0; }
+  catch (e) { if (++ai.fails > 4) { ai.state = 'failed'; clearAnat(); } return; }
+  ai.cost = performance.now() - t0;
+  const hands = (res && res.landmarks) || [];
+  if (!hands.length) { if (handSeen && now - ai.seen > 500) clearAnat(); return; }
+  drawAnatomy(hands, res.handedness || res.handednesses || []);
+  ai.seen = now;
+}
+function drawAnatomy(hands, handed) {
+  const [sw, sh] = srcSize();
+  const W = sw >= sh ? 224 : Math.round(224 * sw / sh), H = sw >= sh ? Math.round(224 * sh / sw) : 224;
+  if (anatCv.width !== W || anatCv.height !== H) { anatCv.width = W; anatCv.height = H; }
+  const c = anatCtx;
+  c.fillStyle = '#000'; c.fillRect(0, 0, W, H);
+  c.fillStyle = c.strokeStyle = '#f00'; c.lineCap = c.lineJoin = 'round';
+  const sides = [];
+  hands.forEach((lm, i) => {
+    const pt = k => [lm[k].x * W, lm[k].y * H];
+    const a = pt(0), b = pt(5), d = pt(17), mid = pt(9);
+    const size = Math.hypot(mid[0] - a[0], mid[1] - a[1]);            // punho -> base do dedo médio
+    const cross = (b[0] - a[0]) * (d[1] - a[1]) - (b[1] - a[1]) * (d[0] - a[0]);
+    const label = handed[i] && handed[i][0] ? handed[i][0].categoryName : 'Right';
+    const palm = (label === 'Right') === (cross < 0);                 // relação conferida em fotos de palma e dorso
+    const path = ks => { c.beginPath(); ks.forEach((k, j) => { const q = pt(k); j ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1]); }); };
+    const dot = (k, r) => { const q = pt(k); c.beginPath(); c.arc(q[0], q[1], r * size, 0, 6.2832); c.fill(); };
+    if (palm) {
+      // face palmar: só pregas de flexão, sem veia superficial visível — palma e dedos inteiros
+      path([0, 1, 2, 5, 9, 13, 17]); c.closePath(); c.lineWidth = .28 * size; c.fill(); c.stroke();
+      c.lineWidth = .24 * size;
+      [[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12], [13, 14, 15, 16], [17, 18, 19, 20]].forEach(f => { path(f); c.stroke(); });
+    } else {
+      // dorso: rede venosa dorsal fica livre; saem as pregas sobre as articulações e as unhas
+      [5, 9, 13, 17].forEach(k => dot(k, .085));                        // metacarpofalângicas (as veias passam ENTRE elas)
+      [2, 3, 6, 10, 14, 18, 7, 11, 15, 19].forEach(k => dot(k, .085)); // interfalângicas e polegar
+      [4, 8, 12, 16, 20].forEach(k => dot(k, .11));                    // unhas / pontas
+    }
+    sides.push(palm ? 'palma' : 'dorso');
+  });
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, anatTex);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, anatCv);
+  handSeen = true; ai.side = sides.join(' + ');
+  if (!ai.hinted && sides.includes('palma') && !sides.includes('dorso')) {
+    ai.hinted = true; toast('Palma detectada — as veias visíveis ficam no dorso da mão e no antebraço', 4200);
+  }
 }
 
 /* ---------- câmera ---------- */
@@ -595,7 +761,7 @@ async function openCamera(deviceId) {
   await video.play().catch(() => {});
   const st = track.getSettings ? track.getSettings() : {};
   mirror = st.facingMode === 'user' || (!st.facingMode && /front|frontal|user|facetime/i.test(track.label));
-  source = video; sourceKind = 'camera'; frozen = false; resetEma = 3; syncFrozen();
+  source = video; sourceKind = 'camera'; frozen = false; resetEma = 3; syncFrozen(); clearAnat(); loadAI();
   $('dot').classList.remove('off');
   try {
     devices = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput');
@@ -654,7 +820,7 @@ function openFile(file) {
   fileUrl = URL.createObjectURL(file);
   const done = (el, kind) => {
     stopStream(); video.srcObject = null;
-    source = el; sourceKind = kind; mirror = false; frozen = false; resetEma = 3; syncFrozen();
+    source = el; sourceKind = kind; mirror = false; frozen = false; resetEma = 3; syncFrozen(); clearAnat(); loadAI();
     $('bTorch').hidden = true; $('zoomRow').hidden = true;
     $('start').hidden = true; $('dot').classList.remove('off'); $('sheet').classList.remove('open'); $('bSet').classList.remove('on');
   };
@@ -691,7 +857,7 @@ const fmt = {
   opac: v => Math.round(v * 100) + '%', smooth: v => Math.round(v * 100) + '%', contrast: v => Math.round(v) + ''
 };
 function syncControls() {
-  $('mode').value = S.mode; $('viewMode').value = S.view;
+  $('mode').value = S.mode; $('viewMode').value = S.view; $('anat').checked = !!S.anat; $('oAnat').textContent = S.anat ? 'anatomia aplicada' : 'desligada';
   for (const k of ['sens', 'cal', 'hair', 'opac', 'smooth', 'contrast']) {
     $(k).value = S[k]; $('o' + k[0].toUpperCase() + k.slice(1)).textContent = fmt[k](S[k]);
   }
@@ -700,11 +866,15 @@ for (const k of ['sens', 'cal', 'hair', 'opac', 'smooth', 'contrast'])
   $(k).addEventListener('input', e => { S[k] = +e.target.value; $('o' + k[0].toUpperCase() + k.slice(1)).textContent = fmt[k](S[k]); save(); });
 $('mode').addEventListener('change', e => { S.mode = +e.target.value; resetEma = 3; save(); });
 $('viewMode').addEventListener('change', e => { S.view = +e.target.value; save(); });
+$('anat').addEventListener('change', e => {
+  S.anat = e.target.checked; $('oAnat').textContent = S.anat ? 'anatomia aplicada' : 'desligada'; save();
+  if (S.anat) loadAI(); else clearAnat();
+});
 $('zoom').addEventListener('input', e => {
   $('oZoom').textContent = (+e.target.value).toFixed(1) + '×';
   if (track) track.applyConstraints({ advanced: [{ zoom: +e.target.value }] }).catch(() => {});
 });
-$('bReset').addEventListener('click', () => { Object.assign(S, DEFAULTS); resetEma = 3; syncControls(); save(); toast('Ajustes restaurados'); });
+$('bReset').addEventListener('click', () => { Object.assign(S, DEFAULTS); resetEma = 3; syncControls(); save(); loadAI(); toast('Ajustes restaurados'); });
 $('bSet').addEventListener('click', () => { const o = $('sheet').classList.toggle('open'); $('bSet').classList.toggle('on', o); });
 $('bFreeze').addEventListener('click', () => { if (!source) return; frozen = !frozen; syncFrozen(); });
 $('bCam').addEventListener('click', nextCamera);
@@ -749,7 +919,7 @@ if (!gl) {
   catch (e) { $('err').textContent = 'Falha ao iniciar o processamento gráfico:\n' + e.message; $('bStart').disabled = true; $('bStartFile').disabled = true; }
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); toast('Contexto gráfico perdido — recarregue a página', 6000); });
 }
-window.__veno = { S, state: () => ({ sourceKind, fps, PREC, SHORT, frozen, size: R && [R.w, R.h] }) };
+window.__veno = { S, state: () => ({ ai: ai.state, side: ai.side, aiMs: Math.round(ai.cost), sourceKind, fps, PREC, SHORT, frozen, size: R && [R.w, R.h] }) };
 })();
 </script>
 </body>
