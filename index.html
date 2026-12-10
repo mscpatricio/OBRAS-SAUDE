@@ -143,6 +143,7 @@
   </div>
   <div class="row"><label for="sens">Sensibilidade</label><input id="sens" type="range" min="0" max="100" step="1"><output id="oSens"></output></div>
   <div class="row"><label for="cal">Calibre do vaso</label><input id="cal" type="range" min="0.6" max="2.2" step="0.05"><output id="oCal"></output></div>
+  <div class="row"><label for="hair">Filtro de pelos</label><input id="hair" type="range" min="0" max="4" step="0.25"><output id="oHair"></output></div>
   <div class="row"><label for="opac">Verde</label><input id="opac" type="range" min="0.2" max="1" step="0.05"><output id="oOpac"></output></div>
   <div class="row"><label for="smooth">Estabilização</label><input id="smooth" type="range" min="0" max="0.9" step="0.05"><output id="oSmooth"></output></div>
   <div class="row"><label for="contrast">Contraste P&amp;B</label><input id="contrast" type="range" min="2" max="40" step="1"><output id="oContrast"></output></div>
@@ -182,14 +183,16 @@
       <li>Câmera a <strong>10–20 cm</strong>, celular apoiado ou bem firme. Use <strong>Congelar</strong> para examinar com calma.</li>
       <li>Garrote e membro pendente aumentam o calibre e o contraste das veias.</li>
       <li>Ajuste <strong>Sensibilidade</strong> até sumir o ruído e <strong>Calibre</strong> conforme a distância (perto = maior).</li>
+      <li><strong>Filtro de pelos:</strong> apaga traços finos antes da análise. Aumente em pele com muitos pelos; reduza para enxergar veias muito finas.</li>
       <li><strong>Transiluminação:</strong> em ambiente escuro, encoste a lanterna de outro celular por baixo da mão ou do dedo e escolha “Transiluminação / luz vermelha”. Excelente em crianças.</li>
     </ul>
     <h2>Sobre o infravermelho</h2>
     <p>A câmera traseira da maioria dos celulares tem um filtro que bloqueia o infravermelho próximo. Por isso o modo padrão trabalha com luz visível: usa a diferença de absorção da hemoglobina e um detector de estruturas tubulares para marcar os vasos.</p>
     <p>Para infravermelho <strong>real</strong> é preciso um iluminador LED de 850 nm e uma câmera que enxergue IV (algumas câmeras frontais, lentes mono/profundidade ou webcam NIR via cabo OTG). <strong>Teste:</strong> aponte um controle remoto para a câmera e aperte um botão — se aparecer uma luz piscando, aquela lente enxerga IV. Toque em <strong>Câmera</strong> para percorrer todas as lentes e selecione “Infravermelho (câmera NIR)”.</p>
     <h2>Limitações</h2>
-    <p>Pelos, pregas, sombras e tatuagens podem ser marcados como vaso. Veias profundas, pele espessa e tecido adiposo reduzem o contraste. O app não distingue veia de artéria e não mede profundidade.</p>
+    <p>Pregas, sombras, tatuagens e pelos muito densos podem ser marcados como vaso. Veias profundas, pele espessa e tecido adiposo reduzem o contraste. O app não distingue veia de artéria e não mede profundidade.</p>
     <button class="btn primary" id="bHelpClose">Entendi</button>
+    <p style="text-align:center;font-size:11px;margin:12px 0 0">Venoscópio v1.1</p>
   </div>
 </div>
 
@@ -202,10 +205,11 @@ const $ = id => document.getElementById(id);
 const canvas = $('view'), video = $('cam');
 
 /* ---------- estado ---------- */
-const DEFAULTS = { mode: 0, view: 0, sens: 55, cal: 1, opac: 0.85, smooth: 0.6, contrast: 14 };
+const CFG_KEY = 'venoscopio.cfg.v2';   // muda quando os padrões são recalibrados, para valerem a todos
+const DEFAULTS = { mode: 0, view: 0, sens: 60, cal: 1, hair: 2, opac: 0.85, smooth: 0.6, contrast: 14 };
 const S = Object.assign({}, DEFAULTS);
-try { Object.assign(S, JSON.parse(localStorage.getItem('venoscopio.cfg') || '{}')); } catch (e) {}
-const save = () => { try { localStorage.setItem('venoscopio.cfg', JSON.stringify(S)); } catch (e) {} };
+try { Object.assign(S, JSON.parse(localStorage.getItem(CFG_KEY) || '{}')); } catch (e) {}
+const save = () => { try { localStorage.setItem(CFG_KEY, JSON.stringify(S)); } catch (e) {} };
 
 let source = null;        // elemento usado como textura (video ou canvas de imagem)
 let sourceKind = 'none';  // 'camera' | 'video' | 'image'
@@ -240,6 +244,23 @@ void main(){
 }`;
 
 /* 2) desfoque gaussiano separável (17 amostras) */
+/* 1b) filtro de pelos: morfologia em tons de cinza (máx./mín. separável, 7 amostras).
+       Fechamento (máx. depois mín.) apaga traços ESCUROS mais finos que a janela — pelos —
+       e preserva vales largos — veias. Abertura (mín. depois máx.) faz o mesmo com traços claros. */
+const FS_MORPH = `#version 300 es
+precision highp float;
+in vec2 vUv; out vec4 o;
+uniform sampler2D uTex; uniform vec2 uDir; uniform float uSign;
+void main(){
+  vec4 c = texture(uTex, vUv);
+  float m = c.r * uSign;
+  for (int i = 1; i <= 3; i++) {
+    vec2 d = uDir * float(i);
+    m = max(m, max(texture(uTex, vUv + d).r * uSign, texture(uTex, vUv - d).r * uSign));
+  }
+  o = vec4(m * uSign, c.gba);
+}`;
+
 const FS_BLUR = `#version 300 es
 precision highp float;
 in vec2 vUv; out vec4 o;
@@ -387,7 +408,7 @@ function freeTarget(t) { if (t) { gl.deleteTexture(t.tex); gl.deleteFramebuffer(
 let P = null, videoTex = null, R = null; // programas, textura da fonte, alvos de render
 function initGL() {
   if (PREC === 16) { const t = target(4, 4); freeTarget(t); if (!t.ok) PREC = 8; }
-  P = { extract: program(FS_EXTRACT), blur: program(FS_BLUR), vessel: program(FS_VESSEL),
+  P = { extract: program(FS_EXTRACT), morph: program(FS_MORPH), blur: program(FS_BLUR), vessel: program(FS_VESSEL),
         down: program(FS_DOWN), sq: program(FS_SQ), mean: program(FS_MEAN), show: program(FS_SHOW) };
   const vb = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, vb);
@@ -411,7 +432,7 @@ function setupTargets(sw, sh) {
   else { h = SHORT; w = Math.min(Math.round(SHORT * sw / sh), SHORT * 2.2 | 0); }
   const q = (a) => Math.max(2, Math.round(a / 4));
   R = { sw, sh, w, h, short: SHORT,
-        sigA: target(w, h), sigB: target(w, h), tmp: target(w, h),
+        sigA: target(w, h), sigB: target(w, h), tmp: target(w, h), mA: target(w, h), mB: target(w, h),
         b1: target(w, h), b2: target(w, h), b3: target(w, h),
         bgT: target(q(w), q(h)), bg: target(q(w), q(h)), varr: target(q(w), q(h)),
         ves: target(w, h), vesS: target(w, h), vq: target(q(w), q(h)), mean: target(1, 1) };
@@ -437,6 +458,16 @@ function blur(srcTex, tmpT, dst, sigma) {
   pass(P.blur, dst.fbo, dst.w, dst.h);
   bind(P.blur, 'uTex', 0, tmpT.tex);
   gl.uniform2f(P.blur.u.uDir, 0, sp / R.h); tri();
+}
+
+// máx. (sign=1) ou mín. (sign=-1) numa janela quadrada de raio r: horizontal em tmp, vertical em dst
+function morph(srcTex, dst, r, sign) {
+  pass(P.morph, R.tmp.fbo, R.w, R.h);
+  bind(P.morph, 'uTex', 0, srcTex);
+  gl.uniform1f(P.morph.u.uSign, sign); gl.uniform2f(P.morph.u.uDir, r / 3 / R.w, 0); tri();
+  pass(P.morph, dst.fbo, R.w, R.h);
+  bind(P.morph, 'uTex', 0, R.tmp.tex);
+  gl.uniform2f(P.morph.u.uDir, 0, r / 3 / R.h); tri();
 }
 
 function srcSize() {
@@ -469,7 +500,15 @@ function render() {
   // 2) pirâmide de escalas
   const q = S.cal * SHORT / 360;   // escalas em pixels de processamento
   const s1 = 1.5 * q, s2 = 3.0 * q, s3 = 5.5 * q, sbg = 22 * q;
-  blur(R.sigA.tex, R.tmp, R.b1, s1);
+  // 1b) filtro de pelos: raio em pixels de processamento (independe do calibre escolhido)
+  let clean = R.sigA.tex;
+  const hr = S.hair * SHORT / 360;
+  if (hr > 0.05) {
+    morph(clean, R.mA, hr, 1); morph(R.mA.tex, R.mB, hr, -1);        // fechamento: remove pelos escuros
+    morph(R.mB.tex, R.mA, hr, -1); morph(R.mA.tex, R.mB, hr, 1);     // abertura: remove pelos claros e brilhos
+    clean = R.mB.tex;
+  }
+  blur(clean, R.tmp, R.b1, s1);
   blur(R.b1.tex, R.tmp, R.b2, Math.sqrt(s2 * s2 - s1 * s1));
   blur(R.b2.tex, R.tmp, R.b3, Math.sqrt(s3 * s3 - s2 * s2));
   blur(R.b3.tex, R.bgT, R.bg, Math.sqrt(sbg * sbg - s3 * s3));
@@ -648,15 +687,16 @@ function syncFrozen() {
 }
 const fmt = {
   sens: v => Math.round(v) + '', cal: v => (+v).toFixed(2).replace('.', ',') + '×',
+  hair: v => +v === 0 ? 'desl.' : (+v).toFixed(2).replace('.', ',').replace(/0$/, ''),
   opac: v => Math.round(v * 100) + '%', smooth: v => Math.round(v * 100) + '%', contrast: v => Math.round(v) + ''
 };
 function syncControls() {
   $('mode').value = S.mode; $('viewMode').value = S.view;
-  for (const k of ['sens', 'cal', 'opac', 'smooth', 'contrast']) {
+  for (const k of ['sens', 'cal', 'hair', 'opac', 'smooth', 'contrast']) {
     $(k).value = S[k]; $('o' + k[0].toUpperCase() + k.slice(1)).textContent = fmt[k](S[k]);
   }
 }
-for (const k of ['sens', 'cal', 'opac', 'smooth', 'contrast'])
+for (const k of ['sens', 'cal', 'hair', 'opac', 'smooth', 'contrast'])
   $(k).addEventListener('input', e => { S[k] = +e.target.value; $('o' + k[0].toUpperCase() + k.slice(1)).textContent = fmt[k](S[k]); save(); });
 $('mode').addEventListener('change', e => { S.mode = +e.target.value; resetEma = 3; save(); });
 $('viewMode').addEventListener('change', e => { S.view = +e.target.value; save(); });
