@@ -140,20 +140,20 @@ N: O hospital passa a ser gerido como *dez sistemas* que dependem uns dos outros
 +"DIAGNÓSTICO" x=50 y=60 t=4.2 cor=#ffffff atraso=2.2
 +🛡️ x=70 y=38 t=13 atraso=3.2
 +"PROTEÇÃO" x=70 y=68 t=4.2 cor=#ffffff atraso=3.2
-+💊 x=89 y=38 t=13 atraso=4.6
-+"INSUMOS" x=89 y=60 t=4.2 cor=#ffffff atraso=4.6
++💊 x=89 y=38 t=13 atraso=3.9
++"INSUMOS" x=89 y=60 t=4.2 cor=#ffffff atraso=3.9
 N: Assistência, fluxo de leitos, diagnóstico, proteção do paciente e abastecimento.
 [cor cor=#7b3fe4]
 +👥 x=12 y=38 t=13
 +"PESSOAS" x=12 y=60 t=4.2 cor=#ffffff
-+🏗️ x=30 y=38 t=13 atraso=0.8
-+"ESTRUTURA" x=30 y=68 t=4.2 cor=#ffffff atraso=0.8
-+💰 x=50 y=38 t=13 atraso=1.6
-+"FINANÇAS" x=50 y=60 t=4.2 cor=#ffffff atraso=1.6
-+💬 x=70 y=38 t=13 atraso=2.4
-+"PACIENTE" x=70 y=68 t=4.2 cor=#ffffff atraso=2.4
-+🎓 x=88 y=38 t=13 atraso=4.0
-+"CONHECIMENTO" x=88 y=60 t=3.8 cor=#ffffff atraso=4.0
++🏗️ x=30 y=38 t=13 atraso=0.6
++"ESTRUTURA" x=30 y=68 t=4.2 cor=#ffffff atraso=0.6
++💰 x=50 y=38 t=13 atraso=1.2
++"FINANÇAS" x=50 y=60 t=4.2 cor=#ffffff atraso=1.2
++💬 x=70 y=38 t=13 atraso=1.8
++"PACIENTE" x=70 y=68 t=4.2 cor=#ffffff atraso=1.8
++🎓 x=88 y=38 t=13 atraso=2.8
++"CONHECIMENTO" x=88 y=60 t=3.8 cor=#ffffff atraso=2.8
 N: Pessoas, estrutura, finanças, relação com o paciente e conhecimento.
 [tela cor=#1fa3a3 trans=onda]
 +💻 x=24 y=42 t=20
