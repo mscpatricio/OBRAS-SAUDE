@@ -149,6 +149,14 @@
     </select>
   </div>
   <div class="row two">
+    <label for="mark">Marcação</label>
+    <select id="mark">
+      <option value="1">Faixa + eixo do vaso</option>
+      <option value="0">Só faixa</option>
+      <option value="2">Só eixo (linha fina)</option>
+    </select>
+  </div>
+  <div class="row two">
     <label for="anat">Correção por IA</label>
     <label class="switch"><input id="anat" type="checkbox"><span class="track"></span><span class="lbl" id="oAnat"></span></label>
   </div>
@@ -194,7 +202,8 @@
       <li>Câmera a <strong>10–20 cm</strong>, celular apoiado ou bem firme. Use <strong>Congelar</strong> para examinar com calma.</li>
       <li>Garrote e membro pendente aumentam o calibre e o contraste das veias.</li>
       <li>Ajuste <strong>Sensibilidade</strong> até sumir o ruído e <strong>Calibre</strong> conforme a distância (perto = maior).</li>
-      <li><strong>Filtro de pelos:</strong> apaga traços finos antes da análise. Aumente em pele com muitos pelos; reduza para enxergar veias muito finas.</li>
+      <li><strong>Filtro de pelos:</strong> apaga só traços finos de contraste alto (pelo é opaco); veias finas, de contraste baixo, são mantidas. Aumente em pele com muitos pelos.</li>
+      <li><strong>Marcação:</strong> a faixa verde mostra o vaso e a linha clara no meio é o <strong>eixo</strong> — o centro exato do vaso. “Só eixo” deixa a pele mais visível.</li>
       <li><strong>Transiluminação:</strong> em ambiente escuro, encoste a lanterna de outro celular por baixo da mão ou do dedo e escolha “Transiluminação / luz vermelha”. Excelente em crianças.</li>
     </ul>
     <h2>Correção por IA e anatomia</h2>
@@ -212,7 +221,7 @@
     <h2>Limitações</h2>
     <p>Pregas, sombras, tatuagens e pelos muito densos podem ser marcados como vaso. Veias profundas, pele espessa e tecido adiposo reduzem o contraste. O app não distingue veia de artéria e não mede profundidade.</p>
     <button class="btn primary" id="bHelpClose">Entendi</button>
-    <p style="text-align:center;font-size:11px;margin:12px 0 0">Venoscópio v1.2</p>
+    <p style="text-align:center;font-size:11px;margin:12px 0 0">Venoscópio v1.3</p>
   </div>
 </div>
 
@@ -226,7 +235,7 @@ const canvas = $('view'), video = $('cam');
 
 /* ---------- estado ---------- */
 const CFG_KEY = 'venoscopio.cfg.v2';   // muda quando os padrões são recalibrados, para valerem a todos
-const DEFAULTS = { mode: 0, view: 0, anat: true, sens: 60, cal: 1, hair: 2, opac: 0.85, smooth: 0.6, contrast: 14 };
+const DEFAULTS = { mode: 0, view: 0, mark: 1, anat: true, sens: 60, cal: 1, hair: 2, opac: 0.85, smooth: 0.6, contrast: 14 };
 const S = Object.assign({}, DEFAULTS);
 try { Object.assign(S, JSON.parse(localStorage.getItem(CFG_KEY) || '{}')); } catch (e) {}
 const save = () => { try { localStorage.setItem(CFG_KEY, JSON.stringify(S)); } catch (e) {} };
@@ -267,7 +276,7 @@ void main(){
   o = mix(texture(uPrev, vUv), vec4(L, lo, hi, mix(1., sk, uSkin)), uAlpha);
 }`;
 
-/* 2) desfoque gaussiano separável (17 amostras) */
+/* 2) desfoque gaussiano separável (5 a 17 amostras, conforme o sigma) */
 /* 1b) filtro de pelos: morfologia em tons de cinza (máx./mín. separável, 7 amostras).
        Fechamento (máx. depois mín.) apaga traços ESCUROS mais finos que a janela — pelos —
        e preserva vales largos — veias. Abertura (mín. depois máx.) faz o mesmo com traços claros. */
@@ -285,13 +294,32 @@ void main(){
   o = vec4(m * uSign, c.gba);
 }`;
 
+/* 1c) pelo x veia fina: os dois são traços escuros finos, mas o pelo é opaco (contraste alto) e a
+       veia fina, vista através da pele, tem contraste baixo. "tophat" = quanto o fechamento clareou
+       cada ponto, isto é, o contraste do traço fino que havia ali. Só onde ele é alto o traço é
+       trocado pelo fechamento; veias finas passam intactas. */
+const FS_TOPHAT = `#version 300 es
+precision highp float;
+in vec2 vUv; out vec4 o;
+uniform sampler2D uL, uC;
+void main(){ o = vec4(max(texture(uC, vUv).r - texture(uL, vUv).r, 0.), 0., 0., 1.); }`;
+const FS_HAIRMIX = `#version 300 es
+precision highp float;
+in vec2 vUv; out vec4 o;
+uniform sampler2D uL, uC, uH; uniform vec2 uThr;
+void main(){
+  vec4 l = texture(uL, vUv);
+  float k = smoothstep(uThr.x, uThr.y, texture(uH, vUv).r * 8.318);   // contraste do traço, em fração da luz
+  o = vec4(mix(l.r, texture(uC, vUv).r, k), l.gba);
+}`;
+
 const FS_BLUR = `#version 300 es
 precision highp float;
 in vec2 vUv; out vec4 o;
-uniform sampler2D uTex; uniform vec2 uDir; uniform float uS;
+uniform sampler2D uTex; uniform vec2 uDir; uniform float uS; uniform int uN;
 void main(){
   vec4 acc = vec4(0.); float ws = 0.;
-  for (int i = -8; i <= 8; i++) {
+  for (int i = -uN; i <= uN; i++) {
     float f = float(i); float w = exp(-.5*f*f/(uS*uS));
     acc += w * texture(uTex, vUv + uDir*f); ws += w;
   }
@@ -307,7 +335,7 @@ void main(){
 const FS_VESSEL = `#version 300 es
 precision highp float;
 in vec2 vUv; out vec4 o;
-uniform sampler2D uT1, uT2, uT3, uBg; uniform vec2 uTexel; uniform vec3 uSig;
+uniform sampler2D uT0, uT1, uT2, uT3, uBg; uniform vec2 uTexel; uniform vec4 uSig; uniform float uW0;
 // retorna (curvatura p+m, assimetria K, gradiente) na direção dir
 vec3 probe(sampler2D T, float c, vec2 dir){
   float p = texture(T, vUv+dir).r - c, m = texture(T, vUv-dir).r - c;
@@ -328,15 +356,15 @@ vec3 ridge(sampler2D T, float d){
   return vec3(max(max(s0,s1), max(s2,s3)), s2 - s0, s3 - s1);
 }
 void main(){
-  vec3 r1 = ridge(uT1, uSig.x), r2 = ridge(uT2, uSig.y), r3 = ridge(uT3, uSig.z);
-  float v = max(.8*r1.x, max(r2.x, r3.x));
-  vec2 dir = .8*r1.yz + r2.yz + r3.yz;
+  vec3 r0 = ridge(uT0, uSig.x), r1 = ridge(uT1, uSig.y), r2 = ridge(uT2, uSig.z), r3 = ridge(uT3, uSig.w);
+  float v = max(max(uW0*r0.x, r1.x), max(r2.x, r3.x));   // r0: escala fina, para vasos de pequeno calibre
+  vec2 dir = uW0*r0.yz + r1.yz + r2.yz + r3.yz;
   dir /= max(length(dir), 1e-7);
   vec4 s = texture(uT3, vUv);
-  float gate = smoothstep(.14, .28, s.g) * (1. - smoothstep(.93, .985, texture(uT1, vUv).b));
+  float gate = smoothstep(.14, .28, s.g) * (1. - smoothstep(.93, .985, texture(uT0, vUv).b));
   gate *= smoothstep(.30, .60, s.a);   // só sobre pele
   // contornos fortes (silhueta do membro, objetos): gradiente na escala maior
-  vec2 e = uTexel*uSig.z;
+  vec2 e = uTexel*uSig.w;
   vec2 gb = vec2(texture(uT3, vUv+vec2(e.x,0.)).r - texture(uT3, vUv-vec2(e.x,0.)).r,
                  texture(uT3, vUv+vec2(0.,e.y)).r - texture(uT3, vUv-vec2(0.,e.y)).r) * .5;
   gate *= 1. - smoothstep(.006, .012, length(gb));
@@ -415,7 +443,7 @@ const FS_SHOW = `#version 300 es
 precision highp float;
 in vec2 vUv; out vec4 o;
 uniform sampler2D uVideo, uFine, uVar, uBg, uVes, uTrack;
-uniform vec2 uScale; uniform float uFlip, uOpacity, uContrast; uniform int uView;
+uniform vec2 uScale; uniform float uFlip, uOpacity, uContrast; uniform int uView, uMark; uniform vec2 uVesTexel;
 void main(){
   vec2 uv = (vUv - .5) * uScale + .5;
   if (uv.x < 0. || uv.x > 1. || uv.y < 0. || uv.y > 1.) { o = vec4(0.,0.,0.,1.); return; }
@@ -424,6 +452,12 @@ void main(){
   vec4 fine = texture(uFine, uv);
   vec4 vc = texture(uVes, uv);
   float mask = texture(uTrack, uv).g * vc.g;
+  // eixo do vaso: crista da resposta no corte transversal (maior que os dois vizinhos laterais)
+  float dl = length(vc.ba);
+  float ang = .5 * atan(vc.b == 0. && vc.a == 0. ? 0. : vc.a, dl > 0. ? vc.b : -1.);
+  vec2 nrm = vec2(-sin(ang), cos(ang)) * uVesTexel * .8;
+  float lado = max(texture(uVes, uv + nrm).r, texture(uVes, uv - nrm).r);
+  float eixo = smoothstep(-.02, .03, (vc.r - lado) / max(vc.r, 1e-6)) * mask;
   if (uView == 1) {
     // contraste local dividido pelo desvio-padrão da vizinhança (equalização adaptativa):
     // as veias escurecem por igual em qualquer iluminação e as silhuetas não estouram
@@ -434,7 +468,9 @@ void main(){
     base *= .16;
   }
   vec3 green = vec3(.10, 1., .32);
-  vec3 col = mix(base, green, mask * uOpacity);
+  float faixa = uMark == 2 ? 0. : uMark == 1 ? .5 * mask : mask;
+  vec3 col = mix(base, green, faixa * uOpacity);
+  if (uMark > 0) col = mix(col, vec3(.55, 1., .62), eixo * min(1., uOpacity + .15));
   o = vec4(col, 1.);
 }`;
 
@@ -474,7 +510,7 @@ let P = null, videoTex = null, anatTex = null, R = null; // programas, texturas 
 let handSeen = false;   // o modelo de IA está vendo uma mão neste momento
 function initGL() {
   if (PREC === 16) { const t = target(4, 4); freeTarget(t); if (!t.ok) PREC = 8; }
-  P = { extract: program(FS_EXTRACT), morph: program(FS_MORPH), blur: program(FS_BLUR), vessel: program(FS_VESSEL),
+  P = { extract: program(FS_EXTRACT), morph: program(FS_MORPH), tophat: program(FS_TOPHAT), hairmix: program(FS_HAIRMIX), blur: program(FS_BLUR), vessel: program(FS_VESSEL),
         down: program(FS_DOWN), sq: program(FS_SQ), mean: program(FS_MEAN), track: program(FS_TRACK), show: program(FS_SHOW) };
   const vb = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, vb);
@@ -497,7 +533,7 @@ function initGL() {
   gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND);
 }
 
-let SHORT = 360;   // lado menor da imagem de processamento (cai para 300/240 se o aparelho for lento)
+let SHORT = 360;   // lado menor da imagem de processamento (cai em degraus até 240 se o aparelho for lento)
 function setupTargets(sw, sh) {
   if (R) Object.values(R).forEach(v => { if (v && v.fbo) freeTarget(v); });
   let w, h;
@@ -505,8 +541,8 @@ function setupTargets(sw, sh) {
   else { h = SHORT; w = Math.min(Math.round(SHORT * sw / sh), SHORT * 2.2 | 0); }
   const q = (a) => Math.max(2, Math.round(a / 4));
   R = { sw, sh, w, h, short: SHORT,
-        sigA: target(w, h), sigB: target(w, h), tmp: target(w, h), mA: target(w, h), mB: target(w, h),
-        b1: target(w, h), b2: target(w, h), b3: target(w, h),
+        sigA: target(w, h), sigB: target(w, h), tmp: target(w, h), mA: target(w, h), mB: target(w, h), mC: target(w, h),
+        b0: target(w, h), b1: target(w, h), b2: target(w, h), b3: target(w, h),
         bgT: target(q(w), q(h)), bg: target(q(w), q(h)), varr: target(q(w), q(h)),
         ves: target(w, h), vesS: target(w, h), trA: target(w, h), trB: target(w, h), vq: target(q(w), q(h)), mean: target(1, 1) };
   resetEma = 3;
@@ -527,6 +563,7 @@ function blur(srcTex, tmpT, dst, sigma) {
   const sp = Math.max(1, sigma / 3), s = Math.max(sigma / sp, 0.35);
   pass(P.blur, tmpT.fbo, tmpT.w, tmpT.h);
   bind(P.blur, 'uTex', 0, srcTex);
+  gl.uniform1i(P.blur.u.uN, Math.min(8, Math.max(2, Math.ceil(2.7 * s))));
   gl.uniform1f(P.blur.u.uS, s); gl.uniform2f(P.blur.u.uDir, sp / R.w, 0); tri();
   pass(P.blur, dst.fbo, dst.w, dst.h);
   bind(P.blur, 'uTex', 0, tmpT.tex);
@@ -574,16 +611,24 @@ function render() {
 
   // 2) pirâmide de escalas
   const q = S.cal * SHORT / 360;   // escalas em pixels de processamento
-  const s1 = 1.5 * q, s2 = 3.0 * q, s3 = 5.5 * q, sbg = 22 * q;
-  // 1b) filtro de pelos: raio em pixels de processamento (independe do calibre escolhido)
+  const s0 = 0.9 * q, s1 = 1.8 * q, s2 = 3.5 * q, s3 = 6.0 * q, sbg = 22 * q;
+  // 1b) filtro de pelos seletivo: raio em pixels de processamento (independe do calibre escolhido)
   let clean = R.sigA.tex;
   const hr = S.hair * SHORT / 360;
   if (hr > 0.05) {
-    morph(clean, R.mA, hr, 1); morph(R.mA.tex, R.mB, hr, -1);        // fechamento: remove pelos escuros
-    morph(R.mB.tex, R.mA, hr, -1); morph(R.mA.tex, R.mB, hr, 1);     // abertura: remove pelos claros e brilhos
+    morph(clean, R.mA, hr, 1); morph(R.mA.tex, R.mB, hr, -1);              // mB = fechamento (sem traços escuros finos)
+    pass(P.tophat, R.mA.fbo, R.w, R.h);                                     // mA = contraste do traço removido
+    bind(P.tophat, 'uL', 0, clean); bind(P.tophat, 'uC', 1, R.mB.tex); tri();
+    morph(R.mA.tex, R.mC, Math.max(1, .75 * hr), 1);                        // mC = idem, alargado para cobrir o pelo todo
+    pass(P.hairmix, R.mA.fbo, R.w, R.h);                                    // mA = sinal sem pelos, veias finas intactas
+    bind(P.hairmix, 'uL', 0, clean); bind(P.hairmix, 'uC', 1, R.mB.tex); bind(P.hairmix, 'uH', 2, R.mC.tex);
+    const ht = S.hairT || (S.mode === 1 || S.mode === 2 ? .16 : .055);     // veia em IV/transiluminação contrasta bem mais
+    gl.uniform2f(P.hairmix.u.uThr, ht, ht * 1.7); tri();
+    morph(R.mA.tex, R.mC, hr, -1); morph(R.mC.tex, R.mB, hr, 1);            // abertura: tira pelos claros e brilhos
     clean = R.mB.tex;
   }
-  blur(clean, R.tmp, R.b1, s1);
+  blur(clean, R.tmp, R.b0, s0);
+  blur(R.b0.tex, R.tmp, R.b1, Math.sqrt(s1 * s1 - s0 * s0));
   blur(R.b1.tex, R.tmp, R.b2, Math.sqrt(s2 * s2 - s1 * s1));
   blur(R.b2.tex, R.tmp, R.b3, Math.sqrt(s3 * s3 - s2 * s2));
   blur(R.b3.tex, R.bgT, R.bg, Math.sqrt(sbg * sbg - s3 * s3));
@@ -596,11 +641,12 @@ function render() {
 
   // 3) detector tubular
   pass(P.vessel, R.ves.fbo, R.w, R.h);
-  bind(P.vessel, 'uT1', 0, R.b1.tex); bind(P.vessel, 'uT2', 1, R.b2.tex); bind(P.vessel, 'uT3', 2, R.b3.tex); bind(P.vessel, 'uBg', 3, R.bg.tex);
-  gl.uniform2f(P.vessel.u.uTexel, 1 / R.w, 1 / R.h);
-  gl.uniform3f(P.vessel.u.uSig, Math.max(1, s1), Math.max(1, s2), Math.max(1, s3)); tri();
+  bind(P.vessel, 'uT0', 0, R.b0.tex); bind(P.vessel, 'uT1', 1, R.b1.tex); bind(P.vessel, 'uT2', 2, R.b2.tex);
+  bind(P.vessel, 'uT3', 3, R.b3.tex); bind(P.vessel, 'uBg', 4, R.bg.tex);
+  gl.uniform2f(P.vessel.u.uTexel, 1 / R.w, 1 / R.h); gl.uniform1f(P.vessel.u.uW0, S.w0 || .85);
+  gl.uniform4f(P.vessel.u.uSig, Math.max(1, s0), Math.max(1, s1), Math.max(1, s2), Math.max(1, s3)); tri();
 
-  blur(R.ves.tex, R.tmp, R.vesS, 1.6 * q);   // liga trechos do vaso, apaga pontos isolados
+  blur(R.ves.tex, R.tmp, R.vesS, (S.vs || 1.0) * q);   // suaviza a resposta sem deslocar o eixo do vaso
 
   // 4) média global para o limiar adaptativo
   pass(P.down, R.vq.fbo, R.vq.w, R.vq.h);
@@ -628,7 +674,7 @@ function render() {
   pass(P.show, null, cw, ch);
   bind(P.show, 'uVideo', 0, videoTex); bind(P.show, 'uFine', 1, R.b1.tex); bind(P.show, 'uBg', 2, R.bg.tex);
   bind(P.show, 'uVes', 3, R.vesS.tex); bind(P.show, 'uTrack', 4, R.trA.tex); bind(P.show, 'uVar', 5, R.varr.tex);
-  gl.uniform2f(P.show.u.uScale, sx, sy);
+  gl.uniform2f(P.show.u.uScale, sx, sy); gl.uniform2f(P.show.u.uVesTexel, 1 / R.w, 1 / R.h); gl.uniform1i(P.show.u.uMark, S.mark);
   gl.uniform1f(P.show.u.uFlip, mirror ? 1 : 0);
   gl.uniform1f(P.show.u.uOpacity, S.opac); gl.uniform1f(P.show.u.uContrast, S.contrast);
   gl.uniform1i(P.show.u.uView, S.view); tri();
@@ -857,7 +903,7 @@ const fmt = {
   opac: v => Math.round(v * 100) + '%', smooth: v => Math.round(v * 100) + '%', contrast: v => Math.round(v) + ''
 };
 function syncControls() {
-  $('mode').value = S.mode; $('viewMode').value = S.view; $('anat').checked = !!S.anat; $('oAnat').textContent = S.anat ? 'anatomia aplicada' : 'desligada';
+  $('mode').value = S.mode; $('viewMode').value = S.view; $('mark').value = S.mark; $('anat').checked = !!S.anat; $('oAnat').textContent = S.anat ? 'anatomia aplicada' : 'desligada';
   for (const k of ['sens', 'cal', 'hair', 'opac', 'smooth', 'contrast']) {
     $(k).value = S[k]; $('o' + k[0].toUpperCase() + k.slice(1)).textContent = fmt[k](S[k]);
   }
@@ -866,6 +912,7 @@ for (const k of ['sens', 'cal', 'hair', 'opac', 'smooth', 'contrast'])
   $(k).addEventListener('input', e => { S[k] = +e.target.value; $('o' + k[0].toUpperCase() + k.slice(1)).textContent = fmt[k](S[k]); save(); });
 $('mode').addEventListener('change', e => { S.mode = +e.target.value; resetEma = 3; save(); });
 $('viewMode').addEventListener('change', e => { S.view = +e.target.value; save(); });
+$('mark').addEventListener('change', e => { S.mark = +e.target.value; save(); });
 $('anat').addEventListener('change', e => {
   S.anat = e.target.checked; $('oAnat').textContent = S.anat ? 'anatomia aplicada' : 'desligada'; save();
   if (S.anat) loadAI(); else clearAnat();
@@ -919,7 +966,7 @@ if (!gl) {
   catch (e) { $('err').textContent = 'Falha ao iniciar o processamento gráfico:\n' + e.message; $('bStart').disabled = true; $('bStartFile').disabled = true; }
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); toast('Contexto gráfico perdido — recarregue a página', 6000); });
 }
-window.__veno = { S, state: () => ({ ai: ai.state, side: ai.side, aiMs: Math.round(ai.cost), sourceKind, fps, PREC, SHORT, frozen, size: R && [R.w, R.h] }) };
+window.__veno = { S, setRes: v => { SHORT = v; }, state: () => ({ ai: ai.state, side: ai.side, aiMs: Math.round(ai.cost), sourceKind, fps, PREC, SHORT, frozen, size: R && [R.w, R.h] }) };
 })();
 </script>
 </body>
