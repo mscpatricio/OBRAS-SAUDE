@@ -27,6 +27,8 @@
     font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow: hidden;
     overscroll-behavior: none; touch-action: manipulation; }
   button, select, input { font: inherit; color: inherit; }
+  /* fonte de vídeo: fora da vista, mas renderizada (o Safari do iPhone não entrega quadros de vídeo com display:none) */
+  video.feed { position: fixed; left: 0; top: 0; width: 2px; height: 2px; opacity: 0; pointer-events: none; z-index: -1; }
   canvas#view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; background: #000; }
 
   /* barra superior */
@@ -108,7 +110,7 @@
 <body>
 
 <canvas id="view"></canvas>
-<video id="cam" playsinline muted autoplay hidden></video>
+<video id="cam" class="feed" playsinline muted autoplay></video>
 <input id="file" type="file" accept="image/*,video/*" hidden>
 
 <div class="top">
@@ -619,7 +621,9 @@ function openFile(file) {
   };
   if (file.type.startsWith('video/')) {
     const v = document.createElement('video');
-    v.muted = true; v.loop = true; v.playsInline = true; v.src = fileUrl;
+    v.muted = true; v.loop = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.className = 'feed';
+    document.querySelectorAll('video.feed.file').forEach(o => o.remove());
+    v.classList.add('file'); document.body.appendChild(v); v.src = fileUrl;
     v.addEventListener('loadeddata', () => { v.play().catch(() => {}); done(v, 'video'); }, { once: true });
     v.addEventListener('error', () => toast('Não foi possível abrir o vídeo'), { once: true });
   } else {
