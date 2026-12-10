@@ -18,3 +18,24 @@ View your app in AI Studio: https://ai.studio/apps/drive/1TLquDqaS23KezVwh5ZsDtb
 2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
 3. Run the app:
    `npm run dev`
+
+
+## Venoscópio (visualizador de vasos pela câmera)
+
+Página independente em [`public/venoscopio/index.html`](public/venoscopio/index.html): abre a câmera do celular,
+realça os vasos superficiais e os pinta de verde em tempo real. Todo o processamento é local (WebGL 2), sem
+dependências e sem envio de imagens.
+
+- **Rodar no computador:** `npm run dev` e abrir `http://localhost:3000/venoscopio/index.html`.
+- **Usar no celular:** a câmera só é liberada em **HTTPS**. O jeito mais simples é o GitHub Pages
+  (*Settings → Pages → Deploy from a branch → pasta `/ (root)`*); o endereço fica
+  `https://<usuario>.github.io/<repositorio>/public/venoscopio/`.
+- **Sem câmera:** o botão "Abrir foto ou vídeo" analisa arquivos da galeria.
+
+Como funciona: extrai o sinal óptico em escala logarítmica (canal conforme a fonte de luz), faz média temporal,
+monta uma pirâmide gaussiana e aplica um detector de vales tubulares em 3 escalas × 4 orientações, com rejeição
+de bordas, pintas e silhuetas; o limiar se adapta à resposta média do quadro.
+
+Limites: a câmera traseira dos celulares bloqueia o infravermelho próximo, então o modo padrão trabalha com luz
+visível. Infravermelho real exige iluminador de 850 nm e câmera sem filtro IV (modo "Infravermelho (câmera NIR)").
+Ferramenta de apoio visual — não é dispositivo médico.

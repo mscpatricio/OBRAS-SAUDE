@@ -1,5 +1,5 @@
 import React from 'react';
-import { LayoutDashboard, Building2, FileText, BrainCircuit, Wand2 } from 'lucide-react';
+import { LayoutDashboard, Building2, FileText, BrainCircuit, Wand2, ScanLine } from 'lucide-react';
 
 interface SidebarProps {
   activeTab: string;
@@ -43,6 +43,13 @@ const Sidebar: React.FC<SidebarProps> = ({ activeTab, setActiveTab }) => {
             </button>
           );
         })}
+        <a
+          href="venoscopio/index.html"
+          className="w-full flex items-center space-x-3 px-4 py-3 rounded-lg transition-all duration-200 text-slate-400 hover:bg-slate-800 hover:text-white"
+        >
+          <ScanLine size={20} />
+          <span className="font-medium">Venoscópio (câmera)</span>
+        </a>
       </nav>
 
       <div className="p-4 border-t border-slate-800">

@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#040807">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Venoscópio — visualizador de vasos pela câmera</title>
+<style>
+  :root {
+    --bg: #040807;
+    --panel: rgba(10, 18, 16, .86);
+    --line: rgba(255, 255, 255, .12);
+    --text: #e9f3ee;
+    --dim: #93a69d;
+    --vein: #2bff7a;
+    --vein-ink: #03210f;
+    --warn: #ffc857;
+    --sat: env(safe-area-inset-top, 0px);
+    --sab: env(safe-area-inset-bottom, 0px);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+    font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow: hidden;
+    overscroll-behavior: none; touch-action: manipulation; }
+  button, select, input { font: inherit; color: inherit; }
+  canvas#view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; background: #000; }
+
+  /* barra superior */
+  .top { position: fixed; left: 0; right: 0; top: 0; z-index: 5; display: flex; align-items: center; gap: 10px;
+    padding: calc(var(--sat) + 10px) 14px 22px;
+    background: linear-gradient(#000c, #0000); pointer-events: none; }
+  .top > * { pointer-events: auto; }
+  .brand { font-weight: 650; letter-spacing: .02em; display: flex; align-items: center; gap: 8px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--vein); box-shadow: 0 0 10px var(--vein); }
+  .dot.off { background: #556; box-shadow: none; }
+  .chip { margin-left: auto; font-size: 12px; color: var(--dim); background: #0009; border: 1px solid var(--line);
+    padding: 4px 9px; border-radius: 99px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .icon-btn { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line); background: #0009;
+    display: grid; place-items: center; cursor: pointer; flex: none; }
+  .icon-btn svg, .dock button svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8;
+    stroke-linecap: round; stroke-linejoin: round; }
+
+  /* barra inferior */
+  .dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6;
+    padding: 26px 10px calc(var(--sab) + 12px); background: linear-gradient(#0000, #000d 55%);
+    display: flex; justify-content: space-around; align-items: flex-end; gap: 4px; }
+  .dock button { background: none; border: 0; cursor: pointer; display: flex; flex-direction: column;
+    align-items: center; gap: 5px; font-size: 11px; color: var(--text); min-width: 58px; padding: 0; }
+  .dock button .ring { width: 46px; height: 46px; border-radius: 50%; border: 1px solid var(--line);
+    background: #0a1210cc; display: grid; place-items: center; transition: background .15s, color .15s, border-color .15s; }
+  .dock button.on .ring { background: var(--vein); color: var(--vein-ink); border-color: var(--vein); }
+  .dock button.shot .ring { width: 62px; height: 62px; border: 3px solid #fff; background: #ffffff22; }
+  .dock button.shot:active .ring { background: #fff; }
+  .dock button[hidden] { display: none; }
+  .dock button:disabled { opacity: .35; }
+
+  /* painel de ajustes */
+  .sheet { position: fixed; left: 8px; right: 8px; bottom: calc(var(--sab) + 96px); z-index: 7;
+    max-width: 520px; margin: 0 auto; background: var(--panel); border: 1px solid var(--line);
+    border-radius: 18px; padding: 14px 16px 10px; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    max-height: calc(100% - var(--sab) - var(--sat) - 170px); overflow: auto;
+    transform: translateY(12px); opacity: 0; pointer-events: none; transition: transform .18s, opacity .18s; }
+  .sheet.open { transform: none; opacity: 1; pointer-events: auto; }
+  .row { display: grid; grid-template-columns: 112px 1fr 44px; align-items: center; gap: 10px; padding: 7px 0; }
+  .row label { font-size: 13px; color: var(--dim); }
+  .row output { font-size: 12px; text-align: right; color: var(--dim); font-variant-numeric: tabular-nums; }
+  .row.two { grid-template-columns: 112px 1fr; }
+  select { width: 100%; background: #101c19; border: 1px solid var(--line); border-radius: 10px; padding: 9px 10px; }
+  input[type=range] { width: 100%; accent-color: var(--vein); height: 28px; margin: 0; }
+  .sheet .foot { display: flex; justify-content: space-between; align-items: center; padding-top: 6px; }
+  .link { background: none; border: 0; color: var(--vein); padding: 8px 0; cursor: pointer; font-size: 13px; }
+
+  /* telas sobrepostas */
+  .overlay { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 20px;
+    background: radial-gradient(120% 80% at 50% 0%, #0d2a1c 0%, #040807 60%); overflow: auto; }
+  .overlay[hidden] { display: none; }
+  .overlay.glass { background: #000b; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+  .card { width: 100%; max-width: 460px; }
+  .card h1 { font-size: 30px; line-height: 1.1; margin: 0 0 8px; letter-spacing: -.01em; }
+  .card h1 em { font-style: normal; color: var(--vein); }
+  .card h2 { font-size: 17px; margin: 18px 0 6px; }
+  .card p { color: var(--dim); margin: 0 0 14px; }
+  .card ul { color: var(--dim); margin: 0 0 12px; padding-left: 18px; }
+  .card li { margin-bottom: 5px; }
+  .card strong { color: var(--text); font-weight: 600; }
+  .btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; border: 0;
+    border-radius: 14px; padding: 15px 16px; font-weight: 650; font-size: 16px; cursor: pointer; margin-top: 10px; }
+  .btn.primary { background: var(--vein); color: var(--vein-ink); }
+  .btn.ghost { background: #ffffff10; border: 1px solid var(--line); color: var(--text); }
+  .note { font-size: 12px; color: var(--dim); border-left: 2px solid var(--warn); padding: 2px 0 2px 10px; margin-top: 16px; }
+  .err { color: #ff9b8a; font-size: 13px; margin-top: 12px; min-height: 1em; white-space: pre-line; }
+  .helpcard { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 6px 18px 16px;
+    max-height: 100%; overflow: auto; }
+
+  .toast { position: fixed; left: 50%; top: calc(var(--sat) + 62px); transform: translateX(-50%); z-index: 30;
+    background: #000c; border: 1px solid var(--line); padding: 8px 14px; border-radius: 99px; font-size: 13px;
+    opacity: 0; transition: opacity .2s; pointer-events: none; max-width: 90%; text-align: center; }
+  .toast.show { opacity: 1; }
+  .frozen-tag { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 4; font-size: 12px;
+    letter-spacing: .14em; color: #fff; background: #0008; padding: 4px 10px; border-radius: 6px; display: none; }
+  .frozen-tag.show { display: block; top: calc(var(--sat) + 62px); transform: translateX(-50%); }
+</style>
+</head>
+<body>
+
+<canvas id="view"></canvas>
+<video id="cam" playsinline muted autoplay hidden></video>
+<input id="file" type="file" accept="image/*,video/*" hidden>
+
+<div class="top">
+  <div class="brand"><span class="dot off" id="dot"></span>Venoscópio</div>
+  <div class="chip" id="chip">parado</div>
+  <button class="icon-btn" id="bHelp" aria-label="Ajuda">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.6 2.3c-.8.5-1.2 1-1.2 2"/><path d="M12 17.2v.1"/></svg>
+  </button>
+</div>
+
+<div class="frozen-tag" id="frozenTag">CONGELADO</div>
+
+<div class="sheet" id="sheet">
+  <div class="row two">
+    <label for="mode">Fonte de luz</label>
+    <select id="mode">
+      <option value="0">Luz visível (padrão)</option>
+      <option value="1">Transiluminação / luz vermelha</option>
+      <option value="2">Infravermelho (câmera NIR)</option>
+      <option value="3">Razão óptica R÷G</option>
+    </select>
+  </div>
+  <div class="row two">
+    <label for="viewMode">Imagem</label>
+    <select id="viewMode">
+      <option value="0">Cor + vasos em verde</option>
+      <option value="1">Realce P&amp;B + verde</option>
+      <option value="2">Somente vasos</option>
+    </select>
+  </div>
+  <div class="row"><label for="sens">Sensibilidade</label><input id="sens" type="range" min="0" max="100" step="1"><output id="oSens"></output></div>
+  <div class="row"><label for="cal">Calibre do vaso</label><input id="cal" type="range" min="0.6" max="2.2" step="0.05"><output id="oCal"></output></div>
+  <div class="row"><label for="opac">Verde</label><input id="opac" type="range" min="0.2" max="1" step="0.05"><output id="oOpac"></output></div>
+  <div class="row"><label for="smooth">Estabilização</label><input id="smooth" type="range" min="0" max="0.9" step="0.05"><output id="oSmooth"></output></div>
+  <div class="row"><label for="contrast">Contraste P&amp;B</label><input id="contrast" type="range" min="2" max="40" step="1"><output id="oContrast"></output></div>
+  <div class="row" id="zoomRow" hidden><label for="zoom">Zoom</label><input id="zoom" type="range"><output id="oZoom"></output></div>
+  <div class="foot">
+    <button class="link" id="bFile">Abrir foto ou vídeo…</button>
+    <button class="link" id="bReset">Restaurar padrão</button>
+  </div>
+</div>
+
+<div class="dock" id="dock">
+  <button id="bCam"><span class="ring"><svg viewBox="0 0 24 24"><path d="M4 8h3l1.6-2h6.8L17 8h3v11H4z"/><path d="M9.5 13.5a2.5 2.5 0 0 1 4.6-1.3M14.5 13.5a2.5 2.5 0 0 1-4.6 1.3"/></svg></span>Câmera</button>
+  <button id="bTorch" hidden><span class="ring"><svg viewBox="0 0 24 24"><path d="M8 3h8v4l-2 3v11h-4V10L8 7z"/><path d="M12 13v2"/></svg></span>Lanterna</button>
+  <button id="bShot" class="shot" aria-label="Salvar foto"><span class="ring"></span></button>
+  <button id="bFreeze"><span class="ring"><svg viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg></span>Congelar</button>
+  <button id="bSet"><span class="ring"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 12h4M12 12h8M4 17h12M20 17h0"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="17" r="2"/></svg></span>Ajustes</button>
+</div>
+
+<!-- tela inicial -->
+<div class="overlay" id="start">
+  <div class="card">
+    <h1>Veja os vasos<br>em <em>verde</em>, ao vivo.</h1>
+    <p>Aponte a câmera para o antebraço, o dorso da mão ou a fossa cubital. A imagem é analisada no próprio aparelho e os vasos superficiais são realçados em tempo real.</p>
+    <button class="btn primary" id="bStart">Ativar câmera</button>
+    <button class="btn ghost" id="bStartFile">Abrir foto ou vídeo da galeria</button>
+    <div class="err" id="err"></div>
+    <div class="note">Nenhuma imagem sai do aparelho. Ferramenta de apoio visual — não é dispositivo médico e não substitui a avaliação clínica.</div>
+  </div>
+</div>
+
+<!-- ajuda -->
+<div class="overlay glass" id="help" hidden>
+  <div class="card helpcard">
+    <h2>Como obter a melhor imagem</h2>
+    <ul>
+      <li><strong>Luz forte e difusa</strong> (janela ou luz branca), sem reflexo brilhante na pele.</li>
+      <li>Câmera a <strong>10–20 cm</strong>, celular apoiado ou bem firme. Use <strong>Congelar</strong> para examinar com calma.</li>
+      <li>Garrote e membro pendente aumentam o calibre e o contraste das veias.</li>
+      <li>Ajuste <strong>Sensibilidade</strong> até sumir o ruído e <strong>Calibre</strong> conforme a distância (perto = maior).</li>
+      <li><strong>Transiluminação:</strong> em ambiente escuro, encoste a lanterna de outro celular por baixo da mão ou do dedo e escolha “Transiluminação / luz vermelha”. Excelente em crianças.</li>
+    </ul>
+    <h2>Sobre o infravermelho</h2>
+    <p>A câmera traseira da maioria dos celulares tem um filtro que bloqueia o infravermelho próximo. Por isso o modo padrão trabalha com luz visível: usa a diferença de absorção da hemoglobina e um detector de estruturas tubulares para marcar os vasos.</p>
+    <p>Para infravermelho <strong>real</strong> é preciso um iluminador LED de 850 nm e uma câmera que enxergue IV (algumas câmeras frontais, lentes mono/profundidade ou webcam NIR via cabo OTG). <strong>Teste:</strong> aponte um controle remoto para a câmera e aperte um botão — se aparecer uma luz piscando, aquela lente enxerga IV. Toque em <strong>Câmera</strong> para percorrer todas as lentes e selecione “Infravermelho (câmera NIR)”.</p>
+    <h2>Limitações</h2>
+    <p>Pelos, pregas, sombras e tatuagens podem ser marcados como vaso. Veias profundas, pele espessa e tecido adiposo reduzem o contraste. O app não distingue veia de artéria e não mede profundidade.</p>
+    <button class="btn primary" id="bHelpClose">Entendi</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const canvas = $('view'), video = $('cam');
+
+/* ---------- estado ---------- */
+const DEFAULTS = { mode: 0, view: 0, sens: 55, cal: 1, opac: 0.85, smooth: 0.6, contrast: 14 };
+const S = Object.assign({}, DEFAULTS);
+try { Object.assign(S, JSON.parse(localStorage.getItem('venoscopio.cfg') || '{}')); } catch (e) {}
+const save = () => { try { localStorage.setItem('venoscopio.cfg', JSON.stringify(S)); } catch (e) {} };
+
+let source = null;        // elemento usado como textura (video ou canvas de imagem)
+let sourceKind = 'none';  // 'camera' | 'video' | 'image'
+let stream = null, track = null, devices = [], devIndex = -1;
+let mirror = false, frozen = false, torchOn = false, resetEma = 3;
+
+/* ---------- WebGL ---------- */
+const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, depth: false, powerPreference: 'high-performance' });
+// precisão dos alvos de render: 16 = meio-float (normal), 8 = bytes (último recurso, contraste fino se perde)
+let PREC = 8;
+if (gl && (gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'))) PREC = 16;
+
+const VERT = `#version 300 es
+in vec2 aPos; out vec2 vUv;
+void main(){ vUv = aPos*0.5+0.5; gl_Position = vec4(aPos,0.,1.); }`;
+
+/* 1) extrai o sinal óptico em escala logarítmica + média temporal */
+const FS_EXTRACT = `#version 300 es
+precision highp float;
+in vec2 vUv; out vec4 o;
+uniform sampler2D uSrc, uPrev; uniform int uMode; uniform float uAlpha;
+void main(){
+  vec3 c = texture(uSrc, vUv).rgb;
+  float v, lo, hi, L;
+  if (uMode == 1) { v = c.r; lo = v; hi = v; }
+  else if (uMode == 2) { v = dot(c, vec3(1./3.)); lo = v; hi = max(c.r, max(c.g, c.b)); }
+  else { v = dot(c, vec3(.55,.45,0.)); lo = min(c.r, c.g); hi = max(c.r, c.g); }
+  // log centrado no tom médio da pele: valores perto de zero preservam a precisão do float de 16 bits
+  if (uMode == 3) L = (log2(max(c.r,.02)) - log2(max(c.g,.02)) - .38) * (2.2/12.);
+  else L = log2(max(v,.02) / .6) * (2.2/12.);
+  o = mix(texture(uPrev, vUv), vec4(L, lo, hi, 1.), uAlpha);
+}`;
+
+/* 2) desfoque gaussiano separável (17 amostras) */
+const FS_BLUR = `#version 300 es
+precision highp float;
+in vec2 vUv; out vec4 o;
+uniform sampler2D uTex; uniform vec2 uDir; uniform float uS;
+void main(){
+  vec4 acc = vec4(0.); float ws = 0.;
+  for (int i = -8; i <= 8; i++) {
+    float f = float(i); float w = exp(-.5*f*f/(uS*uS));
+    acc += w * texture(uTex, vUv + uDir*f); ws += w;
+  }
+  o = acc / ws;
+}`;
+
+/* 3) detector de vales tubulares multiescala (4 orientações por escala).
+      Por orientação: curvatura transversal (p+m) menos
+        - assimetria K (3ª derivada): bordas e degraus têm um lado só; veia é simétrica
+        - gradiente acima do sombreamento normal da pele
+        - curvatura e assimetria AO LONGO do eixo: rejeita pintas e manchas redondas
+      Tudo é imune a rampas lineares de iluminação. Distância de amostragem = escala. */
+const FS_VESSEL = `#version 300 es
+precision highp float;
+in vec2 vUv; out vec4 o;
+uniform sampler2D uT1, uT2, uT3, uBg; uniform vec2 uTexel; uniform vec3 uSig;
+// retorna (curvatura p+m, assimetria K, gradiente) na direção dir
+vec3 probe(sampler2D T, float c, vec2 dir){
+  float p = texture(T, vUv+dir).r - c, m = texture(T, vUv-dir).r - c;
+  float p2 = texture(T, vUv+2.*dir).r - c, m2 = texture(T, vUv-2.*dir).r - c;
+  return vec3(p+m, abs((p2-m2) - 2.*(p-m)), abs(p-m)*.5);
+}
+float score(vec3 across, vec3 along){
+  return across.x - .5*across.y - 1.5*max(across.z - .0024, 0.) - abs(along.x) - along.y;
+}
+float ridge(sampler2D T, float d){
+  vec2 e = uTexel*d, k = e*.7071;
+  float c = texture(T, vUv).r;
+  vec3 a0 = probe(T, c, vec2(e.x, 0.)), a1 = probe(T, c, k);
+  vec3 a2 = probe(T, c, vec2(0., e.y)), a3 = probe(T, c, vec2(-k.x, k.y));
+  return max(max(max(score(a0,a2), score(a1,a3)), max(score(a2,a0), score(a3,a1))), 0.);
+}
+void main(){
+  float v = max(.8*ridge(uT1, uSig.x), max(ridge(uT2, uSig.y), ridge(uT3, uSig.z)));
+  vec4 s = texture(uT3, vUv);
+  float gate = smoothstep(.14, .28, s.g) * (1. - smoothstep(.93, .985, texture(uT1, vUv).b));
+  // contornos fortes (silhueta do membro, objetos): gradiente na escala maior
+  vec2 e = uTexel*uSig.z;
+  vec2 gb = vec2(texture(uT3, vUv+vec2(e.x,0.)).r - texture(uT3, vUv-vec2(e.x,0.)).r,
+                 texture(uT3, vUv+vec2(0.,e.y)).r - texture(uT3, vUv-vec2(0.,e.y)).r) * .5;
+  gate *= 1. - smoothstep(.006, .012, length(gb));
+  // região inteira bem mais escura que a vizinhança (dedo ou membro sobre fundo claro, sombra larga):
+  // é estrutura do tamanho de um objeto, não um vaso
+  gate *= 1. - smoothstep(.10, .22, (texture(uBg, vUv).r - s.r) * 8.318);
+  // 12*ln2 converte para contraste relativo em luz linear; x8 para caber em 8 bits
+  float V = v * 8.318 * 8. * gate;
+  o = vec4(min(V, .32), gate, 0., 1.);  // limitada: um contorno residual não domina a estatística
+}`;
+
+/* 4) reduções para estimar o nível médio de resposta (limiar adaptativo) */
+const FS_DOWN = `#version 300 es
+precision highp float;
+in vec2 vUv; out vec4 o;
+uniform sampler2D uTex; uniform vec2 uTexel;
+void main(){
+  o = .25*(texture(uTex, vUv+uTexel*vec2(-1.,-1.)) + texture(uTex, vUv+uTexel*vec2(1.,-1.))
+         + texture(uTex, vUv+uTexel*vec2(-1.,1.)) + texture(uTex, vUv+uTexel*vec2(1.,1.)));
+}`;
+const FS_SQ = `#version 300 es
+precision highp float;
+in vec2 vUv; out vec4 o;
+uniform sampler2D uTex, uBg;
+void main(){ float d = (texture(uTex, vUv).r - texture(uBg, vUv).r) * 8.318; o = vec4(d*d, 0., 0., 1.); }`;
+const FS_MEAN = `#version 300 es
+precision highp float;
+out vec4 o; uniform sampler2D uTex;
+void main(){
+  vec4 acc = vec4(0.);
+  for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++)
+    acc += texture(uTex, (vec2(float(x), float(y)) + .5) / 16.);
+  o = acc / 256.;
+}`;
+
+/* 5) composição final na tela */
+const FS_SHOW = `#version 300 es
+precision highp float;
+in vec2 vUv; out vec4 o;
+uniform sampler2D uVideo, uFine, uVar, uBg, uVes, uMean;
+uniform vec2 uScale; uniform float uFlip, uThrK, uFloor, uOpacity, uContrast; uniform int uView;
+void main(){
+  vec2 uv = (vUv - .5) * uScale + .5;
+  if (uv.x < 0. || uv.x > 1. || uv.y < 0. || uv.y > 1.) { o = vec4(0.,0.,0.,1.); return; }
+  if (uFlip > .5) uv.x = 1. - uv.x;
+  vec3 base = texture(uVideo, uv).rgb;
+  vec4 fine = texture(uFine, uv);
+  vec4 vc = texture(uVes, uv);
+  float V = vc.r;
+  vec4 m = texture(uMean, vec2(.5));
+  float mean = m.r / max(m.g, .05);
+  float T = max(mean * uThrK, uFloor * 8.);
+  float mask = smoothstep(T, T*2.1, V) * vc.g;
+  if (uView == 1) {
+    // contraste local dividido pelo desvio-padrão da vizinhança (equalização adaptativa):
+    // as veias escurecem por igual em qualquer iluminação e as silhuetas não estouram
+    float sd = sqrt(max(texture(uVar, uv).r, 0.));
+    float z = (fine.r - texture(uBg, uv).r) * 8.318 / (2.2*sd + .012) * (uContrast / 14.);
+    base = vec3((.5 + .5 * z / (1. + abs(z))) * smoothstep(.04, .14, fine.g));
+  } else if (uView == 2) {
+    base *= .16;
+  }
+  vec3 green = vec3(.10, 1., .32);
+  vec3 col = mix(base, green, mask * uOpacity);
+  o = vec4(col, 1.);
+}`;
+
+function compile(type, src) {
+  const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+  return s;
+}
+function program(fs) {
+  const p = gl.createProgram();
+  gl.attachShader(p, compile(gl.VERTEX_SHADER, VERT));
+  gl.attachShader(p, compile(gl.FRAGMENT_SHADER, fs));
+  gl.bindAttribLocation(p, 0, 'aPos'); gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+  const u = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
+  for (let i = 0; i < n; i++) { const name = gl.getActiveUniform(p, i).name; u[name] = gl.getUniformLocation(p, name); }
+  return { p, u };
+}
+function target(w, h) {
+  const tex = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  if (PREC === 16) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, w, h, 0, gl.RGBA, gl.HALF_FLOAT, null);
+  else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  const fbo = gl.createFramebuffer();
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+  const ok = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+  return { tex, fbo, w, h, ok };
+}
+function freeTarget(t) { if (t) { gl.deleteTexture(t.tex); gl.deleteFramebuffer(t.fbo); } }
+
+let P = null, videoTex = null, R = null; // programas, textura da fonte, alvos de render
+function initGL() {
+  if (PREC === 16) { const t = target(4, 4); freeTarget(t); if (!t.ok) PREC = 8; }
+  P = { extract: program(FS_EXTRACT), blur: program(FS_BLUR), vessel: program(FS_VESSEL),
+        down: program(FS_DOWN), sq: program(FS_SQ), mean: program(FS_MEAN), show: program(FS_SHOW) };
+  const vb = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, vb);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  videoTex = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, videoTex);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+  gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND);
+}
+
+let SHORT = 360;   // lado menor da imagem de processamento (cai para 300/240 se o aparelho for lento)
+function setupTargets(sw, sh) {
+  if (R) Object.values(R).forEach(v => { if (v && v.fbo) freeTarget(v); });
+  let w, h;
+  if (sw <= sh) { w = SHORT; h = Math.min(Math.round(SHORT * sh / sw), SHORT * 2.2 | 0); }
+  else { h = SHORT; w = Math.min(Math.round(SHORT * sw / sh), SHORT * 2.2 | 0); }
+  const q = (a) => Math.max(2, Math.round(a / 4));
+  R = { sw, sh, w, h, short: SHORT,
+        sigA: target(w, h), sigB: target(w, h), tmp: target(w, h),
+        b1: target(w, h), b2: target(w, h), b3: target(w, h),
+        bgT: target(q(w), q(h)), bg: target(q(w), q(h)), varr: target(q(w), q(h)),
+        ves: target(w, h), vesS: target(w, h), vq: target(q(w), q(h)), mean: target(1, 1) };
+  resetEma = 3;
+}
+
+function pass(prog, dst, w, h) {
+  gl.bindFramebuffer(gl.FRAMEBUFFER, dst);
+  gl.viewport(0, 0, w, h);
+  gl.useProgram(prog.p);
+}
+function bind(prog, name, unit, tex) {
+  gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, tex); gl.uniform1i(prog.u[name], unit);
+}
+const tri = () => gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+// desfoque separável: src -> tmpT (horizontal) -> dst (vertical). sigma em pixels de processamento.
+function blur(srcTex, tmpT, dst, sigma) {
+  const sp = Math.max(1, sigma / 3), s = Math.max(sigma / sp, 0.35);
+  pass(P.blur, tmpT.fbo, tmpT.w, tmpT.h);
+  bind(P.blur, 'uTex', 0, srcTex);
+  gl.uniform1f(P.blur.u.uS, s); gl.uniform2f(P.blur.u.uDir, sp / R.w, 0); tri();
+  pass(P.blur, dst.fbo, dst.w, dst.h);
+  bind(P.blur, 'uTex', 0, tmpT.tex);
+  gl.uniform2f(P.blur.u.uDir, 0, sp / R.h); tri();
+}
+
+function srcSize() {
+  if (!source) return [0, 0];
+  if (source.tagName === 'VIDEO') return [source.videoWidth, source.videoHeight];
+  return [source.width, source.height];
+}
+
+let frames = 0, lastFps = performance.now(), fps = 0, slow = 0;
+function render() {
+  const [sw, sh] = srcSize();
+  if (!sw || !sh) return false;
+  if (!R || R.sw !== sw || R.sh !== sh || R.short !== SHORT) setupTargets(sw, sh);
+
+  const live = source.tagName !== 'VIDEO' || source.readyState >= 2;
+  if (live && (!frozen || resetEma > 0)) {
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, videoTex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
+    gl.generateMipmap(gl.TEXTURE_2D);
+  }
+
+  // 1) sinal + média temporal (ping-pong)
+  const alpha = resetEma > 0 ? 1 : 1 - S.smooth;
+  if (resetEma > 0) resetEma--;
+  pass(P.extract, R.sigB.fbo, R.w, R.h);
+  bind(P.extract, 'uSrc', 0, videoTex); bind(P.extract, 'uPrev', 1, R.sigA.tex);
+  gl.uniform1i(P.extract.u.uMode, S.mode); gl.uniform1f(P.extract.u.uAlpha, alpha); tri();
+  [R.sigA, R.sigB] = [R.sigB, R.sigA];
+
+  // 2) pirâmide de escalas
+  const q = S.cal * SHORT / 360;   // escalas em pixels de processamento
+  const s1 = 1.5 * q, s2 = 3.0 * q, s3 = 5.5 * q, sbg = 22 * q;
+  blur(R.sigA.tex, R.tmp, R.b1, s1);
+  blur(R.b1.tex, R.tmp, R.b2, Math.sqrt(s2 * s2 - s1 * s1));
+  blur(R.b2.tex, R.tmp, R.b3, Math.sqrt(s3 * s3 - s2 * s2));
+  blur(R.b3.tex, R.bgT, R.bg, Math.sqrt(sbg * sbg - s3 * s3));
+
+  if (S.view === 1) {   // variância local do contraste, só para a vista P&B
+    pass(P.sq, R.vq.fbo, R.vq.w, R.vq.h);
+    bind(P.sq, 'uTex', 0, R.b2.tex); bind(P.sq, 'uBg', 1, R.bg.tex); tri();
+    blur(R.vq.tex, R.bgT, R.varr, sbg);
+  }
+
+  // 3) detector tubular
+  pass(P.vessel, R.ves.fbo, R.w, R.h);
+  bind(P.vessel, 'uT1', 0, R.b1.tex); bind(P.vessel, 'uT2', 1, R.b2.tex); bind(P.vessel, 'uT3', 2, R.b3.tex); bind(P.vessel, 'uBg', 3, R.bg.tex);
+  gl.uniform2f(P.vessel.u.uTexel, 1 / R.w, 1 / R.h);
+  gl.uniform3f(P.vessel.u.uSig, Math.max(1, s1), Math.max(1, s2), Math.max(1, s3)); tri();
+
+  blur(R.ves.tex, R.tmp, R.vesS, 1.6 * q);   // liga trechos do vaso, apaga pontos isolados
+
+  // 4) média global para o limiar adaptativo
+  pass(P.down, R.vq.fbo, R.vq.w, R.vq.h);
+  bind(P.down, 'uTex', 0, R.vesS.tex); gl.uniform2f(P.down.u.uTexel, 1 / R.w, 1 / R.h); tri();
+  pass(P.mean, R.mean.fbo, 1, 1);
+  bind(P.mean, 'uTex', 0, R.vq.tex); tri();
+
+  // 5) tela
+  const cw = canvas.width, ch = canvas.height, ca = cw / ch, sa = sw / sh;
+  let sx = 1, sy = 1;
+  if (sourceKind === 'camera') { if (ca > sa) sy = sa / ca; else sx = ca / sa; }   // preencher
+  else { if (ca > sa) sx = ca / sa; else sy = sa / ca; }                           // caber inteiro
+  const t = S.sens / 100;
+  pass(P.show, null, cw, ch);
+  bind(P.show, 'uVideo', 0, videoTex); bind(P.show, 'uFine', 1, R.b1.tex); bind(P.show, 'uBg', 2, R.bg.tex);
+  bind(P.show, 'uVes', 3, R.vesS.tex); bind(P.show, 'uMean', 4, R.mean.tex); bind(P.show, 'uVar', 5, R.varr.tex);
+  gl.uniform2f(P.show.u.uScale, sx, sy);
+  gl.uniform1f(P.show.u.uFlip, mirror ? 1 : 0);
+  gl.uniform1f(P.show.u.uThrK, 6.0 * Math.pow(0.1, t));           // limiar = 6x a resposta média (baixa) … 0,6x (alta)
+  gl.uniform1f(P.show.u.uFloor, 0.012 * Math.pow(0.02, t));       // piso de contraste: 1,2 % … 0,024 %
+  gl.uniform1f(P.show.u.uOpacity, S.opac); gl.uniform1f(P.show.u.uContrast, S.contrast);
+  gl.uniform1i(P.show.u.uView, S.view); tri();
+  return true;
+}
+
+function loop() {
+  requestAnimationFrame(loop);
+  if (!source) return;
+  fitCanvas();
+  if (render()) {
+    frames++;
+    const now = performance.now();
+    if (now - lastFps > 1000) {
+      fps = Math.round(frames * 1000 / (now - lastFps)); frames = 0; lastFps = now;
+      // aparelho lento: reduz a resolução de análise (a imagem exibida continua nítida)
+      slow = fps < 17 && document.visibilityState === 'visible' ? slow + 1 : 0;
+      if (slow >= 3 && SHORT > 240 && sourceKind === 'camera') { SHORT -= 60; slow = 0; }
+      $('chip').textContent = (sourceKind === 'camera' ? 'ao vivo' : sourceKind === 'video' ? 'vídeo' : 'foto') + ' · ' + fps + ' fps' + (PREC > 8 ? '' : ' · precisão reduzida');
+    }
+  }
+}
+function fitCanvas() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = Math.round(canvas.clientWidth * dpr), h = Math.round(canvas.clientHeight * dpr);
+  if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+}
+
+/* ---------- câmera ---------- */
+function toast(msg, ms = 2200) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), ms);
+}
+function stopStream() {
+  if (stream) stream.getTracks().forEach(t => t.stop());
+  stream = null; track = null; torchOn = false; $('bTorch').classList.remove('on');
+}
+async function openCamera(deviceId) {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia)
+    throw new Error('Este navegador não dá acesso à câmera. Abra a página por HTTPS no Chrome ou Safari.');
+  stopStream();
+  const base = { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } };
+  const v = deviceId ? Object.assign({ deviceId: { exact: deviceId } }, base)
+                     : Object.assign({ facingMode: { ideal: 'environment' } }, base);
+  stream = await navigator.mediaDevices.getUserMedia({ video: v, audio: false });
+  track = stream.getVideoTracks()[0];
+  video.srcObject = stream;
+  await video.play().catch(() => {});
+  const st = track.getSettings ? track.getSettings() : {};
+  mirror = st.facingMode === 'user' || (!st.facingMode && /front|frontal|user|facetime/i.test(track.label));
+  source = video; sourceKind = 'camera'; frozen = false; resetEma = 3; syncFrozen();
+  $('dot').classList.remove('off');
+  try {
+    devices = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput');
+    devIndex = devices.findIndex(d => d.deviceId === st.deviceId);
+  } catch (e) { devices = []; }
+  setTimeout(readCaps, 600);
+  keepAwake();
+}
+function readCaps() {
+  if (!track || !track.getCapabilities) { $('bTorch').hidden = true; $('zoomRow').hidden = true; return; }
+  const c = track.getCapabilities();
+  $('bTorch').hidden = !c.torch;
+  if (c.zoom && c.zoom.max > c.zoom.min) {
+    const z = $('zoom'); z.min = c.zoom.min; z.max = c.zoom.max; z.step = c.zoom.step || 0.1;
+    z.value = (track.getSettings().zoom || c.zoom.min); $('oZoom').textContent = (+z.value).toFixed(1) + '×';
+    $('zoomRow').hidden = false;
+  } else $('zoomRow').hidden = true;
+}
+async function nextCamera() {
+  if (sourceKind !== 'camera') { await startCamera(); return; }
+  if (devices.length < 2) { toast('Só há uma câmera disponível'); return; }
+  devIndex = (devIndex + 1) % devices.length;
+  const d = devices[devIndex];
+  try {
+    await openCamera(d.deviceId);
+    toast((d.label || 'Câmera ' + (devIndex + 1)) + '  (' + (devIndex + 1) + '/' + devices.length + ')');
+  } catch (e) { toast('Não foi possível abrir essa câmera'); }
+}
+async function startCamera() {
+  $('err').textContent = '';
+  try {
+    await openCamera();
+    $('start').hidden = true;
+  } catch (e) {
+    const n = e && e.name;
+    $('start').hidden = false;
+    $('err').textContent =
+      n === 'NotAllowedError' ? 'Permissão da câmera negada. Libere o acesso à câmera nas configurações do navegador e tente de novo.' :
+      n === 'NotFoundError' || n === 'OverconstrainedError' ? 'Nenhuma câmera encontrada neste aparelho.' :
+      n === 'NotReadableError' ? 'A câmera está em uso por outro aplicativo.' :
+      !window.isSecureContext ? 'A câmera só funciona em página segura (HTTPS). Abra o endereço com https://.' :
+      (e && e.message) || 'Não foi possível abrir a câmera.';
+  }
+}
+let wake = null;
+async function keepAwake() {
+  try { if ('wakeLock' in navigator && !wake) { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => { wake = null; }); } } catch (e) {}
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && sourceKind === 'camera') keepAwake(); });
+
+/* ---------- foto / vídeo da galeria ---------- */
+let fileUrl = null;
+function openFile(file) {
+  if (!file) return;
+  if (fileUrl) URL.revokeObjectURL(fileUrl);
+  fileUrl = URL.createObjectURL(file);
+  const done = (el, kind) => {
+    stopStream(); video.srcObject = null;
+    source = el; sourceKind = kind; mirror = false; frozen = false; resetEma = 3; syncFrozen();
+    $('bTorch').hidden = true; $('zoomRow').hidden = true;
+    $('start').hidden = true; $('dot').classList.remove('off'); $('sheet').classList.remove('open'); $('bSet').classList.remove('on');
+  };
+  if (file.type.startsWith('video/')) {
+    const v = document.createElement('video');
+    v.muted = true; v.loop = true; v.playsInline = true; v.src = fileUrl;
+    v.addEventListener('loadeddata', () => { v.play().catch(() => {}); done(v, 'video'); }, { once: true });
+    v.addEventListener('error', () => toast('Não foi possível abrir o vídeo'), { once: true });
+  } else {
+    const img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, 1920 / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      done(c, 'image');
+    };
+    img.onerror = () => toast('Não foi possível abrir a imagem');
+    img.src = fileUrl;
+  }
+}
+
+/* ---------- interface ---------- */
+function syncFrozen() {
+  $('bFreeze').classList.toggle('on', frozen);
+  $('frozenTag').classList.toggle('show', frozen);
+  if (source && source.tagName === 'VIDEO' && sourceKind === 'video') { if (frozen) source.pause(); else source.play().catch(() => {}); }
+}
+const fmt = {
+  sens: v => Math.round(v) + '', cal: v => (+v).toFixed(2).replace('.', ',') + '×',
+  opac: v => Math.round(v * 100) + '%', smooth: v => Math.round(v * 100) + '%', contrast: v => Math.round(v) + ''
+};
+function syncControls() {
+  $('mode').value = S.mode; $('viewMode').value = S.view;
+  for (const k of ['sens', 'cal', 'opac', 'smooth', 'contrast']) {
+    $(k).value = S[k]; $('o' + k[0].toUpperCase() + k.slice(1)).textContent = fmt[k](S[k]);
+  }
+}
+for (const k of ['sens', 'cal', 'opac', 'smooth', 'contrast'])
+  $(k).addEventListener('input', e => { S[k] = +e.target.value; $('o' + k[0].toUpperCase() + k.slice(1)).textContent = fmt[k](S[k]); save(); });
+$('mode').addEventListener('change', e => { S.mode = +e.target.value; resetEma = 3; save(); });
+$('viewMode').addEventListener('change', e => { S.view = +e.target.value; save(); });
+$('zoom').addEventListener('input', e => {
+  $('oZoom').textContent = (+e.target.value).toFixed(1) + '×';
+  if (track) track.applyConstraints({ advanced: [{ zoom: +e.target.value }] }).catch(() => {});
+});
+$('bReset').addEventListener('click', () => { Object.assign(S, DEFAULTS); resetEma = 3; syncControls(); save(); toast('Ajustes restaurados'); });
+$('bSet').addEventListener('click', () => { const o = $('sheet').classList.toggle('open'); $('bSet').classList.toggle('on', o); });
+$('bFreeze').addEventListener('click', () => { if (!source) return; frozen = !frozen; syncFrozen(); });
+$('bCam').addEventListener('click', nextCamera);
+$('bTorch').addEventListener('click', async () => {
+  if (!track) return;
+  try { torchOn = !torchOn; await track.applyConstraints({ advanced: [{ torch: torchOn }] }); }
+  catch (e) { torchOn = false; toast('Lanterna indisponível nesta câmera'); }
+  $('bTorch').classList.toggle('on', torchOn);
+});
+$('bShot').addEventListener('click', () => {
+  if (!source || !render()) return;
+  canvas.toBlob(async blob => {
+    if (!blob) return;
+    const name = 'venoscopio-' + new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-') + '.png';
+    const file = new File([blob], name, { type: 'image/png' });
+    try {
+      if (navigator.canShare && navigator.canShare({ files: [file] }) && /Android|iPhone|iPad/i.test(navigator.userAgent)) {
+        await navigator.share({ files: [file], title: 'Venoscópio' }); return;
+      }
+    } catch (e) { if (e && e.name === 'AbortError') return; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    toast('Imagem salva');
+  }, 'image/png');
+});
+$('bStart').addEventListener('click', startCamera);
+$('bStartFile').addEventListener('click', () => $('file').click());
+$('bFile').addEventListener('click', () => $('file').click());
+$('file').addEventListener('change', e => { openFile(e.target.files[0]); e.target.value = ''; });
+$('bHelp').addEventListener('click', () => { $('help').hidden = false; });
+$('bHelpClose').addEventListener('click', () => { $('help').hidden = true; });
+$('help').addEventListener('click', e => { if (e.target === $('help')) $('help').hidden = true; });
+canvas.addEventListener('click', () => { $('sheet').classList.remove('open'); $('bSet').classList.remove('on'); });
+
+/* ---------- início ---------- */
+syncControls();
+if (!gl) {
+  $('err').textContent = 'Este navegador não tem WebGL 2, necessário para o processamento em tempo real. Atualize o navegador (Chrome, Safari 15+ ou Firefox).';
+  $('bStart').disabled = true; $('bStartFile').disabled = true;
+} else {
+  try { initGL(); requestAnimationFrame(loop); }
+  catch (e) { $('err').textContent = 'Falha ao iniciar o processamento gráfico:\n' + e.message; $('bStart').disabled = true; $('bStartFile').disabled = true; }
+  canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); toast('Contexto gráfico perdido — recarregue a página', 6000); });
+}
+window.__veno = { S, state: () => ({ sourceKind, fps, PREC, SHORT, frozen, size: R && [R.w, R.h] }) };
+})();
+</script>
+</body>
+</html>
