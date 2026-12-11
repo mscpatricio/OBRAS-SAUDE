@@ -21,12 +21,14 @@ from app.painel.web import (
     usuario_atual,
 )
 from app.servicos.casos import (
+    ENCERRAVEIS_SEM_PROTOCOLO,
     TRANSICOES,
     ConflitoDeInteresse,
     ErroDeCaso,
     abrir_caso,
     contratos_do_caso,
     data_limite_do_caso,
+    encerrar_caso,
 )
 from app.ingestao.pipeline import sincronizar_caso
 from app.painel.rotas.documentos import contexto_de_documentos
@@ -141,4 +143,25 @@ def detalhe(
         alcancados=contratos_do_caso(caso.cliente, caso.contrato, hoje),
         proximos=sorted(TRANSICOES[caso.status]),
         historico=historico,
+        pode_encerrar=caso.status in ENCERRAVEIS_SEM_PROTOCOLO and usuario.perfil in PODE_ABRIR_CASO,
     )
+
+
+@rotas.post("/casos/{caso_id}/encerrar")
+async def encerrar(
+    caso_id: int,
+    request: Request,
+    db: Session = Depends(obter_db),
+    config: Config = Depends(obter_config),
+    usuario: Usuario = Depends(exigir_perfil(*PODE_ABRIR_CASO)),
+):
+    caso = obter_ou_404(db, Caso, caso_id)
+    motivo = str((await request.form()).get("motivo") or "")
+    try:
+        encerrar_caso(db, caso, motivo, usuario, config.hoje(), ip_de(request))
+    except ErroDeCaso as erro:
+        db.rollback()
+        avisar(request, str(erro), "erro")
+        return RedirectResponse(f"/casos/{caso.id}#encerrar", 303)
+    avisar(request, "Caso encerrado sem protocolo. Os documentos brutos serão excluídos em 12 meses.")
+    return RedirectResponse(f"/casos/{caso.id}", 303)

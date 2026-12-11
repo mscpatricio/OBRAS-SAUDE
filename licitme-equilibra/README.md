@@ -134,8 +134,9 @@ caso, "Concluir validação" leva o caso a "Calculando".
 | Cadastrar e editar clientes, contratos e postos | ✓ | ✓ | ✓ | |
 | Cadastrar órgão contratante | ✓ | ✓ | ✓ | |
 | Corrigir órgão já cadastrado (nome, sigla, CNPJ) | ✓ | | | |
-| Abrir caso | ✓ | ✓ | | |
+| Abrir caso; encerrar caso sem protocolo (com motivo) | ✓ | ✓ | | |
 | Registrar termo, enviar, ver, baixar e validar documentos | ✓ | ✓ | | |
+| Baixar o original de folha já mascarada | ✓ | | | |
 | Cadastrar e encerrar impedimentos | ✓ | | | |
 | Gerenciar a equipe | ✓ | | | |
 | Aprovar dossiê (Fase 4) | | ✓ | | |
@@ -201,10 +202,13 @@ Da Fase 3 (detalhes em `docs/INGESTAO.md`):
   dados. Retenção zero (ZDR) é um acordo da organização dona da chave com a Anthropic: confirmar
   antes de enviar a primeira folha real.
 - **O arquivo bruto da folha guarda nomes e CPF até a exclusão automática.** O mascaramento alcança
-  tudo o que o sistema extraiu e exibe; o PDF original fica cifrado, e baixá-lo fica registrado.
-- **Caso abandonado não "encerra".** O prazo de 12 meses conta do encerramento (`INDEFERIDO` ou
-  `EXITO_COBRADO`). Um caso largado no meio não tem data de encerramento e seus documentos não
-  expiram. Falta decidir como encerrar caso sem protocolo.
+  tudo o que o sistema extraiu e exibe; o PDF original fica cifrado. Depois do mascaramento só o
+  admin o baixa (com registro), e a folha não pode mais ser reprocessada nem mudar de tipo.
+- **Caso abandonado precisa ser encerrado por alguém.** O prazo de 12 meses conta do encerramento
+  (`INDEFERIDO`, `EXITO_COBRADO` ou `ENCERRADO_SEM_PROTOCOLO`). O status "Encerrado sem protocolo"
+  não está no roteiro: foi acrescentado para o caso que não chega ao protocolo, exige motivo
+  escrito, vale também para caso suspenso e não tem volta. Um caso largado sem esse encerramento
+  continua sem data de exclusão — não há encerramento automático por inatividade.
 - **Sem extração ainda:** aditivo, escala e edital ficam guardados e cifrados, sem campos. Planilha
   em XLSX e recebimento por e-mail não entram: só PDF e imagem, pelo painel.
 - **Posto da folha é texto**, ainda sem ligação com o cadastro de postos do contrato.

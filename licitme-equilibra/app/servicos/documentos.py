@@ -13,7 +13,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.db.models import CampoExtraido, Caso, Documento, Evento, Usuario, agora_utc
-from app.dominio.enums import StatusCaso, StatusDocumento, TipoDado, TipoDocumento
+from app.dominio.enums import Perfil, StatusCaso, StatusDocumento, TipoDado, TipoDocumento
 from app.dominio.validadores import formatar_brl
 from app.ingestao import ocr, pipeline
 from app.ingestao.privacidade import mascarar_nome, retirar_nomes
@@ -157,6 +157,14 @@ def receber_documento(
     return doc
 
 
+def pode_baixar_original(doc: Documento, usuario: Usuario) -> bool:
+    """O original de uma folha mascarada ainda mostra nome e CPF: depois do mascaramento, só o
+    admin o baixa (decisão do cliente interno em 12/2026). Os demais documentos: admin e analista."""
+    if doc.mascarado_em is not None:
+        return usuario.perfil is Perfil.ADMIN
+    return usuario.perfil in (Perfil.ADMIN, Perfil.ANALISTA)
+
+
 def conteudo_do_documento(doc: Documento, cofre: Cofre) -> bytes:
     if doc.arquivo_cifrado is None:
         raise ErroDeDocumento("O arquivo bruto deste documento já foi excluído (LGPD).")
@@ -227,6 +235,16 @@ def pode_destravar(doc: Documento) -> bool:
     return (agora_utc() - inicio).total_seconds() > MINUTOS_PARA_DESTRAVAR * 60
 
 
+def _exigir_sem_mascara(doc: Documento) -> None:
+    """Refazer a extração de uma folha mascarada traria de volta nomes que a equipe decidiu
+    apagar. O mascaramento não tem volta: se a folha estiver errada, remove-se e envia-se outra."""
+    if doc.mascarado_em is not None:
+        raise ErroDeDocumento(
+            "Os dados pessoais desta folha já foram mascarados: a extração não pode ser refeita "
+            "nem o tipo trocado. Se a folha estiver errada, remova o documento e envie outro."
+        )
+
+
 def _voltar_para_a_fila(db: Session, doc: Documento) -> None:
     doc.campos.clear()
     doc.extraido_json = None
@@ -244,6 +262,7 @@ def definir_tipo(
     _exigir_etapa_de_documentos(db, doc.caso, hoje)
     if doc.status.em_andamento:
         raise ErroDeDocumento("O documento está na fila ou em processamento.")
+    _exigir_sem_mascara(doc)
     anterior = doc.tipo
     _voltar_para_a_fila(db, doc)
     doc.tipo = tipo
@@ -267,6 +286,7 @@ def reprocessar(db: Session, doc: Documento, usuario: Usuario, hoje: date, ip: s
         raise ErroDeDocumento("O documento já está na fila ou em processamento.")
     if doc.arquivo_cifrado is None and doc.texto_cifrado is None:
         raise ErroDeDocumento("O arquivo bruto deste documento já foi excluído (LGPD).")
+    _exigir_sem_mascara(doc)
     _voltar_para_a_fila(db, doc)
     if doc.tipo_confianca is not None:
         doc.tipo = None

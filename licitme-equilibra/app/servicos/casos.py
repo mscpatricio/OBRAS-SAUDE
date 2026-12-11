@@ -36,16 +36,37 @@ TRANSICOES: dict[StatusCaso, frozenset[StatusCaso]] = {
     S.INDEFERIDO: frozenset(),
     S.ADITIVO_PUBLICADO: frozenset({S.EXITO_COBRADO}),
     S.EXITO_COBRADO: frozenset(),
+    # Não se chega aqui por `mudar_status`: só por `encerrar_caso`, que exige motivo.
+    S.ENCERRADO_SEM_PROTOCOLO: frozenset(),
 }
 
 _DEPOIS_DO_PROTOCOLO = frozenset(
-    {S.PROTOCOLADO, S.EM_DILIGENCIA, S.DEFERIDO, S.DEFERIDO_PARCIAL, S.INDEFERIDO, S.ADITIVO_PUBLICADO, S.EXITO_COBRADO}
+    {
+        S.PROTOCOLADO,
+        S.EM_DILIGENCIA,
+        S.DEFERIDO,
+        S.DEFERIDO_PARCIAL,
+        S.INDEFERIDO,
+        S.ADITIVO_PUBLICADO,
+        S.EXITO_COBRADO,
+        S.ENCERRADO_SEM_PROTOCOLO,
+    }
 )
+
+# Etapas em que o caso pode ser encerrado sem protocolo: todas as anteriores ao protocolo.
+ENCERRAVEIS_SEM_PROTOCOLO = frozenset(S) - _DEPOIS_DO_PROTOCOLO
 
 # Etapas em que a LICITME ainda atua perante o órgão — da produção do dossiê até a diligência.
 # Um impedimento vigente suspende o caso nessas etapas. Depois da decisão do órgão só resta
 # registrar o aditivo e cobrar: isso não é suspenso.
-SUSPENSIVEIS = frozenset(S) - {S.DEFERIDO, S.DEFERIDO_PARCIAL, S.INDEFERIDO, S.ADITIVO_PUBLICADO, S.EXITO_COBRADO}
+SUSPENSIVEIS = frozenset(S) - {
+    S.DEFERIDO,
+    S.DEFERIDO_PARCIAL,
+    S.INDEFERIDO,
+    S.ADITIVO_PUBLICADO,
+    S.EXITO_COBRADO,
+    S.ENCERRADO_SEM_PROTOCOLO,
+}
 
 
 class ErroDeCaso(Exception):
@@ -214,6 +235,42 @@ def mudar_status(
         entidade="caso",
         entidade_id=caso.id,
         detalhes={"de": anterior.value, "para": novo.value},
+        ip=ip,
+    )
+    db.commit()
+
+
+def encerrar_caso(
+    db: Session, caso: Caso, motivo: str, usuario: Usuario, hoje: date, ip: str | None = None
+) -> None:
+    """Encerra um caso que não vai ser protocolado (cliente desistiu, prazo perdido, conflito
+    de interesse que não vai cessar). O motivo é obrigatório e fica no histórico.
+
+    Vale também para caso suspenso: encerrar não é atuar perante o órgão — é justamente o que
+    resta fazer quando o impedimento não vai terminar. A partir daqui correm os 12 meses até a
+    exclusão dos documentos brutos (LGPD). Não há volta: um novo pedido é um novo caso."""
+    motivo = " ".join((motivo or "").split())
+    if caso.status not in ENCERRAVEIS_SEM_PROTOCOLO:
+        raise ErroDeCaso(
+            f"Um caso em “{caso.status.rotulo}” não pode ser encerrado sem protocolo: "
+            "depois do protocolo, o caso termina pela decisão do órgão."
+        )
+    if len(motivo) < 10:
+        raise ErroDeCaso("Informe o motivo do encerramento (ao menos 10 caracteres).")
+    if len(motivo) > 500:
+        raise ErroDeCaso("O motivo do encerramento deve ter no máximo 500 caracteres.")
+    if usuario.perfil not in (Perfil.ADMIN, Perfil.ANALISTA):
+        raise ErroDeCaso("Só o admin ou um analista encerra um caso.")
+    anterior = caso.status
+    caso.status = S.ENCERRADO_SEM_PROTOCOLO
+    caso.encerrado_em = agora_utc()
+    eventos.registrar(
+        db,
+        "CASO_ENCERRADO_SEM_PROTOCOLO",
+        usuario=usuario,
+        entidade="caso",
+        entidade_id=caso.id,
+        detalhes={"de": anterior.value, "motivo": motivo},
         ip=ip,
     )
     db.commit()

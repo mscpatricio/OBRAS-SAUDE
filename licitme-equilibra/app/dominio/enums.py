@@ -99,6 +99,9 @@ class StatusCaso(StrEnum):
     INDEFERIDO = "INDEFERIDO"
     ADITIVO_PUBLICADO = "ADITIVO_PUBLICADO"
     EXITO_COBRADO = "EXITO_COBRADO"
+    # Fora da lista do roteiro: caso abandonado antes do protocolo. Existe para que o prazo de
+    # exclusão dos documentos brutos (LGPD) comece a contar também nos casos que não chegam ao fim.
+    ENCERRADO_SEM_PROTOCOLO = "ENCERRADO_SEM_PROTOCOLO"
 
     @property
     def rotulo(self) -> str:
@@ -106,7 +109,7 @@ class StatusCaso(StrEnum):
 
     @property
     def final(self) -> bool:
-        return self in (StatusCaso.INDEFERIDO, StatusCaso.EXITO_COBRADO)
+        return self in (StatusCaso.INDEFERIDO, StatusCaso.EXITO_COBRADO, StatusCaso.ENCERRADO_SEM_PROTOCOLO)
 
 
 ROTULOS_STATUS = {
@@ -126,6 +129,7 @@ ROTULOS_STATUS = {
     StatusCaso.INDEFERIDO: "Indeferido",
     StatusCaso.ADITIVO_PUBLICADO: "Aditivo publicado",
     StatusCaso.EXITO_COBRADO: "Êxito cobrado",
+    StatusCaso.ENCERRADO_SEM_PROTOCOLO: "Encerrado sem protocolo",
 }
 
 

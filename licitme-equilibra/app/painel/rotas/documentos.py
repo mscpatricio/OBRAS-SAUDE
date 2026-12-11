@@ -227,6 +227,7 @@ def _tela(request: Request, db: Session, config: Config, doc: Documento, **extra
         ia_simulada=_ia_simulada(config),
         valor_para_tela=servico.valor_para_tela,
         pode_destravar=servico.pode_destravar(doc),
+        pode_baixar=servico.pode_baixar_original,
         pagina=1,
         campo_em_foco=None,
         historico=historico,
@@ -321,6 +322,9 @@ def baixar(
     usuario: Usuario = Depends(operador),
 ):
     doc = obter_ou_404(db, Documento, doc_id)
+    if not servico.pode_baixar_original(doc, usuario):
+        servico.registrar_acesso(db, doc, "DOCUMENTO_DOWNLOAD_NEGADO", usuario, ip_de(request))
+        raise HTTPException(403, "O original de uma folha com dados pessoais mascarados só é baixado pelo admin.")
     try:
         conteudo = servico.conteudo_do_documento(doc, Cofre.da_config(config))
     except (ErroDeCaso, ErroDeCofre) as erro:
