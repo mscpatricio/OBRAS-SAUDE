@@ -55,8 +55,8 @@
           <td class="px-4 py-2.5"><a href="/casos/{{ caso.id }}" class="font-medium text-teal-800 hover:underline">nº {{ caso.id }} · {{ caso.produto.value }}</a>
             <div class="text-xs text-slate-500">{{ caso.produto.rotulo }}</div></td>
           <td class="px-4 py-2.5">{{ caso.cliente.razao_social }}</td>
-          <td class="px-4 py-2.5">{% if caso.contrato %}{{ caso.contrato.orgao }}<div class="text-xs text-slate-500">Contrato {{ caso.contrato.numero }}</div>{% else %}<span class="text-slate-500">Carteira do cliente</span>{% endif %}</td>
-          <td class="px-4 py-2.5">{{ m.selo_status(caso.status) }}</td>
+          <td class="px-4 py-2.5">{% if caso.contrato %}{{ caso.contrato.orgao.nome }}<div class="text-xs text-slate-500">Contrato {{ caso.contrato.numero }}</div>{% else %}<span class="text-slate-500">Carteira do cliente</span>{% endif %}</td>
+          <td class="px-4 py-2.5">{{ m.selo_status(caso.status) }}{% if caso.id in suspensos %}<div class="mt-1">{{ m.selo_suspenso() }}</div>{% endif %}</td>
           <td class="px-4 py-2.5">{{ caso.analista.nome if caso.analista else "—" }}</td>
         </tr>
         {% endfor %}

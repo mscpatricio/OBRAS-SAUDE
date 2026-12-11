@@ -27,6 +27,7 @@ from app.servicos.casos import (
     abrir_caso,
     contratos_do_caso,
     data_limite_do_caso,
+    impedimentos_do_caso,
 )
 from app.servicos.conflito import impedimentos_ativos
 
@@ -58,7 +59,7 @@ def _form(request, db, config, cliente, contrato, valores, erros, status_code=20
             select(Usuario).where(Usuario.perfil == Perfil.ANALISTA, Usuario.ativo).order_by(Usuario.nome)
         ).all(),
         # A checagem aparece já ao abrir o formulário; quem decide é sempre `abrir_caso`.
-        impedimentos=bloqueio or impedimentos_ativos(db, [c.orgao for c in alcancados], hoje),
+        impedimentos=bloqueio or impedimentos_ativos(db, {c.orgao_id for c in alcancados}, hoje),
         data_limite=data_limite_do_caso(alcancados),
         v=valores,
         erros=erros,
@@ -127,11 +128,13 @@ def detalhe(
     historico = db.scalars(
         select(Evento).where(Evento.entidade == "caso", Evento.entidade_id == caso.id).order_by(Evento.id)
     ).all()
+    hoje = config.hoje()
     return render(
         request,
         "casos/detalhe.html",
         caso=caso,
-        alcancados=contratos_do_caso(caso.cliente, caso.contrato, config.hoje()),
+        suspensao=impedimentos_do_caso(db, caso, hoje),
+        alcancados=contratos_do_caso(caso.cliente, caso.contrato, hoje),
         proximos=sorted(TRANSICOES[caso.status]),
         historico=historico,
     )

@@ -3,8 +3,10 @@
 Diferenças deliberadas em relação à lista do roteiro, todas aditivas:
 - `usuarios`: necessária para autenticação por perfil e para `analista_id`.
 - `contratos.data_prevista_prorrogacao`: entrada exigida pela regra 2.7 (data-limite).
-- `contratos.orgao_chave` e `impedimentos.orgao_chave`: nome normalizado do órgão, usado
-  na checagem de conflito de interesse.
+- `orgaos`: cadastro único de órgãos contratantes, identificados pelo CNPJ. Contratos e
+  impedimentos apontam para ele (`orgao_id`), e é por esse vínculo que a checagem de conflito
+  de interesse compara — não por texto digitado.
+- `contratos.unidade`: unidade do órgão (texto livre), para órgãos que dividem um CNPJ.
 """
 
 from __future__ import annotations
@@ -106,6 +108,34 @@ def _evento_imutavel(*_args) -> None:
     raise RuntimeError("O log de eventos é imutável: não pode ser alterado nem excluído.")
 
 
+class Orgao(Base):
+    """Órgão ou entidade contratante. A identidade é o CNPJ."""
+
+    __tablename__ = "orgaos"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    nome: Mapped[str] = mapped_column(String(200))
+    nome_chave: Mapped[str] = mapped_column(String(200), unique=True)
+    sigla: Mapped[str | None] = mapped_column(String(30))
+    # Nulo só em órgãos vindos da migração 0002 (cadastros anteriores, feitos por nome);
+    # as telas exigem CNPJ em todo cadastro novo e em toda edição.
+    cnpj: Mapped[str | None] = mapped_column(String(14), unique=True)
+    criado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=agora_utc)
+
+    @validates("nome")
+    def _atualizar_chave(self, _campo: str, valor: str) -> str:
+        self.nome_chave = chave_orgao(valor)
+        return valor.strip()
+
+    @validates("cnpj")
+    def _limpar_cnpj(self, _campo: str, valor: str | None) -> str | None:
+        return limpar_cnpj(valor) if valor else None
+
+    @property
+    def rotulo(self) -> str:
+        return f"{self.sigla} — {self.nome}" if self.sigla else self.nome
+
+
 class Impedimento(Base):
     """Conflito de interesse: vínculo de um membro da equipe com um órgão."""
 
@@ -113,17 +143,13 @@ class Impedimento(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     membro_equipe: Mapped[str] = mapped_column(String(120))
-    orgao: Mapped[str] = mapped_column(String(200))
-    orgao_chave: Mapped[str] = mapped_column(String(200), index=True)
+    orgao_id: Mapped[int] = mapped_column(ForeignKey("orgaos.id"), index=True)
     motivo: Mapped[str] = mapped_column(Text)
     inicio: Mapped[date] = mapped_column(Date)
     fim: Mapped[date | None] = mapped_column(Date)  # nulo = por prazo indeterminado
     criado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=agora_utc)
 
-    @validates("orgao")
-    def _atualizar_chave(self, _campo: str, valor: str) -> str:
-        self.orgao_chave = chave_orgao(valor)
-        return valor.strip()
+    orgao: Mapped[Orgao] = relationship()
 
     def ativo_em(self, dia: date) -> bool:
         return self.inicio <= dia and (self.fim is None or self.fim >= dia)
@@ -155,12 +181,12 @@ class Cliente(Base):
 
 class Contrato(Base):
     __tablename__ = "contratos"
-    __table_args__ = (UniqueConstraint("cliente_id", "orgao_chave", "numero"),)
+    __table_args__ = (UniqueConstraint("cliente_id", "orgao_id", "numero"),)
 
     id: Mapped[int] = mapped_column(primary_key=True)
     cliente_id: Mapped[int] = mapped_column(ForeignKey("clientes.id"), index=True)
-    orgao: Mapped[str] = mapped_column(String(200))
-    orgao_chave: Mapped[str] = mapped_column(String(200), index=True)
+    orgao_id: Mapped[int] = mapped_column(ForeignKey("orgaos.id"), index=True)
+    unidade: Mapped[str | None] = mapped_column(String(200))
     esfera: Mapped[e.Esfera] = mapped_column(_enum(e.Esfera))
     numero: Mapped[str] = mapped_column(String(60))
     processo: Mapped[str | None] = mapped_column(String(80))
@@ -181,15 +207,11 @@ class Contrato(Base):
     criado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=agora_utc)
 
     cliente: Mapped[Cliente] = relationship(back_populates="contratos")
+    orgao: Mapped[Orgao] = relationship()
     postos: Mapped[list[Posto]] = relationship(
         back_populates="contrato", cascade="all, delete-orphan", order_by="Posto.id"
     )
     casos: Mapped[list[Caso]] = relationship(back_populates="contrato", order_by="Caso.criado_em.desc()")
-
-    @validates("orgao")
-    def _atualizar_chave(self, _campo: str, valor: str) -> str:
-        self.orgao_chave = chave_orgao(valor)
-        return valor.strip()
 
 
 class Posto(Base):

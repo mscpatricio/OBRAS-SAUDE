@@ -5,13 +5,16 @@
 {% call m.cabecalho("Editar contrato" if contrato else "Novo contrato", cliente.razao_social) %}{% endcall %}
 <form method="post" class="max-w-4xl space-y-6 rounded-lg border border-slate-200 bg-white p-6" novalidate>
   <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-  <datalist id="orgaos">{% for o in orgaos %}<option value="{{ o }}">{% endfor %}</datalist>
 
   <fieldset class="grid gap-4 sm:grid-cols-6">
     <legend class="mb-3 text-sm font-semibold text-slate-900">Identificação</legend>
-    {{ m.campo("orgao", "Órgão contratante", v, erros, obrigatorio=true, lista="orgaos", extra="sm:col-span-4",
-               ajuda="Use o nome completo, igual ao já cadastrado: a checagem de conflito de interesse compara este nome.") }}
+    {% set voltar = "/contratos/" ~ contrato.id ~ "/editar" if contrato else "/clientes/" ~ cliente.id ~ "/contratos/novo" %}
+    <div class="sm:col-span-4">
+      {{ m.selecao_orgao("orgao_id", "Órgão contratante", orgaos, v, erros) }}
+      <p class="mt-1 text-xs text-slate-500">Não está na lista? <a href="/orgaos/novo?proximo={{ voltar | urlencode }}" class="font-medium text-teal-800 underline">Cadastre o órgão</a> antes de preencher o contrato (o que já foi digitado aqui não é guardado).</p>
+    </div>
     {{ m.selecao("esfera", "Esfera", opcoes(esferas), v, erros, obrigatorio=true, extra="sm:col-span-2") }}
+    {{ m.campo("unidade", "Unidade do órgão", v, erros, extra="sm:col-span-6", ajuda="Opcional. Para órgãos que dividem o mesmo CNPJ (ex.: secretaria de uma prefeitura).") }}
     {{ m.campo("numero", "Número do contrato", v, erros, obrigatorio=true, extra="sm:col-span-2") }}
     {{ m.campo("processo", "Processo administrativo", v, erros, extra="sm:col-span-2") }}
     {{ m.selecao("categoria", "Categoria", opcoes(categorias), v, erros, obrigatorio=true, extra="sm:col-span-2") }}

@@ -8,7 +8,9 @@ from sqlalchemy.orm import Session, selectinload
 
 from app.db.models import Caso, Usuario
 from app.dominio.enums import Perfil, StatusCaso
-from app.painel.web import obter_db, render, usuario_atual
+from app.config import Config
+from app.painel.web import obter_config, obter_db, render, usuario_atual
+from app.servicos.casos import ids_dos_suspensos
 
 rotas = APIRouter()
 
@@ -21,6 +23,7 @@ def fila(
     status: str = "",
     analista: str = "",
     db: Session = Depends(obter_db),
+    config: Config = Depends(obter_config),
     usuario: Usuario = Depends(usuario_atual),
 ):
     consulta = (
@@ -45,10 +48,12 @@ def fila(
     analistas = db.scalars(
         select(Usuario).where(Usuario.perfil == Perfil.ANALISTA, Usuario.ativo).order_by(Usuario.nome)
     ).all()
+    casos = db.scalars(consulta).all()
     return render(
         request,
         "fila.html",
-        casos=db.scalars(consulta).all(),
+        casos=casos,
+        suspensos=ids_dos_suspensos(db, casos, config.hoje()),
         por_status=[(s, por_status[s]) for s in StatusCaso if s in por_status],
         analistas=analistas,
         filtro_status=status,

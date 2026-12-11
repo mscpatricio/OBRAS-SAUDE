@@ -17,10 +17,10 @@ def caso(db, cliente, novo_contrato, usuarios, hoje) -> Caso:
     )  # fmt: skip
 
 
-def _levar_ate(db, caso, destino, usuario):
+def _levar_ate(db, caso, destino, usuario, hoje):
     caminho = [S.AGUARDANDO_DOCUMENTOS, S.EXTRAINDO, S.VALIDACAO_CAMPOS, S.CALCULANDO, S.REDIGINDO, S.AUDITANDO, S.REVISAO_HUMANA]
     for status in caminho[: caminho.index(destino) + 1]:
-        mudar_status(db, caso, status, usuario)
+        mudar_status(db, caso, status, usuario, hoje)
 
 
 def test_todo_status_tem_transicoes_definidas():
@@ -28,21 +28,21 @@ def test_todo_status_tem_transicoes_definidas():
     assert all(not TRANSICOES[s] for s in S if s.final)
 
 
-def test_nao_pula_etapas(db, caso, usuarios):
+def test_nao_pula_etapas(db, caso, usuarios, hoje):
     with pytest.raises(ErroDeCaso, match="Transição inválida: RASCUNHO → ENTREGUE"):
-        mudar_status(db, caso, S.ENTREGUE, usuarios["analista"])
+        mudar_status(db, caso, S.ENTREGUE, usuarios["analista"], hoje)
     with pytest.raises(ErroDeCaso, match="Transição inválida"):
-        mudar_status(db, caso, S.CALCULANDO, usuarios["analista"])
+        mudar_status(db, caso, S.CALCULANDO, usuarios["analista"], hoje)
     assert caso.status is S.RASCUNHO
 
 
-def test_entrega_exige_aprovacao_registrada_de_analista(db, caso, usuarios):
+def test_entrega_exige_aprovacao_registrada_de_analista(db, caso, usuarios, hoje):
     """Regra inegociável 3: revisão humana obrigatória."""
     analista = usuarios["analista"]
-    _levar_ate(db, caso, S.REVISAO_HUMANA, analista)
+    _levar_ate(db, caso, S.REVISAO_HUMANA, analista, hoje)
 
     with pytest.raises(ErroDeCaso, match="aprovação registrada de um analista"):
-        mudar_status(db, caso, S.ENTREGUE, analista)
+        mudar_status(db, caso, S.ENTREGUE, analista, hoje)
 
     # uma reprovação não libera a entrega
     reprovacao = Aprovacao(
@@ -52,7 +52,7 @@ def test_entrega_exige_aprovacao_registrada_de_analista(db, caso, usuarios):
     db.add(reprovacao)
     db.commit()
     with pytest.raises(ErroDeCaso, match="aprovação registrada"):
-        mudar_status(db, caso, S.ENTREGUE, analista)
+        mudar_status(db, caso, S.ENTREGUE, analista, hoje)
     assert caso.status is S.REVISAO_HUMANA
 
     aprovacao = Aprovacao(
@@ -61,7 +61,7 @@ def test_entrega_exige_aprovacao_registrada_de_analista(db, caso, usuarios):
     )  # fmt: skip
     db.add(aprovacao)
     db.commit()
-    mudar_status(db, caso, S.ENTREGUE, analista)
+    mudar_status(db, caso, S.ENTREGUE, analista, hoje)
     assert caso.status is S.ENTREGUE
 
 

@@ -20,6 +20,7 @@
       {% endmacro %}
       {{ item("/", "Fila de produção", caminho == "/" or caminho.startswith("/casos")) }}
       {{ item("/clientes", "Clientes", caminho.startswith("/clientes") or caminho.startswith("/contratos")) }}
+      {{ item("/orgaos", "Órgãos", caminho.startswith("/orgaos")) }}
       {{ item("/impedimentos", "Impedimentos", caminho.startswith("/impedimentos")) }}
       {% if usuario.perfil == Perfil.ADMIN %}{{ item("/usuarios", "Equipe", caminho.startswith("/usuarios")) }}{% endif %}
     </nav>

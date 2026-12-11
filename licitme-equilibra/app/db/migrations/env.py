@@ -5,6 +5,7 @@ from __future__ import annotations
 from logging.config import fileConfig
 
 from alembic import context
+from sqlalchemy import create_engine
 
 from app.config import obter_config
 from app.db.models import Base
@@ -29,12 +30,25 @@ def migrar_offline() -> None:
         context.run_migrations()
 
 
+def _motor():
+    # No SQLite, alterar uma tabela é recriá-la; com as chaves estrangeiras ligadas (como a
+    # aplicação usa), a recriação falharia nas tabelas referenciadas. Na migração elas ficam
+    # desligadas e a integridade é conferida no fim.
+    if URL.startswith("sqlite"):
+        return create_engine(URL)
+    return criar_motor(URL)
+
+
 def migrar_online() -> None:
-    motor = criar_motor(URL)
+    motor = _motor()
     with motor.connect() as conexao:
         context.configure(connection=conexao, **_opcoes())
         with context.begin_transaction():
             context.run_migrations()
+        if conexao.dialect.name == "sqlite":
+            violacoes = conexao.exec_driver_sql("PRAGMA foreign_key_check").fetchall()
+            if violacoes:
+                raise RuntimeError(f"Migração deixou chaves estrangeiras órfãs: {violacoes[:5]}")
     motor.dispose()
 
 

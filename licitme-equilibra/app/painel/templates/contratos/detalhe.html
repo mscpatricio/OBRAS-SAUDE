@@ -5,7 +5,7 @@
 {% set pode_cadastrar = usuario.perfil != Perfil.FINANCEIRO %}
 {% set pode_abrir_caso = usuario.perfil in (Perfil.ADMIN, Perfil.ANALISTA) %}
 <p class="mb-2 text-sm"><a href="/clientes/{{ contrato.cliente.id }}" class="text-teal-800 hover:underline">← {{ contrato.cliente.razao_social }}</a></p>
-{% call m.cabecalho("Contrato " ~ contrato.numero, contrato.orgao ~ " · esfera " ~ contrato.esfera.rotulo | lower) %}
+{% call m.cabecalho("Contrato " ~ contrato.numero, contrato.orgao.nome ~ (" · " ~ contrato.unidade if contrato.unidade else "") ~ " · esfera " ~ contrato.esfera.rotulo | lower) %}
   {% if pode_cadastrar %}{{ m.link_botao("/contratos/" ~ contrato.id ~ "/editar", "Editar") }}{% endif %}
   {% if pode_abrir_caso %}{{ m.link_botao("/casos/novo?contrato_id=" ~ contrato.id, "Abrir caso", primario=true) }}{% endif %}
 {% endcall %}
@@ -35,6 +35,8 @@
 
 <dl class="mb-8 grid gap-x-8 gap-y-4 rounded-lg border border-slate-200 bg-white p-5 text-sm sm:grid-cols-2 lg:grid-cols-4">
   <div class="sm:col-span-2 lg:col-span-4"><dt class="text-xs text-slate-500">Objeto</dt><dd>{{ contrato.objeto }}</dd></div>
+  <div class="sm:col-span-2"><dt class="text-xs text-slate-500">Órgão contratante</dt><dd>{{ contrato.orgao.rotulo }} <span class="text-slate-500">· CNPJ {{ (contrato.orgao.cnpj | cnpj) if contrato.orgao.cnpj else "pendente" }}</span></dd></div>
+  <div class="sm:col-span-2"><dt class="text-xs text-slate-500">Unidade</dt><dd>{{ contrato.unidade or "—" }}</dd></div>
   <div><dt class="text-xs text-slate-500">Categoria</dt><dd>{{ contrato.categoria.rotulo }}</dd></div>
   <div><dt class="text-xs text-slate-500">Processo</dt><dd>{{ contrato.processo or "—" }}</dd></div>
   <div><dt class="text-xs text-slate-500">Valor mensal</dt><dd class="tabular-nums">{{ contrato.valor_mensal | brl }}</dd></div>

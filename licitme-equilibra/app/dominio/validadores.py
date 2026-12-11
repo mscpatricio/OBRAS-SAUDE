@@ -23,15 +23,19 @@ def _digito_cnpj(base: str) -> int:
     return 0 if resto < 2 else 11 - resto
 
 
+def digitos_verificadores_cnpj(base: str) -> str:
+    """Os dois dígitos verificadores dos 12 primeiros caracteres de um CNPJ."""
+    d1 = _digito_cnpj(base)
+    return f"{d1}{_digito_cnpj(base + str(d1))}"
+
+
 def cnpj_valido(cnpj: str) -> bool:
     c = limpar_cnpj(cnpj)
     if not re.fullmatch(r"[0-9A-Z]{12}[0-9]{2}", c):
         return False
     if len(set(c)) == 1:
         return False
-    d1 = _digito_cnpj(c[:12])
-    d2 = _digito_cnpj(c[:12] + str(d1))
-    return c[12:] == f"{d1}{d2}"
+    return c[12:] == digitos_verificadores_cnpj(c[:12])
 
 
 def formatar_cnpj(cnpj: str) -> str:
@@ -45,11 +49,11 @@ _PREPOSICOES = {"de", "da", "do", "das", "dos", "e"}
 
 
 def chave_orgao(nome: str) -> str:
-    """Chave de comparação de nomes de órgãos para a checagem de conflito de interesse.
+    """Chave de comparação de nomes de órgãos.
 
     Ignora acentos, caixa, pontuação, espaços repetidos e preposições, de modo que
     "Secretaria de Estado da Saúde" e "SECRETARIA DE ESTADO DE SAUDE" tenham a mesma chave.
-    Não resolve siglas ("SESA") — ver o risco registrado no README.
+    Serve para recusar o cadastro do mesmo órgão duas vezes; a identidade do órgão é o CNPJ.
     """
     sem_acento = unicodedata.normalize("NFKD", nome or "")
     sem_acento = "".join(c for c in sem_acento if not unicodedata.combining(c))

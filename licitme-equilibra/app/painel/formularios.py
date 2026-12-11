@@ -57,8 +57,22 @@ class ClienteForm(Formulario):
         return v
 
 
+class OrgaoForm(Formulario):
+    nome: str = Field(max_length=200)
+    sigla: str | None = Field(None, max_length=30)
+    cnpj: str
+
+    @field_validator("cnpj")
+    @classmethod
+    def _cnpj(cls, v: str) -> str:
+        if not cnpj_valido(v):
+            raise ValueError("CNPJ inválido (confira os dígitos verificadores).")
+        return limpar_cnpj(v)
+
+
 class ContratoForm(Formulario):
-    orgao: str = Field(max_length=200)
+    orgao_id: int
+    unidade: str | None = Field(None, max_length=200)
     esfera: e.Esfera
     numero: str = Field(max_length=60)
     processo: str | None = Field(None, max_length=80)
@@ -117,7 +131,7 @@ class PostoForm(Formulario):
 
 class ImpedimentoForm(Formulario):
     membro_equipe: str = Field(max_length=120)
-    orgao: str = Field(max_length=200)
+    orgao_id: int
     motivo: str
     inicio: date
     fim: date | None = None

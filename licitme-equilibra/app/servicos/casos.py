@@ -1,7 +1,8 @@
-"""Abertura de casos e máquina de estados."""
+"""Abertura de casos, suspensão por conflito de interesse e máquina de estados."""
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from datetime import date
 
 from sqlalchemy import select
@@ -11,7 +12,7 @@ from app.db.models import Aprovacao, Caso, Cliente, Contrato, Impedimento, Usuar
 from app.dominio.enums import DecisaoAprovacao, Perfil, Produto, StatusCaso
 from app.motor import prazos
 from app.servicos import eventos
-from app.servicos.conflito import impedimentos_ativos
+from app.servicos.conflito import impedimentos_ativos, orgaos_impedidos
 
 S = StatusCaso
 
@@ -37,18 +38,14 @@ TRANSICOES: dict[StatusCaso, frozenset[StatusCaso]] = {
     S.EXITO_COBRADO: frozenset(),
 }
 
-
 _DEPOIS_DO_PROTOCOLO = frozenset(
-    {
-        S.PROTOCOLADO,
-        S.EM_DILIGENCIA,
-        S.DEFERIDO,
-        S.DEFERIDO_PARCIAL,
-        S.INDEFERIDO,
-        S.ADITIVO_PUBLICADO,
-        S.EXITO_COBRADO,
-    }
+    {S.PROTOCOLADO, S.EM_DILIGENCIA, S.DEFERIDO, S.DEFERIDO_PARCIAL, S.INDEFERIDO, S.ADITIVO_PUBLICADO, S.EXITO_COBRADO}
 )
+
+# Etapas em que a LICITME ainda atua perante o órgão — da produção do dossiê até a diligência.
+# Um impedimento vigente suspende o caso nessas etapas. Depois da decisão do órgão só resta
+# registrar o aditivo e cobrar: isso não é suspenso.
+SUSPENSIVEIS = frozenset(S) - {S.DEFERIDO, S.DEFERIDO_PARCIAL, S.INDEFERIDO, S.ADITIVO_PUBLICADO, S.EXITO_COBRADO}
 
 
 class ErroDeCaso(Exception):
@@ -56,10 +53,15 @@ class ErroDeCaso(Exception):
 
 
 class ConflitoDeInteresse(ErroDeCaso):
-    def __init__(self, impedimentos: list[Impedimento]):
+    def __init__(self, impedimentos: list[Impedimento], mensagem: str = "Impedimento de conflito de interesse ativo"):
         self.impedimentos = impedimentos
-        orgaos = sorted({i.orgao for i in impedimentos})
-        super().__init__(f"Impedimento de conflito de interesse ativo: {', '.join(orgaos)}.")
+        orgaos = sorted({i.orgao.nome for i in impedimentos})
+        super().__init__(f"{mensagem}: {', '.join(orgaos)}.")
+
+
+class CasoSuspenso(ConflitoDeInteresse):
+    def __init__(self, impedimentos: list[Impedimento]):
+        super().__init__(impedimentos, "Caso suspenso por conflito de interesse")
 
 
 def contratos_do_caso(cliente: Cliente, contrato: Contrato | None, hoje: date) -> list[Contrato]:
@@ -98,7 +100,7 @@ def abrir_caso(
         raise ErroDeCaso("O responsável pelo caso deve ser um analista ativo.")
 
     alcancados = contratos_do_caso(cliente, contrato, hoje)
-    ativos = impedimentos_ativos(db, [c.orgao for c in alcancados], hoje)
+    ativos = impedimentos_ativos(db, {c.orgao_id for c in alcancados}, hoje)
     if ativos:
         eventos.registrar(
             db,
@@ -109,7 +111,10 @@ def abrir_caso(
             detalhes={
                 "contrato_id": contrato.id if contrato else None,
                 "produto": produto.value,
-                "impedimentos": [{"id": i.id, "membro": i.membro_equipe, "orgao": i.orgao} for i in ativos],
+                "impedimentos": [
+                    {"id": i.id, "membro": i.membro_equipe, "orgao_id": i.orgao_id, "orgao": i.orgao.nome}
+                    for i in ativos
+                ],
             },
             ip=ip,
         )
@@ -147,11 +152,49 @@ def recalcular_prazos(db: Session, cliente: Cliente, hoje: date) -> None:
         caso.data_limite_protocolo = data_limite_do_caso(contratos_do_caso(cliente, caso.contrato, hoje))
 
 
-def mudar_status(db: Session, caso: Caso, novo: StatusCaso, usuario: Usuario, ip: str | None = None) -> None:
-    """Aplica uma transição válida. Regra inegociável 3: nenhum caso vai a ENTREGUE sem
-    aprovação registrada de um analista."""
+# ------------------------------------------------------------------ suspensão
+
+
+def _orgaos_do_caso(caso: Caso, hoje: date) -> set[int]:
+    return {c.orgao_id for c in contratos_do_caso(caso.cliente, caso.contrato, hoje)}
+
+
+def impedimentos_do_caso(db: Session, caso: Caso, hoje: date) -> list[Impedimento]:
+    """Impedimentos que suspendem o caso hoje. Lista vazia = caso livre.
+
+    A suspensão não é um status gravado: decorre de haver impedimento vigente com o órgão
+    de um contrato do caso. Assim, ela começa e termina junto com o impedimento."""
+    if caso.status not in SUSPENSIVEIS:
+        return []
+    return impedimentos_ativos(db, _orgaos_do_caso(caso, hoje), hoje)
+
+
+def ids_dos_suspensos(db: Session, casos: Iterable[Caso], hoje: date) -> set[int]:
+    """Quais dos casos dados estão suspensos hoje (uma consulta só, para listagens)."""
+    impedidos = orgaos_impedidos(db, hoje)
+    if not impedidos:
+        return set()
+    return {c.id for c in casos if c.status in SUSPENSIVEIS and _orgaos_do_caso(c, hoje) & impedidos}
+
+
+def casos_alcancados_por_orgao(db: Session, orgao_id: int, hoje: date) -> list[Caso]:
+    """Casos em etapa suspensível que envolvem o órgão: por contrato ou pela carteira do cliente."""
+    candidatos = db.scalars(select(Caso).where(Caso.status.in_(SUSPENSIVEIS)).order_by(Caso.id))
+    return [c for c in candidatos if orgao_id in _orgaos_do_caso(c, hoje)]
+
+
+def mudar_status(
+    db: Session, caso: Caso, novo: StatusCaso, usuario: Usuario, hoje: date, ip: str | None = None
+) -> None:
+    """Aplica uma transição válida.
+
+    - Regra 5: caso suspenso por conflito de interesse não avança.
+    - Regra 3: nenhum caso vai a ENTREGUE sem aprovação registrada de um analista."""
     if novo not in TRANSICOES[caso.status]:
         raise ErroDeCaso(f"Transição inválida: {caso.status.value} → {novo.value}.")
+    suspensivos = impedimentos_do_caso(db, caso, hoje)
+    if suspensivos:
+        raise CasoSuspenso(suspensivos)
     if novo is S.ENTREGUE:
         aprovado = db.scalar(
             select(Aprovacao.id).where(

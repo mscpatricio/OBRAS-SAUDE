@@ -8,10 +8,12 @@ from datetime import date, timedelta
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import func, select
 
 from app.config import Config
-from app.db.models import Base, Cliente, Contrato, Usuario
+from app.db.models import Base, Cliente, Contrato, Orgao, Usuario
 from app.dominio.enums import CategoriaContrato, Esfera, Perfil
+from app.dominio.validadores import chave_orgao, digitos_verificadores_cnpj
 from app.main import criar_app
 from app.servicos.auth import gerar_hash
 
@@ -105,12 +107,33 @@ def cliente(db) -> Cliente:
     return c
 
 
+def cnpj_de_teste(n: int) -> str:
+    """CNPJ válido e distinto para cada n."""
+    base = f"{90000000 + n:08d}0001"
+    return base + digitos_verificadores_cnpj(base)
+
+
 @pytest.fixture
-def novo_contrato(db, cliente, hoje):
+def novo_orgao(db):
+    """Devolve o órgão com esse nome, criando-o (com CNPJ válido) se ainda não existir."""
+
+    def _novo(nome="Secretaria de Estado da Saúde", sigla=None) -> Orgao:
+        orgao = db.scalar(select(Orgao).where(Orgao.nome_chave == chave_orgao(nome)))
+        if orgao is None:
+            orgao = Orgao(nome=nome, sigla=sigla, cnpj=cnpj_de_teste(db.scalar(select(func.count(Orgao.id))) + 1))
+            db.add(orgao)
+            db.commit()
+        return orgao
+
+    return _novo
+
+
+@pytest.fixture
+def novo_contrato(db, cliente, hoje, novo_orgao):
     def _novo(orgao="Secretaria de Estado da Saúde", numero="012/2025", fim_em_dias=200, **extra) -> Contrato:
         c = Contrato(
             cliente_id=cliente.id,
-            orgao=orgao,
+            orgao_id=novo_orgao(orgao).id,
             esfera=Esfera.ESTADUAL,
             numero=numero,
             objeto="Serviços continuados de limpeza e conservação",

@@ -85,6 +85,28 @@
   {% else %}<span class="text-slate-400">—</span>{% endif %}
 {% endmacro %}
 
+{% macro selo_suspenso() %}
+<span class="inline-block whitespace-nowrap rounded-md bg-red-700 px-2 py-0.5 text-xs font-semibold text-white">Suspenso · conflito de interesse</span>
+{% endmacro %}
+
+{# opções (id, rótulo) de uma lista de órgãos, com o CNPJ para desfazer homônimos #}
+{% macro _rotulo_orgao(o) -%}
+  {{ o.rotulo }} · {{ (o.cnpj | cnpj) if o.cnpj else "CNPJ pendente" }}
+{%- endmacro %}
+
+{% macro selecao_orgao(nome, rotulo, orgaos, v, erros, extra="", ajuda="") %}
+<div class="{{ extra }}">
+  <label for="{{ nome }}" class="block text-sm font-medium text-slate-700">{{ rotulo }} <span class="text-red-700" aria-hidden="true">*</span></label>
+  <select id="{{ nome }}" name="{{ nome }}" required
+          class="{{ _classe_campo }} {{ 'border-red-500' if erros.get(nome) else 'border-slate-300' }}">
+    <option value="">Selecione</option>
+    {% for o in orgaos %}<option value="{{ o.id }}" {% if _valor(v, nome) == o.id|string %}selected{% endif %}>{{ _rotulo_orgao(o) }}</option>{% endfor %}
+  </select>
+  {% if ajuda %}<p class="mt-1 text-xs text-slate-500">{{ ajuda }}</p>{% endif %}
+  {{ _erro(erros, nome) }}
+</div>
+{% endmacro %}
+
 {% macro selo_status(status) %}
 <span class="inline-block whitespace-nowrap rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700 ring-1 ring-slate-200">{{ status.rotulo }}</span>
 {% endmacro %}
@@ -102,7 +124,7 @@
 {% macro lista_impedimentos(impedimentos) %}
 <ul class="mt-2 space-y-1 text-sm">
   {% for i in impedimentos %}
-  <li><strong>{{ i.membro_equipe }}</strong> × {{ i.orgao }} — {{ i.motivo }}
+  <li><strong>{{ i.membro_equipe }}</strong> × {{ i.orgao.nome }} — {{ i.motivo }}
     <span class="text-red-800/80">(desde {{ i.inicio | data_br }}{% if i.fim %}, até {{ i.fim | data_br }}{% endif %})</span></li>
   {% endfor %}
 </ul>

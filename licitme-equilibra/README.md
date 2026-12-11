@@ -13,7 +13,8 @@ Regras do motor de cálculo: [`docs/METODO.md`](docs/METODO.md). Base curada: [`
 2. **A IA nunca inventa norma** — toda citação vem da base curada.
 3. **Revisão humana obrigatória** — nenhum dossiê vai a `ENTREGUE` sem aprovação registrada de analista.
 4. **Rastreabilidade** — cada número aponta para sua origem.
-5. **Conflito de interesse bloqueia** — com impedimento ativo, o caso não abre.
+5. **Conflito de interesse bloqueia** — com impedimento ativo, o caso não abre; se o impedimento
+   surgir depois, o caso em andamento fica suspenso.
 6. **Prazo é o produto** — a data-limite de protocolo de cada contrato fica sempre em destaque.
 7. **LGPD** — criptografia em repouso, acesso por perfil, exclusão automática, IA sem retenção.
 
@@ -32,8 +33,12 @@ O que já funciona:
 
 - Login por sessão, 4 perfis (`admin`, `analista`, `comercial`, `financeiro`), proteção CSRF.
 - Cadastro de clientes (CNPJ numérico e alfanumérico validado), contratos e postos.
+- Cadastro de **órgãos contratantes identificados por CNPJ**: contratos e impedimentos apontam para
+  o mesmo cadastro, então "SESA" e "Secretaria de Estado da Saúde" não são mais órgãos diferentes.
 - Cadastro de impedimentos da equipe e **bloqueio da abertura de caso** quando há impedimento
   ativo com o órgão contratante; a tentativa bloqueada fica no log.
+- **Suspensão dos casos em andamento** quando surge um impedimento com o órgão: o caso não muda
+  de etapa enquanto o impedimento estiver vigente (ver "Conflito de interesse" abaixo).
 - Abertura de caso por contrato (P2 a P5) ou por carteira do cliente (P1 e P6), em `RASCUNHO`.
 - Fila de produção ordenada pela menor data-limite de protocolo, com filtro por status e analista
   e alertas de 90/60/30 dias.
@@ -72,21 +77,40 @@ Analistas precisam de registro profissional (CRC/Corecon). Para trocar uma senha
 EQUILIBRA_TESTE_DATABASE_URL=postgresql+psycopg://usuario@localhost/equilibra_teste .venv/bin/pytest
 ```
 
-Roteiro manual do aceite: (1) entre como analista, cadastre cliente, contrato e posto e abra um caso
-— ele aparece na fila com a data-limite; (2) entre como admin, registre em **Impedimentos** um
-vínculo com o órgão do contrato; (3) tente abrir outro caso para esse contrato — a tela mostra
-"Caso bloqueado por conflito de interesse" e nada é criado.
+Roteiro manual do aceite: (1) entre como analista, cadastre cliente, órgão, contrato e posto e abra
+um caso — ele aparece na fila com a data-limite; (2) entre como admin, registre em **Impedimentos**
+um vínculo com o órgão do contrato — o caso aberto passa a aparecer como "Suspenso · conflito de
+interesse"; (3) tente abrir outro caso para esse contrato — a tela mostra "Caso bloqueado por
+conflito de interesse" e nada é criado.
 
-## Quem pode o quê (Fase 1)
+## Quem pode o quê
 
 | Operação | admin | analista | comercial | financeiro |
 |---|:-:|:-:|:-:|:-:|
 | Consultar fila, clientes, contratos, casos, impedimentos | ✓ | ✓ | ✓ | ✓ |
 | Cadastrar e editar clientes, contratos e postos | ✓ | ✓ | ✓ | |
+| Cadastrar órgão contratante | ✓ | ✓ | ✓ | |
+| Corrigir órgão já cadastrado (nome, sigla, CNPJ) | ✓ | | | |
 | Abrir caso | ✓ | ✓ | | |
 | Cadastrar e encerrar impedimentos | ✓ | | | |
 | Gerenciar a equipe | ✓ | | | |
 | Aprovar dossiê (Fase 4) | | ✓ | | |
+
+## Conflito de interesse
+
+- O órgão é identificado pelo **CNPJ**. O contrato guarda o órgão e, quando for o caso, a
+  **unidade** (ex.: uma secretaria municipal que usa o CNPJ da prefeitura). O impedimento vale para
+  o órgão inteiro, isto é, para todas as unidades sob o mesmo CNPJ.
+- **Caso novo:** não abre se houver impedimento vigente com o órgão de qualquer contrato do caso.
+- **Caso em andamento:** fica suspenso enquanto houver impedimento vigente. A suspensão não é um
+  status gravado: é verificada a cada consulta, então começa na data de início do impedimento e
+  termina sozinha quando ele é encerrado. Suspenso, o caso não muda de etapa.
+- A suspensão alcança os casos de `RASCUNHO` até `EM_DILIGENCIA`. Depois da decisão do órgão
+  (`DEFERIDO`, `DEFERIDO_PARCIAL`, `INDEFERIDO`, `ADITIVO_PUBLICADO`, `EXITO_COBRADO`) restam
+  só atos de registro e cobrança, que não são suspensos.
+- Registrar e encerrar impedimento grava no log, caso a caso, quem foi suspenso e quem foi liberado.
+- Órgãos vindos da migração 0002 (nomes digitados na Fase 1) ficam com "CNPJ pendente" até o
+  admin completar o cadastro.
 
 ## Estrutura
 
@@ -95,7 +119,7 @@ app/
 ├── main.py, config.py, cli.py
 ├── dominio/      enumerações e validadores (CNPJ, valores em formato brasileiro, chave do órgão)
 ├── db/           modelos SQLAlchemy 2, tipo DecimalExato, migrações Alembic
-├── servicos/     autenticação, eventos, conflito de interesse, casos (máquina de estados)
+├── servicos/     autenticação, eventos, conflito de interesse, impedimentos, casos (máquina de estados)
 ├── motor/        M2 — cálculo em Python puro (por ora: prazos.py)
 ├── painel/       M7 — rotas, formulários, templates Jinja2 + HTMX, CSS (Tailwind)
 ├── ingestao/, redator/, auditor/, entregaveis/, radar/, base_curada/   fases 3 a 6
@@ -116,12 +140,12 @@ Decisões técnicas que valem conhecer:
 
 ## Pendências e riscos conhecidos
 
-- **Nome do órgão é texto livre.** A checagem de conflito compara o nome normalizado (sem acento,
-  caixa, pontuação e preposições) e as telas sugerem os nomes já usados, mas uma sigla ("SESA") não
-  casa com o nome por extenso. Proposta: tabela `orgaos` com CNPJ (o PNCP fornece) referenciada por
-  contratos e impedimentos.
-- **Impedimento registrado depois** de o caso estar aberto não o suspende — hoje só bloqueia
-  aberturas novas. Falta definir a regra (e a checagem do auditor na Fase 4 cobre a entrega).
+- **Impedimento vale para o CNPJ inteiro.** Numa prefeitura, um impedimento com uma secretaria
+  suspende os casos de todas as secretarias sob o mesmo CNPJ. É a leitura mais cautelosa; se a
+  LICITME quiser impedimento por unidade, é preciso cadastrar as unidades.
+- **Caso suspenso continua com o prazo correndo.** A data-limite de protocolo não para; a fila
+  mostra o caso suspenso com o alerta de prazo, para a direção decidir (encerrar o impedimento,
+  afastar o membro ou devolver o caso ao cliente).
 - **Log de eventos** é imutável na aplicação (ORM); em produção convém também revogar
   `UPDATE`/`DELETE` da tabela `eventos` para o usuário do banco.
 - **Login** ainda não limita tentativas nem tem segundo fator.

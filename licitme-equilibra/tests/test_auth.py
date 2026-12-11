@@ -59,7 +59,7 @@ def test_post_sem_token_csrf_e_recusado(navegador, db):
 
 def test_permissoes_por_perfil(navegador, db, cliente, novo_contrato):
     contrato = novo_contrato()
-    impedimento = {"membro_equipe": "Fulano", "orgao": "Órgão X", "motivo": "vínculo", "inicio": "2026-01-01"}
+    impedimento = {"membro_equipe": "Fulano", "orgao_id": str(contrato.orgao_id), "motivo": "vínculo", "inicio": "2030-01-01"}
 
     # financeiro consulta, mas não cadastra
     financeiro = navegador("financeiro")

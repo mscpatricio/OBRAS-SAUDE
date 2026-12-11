@@ -2,7 +2,7 @@
 {% import "_macros.html" as m %}
 {% block titulo %}Abrir caso{% endblock %}
 {% block conteudo %}
-{% call m.cabecalho("Abrir caso", cliente.razao_social ~ (" · " ~ contrato.orgao ~ " · contrato " ~ contrato.numero if contrato else " · carteira de contratos")) %}{% endcall %}
+{% call m.cabecalho("Abrir caso", cliente.razao_social ~ (" · " ~ contrato.orgao.nome ~ " · contrato " ~ contrato.numero if contrato else " · carteira de contratos")) %}{% endcall %}
 
 {% if impedimentos %}
 <section role="alert" class="mb-6 max-w-3xl rounded-lg border border-red-300 bg-red-50 px-5 py-4 text-red-950">
@@ -18,7 +18,7 @@
 
   <div class="rounded-md border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-950">
     <p><strong>Conflito de interesse:</strong> nenhum impedimento ativo para
-      {% if alcancados %}{{ alcancados | map(attribute="orgao") | unique | join("; ") }}{% else %}este cliente (sem contratos vigentes){% endif %}.</p>
+      {% if alcancados %}{{ alcancados | map(attribute="orgao.nome") | unique | join("; ") }}{% else %}este cliente (sem contratos vigentes){% endif %}.</p>
     <p class="mt-1.5 flex flex-wrap items-center gap-2"><strong>Data-limite de protocolo:</strong> {{ m.selo_prazo(data_limite, alerta(data_limite)) }}
       {% if not contrato and alcancados | length > 1 %}<span class="text-xs">(a menor entre os {{ alcancados | length }} contratos vigentes)</span>{% endif %}</p>
   </div>

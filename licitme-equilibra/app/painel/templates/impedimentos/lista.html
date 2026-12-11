@@ -2,7 +2,7 @@
 {% import "_macros.html" as m %}
 {% block titulo %}Impedimentos{% endblock %}
 {% block conteudo %}
-{% call m.cabecalho("Impedimentos", "Vínculos da equipe com órgãos públicos. Um impedimento ativo bloqueia a abertura de casos com o órgão.") %}{% endcall %}
+{% call m.cabecalho("Impedimentos", "Vínculos da equipe com órgãos públicos. Um impedimento ativo bloqueia a abertura de casos com o órgão e suspende os que estão em andamento.") %}{% endcall %}
 
 {% if impedimentos %}
 <div class="mb-8 overflow-x-auto rounded-lg border border-slate-200 bg-white">
@@ -22,7 +22,7 @@
           {% else %}<span class="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600 ring-1 ring-slate-200">Encerrado</span>{% endif %}
         </td>
         <td class="px-4 py-2.5">{{ i.membro_equipe }}</td>
-        <td class="px-4 py-2.5">{{ i.orgao }}</td>
+        <td class="px-4 py-2.5">{{ i.orgao.nome }}</td>
         <td class="px-4 py-2.5">{{ i.motivo }}</td>
         <td class="px-4 py-2.5 whitespace-nowrap tabular-nums">{% if i.fim %}{{ i.inicio | data_br }} a {{ i.fim | data_br }}{% else %}desde {{ i.inicio | data_br }}, sem prazo{% endif %}</td>
         {% if usuario.perfil == Perfil.ADMIN %}
@@ -49,12 +49,12 @@
 {% if usuario.perfil == Perfil.ADMIN %}
 <form method="post" action="/impedimentos" class="max-w-4xl rounded-lg border border-slate-200 bg-white p-5" novalidate>
   <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-  <datalist id="orgaos">{% for o in orgaos %}<option value="{{ o }}">{% endfor %}</datalist>
   <datalist id="membros">{% for n in membros %}<option value="{{ n }}">{% endfor %}</datalist>
   <h2 class="mb-3 text-sm font-semibold text-slate-900">Registrar impedimento</h2>
+  <p class="-mt-2 mb-3 text-xs text-slate-500">Órgão fora da lista? <a href="/orgaos/novo?proximo=/impedimentos" class="font-medium text-teal-800 underline">Cadastre o órgão</a>.</p>
   <div class="grid gap-4 sm:grid-cols-4">
     {{ m.campo("membro_equipe", "Membro da equipe", v, erros, obrigatorio=true, lista="membros", extra="sm:col-span-2", ajuda="Inclui parceiros externos, como o advogado.") }}
-    {{ m.campo("orgao", "Órgão", v, erros, obrigatorio=true, lista="orgaos", extra="sm:col-span-2", ajuda="Nome completo, igual ao usado nos contratos.") }}
+    {{ m.selecao_orgao("orgao_id", "Órgão", orgaos, v, erros, extra="sm:col-span-2", ajuda="Casos em andamento com este órgão ficam suspensos enquanto o impedimento valer.") }}
     {{ m.area("motivo", "Motivo do vínculo", v, erros, obrigatorio=true, linhas=2, extra="sm:col-span-4") }}
     {{ m.campo("inicio", "Início", v, erros, tipo="date", obrigatorio=true) }}
     {{ m.campo("fim", "Fim", v, erros, tipo="date", ajuda="Em branco = prazo indeterminado.") }}
