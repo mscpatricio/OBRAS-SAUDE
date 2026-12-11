@@ -154,6 +154,7 @@ class UsuarioForm(Formulario):
     email: str = Field(max_length=254)
     perfil: e.Perfil
     registro_profissional: str | None = Field(None, max_length=60)
+    whatsapp: str | None = Field(None, max_length=30)
     senha: str = Field(min_length=SENHA_MINIMA, max_length=200)
 
     @field_validator("email")

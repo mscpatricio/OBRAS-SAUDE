@@ -237,6 +237,33 @@ class StatusCobranca(StrEnum):
     CANCELADA = "cancelada"
 
 
+class EtapaFunil(_ComRotulo):
+    """Funil comercial (CRM simples do roteiro, M7.4)."""
+
+    PROSPECTADO = "prospectado"
+    RAIO_X_ENVIADO = "raio_x_enviado"
+    PROPOSTA_ENVIADA = "proposta_enviada"
+    FECHADO = "fechado"
+    PERDIDO = "perdido"
+
+    @property
+    def aberta(self) -> bool:
+        return self not in (EtapaFunil.FECHADO, EtapaFunil.PERDIDO)
+
+
+class TipoAlerta(_ComRotulo):
+    PRAZO = "prazo"  # 90, 60 e 30 dias da data-limite de protocolo
+    CCT_NOVA = "cct_nova"
+    INDICE_NOVO = "indice_novo"
+    CASO_NAO_ABERTO = "caso_nao_aberto"  # a rotina quis abrir um caso e foi barrada
+
+
+class StatusAlerta(_ComRotulo):
+    REGISTRADO = "registrado"  # nenhum canal de envio configurado: fica só no painel
+    ENVIADO = "enviado"
+    FALHOU = "falhou"
+
+
 class Tributo(StrEnum):
     ISS = "ISS"
     PIS = "PIS"
@@ -274,4 +301,27 @@ ROTULOS: dict[StrEnum, str] = {
     CategoriaContrato.OBRA: "Obra",
     CategoriaContrato.FORNECIMENTO: "Fornecimento",
     Escala.OUTRA: "Outra",
+    EtapaFunil.PROSPECTADO: "Prospectado",
+    EtapaFunil.RAIO_X_ENVIADO: "Raio-X enviado",
+    EtapaFunil.PROPOSTA_ENVIADA: "Proposta enviada",
+    EtapaFunil.FECHADO: "Fechado",
+    EtapaFunil.PERDIDO: "Perdido",
+    TipoAlerta.PRAZO: "Prazo de protocolo",
+    TipoAlerta.CCT_NOVA: "CCT nova",
+    TipoAlerta.INDICE_NOVO: "Índice publicado",
+    TipoAlerta.CASO_NAO_ABERTO: "Caso não aberto",
+    StatusAlerta.REGISTRADO: "Só no painel",
+    StatusAlerta.ENVIADO: "Enviado",
+    StatusAlerta.FALHOU: "Falhou",
+}
+
+ROTULOS_TIPO_COBRANCA = {
+    TipoCobranca.FIXO: "Parte fixa",
+    TipoCobranca.EXITO: "Êxito",
+    TipoCobranca.MENSALIDADE: "Mensalidade",
+}
+ROTULOS_STATUS_COBRANCA = {
+    StatusCobranca.PENDENTE: "Em aberto",
+    StatusCobranca.PAGA: "Paga",
+    StatusCobranca.CANCELADA: "Cancelada",
 }

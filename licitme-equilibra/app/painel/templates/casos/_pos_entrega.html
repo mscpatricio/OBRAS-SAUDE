@@ -1,0 +1,125 @@
+{# Depois da entrega: protocolo, diligência, decisão, aditivo publicado; honorários e cobranças do caso. #}
+{% set cls = "mt-1 block w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-sm" %}
+{% if acompanha %}
+<section id="acompanhamento" class="mb-8 scroll-mt-6">
+  <h2 class="mb-3 text-lg font-semibold text-slate-900">Depois da entrega</h2>
+  <div class="rounded-lg border border-slate-200 bg-white p-5 text-sm">
+    <dl class="grid gap-x-8 gap-y-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div><dt class="text-xs text-slate-500">Protocolo no órgão</dt><dd class="tabular-nums">{% if caso.protocolado_em %}{{ caso.protocolado_em | data_br }} · nº {{ caso.protocolo_numero }}{% else %}—{% endif %}</dd></div>
+      <div><dt class="text-xs text-slate-500">Decisão</dt><dd class="tabular-nums">{{ caso.decidido_em | data_br }}</dd></div>
+      <div><dt class="text-xs text-slate-500">Acréscimo mensal: pedido → concedido</dt><dd class="tabular-nums">{{ caso.valor_pedido_mensal | brl }} → <strong>{{ caso.valor_concedido_mensal | brl }}</strong></dd></div>
+      <div><dt class="text-xs text-slate-500">Aditivo publicado em</dt><dd class="tabular-nums">{{ caso.data_aditivo | data_br }}{% if caso.retroativo_concedido %} · retroativo {{ caso.retroativo_concedido | brl }}{% endif %}</dd></div>
+    </dl>
+
+    {% if pode_acompanhar and not suspensao %}
+    <div class="mt-4 border-t border-slate-100 pt-4">
+      {% if caso.status == StatusCaso.ENTREGUE %}
+      <form method="post" action="/casos/{{ caso.id }}/protocolo" class="grid items-end gap-4 sm:grid-cols-[12rem_1fr_auto]">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <div><label for="prot-data" class="block text-xs font-medium text-slate-700">Data do protocolo</label><input id="prot-data" name="data" type="date" required max="{{ hoje.isoformat() }}" class="{{ cls }}"></div>
+        <div><label for="prot-numero" class="block text-xs font-medium text-slate-700">Número do protocolo no órgão</label><input id="prot-numero" name="numero" required maxlength="80" class="{{ cls }}"></div>
+        <div>{{ m.botao_pequeno("Registrar protocolo") }}</div>
+      </form>
+      <p class="mt-2 text-xs text-slate-500">O pedido precisa ser protocolado até {{ caso.data_limite_protocolo | data_br }}.</p>
+
+      {% elif caso.status in (StatusCaso.PROTOCOLADO, StatusCaso.EM_DILIGENCIA) %}
+      <div class="mb-4 flex flex-wrap items-center gap-3">
+        {% if caso.status == StatusCaso.PROTOCOLADO %}
+        <span class="text-slate-600">O órgão pediu esclarecimento ou documento?</span>
+        {{ m.acao("/casos/" ~ caso.id ~ "/diligencia", "Registrar diligência", csrf_token) }}
+        {% else %}
+        <span class="text-slate-600">Diligência em aberto.</span>
+        <form method="post" action="/casos/{{ caso.id }}/diligencia" class="inline"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="responder" value="1">{{ m.botao_pequeno("Diligência respondida") }}</form>
+        {% endif %}
+      </div>
+      <form method="post" action="/casos/{{ caso.id }}/decisao" class="grid items-end gap-4 sm:grid-cols-2 lg:grid-cols-[11rem_10rem_1fr_1fr_auto]">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <div><label for="dec-resultado" class="block text-xs font-medium text-slate-700">Decisão do órgão</label>
+          <select id="dec-resultado" name="resultado" required class="{{ cls }}"><option value="">Selecione</option>{% for valor, rotulo in decisoes %}<option value="{{ valor }}">{{ rotulo }}</option>{% endfor %}</select></div>
+        <div><label for="dec-data" class="block text-xs font-medium text-slate-700">Data da decisão</label><input id="dec-data" name="data" type="date" required max="{{ hoje.isoformat() }}" class="{{ cls }}"></div>
+        <div><label for="dec-mensal" class="block text-xs font-medium text-slate-700">Acréscimo mensal concedido (R$)</label><input id="dec-mensal" name="valor_concedido_mensal" inputmode="decimal" placeholder="{{ caso.valor_pedido_mensal | numero2 if caso.valor_pedido_mensal else '' }}" class="{{ cls }}"></div>
+        <div><label for="dec-retro" class="block text-xs font-medium text-slate-700">Retroativo concedido (R$)</label><input id="dec-retro" name="retroativo_concedido" inputmode="decimal" class="{{ cls }}"></div>
+        <div>{{ m.botao_pequeno("Registrar decisão") }}</div>
+      </form>
+      <p class="mt-2 text-xs text-slate-500">No deferimento integral, o valor concedido é o pedido (pode ficar em branco). Se o órgão concedeu menos, registre como deferido em parte.</p>
+
+      {% elif caso.status in (StatusCaso.DEFERIDO, StatusCaso.DEFERIDO_PARCIAL) %}
+      <form method="post" action="/casos/{{ caso.id }}/aditivo" class="grid items-end gap-4 sm:grid-cols-2 lg:grid-cols-[12rem_1fr_1fr_auto]"
+            onsubmit="return confirm('Registrar o aditivo publicado? A cobrança do êxito é gerada na hora, com as parcelas.')">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <div><label for="adt-data" class="block text-xs font-medium text-slate-700">Data do aditivo ou apostila</label><input id="adt-data" name="data_aditivo" type="date" required max="{{ hoje.isoformat() }}" class="{{ cls }}"></div>
+        <div><label for="adt-mensal" class="block text-xs font-medium text-slate-700">Acréscimo mensal do aditivo (R$)</label><input id="adt-mensal" name="valor_concedido_mensal" inputmode="decimal" value="{{ caso.valor_concedido_mensal | numero2 if caso.valor_concedido_mensal else '' }}" class="{{ cls }}"></div>
+        <div><label for="adt-retro" class="block text-xs font-medium text-slate-700">Retroativo do aditivo (R$)</label><input id="adt-retro" name="retroativo_concedido" inputmode="decimal" value="{{ caso.retroativo_concedido | numero2 if caso.retroativo_concedido else '' }}" class="{{ cls }}"></div>
+        <div>{{ m.botao_pequeno("Registrar aditivo publicado") }}</div>
+      </form>
+      <p class="mt-2 text-xs text-slate-500">Os valores são os do termo publicado. O êxito é calculado pelo motor: {{ condicoes.percentual_exito | numero_br }}% sobre o acréscimo mensal × 12, em {{ condicoes.parcelas_exito }} parcela(s), mais o mesmo percentual sobre o retroativo{{ " (condições padrão: nenhuma foi registrada para este caso)" if condicoes.padrao }}.</p>
+
+      {% elif caso.status == StatusCaso.ADITIVO_PUBLICADO %}
+      <p class="text-slate-600">Aditivo publicado e êxito calculado. Falta o financeiro confirmar que a cobrança foi enviada ao cliente.</p>
+      {% elif caso.status == StatusCaso.EXITO_COBRADO %}
+      <p class="text-slate-600">Êxito cobrado: caso encerrado. Os pagamentos são acompanhados no financeiro.</p>
+      {% elif caso.status == StatusCaso.INDEFERIDO %}
+      <p class="text-slate-600">Pedido indeferido: caso encerrado, sem êxito a cobrar.</p>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endif %}
+
+{% if tem_honorarios %}
+<section id="financeiro" class="mb-8 scroll-mt-6">
+  <h2 class="mb-3 text-lg font-semibold text-slate-900">Honorários e cobranças</h2>
+  <div class="rounded-lg border border-slate-200 bg-white p-5 text-sm">
+    <dl class="grid gap-x-8 gap-y-3 sm:grid-cols-2 lg:grid-cols-5">
+      <div><dt class="text-xs text-slate-500">Parte fixa (na entrega)</dt><dd class="tabular-nums">{{ condicoes.valor_fixo | brl if condicoes.valor_fixo else "não contratada" }}</dd></div>
+      <div><dt class="text-xs text-slate-500">Êxito</dt><dd class="tabular-nums">{{ condicoes.percentual_exito | numero_br }}% em até {{ condicoes.parcelas_exito }}×</dd></div>
+      <div><dt class="text-xs text-slate-500">Comercial</dt><dd>{{ condicoes.comercial.nome if condicoes.comercial else "—" }} <span class="tabular-nums text-slate-500">· {{ condicoes.comissao_comercial_pct | numero_br }}%</span></dd></div>
+      <div><dt class="text-xs text-slate-500">Advogado parceiro</dt><dd>{{ condicoes.advogado_parceiro or "—" }} <span class="tabular-nums text-slate-500">· {{ condicoes.comissao_advogado_pct | numero_br }}% do êxito</span></dd></div>
+      <div><dt class="text-xs text-slate-500">Origem</dt><dd>{{ "Padrão da LICITME" if condicoes.padrao else "Contratadas para este caso" }}</dd></div>
+    </dl>
+
+    {% if pode_definir_condicoes %}
+    <details class="mt-4 border-t border-slate-100 pt-4">
+      <summary class="cursor-pointer text-xs font-medium text-teal-800 hover:underline">{{ "Registrar" if condicoes.padrao else "Alterar" }} as condições contratadas</summary>
+      <form method="post" action="/casos/{{ caso.id }}/honorarios" class="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <div><label for="h-fixo" class="block text-xs font-medium text-slate-700">Valor fixo (R$), cobrado na entrega</label><input id="h-fixo" name="valor_fixo" inputmode="decimal" value="{{ condicoes.valor_fixo | numero2 if condicoes.valor_fixo else '' }}" class="{{ cls }}"></div>
+        <div><label for="h-pct" class="block text-xs font-medium text-slate-700">Êxito (%)</label><input id="h-pct" name="percentual_exito" required inputmode="decimal" value="{{ condicoes.percentual_exito | numero_br }}" class="{{ cls }}"></div>
+        <div><label for="h-parc" class="block text-xs font-medium text-slate-700">Parcelas do êxito (até {{ parcelas_max }})</label><input id="h-parc" name="parcelas_exito" type="number" min="1" max="{{ parcelas_max }}" required value="{{ condicoes.parcelas_exito }}" class="{{ cls }}"></div>
+        <div><label for="h-com" class="block text-xs font-medium text-slate-700">Comercial que trouxe o cliente</label>
+          <select id="h-com" name="comercial_id" class="{{ cls }}"><option value="">—</option>{% for u in comerciais %}<option value="{{ u.id }}" {% if condicoes.comercial and condicoes.comercial.id == u.id %}selected{% endif %}>{{ u.nome }}</option>{% endfor %}</select></div>
+        <div><label for="h-pcom" class="block text-xs font-medium text-slate-700">Comissão do comercial (%)</label><input id="h-pcom" name="comissao_comercial_pct" required inputmode="decimal" value="{{ condicoes.comissao_comercial_pct | numero_br }}" class="{{ cls }}"></div>
+        <div><label for="h-adv" class="block text-xs font-medium text-slate-700">Advogado parceiro</label><input id="h-adv" name="advogado_parceiro" maxlength="120" value="{{ condicoes.advogado_parceiro or '' }}" class="{{ cls }}"></div>
+        <div><label for="h-padv" class="block text-xs font-medium text-slate-700">Comissão do advogado (% do êxito)</label><input id="h-padv" name="comissao_advogado_pct" required inputmode="decimal" value="{{ condicoes.comissao_advogado_pct | numero_br }}" class="{{ cls }}"></div>
+        <div class="flex items-end">{{ m.botao_pequeno("Salvar condições") }}</div>
+      </form>
+    </details>
+    {% endif %}
+
+    {% if cobrancas_do_caso %}
+    <table class="mt-4 w-full border-t border-slate-100 text-left">
+      <thead class="text-xs text-slate-500"><tr><th class="pt-3 pb-1.5 font-medium">Cobrança</th><th class="pt-3 pb-1.5 text-right font-medium">Valor</th><th class="pt-3 pb-1.5 pl-6 font-medium">Parcelas</th><th class="pt-3 pb-1.5 font-medium">Situação</th></tr></thead>
+      <tbody class="divide-y divide-slate-100">
+        {% for c, parcelas in cobrancas_do_caso %}
+        <tr class="align-top">
+          <td class="py-2">{% if pode_operar_financeiro %}<a href="/financeiro/cobrancas/{{ c.id }}" class="font-medium text-teal-800 hover:underline">{{ tipos_de_cobranca[c.tipo] }}</a>{% else %}{{ tipos_de_cobranca[c.tipo] }}{% endif %}
+            {% if c.percentual %}<div class="text-xs tabular-nums text-slate-500">{{ c.percentual | numero_br }}% sobre {{ c.base_calculo | brl }}{% if c.detalhes_json and c.detalhes_json.get("honorario_retroativo") and c.detalhes_json.honorario_retroativo | decimal_texto %} + retroativo{% endif %}</div>{% endif %}</td>
+          <td class="py-2 text-right tabular-nums font-medium">{{ c.valor | brl }}</td>
+          <td class="py-2 pl-6 tabular-nums">{% for p in parcelas %}<div>{{ p.numero }}ª · {{ p.vencimento | data_br }} · {{ p.valor | brl }}{% if p.pago_em %} <span class="text-emerald-800">paga em {{ p.pago_em | data_br }}</span>{% elif p.vencida_em(hoje) %} <span class="font-medium text-red-700">vencida</span>{% endif %}</div>{% endfor %}</td>
+          <td class="py-2">{{ status_de_cobranca[c.status] }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% endif %}
+
+    {% if caso.status == StatusCaso.ADITIVO_PUBLICADO and pode_operar_financeiro %}
+    <div class="mt-4 flex flex-wrap items-center gap-3 border-t border-slate-100 pt-4">
+      <span class="text-slate-600">A cobrança do êxito já foi enviada ao cliente?</span>
+      {{ m.acao("/casos/" ~ caso.id ~ "/exito/confirmar", "Confirmar cobrança do êxito", csrf_token, confirmar="Confirmar que a cobrança do êxito foi enviada ao cliente? O caso é encerrado.") }}
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endif %}

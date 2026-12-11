@@ -41,7 +41,7 @@ from app.motor.repactuacao import ResultadoRepactuacao
 from app.redator import marcadores as mk
 from app.redator import redator
 from app.servicos import calculo as servico_calculo
-from app.servicos import eventos
+from app.servicos import eventos, financeiro
 from app.servicos.auth import conferir_senha
 from app.servicos.casos import CasoSuspenso, ErroDeCaso, impedimentos_do_caso, mudar_status
 from app.servicos.cofre import Cofre, ErroDeCofre
@@ -535,9 +535,11 @@ def aprovar(
     hoje: date,
     fuso: str = "America/Belem",
     ip: str | None = None,
+    dias_vencimento: int = financeiro.DIAS_VENCIMENTO_PADRAO,
 ) -> Entrega:
     """Aprovação do analista (nome, registro, data e hora), geração dos arquivos finais e
-    passagem a ENTREGUE — tudo ou nada."""
+    passagem a ENTREGUE — tudo ou nada. Se o caso tem parte fixa contratada, a cobrança dela
+    nasce aqui, na entrega."""
     registro_profissional = _exigir_revisor(usuario)
     if not conferir_senha(senha or "", usuario.senha_hash):
         raise ErroDeProducao("Senha incorreta: a aprovação exige a confirmação da sua senha.")
@@ -585,6 +587,7 @@ def aprovar(
             db, "ENTREGA_GERADA", usuario=usuario, entidade="entrega", entidade_id=entrega.id,
             detalhes={"caso_id": caso.id, "arquivos": entrega.arquivos_json}, ip=ip,
         )  # fmt: skip
+        financeiro.gerar_cobranca_fixa(db, caso, hoje, usuario=usuario, dias_vencimento=dias_vencimento, ip=ip)
         mudar_status(db, caso, S.ENTREGUE, usuario, hoje, ip)
     except (ErroDeEntregavel, ErroDeCofre) as erro:
         db.rollback()

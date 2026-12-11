@@ -16,6 +16,12 @@ Diferenças deliberadas em relação à lista do roteiro, todas aditivas:
 - Fase 4: `casos.chance_estimada` e `casos.tarefa*` (trabalho de IA em segundo plano);
   `calculos.autor_id` e `textos.autor_id`; `auditorias.referencia_json` (o que foi auditado);
   `entregas.pacote_cifrado`, `aprovacao_id` e `criado_em`; `normas.conferido_por_id`.
+- Fase 5: `orgaos.monitorado_pncp` e `contratos_pncp` (radar); `prospects`, `estimativas` e
+  `premissas_estimativa` (comercial e Raio-X); `casos.protocolado_em`, `protocolo_numero`,
+  `decidido_em` e `retroativo_concedido` (acompanhamento); `honorarios` (condições de cobrança
+  de cada caso); `cobrancas` passa a pertencer ao cliente, com caso opcional (a mensalidade
+  é da Gestão Contínua, não de um caso); `gestoes_continuas`, `relatorios_mensais`, `alertas`;
+  `usuarios.whatsapp`; `indices.conferido_por_id` e `ccts.conferido_por_id`.
 """
 
 from __future__ import annotations
@@ -90,6 +96,7 @@ class Usuario(Base):
     perfil: Mapped[e.Perfil] = mapped_column(_enum(e.Perfil))
     # CRC/Corecon — exigido na aprovação do dossiê (regra inegociável 3)
     registro_profissional: Mapped[str | None] = mapped_column(String(60))
+    whatsapp: Mapped[str | None] = mapped_column(String(30))  # destino dos alertas (Fase 5)
     ativo: Mapped[bool] = mapped_column(Boolean, default=True)
     criado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=agora_utc)
 
@@ -133,6 +140,9 @@ class Orgao(Base):
     # Nulo só em órgãos vindos da migração 0002 (cadastros anteriores, feitos por nome);
     # as telas exigem CNPJ em todo cadastro novo e em toda edição.
     cnpj: Mapped[str | None] = mapped_column(String(14), unique=True)
+    # Radar: os contratos deste órgão são baixados do PNCP pela rotina diária
+    monitorado_pncp: Mapped[bool] = mapped_column(Boolean, default=False)
+    pncp_sincronizado_ate: Mapped[date | None] = mapped_column(Date)
     criado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=agora_utc)
 
     @validates("nome")
@@ -263,6 +273,11 @@ class Caso(Base):
     valor_pedido_anual: Mapped[Decimal | None] = mapped_column(_dinheiro())
     valor_concedido_mensal: Mapped[Decimal | None] = mapped_column(_dinheiro())
     data_aditivo: Mapped[date | None] = mapped_column(Date)
+    # Acompanhamento depois da entrega (Fase 5)
+    protocolado_em: Mapped[date | None] = mapped_column(Date)
+    protocolo_numero: Mapped[str | None] = mapped_column(String(80))
+    decidido_em: Mapped[date | None] = mapped_column(Date)
+    retroativo_concedido: Mapped[Decimal | None] = mapped_column(_dinheiro())
     criado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=agora_utc)
     # Termo de confidencialidade do cliente: sem ele o caso não recebe documentos (LGPD)
     termo_referencia: Mapped[str | None] = mapped_column(String(200))
@@ -284,6 +299,8 @@ class Caso(Base):
     termo_registrado_por: Mapped[Usuario | None] = relationship(foreign_keys=[termo_registrado_por_id])
     aprovacoes: Mapped[list[Aprovacao]] = relationship(back_populates="caso")
     documentos: Mapped[list[Documento]] = relationship(back_populates="caso", order_by="Documento.id")
+    honorarios: Mapped[Honorarios | None] = relationship(back_populates="caso", uselist=False)
+    cobrancas: Mapped[list[Cobranca]] = relationship(back_populates="caso", order_by="Cobranca.id")
 
     @property
     def termo_registrado(self) -> bool:
@@ -453,19 +470,232 @@ class Entrega(Base):
     aprovacao: Mapped[Aprovacao | None] = relationship()
 
 
-class Cobranca(Base):
-    __tablename__ = "cobrancas"
+class Honorarios(Base):
+    """Condições de cobrança contratadas para um caso. Sem este registro, o êxito usa o
+    padrão do roteiro (configuração) e não há parte fixa."""
+
+    __tablename__ = "honorarios"
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    caso_id: Mapped[int] = mapped_column(ForeignKey("casos.id"), index=True)
+    caso_id: Mapped[int] = mapped_column(ForeignKey("casos.id"), unique=True)
+    valor_fixo: Mapped[Decimal | None] = mapped_column(_dinheiro())
+    percentual_exito: Mapped[Decimal] = mapped_column(DecimalExato(9, 6))
+    parcelas_exito: Mapped[int] = mapped_column(Integer, default=3)
+    # Comissões: quem trouxe o cliente e, se houver, o advogado parceiro (sobre o êxito)
+    comercial_id: Mapped[int | None] = mapped_column(ForeignKey("usuarios.id"))
+    comissao_comercial_pct: Mapped[Decimal] = mapped_column(DecimalExato(9, 6))
+    advogado_parceiro: Mapped[str | None] = mapped_column(String(120))
+    comissao_advogado_pct: Mapped[Decimal] = mapped_column(DecimalExato(9, 6))
+    atualizado_por_id: Mapped[int | None] = mapped_column(ForeignKey("usuarios.id"))
+    atualizado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=agora_utc)
+
+    caso: Mapped[Caso] = relationship(back_populates="honorarios")
+    comercial: Mapped[Usuario | None] = relationship(foreign_keys=[comercial_id])
+
+
+class GestaoContinua(Base):
+    """Produto P6: acompanhamento mensal da carteira de um cliente. Enquanto vigente, a
+    rotina diária vigia os contratos do cliente e a mensal gera relatório e mensalidade."""
+
+    __tablename__ = "gestoes_continuas"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    cliente_id: Mapped[int] = mapped_column(ForeignKey("clientes.id"), index=True)
+    analista_id: Mapped[int] = mapped_column(ForeignKey("usuarios.id"))
+    inicio: Mapped[date] = mapped_column(Date)
+    fim: Mapped[date | None] = mapped_column(Date)  # nulo = por prazo indeterminado
+    valor_mensalidade: Mapped[Decimal] = mapped_column(_dinheiro())
+    dia_vencimento: Mapped[int] = mapped_column(Integer, default=10)
+    comercial_id: Mapped[int | None] = mapped_column(ForeignKey("usuarios.id"))
+    comissao_comercial_pct: Mapped[Decimal] = mapped_column(DecimalExato(9, 6))
+    criado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=agora_utc)
+
+    cliente: Mapped[Cliente] = relationship()
+    analista: Mapped[Usuario] = relationship(foreign_keys=[analista_id])
+    comercial: Mapped[Usuario | None] = relationship(foreign_keys=[comercial_id])
+
+    def vigente_em(self, dia: date) -> bool:
+        return self.inicio <= dia and (self.fim is None or self.fim >= dia)
+
+
+class Cobranca(Base):
+    """Uma cobrança ao cliente. Parte fixa e êxito são de um caso; a mensalidade é da Gestão
+    Contínua. As parcelas ficam em `vencimentos_json`:
+    [{"numero": 1, "vencimento": "2027-03-01", "valor": "1234.56", "pago_em": null}, ...]"""
+
+    __tablename__ = "cobrancas"
+    __table_args__ = (UniqueConstraint("gestao_id", "competencia"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    cliente_id: Mapped[int] = mapped_column(ForeignKey("clientes.id"), index=True)
+    caso_id: Mapped[int | None] = mapped_column(ForeignKey("casos.id"), index=True)
+    gestao_id: Mapped[int | None] = mapped_column(ForeignKey("gestoes_continuas.id"), index=True)
+    competencia: Mapped[date | None] = mapped_column(Date)  # mensalidade: primeiro dia do mês
     tipo: Mapped[e.TipoCobranca] = mapped_column(_enum(e.TipoCobranca))
     base_calculo: Mapped[Decimal | None] = mapped_column(_dinheiro())
     percentual: Mapped[Decimal | None] = mapped_column(DecimalExato(9, 6))
     valor: Mapped[Decimal] = mapped_column(_dinheiro())
     parcelas: Mapped[int] = mapped_column(Integer, default=1)
     vencimentos_json: Mapped[list[Any] | None] = mapped_column(JSON)
+    # Como o valor foi calculado (memória do cálculo de honorários), para conferência
+    detalhes_json: Mapped[dict[str, Any] | None] = mapped_column(JSON)
     status: Mapped[e.StatusCobranca] = mapped_column(_enum(e.StatusCobranca), default=e.StatusCobranca.PENDENTE)
     criado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=agora_utc)
+
+    cliente: Mapped[Cliente] = relationship()
+    caso: Mapped[Caso | None] = relationship(back_populates="cobrancas")
+    gestao: Mapped[GestaoContinua | None] = relationship()
+
+
+# ---------------------------------------------------------------- radar e comercial (Fase 5)
+
+
+class ContratoPncp(Base):
+    """Contrato publicado no PNCP, como veio da API de consulta. É cópia de dado público,
+    guardada para a busca por fornecedor (a API só filtra por órgão e período)."""
+
+    __tablename__ = "contratos_pncp"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    numero_controle: Mapped[str] = mapped_column(String(80), unique=True)  # numeroControlePNCP
+    orgao_cnpj: Mapped[str] = mapped_column(String(14), index=True)
+    orgao_nome: Mapped[str] = mapped_column(String(300))
+    esfera: Mapped[str | None] = mapped_column(String(1))  # F, E, M ou D, como no PNCP
+    unidade_nome: Mapped[str | None] = mapped_column(String(300))
+    uf: Mapped[str | None] = mapped_column(String(2))
+    municipio: Mapped[str | None] = mapped_column(String(120))
+    fornecedor_ni: Mapped[str] = mapped_column(String(20), index=True)  # CNPJ ou CPF, só dígitos
+    fornecedor_nome: Mapped[str | None] = mapped_column(String(300))
+    tipo_pessoa: Mapped[str | None] = mapped_column(String(2))
+    numero: Mapped[str | None] = mapped_column(String(80))  # numeroContratoEmpenho
+    ano: Mapped[int | None] = mapped_column(Integer)
+    sequencial: Mapped[int | None] = mapped_column(Integer)
+    processo: Mapped[str | None] = mapped_column(String(120))
+    objeto: Mapped[str | None] = mapped_column(Text)
+    tipo_contrato: Mapped[str | None] = mapped_column(String(80))
+    categoria_processo: Mapped[str | None] = mapped_column(String(120))
+    valor_inicial: Mapped[Decimal | None] = mapped_column(DecimalExato(18, 4))
+    valor_global: Mapped[Decimal | None] = mapped_column(DecimalExato(18, 4))
+    valor_parcela: Mapped[Decimal | None] = mapped_column(DecimalExato(18, 4))
+    numero_parcelas: Mapped[int | None] = mapped_column(Integer)
+    data_assinatura: Mapped[date | None] = mapped_column(Date)
+    vigencia_inicio: Mapped[date | None] = mapped_column(Date)
+    vigencia_fim: Mapped[date | None] = mapped_column(Date, index=True)
+    publicado_em: Mapped[date | None] = mapped_column(Date)
+    consultado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=agora_utc)
+
+
+class Prospect(Base):
+    """Empresa prospectada pelo comercial (CRM simples). Vira cliente no fechamento."""
+
+    __tablename__ = "prospects"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    cnpj: Mapped[str] = mapped_column(String(14), unique=True)
+    razao_social: Mapped[str] = mapped_column(String(200))
+    contato: Mapped[str | None] = mapped_column(String(120))
+    whatsapp: Mapped[str | None] = mapped_column(String(30))
+    email: Mapped[str | None] = mapped_column(String(254))
+    etapa: Mapped[e.EtapaFunil] = mapped_column(_enum(e.EtapaFunil), default=e.EtapaFunil.PROSPECTADO, index=True)
+    responsavel_id: Mapped[int | None] = mapped_column(ForeignKey("usuarios.id"))
+    observacoes: Mapped[str | None] = mapped_column(Text)
+    raio_x_enviado_em: Mapped[date | None] = mapped_column(Date)
+    proposta_enviada_em: Mapped[date | None] = mapped_column(Date)
+    encerrado_em: Mapped[date | None] = mapped_column(Date)  # fechamento ou perda
+    motivo_perda: Mapped[str | None] = mapped_column(String(300))
+    cliente_id: Mapped[int | None] = mapped_column(ForeignKey("clientes.id"))
+    criado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=agora_utc)
+
+    responsavel: Mapped[Usuario | None] = relationship()
+    cliente: Mapped[Cliente | None] = relationship()
+    estimativas: Mapped[list[Estimativa]] = relationship(back_populates="prospect", order_by="Estimativa.id.desc()")
+
+    @validates("cnpj")
+    def _limpar_cnpj(self, _campo: str, valor: str) -> str:
+        return limpar_cnpj(valor)
+
+
+class PremissaEstimativa(Base):
+    """Premissa do Raio-X em três cenários. Não é parâmetro legal: é a estimativa que a
+    LICITME assume antes de ver os documentos, com a justificativa de quem a definiu."""
+
+    __tablename__ = "premissas_estimativa"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    chave: Mapped[str] = mapped_column(String(40), unique=True)
+    minimo: Mapped[Decimal] = mapped_column(DecimalExato(12, 4))
+    provavel: Mapped[Decimal] = mapped_column(DecimalExato(12, 4))
+    maximo: Mapped[Decimal] = mapped_column(DecimalExato(12, 4))
+    justificativa: Mapped[str] = mapped_column(Text)
+    atualizado_por_id: Mapped[int | None] = mapped_column(ForeignKey("usuarios.id"))
+    atualizado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=agora_utc)
+
+    atualizado_por: Mapped[Usuario | None] = relationship()
+
+
+class Estimativa(Base):
+    """Estimativa do Raio-X (regra 2.8) de um contrato visto no radar: entrada, resultado e
+    versão do motor, para o one-pager poder ser emitido de novo igual."""
+
+    __tablename__ = "estimativas"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    prospect_id: Mapped[int | None] = mapped_column(ForeignKey("prospects.id"), index=True)
+    contrato_pncp_id: Mapped[int | None] = mapped_column(ForeignKey("contratos_pncp.id"))
+    entrada_json: Mapped[dict[str, Any]] = mapped_column(JSON)
+    saida_json: Mapped[dict[str, Any]] = mapped_column(JSON)
+    versao_motor: Mapped[str] = mapped_column(String(20))
+    autor_id: Mapped[int | None] = mapped_column(ForeignKey("usuarios.id"))
+    criado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=agora_utc)
+
+    prospect: Mapped[Prospect | None] = relationship(back_populates="estimativas")
+    contrato_pncp: Mapped[ContratoPncp | None] = relationship()
+    autor: Mapped[Usuario | None] = relationship()
+
+
+# ---------------------------------------------------------------- gestão contínua (Fase 5)
+
+
+class RelatorioMensal(Base):
+    """Relatório mensal da carteira (produto P6): a fotografia dos dados no dia da geração.
+    O PDF é montado a partir dela, então o relatório de um mês antigo não muda."""
+
+    __tablename__ = "relatorios_mensais"
+    __table_args__ = (UniqueConstraint("cliente_id", "competencia"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    cliente_id: Mapped[int] = mapped_column(ForeignKey("clientes.id"), index=True)
+    competencia: Mapped[date] = mapped_column(Date)  # primeiro dia do mês
+    dados_json: Mapped[dict[str, Any]] = mapped_column(JSON)
+    gerado_por_id: Mapped[int | None] = mapped_column(ForeignKey("usuarios.id"))
+    criado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=agora_utc)
+
+    cliente: Mapped[Cliente] = relationship()
+
+
+class Alerta(Base):
+    """Aviso ao analista responsável. `chave` impede o mesmo aviso duas vezes."""
+
+    __tablename__ = "alertas"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    chave: Mapped[str] = mapped_column(String(120), unique=True)
+    tipo: Mapped[e.TipoAlerta] = mapped_column(_enum(e.TipoAlerta), index=True)
+    cliente_id: Mapped[int | None] = mapped_column(ForeignKey("clientes.id"), index=True)
+    contrato_id: Mapped[int | None] = mapped_column(ForeignKey("contratos.id"))
+    caso_id: Mapped[int | None] = mapped_column(ForeignKey("casos.id"))
+    destinatario_id: Mapped[int | None] = mapped_column(ForeignKey("usuarios.id"), index=True)
+    assunto: Mapped[str] = mapped_column(String(200))
+    mensagem: Mapped[str] = mapped_column(Text)
+    status: Mapped[e.StatusAlerta] = mapped_column(_enum(e.StatusAlerta), default=e.StatusAlerta.REGISTRADO)
+    canais: Mapped[str | None] = mapped_column(String(60))  # por onde saiu: "email, whatsapp"
+    erro: Mapped[str | None] = mapped_column(Text)
+    criado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=agora_utc, index=True)
+
+    cliente: Mapped[Cliente | None] = relationship()
+    contrato: Mapped[Contrato | None] = relationship()
+    caso: Mapped[Caso | None] = relationship()
+    destinatario: Mapped[Usuario | None] = relationship()
 
 
 # ---------------------------------------------------------------- base curada (M8)
@@ -506,6 +736,9 @@ class Indice(Base):
     valor_numero_indice: Mapped[Decimal] = mapped_column(DecimalExato(20, 8))
     fonte: Mapped[str] = mapped_column(String(500))
     conferido_em: Mapped[date | None] = mapped_column(Date)
+    conferido_por_id: Mapped[int | None] = mapped_column(ForeignKey("usuarios.id"))
+
+    conferido_por: Mapped[Usuario | None] = relationship()
 
 
 class Cct(Base):
@@ -526,6 +759,9 @@ class Cct(Base):
     registro_mediador: Mapped[str | None] = mapped_column(String(60))
     fonte: Mapped[str] = mapped_column(String(500))
     conferido_em: Mapped[date | None] = mapped_column(Date)
+    conferido_por_id: Mapped[int | None] = mapped_column(ForeignKey("usuarios.id"))
+
+    conferido_por: Mapped[Usuario | None] = relationship()
 
 
 class AliquotaTributaria(Base):

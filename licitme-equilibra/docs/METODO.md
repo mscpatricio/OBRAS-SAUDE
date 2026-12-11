@@ -73,7 +73,8 @@ Princípios que valem para todo o motor:
 | 2.5 Reajuste por índice | `reajuste.py` | **Implementada** |
 | 2.6 Desconto do que já foi pago | `desconto.py` | **Implementada** |
 | 2.7 Prazos | `prazos.py` | **Implementada** (Fase 1) |
-| 2.8 Estimativa do Raio-X | `estimativa_raiox.py` | Fase 5 (o roteiro põe na Fase 2 só as regras 2.1 a 2.7) |
+| 2.8 Estimativa do Raio-X | `estimativa_raiox.py` | **Implementada** (Fase 5) |
+| — Honorários (roteiro, M7.5) | `honorarios.py` | **Implementado** (Fase 5): êxito em parcelas e comissões |
 
 Testes em `tests/motor/`, um arquivo por módulo. Cada caso da seção 7 do roteiro tem o resultado
 esperado calculado à mão e escrito no comentário do teste. Cobertura de `app/motor/`: 100% de
@@ -268,3 +269,38 @@ Peças acrescentadas na Fase 4 para ligar a planilha lida do documento ao motor:
    o do vencimento). O número de dias é parâmetro; o valor oficial deve vir da base curada conferida.
 7. A checagem "a menos de 5 dias úteis" pertence ao auditor (M4, Fase 4) e depende de calendário de
    feriados — ainda não implementada.
+
+### Decisões de interpretação — regra 2.8 (estimativa do Raio-X)
+
+1. **Nenhuma premissa está no código.** Participação da mão de obra no valor mensal, variação
+   esperada da CCT, jornada máxima e dias de trabalho por semana (revisão 6x1) e variação esperada
+   do índice chegam como dados, cada um com a sua origem, em três valores: mínimo, provável e
+   máximo. No sistema, só admin e analista as definem (`docs/CARTEIRA.md`); começam vazias.
+2. **Repactuação** = valor mensal × participação da mão de obra × variação da CCT.
+3. **Revisão 6x1** = Σ nos postos em 6x1 de [postos × max(necessários − atuais, 0)] × custo por
+   trabalhador. "Necessários por posto" segue a regra 2.3 (o maior entre horas de cobertura ÷
+   jornada máxima e dias de cobertura ÷ dias de trabalho). Custo por trabalhador = valor mensal ×
+   participação da mão de obra ÷ total de trabalhadores do contrato. Postos em outra escala ficam
+   sem impacto.
+4. **Reajuste** = valor mensal × variação do índice.
+5. O cenário mínimo combina as premissas mínimas; o máximo, as máximas. O total soma os
+   instrumentos cabíveis. **Anual = 12 × mensal já arredondado**, para a conta fechar com o que
+   está impresso.
+6. O resultado carrega o rótulo `ESTIMATIVA`, que o one-pager imprime em destaque. O valor de um
+   pedido só sai do cálculo feito com os documentos (regras 2.1 a 2.6).
+
+### Decisões de interpretação — honorários (`honorarios.py`)
+
+O roteiro (M7.5) diz "êxito gerado quando o aditivo é publicado, com parcelas". O restante é
+interpretação, a confirmar com a direção:
+
+1. **Êxito** = percentual × (acréscimo mensal concedido × 12) + percentual × retroativo concedido.
+2. **Parcelas:** a parte anual é dividida em parcelas iguais; os centavos que sobram da divisão
+   ficam na primeira, de modo que a soma fecha. O êxito sobre o retroativo entra inteiro na
+   primeira parcela. As demais vencem de mês em mês a partir do primeiro vencimento.
+3. Percentual, número de parcelas, limite de parcelas e primeiro vencimento são condições
+   comerciais: chegam como dados (do caso ou da configuração). Pedido de parcelas acima do limite
+   é erro, não é ajustado.
+4. **Comissão** = percentual × valor recebido. Quem recebe e sobre o quê está em
+   `docs/CARTEIRA.md`.
+5. A memória do êxito (`EX_*`) fica gravada com a cobrança e aparece na tela do caso.

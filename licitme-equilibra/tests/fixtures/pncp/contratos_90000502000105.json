@@ -1,0 +1,127 @@
+{
+ "_aviso": "DADOS FICTÍCIOS para desenvolvimento e teste, no formato da API de consulta do PNCP (GET /v1/contratos, conferido em 11/12/2026). Órgãos, fornecedores, contratos e valores não existem.",
+ "data": [
+  {
+   "anoContrato": 2026,
+   "categoriaProcesso": {
+    "id": 8,
+    "nome": "Serviços"
+   },
+   "codigoPaisFornecedor": null,
+   "dataAssinatura": "2026-10-28",
+   "dataAtualizacao": "2026-11-03T11:20:45",
+   "dataAtualizacaoGlobal": "2026-11-03T11:20:45",
+   "dataPublicacaoPncp": "2026-11-03T11:20:45",
+   "dataVigenciaFim": "2027-10-31",
+   "dataVigenciaInicio": "2026-11-01",
+   "emendaParlamentar": null,
+   "frutoAdesao": false,
+   "identificadorCipi": null,
+   "informacaoComplementar": null,
+   "niFornecedor": "11222333000181",
+   "niFornecedorSubContratado": null,
+   "nomeFornecedorSubContratado": null,
+   "nomeRazaoSocialFornecedor": "AMAPA SERVICOS GERAIS LTDA",
+   "numeroContratoEmpenho": "007/2026",
+   "numeroControlePNCP": "90000502000105-2-000007/2026",
+   "numeroControlePncpAta": null,
+   "numeroControlePncpCompra": "90000502000105-1-000007/2026",
+   "numeroParcelas": 12,
+   "numeroRetificacao": 0,
+   "objetoContrato": "Serviços continuados de portaria e recepção, com dedicação exclusiva de mão de obra.",
+   "orgaoEntidade": {
+    "cnpj": "90000502000105",
+    "esferaId": "M",
+    "poderId": "E",
+    "razaoSocial": "MUNICIPIO DE EXEMPLO DO NORTE (FICTICIO)"
+   },
+   "orgaoSubRogado": null,
+   "processo": "0001.0007/2026",
+   "receita": false,
+   "sequencialContrato": 7,
+   "temRemanejamento": false,
+   "tipoContrato": {
+    "id": 1,
+    "nome": "Contrato (termo inicial)"
+   },
+   "tipoPessoa": "PJ",
+   "tipoPessoaSubContratada": null,
+   "unidadeOrgao": {
+    "codigoIbge": "1600303",
+    "codigoUnidade": "1",
+    "municipioNome": "Santana",
+    "nomeUnidade": "Secretaria Municipal de Exemplo",
+    "ufNome": "Amapá",
+    "ufSigla": "AP"
+   },
+   "unidadeSubRogada": null,
+   "urlCipi": null,
+   "usuarioNome": "Sistema fictício de teste",
+   "valorAcumulado": null,
+   "valorGlobal": 216000.0,
+   "valorInicial": 216000.0,
+   "valorParcela": 18000.0
+  },
+  {
+   "anoContrato": 2026,
+   "categoriaProcesso": {
+    "id": 8,
+    "nome": "Serviços"
+   },
+   "codigoPaisFornecedor": null,
+   "dataAssinatura": "2026-08-01",
+   "dataAtualizacao": "2026-08-04T16:40:10",
+   "dataAtualizacaoGlobal": "2026-08-04T16:40:10",
+   "dataPublicacaoPncp": "2026-08-04T16:40:10",
+   "dataVigenciaFim": "2027-07-31",
+   "dataVigenciaInicio": "2026-08-01",
+   "emendaParlamentar": null,
+   "frutoAdesao": false,
+   "identificadorCipi": null,
+   "informacaoComplementar": null,
+   "niFornecedor": "90000602000131",
+   "niFornecedorSubContratado": null,
+   "nomeFornecedorSubContratado": null,
+   "nomeRazaoSocialFornecedor": "OUTRA PRESTADORA DE EXEMPLO LTDA (FICTICIA)",
+   "numeroContratoEmpenho": "009/2026",
+   "numeroControlePNCP": "90000502000105-2-000009/2026",
+   "numeroControlePncpAta": null,
+   "numeroControlePncpCompra": "90000502000105-1-000009/2026",
+   "numeroParcelas": 12,
+   "numeroRetificacao": 0,
+   "objetoContrato": "Serviços de manutenção predial.",
+   "orgaoEntidade": {
+    "cnpj": "90000502000105",
+    "esferaId": "M",
+    "poderId": "E",
+    "razaoSocial": "MUNICIPIO DE EXEMPLO DO NORTE (FICTICIO)"
+   },
+   "orgaoSubRogado": null,
+   "processo": "0001.0009/2026",
+   "receita": false,
+   "sequencialContrato": 9,
+   "temRemanejamento": false,
+   "tipoContrato": {
+    "id": 1,
+    "nome": "Contrato (termo inicial)"
+   },
+   "tipoPessoa": "PJ",
+   "tipoPessoaSubContratada": null,
+   "unidadeOrgao": {
+    "codigoIbge": "1600303",
+    "codigoUnidade": "1",
+    "municipioNome": "Santana",
+    "nomeUnidade": "Secretaria Municipal de Exemplo",
+    "ufNome": "Amapá",
+    "ufSigla": "AP"
+   },
+   "unidadeSubRogada": null,
+   "urlCipi": null,
+   "usuarioNome": "Sistema fictício de teste",
+   "valorAcumulado": null,
+   "valorGlobal": 120000.0,
+   "valorInicial": 120000.0,
+   "valorParcela": 10000.0
+  }
+ ]
+}

@@ -421,6 +421,7 @@ async def aprovar(
             hoje=config.hoje(),
             fuso=config.fuso_horario,
             ip=ip_de(request),
+            dias_vencimento=config.cobranca_dias_vencimento,
         )
     except (ErroDeCaso, ErroDeCofre) as erro:
         db.rollback()

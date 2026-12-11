@@ -27,6 +27,11 @@ def data_doc(dia: date, campo: str, documento: str = "contrato.pdf", pagina: int
     return Data(dia, Origem.de_documento(documento, pagina, campo))
 
 
+def premissa(numero: str | int, descricao: str) -> Valor:
+    """Valor adotado como premissa (declarada, sem documento)."""
+    return Valor(D(str(numero)), Origem.de_premissa(descricao))
+
+
 def data_premissa(dia: date, descricao: str) -> Data:
     return Data(dia, Origem.de_premissa(descricao))
 

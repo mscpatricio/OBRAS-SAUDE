@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Relatório mensal — {{ r.cliente.razao_social }} — {{ competencia }}</title>
+<style>
+  @page {
+    size: A4; margin: 18mm 18mm 18mm 18mm;
+    @bottom-left { content: "{{ identidade }} · Gestão Contínua de contratos"; font-size: 7.5pt; color: #444; }
+    @bottom-right { content: "Página " counter(page) " de " counter(pages); font-size: 7.5pt; color: #444; }
+  }
+  html { font-family: "DejaVu Sans", "Liberation Sans", Arial, sans-serif; font-size: 9.5pt; line-height: 1.4; color: #111; }
+  h1 { font-size: 16pt; margin: 0; }
+  h2 { font-size: 10.5pt; margin: 7mm 0 2mm; text-transform: uppercase; letter-spacing: 0.3pt; color: #333; }
+  .sub { color: #444; font-size: 9pt; margin-top: 1pt; border-bottom: 1.2pt solid #111; padding-bottom: 3mm; }
+  .quadro { display: flex; gap: 4mm; margin-top: 5mm; }
+  .caixa { flex: 1; border: 0.6pt solid #888; padding: 5pt 8pt; }
+  .caixa .rotulo { font-size: 7.5pt; text-transform: uppercase; color: #555; letter-spacing: 0.3pt; }
+  .caixa .valor { font-size: 14pt; font-weight: bold; margin-top: 1pt; }
+  .caixa.prazo { background: #fde8e8; border-color: #b00; }
+  table.t { width: 100%; border-collapse: collapse; }
+  table.t th, table.t td { border: 0.5pt solid #999; padding: 3pt 5pt; vertical-align: top; }
+  table.t th { background: #eee; font-size: 8.5pt; text-align: left; }
+  table.t td.n, table.t th.n { text-align: right; white-space: nowrap; }
+  tr { break-inside: avoid; }
+  .obs { font-size: 8pt; color: #444; }
+  .vermelho { color: #b00; font-weight: bold; }
+  .laranja { color: #b35c00; font-weight: bold; }
+  .vazio { color: #555; font-style: italic; }
+</style>
+</head>
+<body>
+<h1>Relatório mensal da carteira</h1>
+<div class="sub">{{ r.cliente.razao_social }} — CNPJ {{ r.cliente.cnpj|cnpj }}<br>Competência: {{ competencia }} · posição em {{ r.gerado_em|dia }}</div>
+
+<div class="quadro">
+  <div class="caixa"><div class="rotulo">Contratos vigentes</div><div class="valor">{{ r.resumo.contratos_vigentes }}</div></div>
+  <div class="caixa prazo"><div class="rotulo">Prazos nos próximos 90 dias</div><div class="valor">{{ r.resumo.prazos_ate_90_dias }}</div></div>
+  <div class="caixa"><div class="rotulo">Pedidos em andamento</div><div class="valor">{{ r.resumo.casos_em_andamento }}</div></div>
+  <div class="caixa"><div class="rotulo">Acréscimo mensal já concedido</div><div class="valor">{{ r.resumo.concedido_mensal_acumulado|dinheiro }}</div></div>
+</div>
+
+<h2>Contratos e prazos para pedir</h2>
+{% if r.contratos %}
+<table class="t">
+  <tr><th>Órgão · contrato</th><th>Vigência</th><th class="n">Valor mensal</th><th>Pedir até</th></tr>
+  {% for c in r.contratos %}
+  <tr>
+    <td>{{ c.orgao }} · nº {{ c.numero }}<div class="obs">{{ (c.objeto or "")|truncate(160, true, "…") }}</div></td>
+    <td>{{ c.inicio_vigencia|dia }} a {{ c.fim_vigencia|dia }}</td>
+    <td class="n">{{ c.valor_mensal|dinheiro }}</td>
+    <td>
+      <span class="{{ 'vermelho' if c.nivel in ('vermelho', 'vencido') else ('laranja' if c.nivel == 'laranja' else '') }}">{{ c.data_limite|dia }}</span>
+      <div class="obs">{% if c.dias_restantes < 0 %}prazo vencido há {{ -c.dias_restantes }} dia(s){% elif c.dias_restantes == 0 %}vence hoje{% else %}faltam {{ c.dias_restantes }} dia(s){% endif %}</div>
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+<p class="obs">O pedido de reequilíbrio precisa ser protocolado durante a vigência e antes da prorrogação do contrato.</p>
+{% else %}
+<p class="vazio">Nenhum contrato vigente na carteira nesta competência.</p>
+{% endif %}
+
+<h2>Pedidos de reequilíbrio</h2>
+{% if r.casos %}
+<table class="t">
+  <tr><th>Pedido</th><th>Situação</th><th class="n">Pedido por mês</th><th class="n">Concedido por mês</th><th>Movimentação no mês</th></tr>
+  {% for c in r.casos %}
+  <tr>
+    <td>nº {{ c.id }} · {{ c.produto }}<div class="obs">{{ c.contrato }}</div></td>
+    <td>{{ c.status }}{% if c.data_limite %}<div class="obs">protocolar até {{ c.data_limite|dia }}</div>{% endif %}</td>
+    <td class="n">{{ c.valor_pedido_mensal|dinheiro }}</td>
+    <td class="n">{{ c.valor_concedido_mensal|dinheiro }}</td>
+    <td>{% for m in c.movimentos %}<div>{{ m.data|dia }}: {{ m.de }} → {{ m.para }}</div>{% else %}<span class="vazio">sem movimentação</span>{% endfor %}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% else %}
+<p class="vazio">Nenhum pedido em andamento ou movimentado nesta competência.</p>
+{% endif %}
+
+<h2>Alertas emitidos no mês</h2>
+{% if r.alertas %}
+<table class="t">
+  <tr><th>Data</th><th>Tipo</th><th>Assunto</th></tr>
+  {% for a in r.alertas %}
+  <tr><td>{{ a.data|dia }}</td><td>{{ a.tipo }}</td><td>{{ a.assunto }}</td></tr>
+  {% endfor %}
+</table>
+{% else %}
+<p class="vazio">Nenhum alerta nesta competência.</p>
+{% endif %}
+
+<p class="obs" style="margin-top: 8mm">Elaborado por {{ identidade }} — {{ identidade_descricao }}. {{ identidade_endereco }}. Os valores vêm dos contratos e dos pedidos registrados na carteira até a data da posição.</p>
+</body>
+</html>

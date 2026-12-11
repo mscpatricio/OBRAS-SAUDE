@@ -31,7 +31,9 @@ from app.servicos.casos import (
     encerrar_caso,
 )
 from app.ingestao.pipeline import sincronizar_caso
+from app.painel.rotas.acompanhamento import contexto_de_acompanhamento
 from app.painel.rotas.documentos import contexto_de_documentos
+from app.painel.rotas.financeiro import contexto_financeiro
 from app.servicos.conflito import impedimentos_ativos
 
 rotas = APIRouter()
@@ -145,6 +147,8 @@ def detalhe(
         historico=historico,
         pode_encerrar=caso.status in ENCERRAVEIS_SEM_PROTOCOLO and usuario.perfil in PODE_ABRIR_CASO,
         producao=_producao(caso, usuario),
+        **contexto_de_acompanhamento(caso, usuario),
+        **contexto_financeiro(db, caso, usuario, config),
     )
 
 

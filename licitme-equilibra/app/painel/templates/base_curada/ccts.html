@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block titulo %}Convenções coletivas{% endblock %}
+{% block conteudo %}
+{% call m.cabecalho("Base curada de convenções coletivas", "Uma CCT nova e conferida, do sindicato do contrato, faz a Gestão Contínua abrir o caso de repactuação.") %}{% if pode_curar %}{{ m.link_botao("/ccts/nova", "Nova convenção", primario=true) }}{% endif %}{% endcall %}
+{{ m.abas_base_curada("ccts") }}
+
+<p class="mb-6 max-w-4xl text-sm text-slate-600">O nome do sindicato laboral precisa ser o mesmo do cadastro do contrato (maiúsculas, acentos e pontuação não importam). Os pisos e os benefícios usados no cálculo continuam vindo do documento da CCT enviado no caso.</p>
+
+{% if ccts %}
+<div class="relative overflow-x-auto rounded-lg border border-slate-200 bg-white">
+  <table class="w-full min-w-4xl text-left text-sm">
+    <thead class="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+      <tr><th class="px-4 py-2.5 font-medium">Sindicato laboral · categoria</th><th class="px-4 py-2.5 font-medium">Local</th><th class="px-4 py-2.5 font-medium">Data-base</th><th class="px-4 py-2.5 font-medium">Vigência</th><th class="px-4 py-2.5 font-medium">Situação</th><th class="px-4 py-2.5"><span class="sr-only">Ações</span></th></tr>
+    </thead>
+    <tbody class="divide-y divide-slate-100">
+      {% for c in ccts %}
+      <tr class="align-top">
+        <td class="px-4 py-2.5"><span class="font-medium text-slate-900">{{ c.sindicato_laboral }}</span><div class="text-slate-600">{{ c.categoria }}{% if c.sindicato_patronal %} · patronal: {{ c.sindicato_patronal }}{% endif %}</div>
+          <div class="text-xs text-slate-500">{% if c.registro_mediador %}Mediador {{ c.registro_mediador }} · {% endif %}Fonte: {{ c.fonte }}</div></td>
+        <td class="px-4 py-2.5 whitespace-nowrap">{{ c.municipio ~ "/" if c.municipio }}{{ c.uf }}</td>
+        <td class="px-4 py-2.5 tabular-nums">{{ c.data_base | data_br }}</td>
+        <td class="px-4 py-2.5 whitespace-nowrap tabular-nums">{{ c.vigencia_inicio | data_br }} a {{ c.vigencia_fim | data_br }}</td>
+        <td class="px-4 py-2.5">{{ m.selo_conferencia(c) }}</td>
+        <td class="px-4 py-2.5 text-right whitespace-nowrap">
+          {% if pode_curar %}<a href="/ccts/{{ c.id }}/editar" class="mr-1 text-xs font-medium text-teal-800 hover:underline">Alterar</a>
+          {% if not c.conferido_em %}{{ m.acao("/ccts/" ~ c.id ~ "/conferir", "Conferi na fonte", csrf_token, confirmar="Você conferiu o registro da convenção (sindicato, data-base e vigência) na fonte?") }}{% endif %}{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p class="rounded-lg border border-dashed border-slate-300 bg-white px-6 py-8 text-center text-sm text-slate-600">Nenhuma convenção cadastrada.</p>
+{% endif %}
+{% endblock %}

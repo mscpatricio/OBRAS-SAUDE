@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block titulo %}Importar contrato do PNCP{% endblock %}
+{% block conteudo %}
+<p class="mb-2 text-sm"><a href="/clientes/{{ cliente.id }}" class="text-teal-800 hover:underline">← {{ cliente.razao_social }}</a></p>
+{% call m.cabecalho("Importar contrato do PNCP", "O contrato entra na carteira do cliente com a identificação do PNCP. Confira o que o PNCP não informa.") %}{% endcall %}
+
+<dl class="mb-6 grid gap-x-8 gap-y-3 rounded-lg border border-slate-200 bg-white p-5 text-sm sm:grid-cols-2">
+  <div><dt class="text-xs text-slate-500">Órgão</dt><dd>{{ p.orgao_nome }} · {{ p.orgao_cnpj | cnpj }}</dd></div>
+  <div><dt class="text-xs text-slate-500">Identificação no PNCP</dt><dd class="font-mono text-xs">{{ p.numero_controle }}</dd></div>
+  <div class="sm:col-span-2"><dt class="text-xs text-slate-500">Objeto</dt><dd>{{ p.objeto or "—" }}</dd></div>
+  <div><dt class="text-xs text-slate-500">Valor global publicado</dt><dd class="tabular-nums">{{ p.valor_global | brl }}</dd></div>
+  <div><dt class="text-xs text-slate-500">Assinatura</dt><dd class="tabular-nums">{{ p.data_assinatura | data_br }}</dd></div>
+</dl>
+
+{% if erro %}<p role="alert" class="mb-4 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-900">{{ erro }}</p>{% endif %}
+<form method="post" class="grid gap-5 rounded-lg border border-slate-200 bg-white p-5 sm:grid-cols-2 lg:grid-cols-3">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  {{ m.campo("numero", "Número do contrato", v, {}, obrigatorio=true) }}
+  {{ m.selecao("categoria", "Categoria", opcoes(categorias), v, {}, obrigatorio=true) }}
+  {{ m.selecao("esfera", "Esfera", opcoes(esferas), v, {}, obrigatorio=true) }}
+  {{ m.campo("inicio_vigencia", "Início da vigência", v, {}, tipo="date", obrigatorio=true) }}
+  {{ m.campo("fim_vigencia", "Fim da vigência", v, {}, tipo="date", obrigatorio=true) }}
+  {{ m.campo("valor_mensal", "Valor mensal (R$)", v, {}, tipo="dinheiro", ajuda=("Referência: valor global ÷ " ~ v._meses ~ " meses de vigência. O PNCP não publica o valor mensal: confira com o contrato." if v.get("_meses") else "O PNCP não publica o valor mensal: informe o do contrato.")) }}
+  <div class="flex gap-3 sm:col-span-2 lg:col-span-3">{{ m.botao("Importar para a carteira") }}{{ m.link_botao("/clientes/" ~ cliente.id, "Cancelar") }}</div>
+</form>
+{% endblock %}

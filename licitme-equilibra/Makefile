@@ -1,4 +1,4 @@
-.PHONY: instalar migrar rodar testar css worker lgpd
+.PHONY: instalar migrar rodar testar css worker lgpd radar gestao-diaria gestao-mensal
 
 instalar:
 	python -m venv .venv && .venv/bin/pip install -e ".[dev]"
@@ -23,3 +23,15 @@ worker:
 # Rotina diária da LGPD: exclui os brutos de casos encerrados há mais de 12 meses
 lgpd:
 	.venv/bin/python -m app.cli lgpd-excluir
+
+# Radar do PNCP: baixa os contratos dos órgãos monitorados
+radar:
+	.venv/bin/python -m app.cli radar-sincronizar
+
+# Rotina diária da Gestão Contínua: radar, prazos, CCT nova e índice novo
+gestao-diaria:
+	.venv/bin/python -m app.cli gestao-diaria
+
+# Rotina mensal da Gestão Contínua: mensalidade do mês e relatório do mês anterior
+gestao-mensal:
+	.venv/bin/python -m app.cli gestao-mensal

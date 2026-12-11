@@ -5,10 +5,12 @@ from fastapi.responses import RedirectResponse
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.config import Config
 from app.db.models import Cliente, Contrato, Usuario
 from app.dominio import enums as e
 from app.painel.formularios import ClienteForm, validar
-from app.painel.web import PODE_CADASTRAR, avisar, exigir_perfil, ip_de, obter_db, obter_ou_404, render, usuario_atual
+from app.painel.rotas.gestao import contexto_de_gestao
+from app.painel.web import PODE_CADASTRAR, avisar, exigir_perfil, ip_de, obter_config, obter_db, obter_ou_404, render, usuario_atual
 from app.servicos import eventos
 
 rotas = APIRouter()
@@ -63,9 +65,15 @@ async def criar(
 
 
 @rotas.get("/clientes/{cliente_id}")
-def detalhe(cliente_id: int, request: Request, db: Session = Depends(obter_db), _: Usuario = Depends(usuario_atual)):
+def detalhe(
+    cliente_id: int,
+    request: Request,
+    db: Session = Depends(obter_db),
+    config: Config = Depends(obter_config),
+    usuario: Usuario = Depends(usuario_atual),
+):
     cliente = obter_ou_404(db, Cliente, cliente_id)
-    return render(request, "clientes/detalhe.html", cliente=cliente)
+    return render(request, "clientes/detalhe.html", cliente=cliente, **contexto_de_gestao(db, cliente, usuario, config))
 
 
 @rotas.get("/clientes/{cliente_id}/editar")

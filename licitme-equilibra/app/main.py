@@ -11,16 +11,23 @@ from starlette.middleware.sessions import SessionMiddleware
 from app.config import Config, obter_config
 from app.db.session import criar_fabrica, criar_motor
 from app.painel.rotas import (
+    acompanhamento,
     auth,
+    base_curada,
     casos,
     clientes,
+    comercial,
     contratos,
     documentos,
     fila,
+    financeiro,
+    gestao,
     impedimentos,
+    indicadores,
     normas,
     orgaos,
     producao,
+    radar,
     usuarios,
 )
 from app.painel.web import PASTA, NaoAutenticado, render, verificar_csrf
@@ -51,7 +58,10 @@ def criar_app(config: Config | None = None) -> FastAPI:
     )
     app.mount("/static", StaticFiles(directory=PASTA / "static"), name="static")
 
-    for modulo in (auth, fila, clientes, contratos, orgaos, casos, documentos, producao, normas, impedimentos, usuarios):
+    for modulo in (
+        auth, fila, clientes, contratos, orgaos, casos, documentos, producao, acompanhamento, financeiro, gestao,
+        radar, comercial, indicadores, normas, base_curada, impedimentos, usuarios,
+    ):  # fmt: skip
         app.include_router(modulo.rotas)
 
     @app.exception_handler(NaoAutenticado)

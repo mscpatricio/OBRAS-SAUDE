@@ -10,6 +10,8 @@ Regras em docs/METODO.md.
     reajuste.py             2.5  reajuste por índice
     desconto.py             2.6  desconto do que já foi pago (revisão)
     prazos.py               2.7  data-limite de protocolo e alertas
+    estimativa_raiox.py     2.8  estimativa do Raio-X (três cenários, sempre rotulada ESTIMATIVA)
+    honorarios.py           êxito, parcelas e comissões (financeiro)
     demonstracao.py         caso fictício: `python -m app.motor.demonstracao`
 
 A versão abaixo é gravada com cada cálculo (`calculos.versao_motor`): mude-a sempre que uma

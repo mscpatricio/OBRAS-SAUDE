@@ -48,6 +48,7 @@ async def criar(request: Request, db: Session = Depends(obter_db), admin: Usuari
         email=form.email,
         perfil=form.perfil,
         registro_profissional=form.registro_profissional,
+        whatsapp=form.whatsapp,
         senha_hash=gerar_hash(form.senha),
     )
     db.add(novo)
@@ -88,4 +89,21 @@ def alternar(
     )
     db.commit()
     avisar(request, f"Usuário {alvo.nome} {'ativado' if alvo.ativo else 'desativado'}.")
+    return RedirectResponse("/usuarios", 303)
+
+
+@rotas.post("/usuarios/{usuario_id}/whatsapp")
+async def whatsapp(
+    usuario_id: int,
+    request: Request,
+    db: Session = Depends(obter_db),
+    admin: Usuario = Depends(exigir_perfil(*SO_ADMIN)),
+):
+    """Número para os alertas da Gestão Contínua (só é usado se o provedor estiver configurado)."""
+    alvo = obter_ou_404(db, Usuario, usuario_id)
+    numero = " ".join(str((await request.form()).get("whatsapp") or "").split())[:30]
+    alvo.whatsapp = numero or None
+    eventos.registrar(db, "USUARIO_WHATSAPP_ALTERADO", usuario=admin, entidade="usuario", entidade_id=alvo.id, ip=ip_de(request))
+    db.commit()
+    avisar(request, f"WhatsApp de {alvo.nome} {'atualizado' if numero else 'removido'}.")
     return RedirectResponse("/usuarios", 303)

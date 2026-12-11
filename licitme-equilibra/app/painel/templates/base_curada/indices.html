@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block titulo %}Índices de reajuste{% endblock %}
+{% block conteudo %}
+{% call m.cabecalho("Base curada de índices", "Número-índice de cada mês, com a fonte. O reajuste só usa índice conferido por uma pessoa.") %}{% endcall %}
+{{ m.abas_base_curada("indices") }}
+
+{% if pode_curar %}
+<section class="mb-8 rounded-lg border border-slate-200 bg-white p-5">
+  <h2 class="mb-3 text-sm font-semibold text-slate-900">{{ "Alterar índice" if editando else "Cadastrar índice" }}</h2>
+  {% if erro %}<p role="alert" class="mb-4 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-900">{{ erro }}</p>{% endif %}
+  {% if editando and editando.conferido_em %}<p class="mb-4 rounded-md border border-amber-300 bg-amber-50 px-4 py-2.5 text-sm text-amber-950">Este índice está conferido. Ao salvar uma alteração, a conferência é desfeita.</p>{% endif %}
+  <form method="post" action="/indices" class="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-[10rem_11rem_12rem_1fr_auto]">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    {% if editando %}<input type="hidden" name="id" value="{{ editando.id }}">{% endif %}
+    {{ m.selecao("nome", "Índice", opcoes(nomes), v, {}, obrigatorio=true) }}
+    {{ m.campo("competencia", "Mês de referência", v, {}, tipo="month", obrigatorio=true) }}
+    {{ m.campo("numero", "Número-índice", v, {}, tipo="decimal", obrigatorio=true, ajuda="O número-índice da série, não a variação do mês.") }}
+    {{ m.campo("fonte", "Fonte (de onde o número foi tirado)", v, {}, obrigatorio=true, ajuda="Ex.: IBGE/SIDRA, tabela 1737, consultada em 05/12/2026.") }}
+    <div class="pt-6">{{ m.botao("Salvar") }}{% if editando %} <a href="/indices" class="ml-2 text-sm text-slate-600 hover:underline">Cancelar</a>{% endif %}</div>
+  </form>
+</section>
+{% endif %}
+
+{% if indices %}
+<div class="relative overflow-x-auto rounded-lg border border-slate-200 bg-white">
+  <table class="w-full min-w-3xl text-left text-sm">
+    <thead class="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+      <tr><th class="px-4 py-2.5 font-medium">Índice</th><th class="px-4 py-2.5 font-medium">Mês</th><th class="px-4 py-2.5 text-right font-medium">Número-índice</th><th class="px-4 py-2.5 font-medium">Fonte</th><th class="px-4 py-2.5 font-medium">Situação</th><th class="px-4 py-2.5"><span class="sr-only">Ações</span></th></tr>
+    </thead>
+    <tbody class="divide-y divide-slate-100">
+      {% for x in indices %}
+      <tr class="align-top">
+        <td class="px-4 py-2.5 font-medium">{{ x.nome.value }}</td>
+        <td class="px-4 py-2.5 tabular-nums">{{ x.competencia.strftime("%m/%Y") }}</td>
+        <td class="px-4 py-2.5 text-right tabular-nums">{{ x.valor_numero_indice | numero_br }}</td>
+        <td class="px-4 py-2.5 text-slate-600">{{ x.fonte }}</td>
+        <td class="px-4 py-2.5">{{ m.selo_conferencia(x) }}</td>
+        <td class="px-4 py-2.5 text-right whitespace-nowrap">
+          {% if pode_curar %}<a href="/indices?editar={{ x.id }}" class="mr-1 text-xs font-medium text-teal-800 hover:underline">Alterar</a>
+          {% if not x.conferido_em %}{{ m.acao("/indices/" ~ x.id ~ "/conferir", "Conferi na fonte", csrf_token, confirmar="Você abriu a fonte e confirmou o número-índice deste mês?") }}{% endif %}{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p class="rounded-lg border border-dashed border-slate-300 bg-white px-6 py-8 text-center text-sm text-slate-600">Nenhum índice cadastrado. Sem índice conferido, a Gestão Contínua não abre caso de reajuste.</p>
+{% endif %}
+{% endblock %}

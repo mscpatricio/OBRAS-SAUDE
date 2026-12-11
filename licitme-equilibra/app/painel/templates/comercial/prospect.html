@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block titulo %}{{ p.razao_social }}{% endblock %}
+{% block conteudo %}
+<p class="mb-2 text-sm"><a href="/comercial" class="text-teal-800 hover:underline">← Funil comercial</a></p>
+{% call m.cabecalho(p.razao_social, "CNPJ " ~ (p.cnpj | cnpj)) %}{{ m.selo_status(p.etapa) }}{% if p.cliente_id %}{{ m.link_botao("/clientes/" ~ p.cliente_id, "Abrir cadastro do cliente") }}{% endif %}{% endcall %}
+
+<div class="mb-8 grid gap-6 lg:grid-cols-3">
+  <section class="self-start rounded-lg border border-slate-200 bg-white p-5 text-sm lg:col-span-2">
+    <h2 class="mb-3 font-semibold text-slate-900">Funil</h2>
+    <dl class="grid gap-x-8 gap-y-3 sm:grid-cols-4">
+      <div><dt class="text-xs text-slate-500">Etapa</dt><dd>{{ p.etapa.rotulo }}</dd></div>
+      <div><dt class="text-xs text-slate-500">Raio-X enviado em</dt><dd class="tabular-nums">{{ p.raio_x_enviado_em | data_br }}</dd></div>
+      <div><dt class="text-xs text-slate-500">Proposta enviada em</dt><dd class="tabular-nums">{{ p.proposta_enviada_em | data_br }}</dd></div>
+      <div><dt class="text-xs text-slate-500">{{ "Fechado em" if p.etapa == E.FECHADO else "Encerrado em" }}</dt><dd class="tabular-nums">{{ p.encerrado_em | data_br }}</dd></div>
+    </dl>
+    {% if p.motivo_perda %}<p class="mt-3 text-slate-600">Motivo da perda: {{ p.motivo_perda }}</p>{% endif %}
+    {% if proximas %}
+    <div class="mt-4 flex flex-wrap items-start gap-2 border-t border-slate-100 pt-4">
+      {% for e, rotulo in proximas %}
+      {% if e == E.PERDIDO %}
+      <details class="w-full">
+        <summary class="inline-block cursor-pointer rounded-md border border-red-300 bg-white px-2.5 py-1 text-xs font-medium text-red-800 hover:bg-red-50">{{ rotulo }}</summary>
+        <form method="post" action="/comercial/prospects/{{ p.id }}/etapa" class="mt-3 flex flex-wrap items-end gap-3">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="etapa" value="{{ e.value }}">
+          <div class="grow"><label for="motivo" class="block text-xs font-medium text-slate-700">Motivo da perda</label>
+            <input id="motivo" name="motivo" required minlength="5" maxlength="300" class="mt-1 w-full rounded-md border border-slate-300 px-2.5 py-1.5 text-sm"></div>
+          {{ m.botao_pequeno("Confirmar perda", perigo=true) }}
+        </form>
+      </details>
+      {% else %}
+      <form method="post" action="/comercial/prospects/{{ p.id }}/etapa" class="inline" {% if e == E.FECHADO %}onsubmit="return confirm('Fechar o negócio? O prospect vira cliente cadastrado.')"{% endif %}>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="etapa" value="{{ e.value }}">
+        {{ m.botao_pequeno(rotulo) }}
+      </form>
+      {% endif %}
+      {% endfor %}
+    </div>
+    {% endif %}
+  </section>
+
+  <section class="rounded-lg border border-slate-200 bg-white p-5 text-sm">
+    <h2 class="mb-3 font-semibold text-slate-900">Contato</h2>
+    <form method="post" action="/comercial/prospects/{{ p.id }}/contato" class="grid gap-3">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      {% set v = {"contato": p.contato, "whatsapp": p.whatsapp, "email": p.email, "observacoes": p.observacoes} %}
+      {{ m.campo("contato", "Contato", v, {}) }}
+      {{ m.campo("whatsapp", "WhatsApp", v, {}) }}
+      {{ m.campo("email", "E-mail", v, {}, tipo="email") }}
+      {{ m.area("observacoes", "Observações", v, {}, linhas=2) }}
+      <div>{{ m.botao_pequeno("Salvar contato") }}</div>
+    </form>
+  </section>
+</div>
+
+<h2 class="mb-1 text-lg font-semibold text-slate-900">Contratos no radar</h2>
+<p class="mb-3 text-sm text-slate-600">Contratos deste CNPJ publicados pelos órgãos monitorados. O Raio-X gratuito estima <strong>um</strong> contrato.</p>
+{% if publicados %}
+<div class="mb-8 relative overflow-x-auto rounded-lg border border-slate-200 bg-white">
+  <table class="w-full min-w-4xl text-left text-sm">
+    <thead class="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+      <tr><th class="px-4 py-2.5 font-medium">Pedir até</th><th class="px-4 py-2.5 font-medium">Órgão · contrato</th><th class="px-4 py-2.5 font-medium">Vigência</th>
+          <th class="px-4 py-2.5 text-right font-medium">Valor global</th><th class="px-4 py-2.5"><span class="sr-only">Ações</span></th></tr>
+    </thead>
+    <tbody class="divide-y divide-slate-100">
+      {% for c in publicados %}
+      {% set vigente = c.vigencia_fim and c.vigencia_fim >= hoje %}
+      <tr class="align-top">
+        <td class="px-4 py-2.5">{% if vigente %}{{ m.selo_prazo(limites[c.id], alerta(limites[c.id])) }}{% else %}<span class="text-xs text-slate-500">encerrado</span>{% endif %}</td>
+        <td class="px-4 py-2.5">{{ c.orgao_nome }} · nº {{ c.numero or "—" }}<div class="max-w-lg text-xs text-slate-500">{{ (c.objeto or "") | truncate(160, true, "…") }}</div></td>
+        <td class="px-4 py-2.5 whitespace-nowrap tabular-nums">{{ c.vigencia_inicio | data_br }} a {{ c.vigencia_fim | data_br }}</td>
+        <td class="px-4 py-2.5 text-right tabular-nums">{{ c.valor_global | brl }}</td>
+        <td class="px-4 py-2.5 text-right whitespace-nowrap">
+          {% if vigente and p.etapa != E.FECHADO %}<a href="/comercial/prospects/{{ p.id }}/raio-x?contrato={{ c.id }}" class="text-xs font-medium text-teal-800 hover:underline">Gerar Raio-X</a>{% endif %}
+          {% if c.numero_controle in importados %}<span class="ml-2 text-xs text-slate-500">na carteira</span>
+          {% elif vigente and p.cliente_id and usuario.perfil != Perfil.FINANCEIRO %}<a href="/radar/contratos/{{ c.id }}/importar" class="ml-2 text-xs font-medium text-teal-800 hover:underline">Importar para a carteira</a>{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p class="mb-8 rounded-lg border border-dashed border-slate-300 bg-white px-6 py-8 text-center text-sm text-slate-600">Nenhum contrato deste CNPJ nos órgãos monitorados. Coloque no <a href="/radar#orgaos" class="font-medium text-teal-800 hover:underline">radar</a> o órgão que contrata a empresa e sincronize.</p>
+{% endif %}
+
+<h2 id="raio-x" class="mb-3 scroll-mt-6 text-lg font-semibold text-slate-900">Raios-X gerados</h2>
+{% if p.estimativas %}
+<ul class="mb-8 divide-y divide-slate-100 rounded-lg border border-slate-200 bg-white text-sm">
+  {% for est in p.estimativas %}
+  <li class="flex flex-wrap items-center gap-x-6 gap-y-1 px-4 py-3">
+    <span class="font-medium text-slate-900">nº {{ "%04d" | format(est.id) }}</span>
+    <span>{{ est.entrada_json.contrato.orgao }} · nº {{ est.entrada_json.contrato.numero or "—" }}</span>
+    <span class="tabular-nums text-slate-600">provável: <strong class="text-slate-900">{{ est.saida_json.total_mensal.provavel | decimal_texto | brl }}</strong> por mês
+      <span class="text-xs text-slate-500">({{ est.saida_json.total_mensal.minimo | decimal_texto | brl }} a {{ est.saida_json.total_mensal.maximo | decimal_texto | brl }})</span></span>
+    <span class="rounded-md bg-red-50 px-2 py-0.5 text-xs font-semibold text-red-800 ring-1 ring-red-200">{{ est.saida_json.rotulo }}</span>
+    <span class="text-xs text-slate-500">{{ data_hora(est.criado_em) }}{% if est.autor %} · {{ est.autor.nome }}{% endif %}</span>
+    <a href="/comercial/estimativas/{{ est.id }}/one-pager.pdf" class="ml-auto text-xs font-medium text-teal-800 hover:underline">Baixar one-pager (PDF)</a>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="mb-8 rounded-lg border border-dashed border-slate-300 bg-white px-6 py-8 text-center text-sm text-slate-600">Nenhum Raio-X gerado para este prospect.</p>
+{% endif %}
+
+<h2 class="mb-3 text-lg font-semibold text-slate-900">Histórico</h2>
+<ol class="divide-y divide-slate-100 rounded-lg border border-slate-200 bg-white text-sm">
+  {% for ev in historico %}
+  <li class="flex flex-wrap justify-between gap-x-4 px-4 py-2.5">
+    <span>{{ ev.acao | replace("_", " ") | capitalize }}{% if ev.usuario %} <span class="text-slate-500">por {{ ev.usuario.nome }}</span>{% endif %}</span>
+    <span class="text-xs tabular-nums text-slate-500">{{ data_hora(ev.criado_em) }}</span>
+  </li>
+  {% endfor %}
+</ol>
+{% endblock %}

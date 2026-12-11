@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block titulo %}Raio-X · {{ p.razao_social }}{% endblock %}
+{% block conteudo %}
+<p class="mb-2 text-sm"><a href="/comercial/prospects/{{ p.id }}" class="text-teal-800 hover:underline">← {{ p.razao_social }}</a></p>
+{% call m.cabecalho("Raio-X do contrato", "Estimativa preliminar de um contrato, feita pelo motor de cálculo com as premissas em vigor. Sempre sai rotulada como ESTIMATIVA.") %}{% endcall %}
+
+<dl class="mb-6 grid gap-x-8 gap-y-3 rounded-lg border border-slate-200 bg-white p-5 text-sm sm:grid-cols-2 lg:grid-cols-4">
+  <div class="lg:col-span-2"><dt class="text-xs text-slate-500">Órgão · contrato</dt><dd>{{ c.orgao_nome }} · nº {{ c.numero or "—" }}</dd></div>
+  <div><dt class="text-xs text-slate-500">Vigência</dt><dd class="tabular-nums">{{ c.vigencia_inicio | data_br }} a {{ c.vigencia_fim | data_br }}</dd></div>
+  <div><dt class="text-xs text-slate-500">Valor global publicado</dt><dd class="tabular-nums">{{ c.valor_global | brl }}</dd></div>
+  <div class="sm:col-span-2 lg:col-span-4"><dt class="text-xs text-slate-500">Objeto</dt><dd>{{ c.objeto or "—" }}</dd></div>
+</dl>
+
+{% if erro %}<p role="alert" class="mb-4 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-900">{{ erro }}</p>{% endif %}
+
+<form method="post" class="space-y-6">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <section class="rounded-lg border border-slate-200 bg-white p-5">
+    <div class="max-w-sm">
+      {{ m.campo("valor_mensal", "Valor mensal do contrato (R$)", v, {}, tipo="dinheiro", obrigatorio=true,
+         ajuda=("Referência: valor global ÷ " ~ meses ~ " meses de vigência = " ~ (referencia | brl) ~ ". O PNCP não publica o valor mensal: confira antes de usar." if referencia is not none else "O PNCP não publica o valor mensal: informe o do contrato.")) }}
+    </div>
+  </section>
+
+  <section class="rounded-lg border border-slate-200 bg-white p-5">
+    <h2 class="font-semibold text-slate-900">Postos em escala 6x1 <span class="text-sm font-normal text-slate-500">· opcional</span></h2>
+    <p class="mt-1 mb-4 max-w-4xl text-sm text-slate-600">Só para estimar a revisão pelo fim da escala 6x1. Informe os grupos de postos como o prospect descreveu; sem eles, esse instrumento fica de fora. Postos em outras escalas podem ser informados, mas não geram impacto.</p>
+    <div class="relative overflow-x-auto">
+      <table class="w-full min-w-4xl text-left text-sm">
+        <thead class="text-xs text-slate-500"><tr><th class="pb-2 pr-3 font-medium">Função</th><th class="pb-2 pr-3 font-medium">Escala</th><th class="pb-2 pr-3 font-medium">Postos</th>
+          <th class="pb-2 pr-3 font-medium">Trabalhadores por posto</th><th class="pb-2 pr-3 font-medium">Dias de cobertura por semana</th><th class="pb-2 font-medium">Horas de cobertura por semana</th></tr></thead>
+        <tbody>
+          {% set cls = "w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-sm" %}
+          {% for l in linhas %}
+          {% set i = loop.index %}
+          <tr>
+            <td class="pb-2 pr-3"><input name="funcao_{{ i }}" value="{{ l.funcao }}" maxlength="120" aria-label="Função do grupo {{ i }}" class="{{ cls }}"></td>
+            <td class="pb-2 pr-3"><select name="escala_{{ i }}" aria-label="Escala do grupo {{ i }}" class="{{ cls }}"><option value="">—</option>{% for e in escalas %}<option value="{{ e.value }}" {% if l.escala == e.value %}selected{% endif %}>{{ e.rotulo }}</option>{% endfor %}</select></td>
+            <td class="pb-2 pr-3"><input name="postos_{{ i }}" value="{{ l.postos }}" inputmode="numeric" aria-label="Quantidade de postos do grupo {{ i }}" class="{{ cls }}"></td>
+            <td class="pb-2 pr-3"><input name="trab_{{ i }}" value="{{ l.trab }}" inputmode="decimal" aria-label="Trabalhadores por posto do grupo {{ i }}" class="{{ cls }}"></td>
+            <td class="pb-2 pr-3"><input name="dias_{{ i }}" value="{{ l.dias }}" inputmode="numeric" aria-label="Dias de cobertura do grupo {{ i }}" class="{{ cls }}"></td>
+            <td class="pb-2"><input name="horas_{{ i }}" value="{{ l.horas }}" inputmode="decimal" aria-label="Horas de cobertura do grupo {{ i }}" class="{{ cls }}"></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="rounded-lg border border-slate-200 bg-white p-5 text-sm">
+    <h2 class="font-semibold text-slate-900">Premissas em vigor</h2>
+    <p class="mt-1 mb-3 text-slate-600">Definidas pelo admin ou por um analista, com justificativa. O comercial não as altera.</p>
+    <table class="w-full text-left">
+      <thead class="text-xs text-slate-500"><tr><th class="pb-1.5 font-medium">Premissa</th><th class="pb-1.5 text-right font-medium">Mínimo</th><th class="pb-1.5 text-right font-medium">Provável</th><th class="pb-1.5 text-right font-medium">Máximo</th></tr></thead>
+      <tbody class="divide-y divide-slate-100">
+        {% for d in definicoes %}
+        {% set x = premissas.get(d.chave) %}
+        <tr><td class="py-1.5">{{ d.rotulo }}</td>
+          {% if x %}<td class="py-1.5 text-right tabular-nums">{{ x.minimo | numero_br }} {{ d.unidade }}</td><td class="py-1.5 text-right tabular-nums">{{ x.provavel | numero_br }} {{ d.unidade }}</td><td class="py-1.5 text-right tabular-nums">{{ x.maximo | numero_br }} {{ d.unidade }}</td>
+          {% else %}<td colspan="3" class="py-1.5 text-right text-amber-800">não definida</td>{% endif %}</tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+  <div class="flex gap-3">{{ m.botao("Gerar o Raio-X") }}{{ m.link_botao("/comercial/prospects/" ~ p.id, "Cancelar") }}</div>
+</form>
+{% endblock %}

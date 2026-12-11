@@ -37,6 +37,9 @@ def config(tmp_path) -> Config:
         ia_modo="simulada",
         ia_simulada_dir=str(FIXTURES / "respostas_ia"),
         fila_modo="local",
+        # o radar nunca consulta o PNCP nos testes: lê respostas gravadas (dados fictícios)
+        pncp_modo="gravado",
+        pncp_gravado_dir=str(FIXTURES / "pncp"),
     )
 
 

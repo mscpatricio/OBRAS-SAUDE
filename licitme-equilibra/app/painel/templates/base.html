@@ -22,9 +22,16 @@
       {% endmacro %}
       {{ item("/", "Fila de produção", caminho == "/" or caminho.startswith("/casos")) }}
       {{ item("/clientes", "Clientes", caminho.startswith("/clientes") or caminho.startswith("/contratos")) }}
+      {% if usuario.perfil != Perfil.FINANCEIRO %}
+      {{ item("/radar", "Radar", caminho.startswith("/radar")) }}
+      {{ item("/comercial", "Comercial", caminho.startswith("/comercial")) }}
+      {% endif %}
+      {% if usuario.perfil in (Perfil.ADMIN, Perfil.FINANCEIRO) %}{{ item("/financeiro", "Financeiro", caminho.startswith("/financeiro")) }}{% endif %}
+      {{ item("/indicadores", "Indicadores", caminho.startswith("/indicadores")) }}
+      {{ item("/alertas", "Alertas", caminho.startswith("/alertas")) }}
       {{ item("/orgaos", "Órgãos", caminho.startswith("/orgaos")) }}
       {{ item("/impedimentos", "Impedimentos", caminho.startswith("/impedimentos")) }}
-      {{ item("/normas", "Normas", caminho.startswith("/normas")) }}
+      {{ item("/normas", "Base curada", caminho.startswith("/normas") or caminho.startswith("/indices") or caminho.startswith("/ccts")) }}
       {% if usuario.perfil == Perfil.ADMIN %}{{ item("/usuarios", "Equipe", caminho.startswith("/usuarios")) }}{% endif %}
     </nav>
     <form method="post" action="/logout" class="ml-auto flex items-center gap-3 text-sm">

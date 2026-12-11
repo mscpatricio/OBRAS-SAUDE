@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block titulo %}Novo prospect{% endblock %}
+{% block conteudo %}
+<p class="mb-2 text-sm"><a href="/comercial" class="text-teal-800 hover:underline">← Funil comercial</a></p>
+{% call m.cabecalho("Novo prospect", "Empresa que ainda não é cliente. Pelo radar, o prospect já nasce com o CNPJ e a razão social do PNCP.") %}{% endcall %}
+{% if erro %}<p role="alert" class="mb-4 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-900">{{ erro }}</p>{% endif %}
+<form method="post" class="grid max-w-3xl gap-5 rounded-lg border border-slate-200 bg-white p-5 sm:grid-cols-2">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  {{ m.campo("cnpj", "CNPJ", v, {}, obrigatorio=true) }}
+  {{ m.campo("razao_social", "Razão social", v, {}, obrigatorio=true) }}
+  {{ m.campo("contato", "Contato", v, {}) }}
+  {{ m.campo("whatsapp", "WhatsApp", v, {}) }}
+  {{ m.campo("email", "E-mail", v, {}, tipo="email") }}
+  {{ m.area("observacoes", "Observações", v, {}, extra="sm:col-span-2") }}
+  <div class="flex gap-3 sm:col-span-2">{{ m.botao("Cadastrar prospect") }}{{ m.link_botao("/comercial", "Cancelar") }}</div>
+</form>
+{% endblock %}

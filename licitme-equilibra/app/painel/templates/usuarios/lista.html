@@ -4,11 +4,11 @@
 {% block conteudo %}
 {% call m.cabecalho("Equipe", "Usuários do painel e seus perfis. Somente o perfil analista aprova dossiês.") %}{% endcall %}
 
-<div class="mb-8 overflow-x-auto rounded-lg border border-slate-200 bg-white">
+<div class="mb-8 relative overflow-x-auto rounded-lg border border-slate-200 bg-white">
   <table class="w-full min-w-3xl text-left text-sm">
     <thead class="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
       <tr><th class="px-4 py-2.5 font-medium">Nome</th><th class="px-4 py-2.5 font-medium">E-mail</th><th class="px-4 py-2.5 font-medium">Perfil</th>
-          <th class="px-4 py-2.5 font-medium">Registro profissional</th><th class="px-4 py-2.5 font-medium">Situação</th><th class="px-4 py-2.5"><span class="sr-only">Ações</span></th></tr>
+          <th class="px-4 py-2.5 font-medium">Registro profissional</th><th class="px-4 py-2.5 font-medium">WhatsApp (alertas)</th><th class="px-4 py-2.5 font-medium">Situação</th><th class="px-4 py-2.5"><span class="sr-only">Ações</span></th></tr>
     </thead>
     <tbody class="divide-y divide-slate-100">
       {% for u in usuarios %}
@@ -17,6 +17,14 @@
         <td class="px-4 py-2.5">{{ u.email }}</td>
         <td class="px-4 py-2.5">{{ u.perfil.rotulo }}</td>
         <td class="px-4 py-2.5">{{ u.registro_profissional or "—" }}</td>
+        <td class="px-4 py-2.5">
+          <form method="post" action="/usuarios/{{ u.id }}/whatsapp" class="flex items-center gap-1.5">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <label for="zap-{{ u.id }}" class="sr-only">WhatsApp de {{ u.nome }}</label>
+            <input id="zap-{{ u.id }}" name="whatsapp" value="{{ u.whatsapp or '' }}" maxlength="30" inputmode="tel" placeholder="+55 96 9…" class="w-36 rounded-md border border-slate-300 bg-white px-2 py-1 text-xs">
+            <button class="text-xs font-medium text-teal-800 hover:underline">Salvar</button>
+          </form>
+        </td>
         <td class="px-4 py-2.5">{{ "Ativo" if u.ativo else "Inativo" }}</td>
         <td class="px-4 py-2.5 text-right">
           {% if u.id != usuario.id %}
@@ -40,6 +48,7 @@
     {{ m.campo("email", "E-mail", v, erros, tipo="email", obrigatorio=true) }}
     {{ m.selecao("perfil", "Perfil", opcoes(perfis), v, erros, obrigatorio=true, vazio="Selecione") }}
     {{ m.campo("registro_profissional", "Registro profissional (CRC/Corecon)", v, erros, ajuda="Obrigatório para analista.") }}
+    {{ m.campo("whatsapp", "WhatsApp (para os alertas)", v, erros, ajuda="Opcional. Só é usado se o envio por WhatsApp estiver configurado.") }}
     {{ m.campo("senha", "Senha inicial", v, erros, tipo="password", obrigatorio=true, ajuda="Mínimo de 10 caracteres.") }}
   </div>
   <div class="mt-4">{{ m.botao("Criar usuário") }}</div>

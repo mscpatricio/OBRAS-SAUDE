@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block titulo %}Alertas{% endblock %}
+{% block conteudo %}
+{% call m.cabecalho("Alertas", "Avisos da rotina diária aos analistas: prazo de protocolo, convenção coletiva nova, índice publicado e caso que não pôde ser aberto.") %}
+  {{ m.link_botao("/alertas" if meus else "/alertas?meus=1", "Ver todos" if meus else "Só os meus") }}
+{% endcall %}
+{% if alertas %}
+<div class="relative overflow-x-auto rounded-lg border border-slate-200 bg-white">
+  <table class="w-full min-w-4xl text-left text-sm">
+    <thead class="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+      <tr><th class="px-4 py-2.5 font-medium">Quando</th><th class="px-4 py-2.5 font-medium">Tipo</th><th class="px-4 py-2.5 font-medium">Aviso</th><th class="px-4 py-2.5 font-medium">Para</th><th class="px-4 py-2.5 font-medium">Envio</th></tr>
+    </thead>
+    <tbody class="divide-y divide-slate-100">
+      {% for a in alertas %}
+      <tr class="align-top">
+        <td class="px-4 py-2.5 whitespace-nowrap tabular-nums">{{ data_hora(a.criado_em) }}</td>
+        <td class="px-4 py-2.5 whitespace-nowrap">{{ a.tipo.rotulo }}</td>
+        <td class="px-4 py-2.5"><span class="font-medium text-slate-900">{{ a.assunto }}</span><div class="max-w-2xl text-slate-600">{{ a.mensagem }}</div>
+          <div class="mt-1 text-xs">{% if a.caso_id %}<a href="/casos/{{ a.caso_id }}" class="font-medium text-teal-800 hover:underline">Caso nº {{ a.caso_id }}</a>{% endif %}{% if a.caso_id and a.contrato_id %} · {% endif %}{% if a.contrato_id %}<a href="/contratos/{{ a.contrato_id }}" class="font-medium text-teal-800 hover:underline">Contrato</a>{% endif %}{% if a.cliente_id and (a.caso_id or a.contrato_id) %} · {% endif %}{% if a.cliente_id %}<a href="/clientes/{{ a.cliente_id }}" class="font-medium text-teal-800 hover:underline">{{ a.cliente.razao_social }}</a>{% endif %}</div></td>
+        <td class="px-4 py-2.5">{{ a.destinatario.nome if a.destinatario else "—" }}</td>
+        <td class="px-4 py-2.5">
+          <span class="inline-block whitespace-nowrap rounded-md px-2 py-0.5 text-xs font-medium ring-1 {{ 'bg-emerald-50 text-emerald-900 ring-emerald-200' if a.status.value == 'enviado' else ('bg-red-100 text-red-900 ring-red-300' if a.status.value == 'falhou' else 'bg-slate-100 text-slate-700 ring-slate-200') }}">{{ a.status.rotulo }}</span>
+          {% if a.canais %}<div class="mt-1 text-xs text-slate-500">{{ a.canais }}</div>{% endif %}
+          {% if a.erro %}<div class="mt-1 max-w-xs text-xs text-red-800">{{ a.erro }}</div>{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% if alertas | length >= maximo %}<p class="mt-2 text-xs text-slate-500">Mostrando os {{ maximo }} mais recentes.</p>{% endif %}
+{% else %}
+<div class="rounded-lg border border-dashed border-slate-300 bg-white px-6 py-12 text-center">
+  <p class="font-medium text-slate-900">Nenhum alerta{{ " para você" if meus }}.</p>
+  <p class="mt-1 text-sm text-slate-600">Os alertas nascem na rotina diária, para os clientes com Gestão Contínua. Sem e-mail ou WhatsApp configurado, ficam só neste painel.</p>
+</div>
+{% endif %}
+{% endblock %}

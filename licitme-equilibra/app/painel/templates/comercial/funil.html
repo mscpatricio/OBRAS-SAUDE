@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block titulo %}Comercial{% endblock %}
+{% block conteudo %}
+{% call m.cabecalho("Funil comercial", "Prospects do radar, Raio-X enviado, proposta e fechamento.") %}
+  {{ m.link_botao("/comercial/premissas", "Premissas do Raio-X") }}
+  {{ m.link_botao("/radar", "Radar do PNCP") }}
+  {{ m.link_botao("/comercial/prospects/novo", "Novo prospect", primario=true) }}
+{% endcall %}
+
+{% if premissas_definidas < premissas_total %}
+<p class="mb-4 rounded-md border border-amber-300 bg-amber-50 px-4 py-2.5 text-sm text-amber-950">{{ premissas_definidas }} de {{ premissas_total }} premissas do Raio-X estão definidas. Sem premissa, o instrumento correspondente não é estimado. <a href="/comercial/premissas" class="font-medium underline">Ver premissas</a></p>
+{% endif %}
+
+<nav class="mb-6 flex flex-wrap gap-2 text-sm" aria-label="Etapas do funil">
+  <a href="/comercial" class="rounded-md px-3 py-1.5 font-medium {{ 'bg-teal-700 text-white' if not filtro else 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50' }}">Todos <span class="tabular-nums">· {{ contagem.values() | sum }}</span></a>
+  {% for e in etapas %}
+  <a href="/comercial?etapa={{ e.value }}" class="rounded-md px-3 py-1.5 font-medium {{ 'bg-teal-700 text-white' if filtro == e else 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50' }}">{{ e.rotulo }} <span class="tabular-nums">· {{ contagem[e] }}</span></a>
+  {% endfor %}
+</nav>
+
+{% if prospects %}
+<div class="relative overflow-x-auto rounded-lg border border-slate-200 bg-white">
+  <table class="w-full min-w-4xl text-left text-sm">
+    <thead class="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+      <tr><th class="px-4 py-2.5 font-medium">Empresa</th><th class="px-4 py-2.5 font-medium">Etapa</th><th class="px-4 py-2.5 font-medium">Raio-X</th>
+          <th class="px-4 py-2.5 font-medium">Proposta</th><th class="px-4 py-2.5 font-medium">Responsável</th></tr>
+    </thead>
+    <tbody class="divide-y divide-slate-100">
+      {% for p in prospects %}
+      <tr class="hover:bg-slate-50">
+        <td class="px-4 py-2.5"><a href="/comercial/prospects/{{ p.id }}" class="font-medium text-teal-800 hover:underline">{{ p.razao_social }}</a><div class="text-xs tabular-nums text-slate-500">{{ p.cnpj | cnpj }}</div></td>
+        <td class="px-4 py-2.5">{{ m.selo_status(p.etapa) }}{% if p.motivo_perda %}<div class="mt-1 max-w-xs truncate text-xs text-slate-500">{{ p.motivo_perda }}</div>{% endif %}</td>
+        <td class="px-4 py-2.5 tabular-nums">{% if p.raio_x_enviado_em %}enviado em {{ p.raio_x_enviado_em | data_br }}{% elif p.estimativas %}{{ p.estimativas | length }} gerado(s), não enviado{% else %}<span class="text-slate-400">—</span>{% endif %}</td>
+        <td class="px-4 py-2.5 tabular-nums">{{ p.proposta_enviada_em | data_br }}</td>
+        <td class="px-4 py-2.5">{{ p.responsavel.nome if p.responsavel else "—" }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="rounded-lg border border-dashed border-slate-300 bg-white px-6 py-12 text-center">
+  <p class="font-medium text-slate-900">Nenhum prospect {{ "nesta etapa" if filtro else "ainda" }}.</p>
+  <p class="mt-1 text-sm text-slate-600">Busque um fornecedor no <a href="/radar" class="font-medium text-teal-800 hover:underline">radar do PNCP</a> e clique em “Prospectar”, ou cadastre um prospect pelo CNPJ.</p>
+</div>
+{% endif %}
+{% endblock %}

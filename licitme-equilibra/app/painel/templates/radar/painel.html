@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block titulo %}Radar do PNCP{% endblock %}
+{% block conteudo %}
+{% call m.cabecalho("Radar do PNCP", "Contratos publicados pelos órgãos monitorados. A busca por fornecedor é feita na cópia local: o PNCP só consulta por órgão e período.") %}
+  {{ m.link_botao("/comercial", "Funil comercial") }}
+{% endcall %}
+
+{% if gravado %}
+<p class="mb-4 rounded-md border border-amber-300 bg-amber-50 px-4 py-2.5 text-sm text-amber-950"><strong>PNCP simulado.</strong> A sincronização lê respostas gravadas (dados fictícios, no formato real da API). Não use para prospectar: em produção, PNCP_MODO=api.</p>
+{% endif %}
+
+<form method="get" action="/radar" class="mb-6 grid items-end gap-4 rounded-lg border border-slate-200 bg-white p-5 sm:grid-cols-[14rem_1fr_auto_auto]">
+  <div>
+    <label for="cnpj" class="block text-sm font-medium text-slate-700">CNPJ do fornecedor</label>
+    <input id="cnpj" name="cnpj" value="{{ filtro.cnpj }}" inputmode="numeric" placeholder="00.000.000/0000-00" {% if erro %}aria-invalid="true" aria-describedby="erro-cnpj"{% endif %}
+           class="mt-1 block w-full rounded-md border bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:outline-2 focus:outline-offset-1 focus:outline-teal-600 {{ 'border-red-500' if erro else 'border-slate-300' }}">
+  </div>
+  <div>
+    <label for="q" class="block text-sm font-medium text-slate-700">Objeto ou nome do fornecedor contém</label>
+    <input id="q" name="q" value="{{ filtro.q }}" placeholder="limpeza, vigilância, portaria…"
+           class="mt-1 block w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:outline-2 focus:outline-offset-1 focus:outline-teal-600">
+  </div>
+  <label class="flex items-center gap-2 pb-2 text-sm text-slate-700"><input type="checkbox" name="encerrados" value="1" {% if filtro.encerrados %}checked{% endif %} class="size-4 rounded border-slate-300 text-teal-700"> Incluir encerrados</label>
+  <div>{{ m.botao("Buscar") }}</div>
+  {% if erro %}<p id="erro-cnpj" class="text-sm text-red-700 sm:col-span-4">{{ erro }}</p>{% endif %}
+</form>
+
+<h2 class="mb-3 text-lg font-semibold text-slate-900">Contratos publicados <span class="text-sm font-normal text-slate-500">· {{ contratos | length }} na lista, {{ total_baixados }} baixado(s) no total</span></h2>
+{% if contratos %}
+<div class="mb-2 relative overflow-x-auto rounded-lg border border-slate-200 bg-white">
+  <table class="w-full min-w-5xl text-left text-sm">
+    <thead class="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+      <tr><th class="px-4 py-2.5 font-medium">Pedir até</th><th class="px-4 py-2.5 font-medium">Fornecedor</th><th class="px-4 py-2.5 font-medium">Órgão · contrato</th>
+          <th class="px-4 py-2.5 font-medium">Vigência</th><th class="px-4 py-2.5 text-right font-medium">Valor global</th><th class="px-4 py-2.5"><span class="sr-only">Ações</span></th></tr>
+    </thead>
+    <tbody class="divide-y divide-slate-100">
+      {% for c in contratos %}
+      {% set cliente = clientes.get(c.fornecedor_ni) %}
+      {% set prospect = prospects.get(c.fornecedor_ni) %}
+      <tr class="align-top hover:bg-slate-50">
+        <td class="px-4 py-2.5">{% if c.vigencia_fim and c.vigencia_fim >= hoje %}{{ m.selo_prazo(limites[c.id], alerta(limites[c.id])) }}{% else %}<span class="text-xs text-slate-500">encerrado</span>{% endif %}</td>
+        <td class="px-4 py-2.5">
+          <span class="font-medium text-slate-900">{{ c.fornecedor_nome or "Nome não publicado" }}</span>
+          <div class="text-xs tabular-nums text-slate-500">{% if c.fornecedor_ni | length == 14 %}<a href="/radar?cnpj={{ c.fornecedor_ni }}" class="hover:underline">{{ c.fornecedor_ni | cnpj }}</a>{% else %}pessoa física{% endif %}</div>
+          {% if cliente %}<a href="/clientes/{{ cliente.id }}" class="mt-1 inline-block rounded-md bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-900 ring-1 ring-emerald-200">Cliente</a>
+          {% elif prospect %}<a href="/comercial/prospects/{{ prospect.id }}" class="mt-1 inline-block rounded-md bg-sky-50 px-2 py-0.5 text-xs font-medium text-sky-900 ring-1 ring-sky-200">Prospect · {{ prospect.etapa.rotulo }}</a>{% endif %}
+        </td>
+        <td class="px-4 py-2.5">{{ c.orgao_nome }} · nº {{ c.numero or "—" }}
+          <div class="max-w-md text-xs text-slate-500">{{ (c.objeto or "") | truncate(140, true, "…") }}</div>
+          <div class="font-mono text-[11px] text-slate-400">{{ c.numero_controle }}</div></td>
+        <td class="px-4 py-2.5 whitespace-nowrap tabular-nums">{{ c.vigencia_inicio | data_br }} a {{ c.vigencia_fim | data_br }}</td>
+        <td class="px-4 py-2.5 text-right tabular-nums">{{ c.valor_global | brl }}</td>
+        <td class="px-4 py-2.5 text-right whitespace-nowrap">
+          {% if c.numero_controle in importados %}<span class="text-xs text-slate-500">na carteira</span>
+          {% elif cliente and pode_importar %}<a href="/radar/contratos/{{ c.id }}/importar" class="text-xs font-medium text-teal-800 hover:underline">Importar para a carteira</a>
+          {% elif prospect %}<a href="/comercial/prospects/{{ prospect.id }}" class="text-xs font-medium text-teal-800 hover:underline">Abrir prospect</a>
+          {% elif c.fornecedor_ni | length == 14 %}{{ m.acao("/radar/contratos/" ~ c.id ~ "/prospectar", "Prospectar", csrf_token) }}{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% if cortado %}<p class="mb-8 text-xs text-slate-500">A lista mostra os {{ maximo }} primeiros por fim de vigência. Refine a busca para ver os demais.</p>{% else %}<div class="mb-8"></div>{% endif %}
+{% else %}
+<p class="mb-8 rounded-lg border border-dashed border-slate-300 bg-white px-6 py-8 text-center text-sm text-slate-600">{% if total_baixados %}Nenhum contrato publicado com este filtro nos órgãos monitorados.{% else %}Nenhum contrato baixado ainda. Marque os órgãos que interessam e sincronize.{% endif %}</p>
+{% endif %}
+
+<h2 id="orgaos" class="mb-1 scroll-mt-6 text-lg font-semibold text-slate-900">Órgãos monitorados</h2>
+<p class="mb-3 max-w-4xl text-sm text-slate-600">A rotina diária sincroniza os órgãos marcados. A primeira sincronização busca os contratos publicados nos últimos 12 meses e pode levar alguns minutos: o PNCP responde devagar.</p>
+{% if orgaos %}
+<div class="relative overflow-x-auto rounded-lg border border-slate-200 bg-white">
+  <table class="w-full min-w-3xl text-left text-sm">
+    <thead class="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+      <tr><th class="px-4 py-2.5 font-medium">Órgão</th><th class="px-4 py-2.5 font-medium">CNPJ</th><th class="px-4 py-2.5 font-medium">Radar</th><th class="px-4 py-2.5 font-medium">Sincronizado até</th><th class="px-4 py-2.5"><span class="sr-only">Ações</span></th></tr>
+    </thead>
+    <tbody class="divide-y divide-slate-100">
+      {% for o in orgaos %}
+      <tr>
+        <td class="px-4 py-2.5">{{ o.nome }}</td>
+        <td class="px-4 py-2.5 tabular-nums">{{ (o.cnpj | cnpj) if o.cnpj else "pendente" }}</td>
+        <td class="px-4 py-2.5">{% if o.monitorado_pncp %}<span class="rounded-md bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-900 ring-1 ring-emerald-200">Monitorado</span>{% else %}<span class="text-slate-400">—</span>{% endif %}</td>
+        <td class="px-4 py-2.5 tabular-nums">{{ o.pncp_sincronizado_ate | data_br }}</td>
+        <td class="px-4 py-2.5 text-right whitespace-nowrap">
+          {% if o.monitorado_pncp %}{{ m.acao("/radar/orgaos/" ~ o.id ~ "/sincronizar", "Sincronizar agora", csrf_token) }}
+            {{ m.acao("/radar/orgaos/" ~ o.id ~ "/monitorar", "Tirar do radar", csrf_token, perigo=true) }}
+          {% else %}{{ m.acao("/radar/orgaos/" ~ o.id ~ "/monitorar", "Monitorar", csrf_token) }}{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p class="rounded-lg border border-dashed border-slate-300 bg-white px-6 py-8 text-center text-sm text-slate-600">Nenhum órgão cadastrado. <a href="/orgaos/novo" class="font-medium text-teal-800 hover:underline">Cadastre o órgão</a> com o CNPJ para colocá-lo no radar.</p>
+{% endif %}
+{% endblock %}

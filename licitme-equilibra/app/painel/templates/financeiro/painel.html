@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block titulo %}Financeiro{% endblock %}
+{% block conteudo %}
+{% call m.cabecalho("Financeiro", "Parte fixa na entrega, êxito depois do aditivo publicado, mensalidades da Gestão Contínua e comissões.") %}{% endcall %}
+
+<dl class="mb-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+  <div class="rounded-lg border border-slate-200 bg-white p-5"><dt class="text-xs text-slate-500">A receber</dt><dd class="mt-1 text-2xl font-semibold tabular-nums text-slate-900">{{ resumo.a_receber | brl }}</dd></div>
+  <div class="rounded-lg border {{ 'border-red-300 bg-red-50' if resumo.vencido else 'border-slate-200 bg-white' }} p-5"><dt class="text-xs {{ 'text-red-800' if resumo.vencido else 'text-slate-500' }}">Vencido</dt><dd class="mt-1 text-2xl font-semibold tabular-nums {{ 'text-red-900' if resumo.vencido else 'text-slate-900' }}">{{ resumo.vencido | brl }}</dd></div>
+  <div class="rounded-lg border border-slate-200 bg-white p-5"><dt class="text-xs text-slate-500">Recebido</dt><dd class="mt-1 text-2xl font-semibold tabular-nums text-slate-900">{{ resumo.recebido | brl }}</dd></div>
+  <div class="rounded-lg border border-slate-200 bg-white p-5"><dt class="text-xs text-slate-500">Cobranças em aberto</dt><dd class="mt-1 text-2xl font-semibold tabular-nums text-slate-900">{{ resumo.cobrancas_abertas }}</dd></div>
+</dl>
+
+{% if aguardando %}
+<section class="mb-8 rounded-lg border border-amber-300 bg-amber-50 p-5 text-sm text-amber-950">
+  <h2 class="font-semibold">Êxito calculado, aguardando o envio da cobrança</h2>
+  <ul class="mt-2 space-y-2">
+    {% for caso in aguardando %}
+    <li class="flex flex-wrap items-center gap-3">
+      <a href="/casos/{{ caso.id }}#financeiro" class="font-medium underline">Caso nº {{ caso.id }}</a> · {{ caso.cliente.razao_social }} · aditivo de {{ caso.data_aditivo | data_br }}
+      <form method="post" action="/casos/{{ caso.id }}/exito/confirmar" class="inline" onsubmit="return confirm('Confirmar que a cobrança do êxito foi enviada ao cliente? O caso é encerrado.')">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="voltar" value="financeiro">{{ m.botao_pequeno("Confirmar cobrança do êxito") }}
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<div class="mb-3 flex flex-wrap items-center justify-between gap-3">
+  <h2 class="text-lg font-semibold text-slate-900">Cobranças</h2>
+  <nav class="flex flex-wrap gap-2 text-sm" aria-label="Situação das cobranças">
+    {% for valor, rotulo in situacoes.items() %}
+    <a href="/financeiro?situacao={{ valor }}" {% if situacao == valor %}aria-current="page"{% endif %} class="rounded-md px-3 py-1.5 font-medium {{ 'bg-teal-700 text-white' if situacao == valor else 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50' }}">{{ rotulo }}</a>
+    {% endfor %}
+  </nav>
+</div>
+{% if cobrancas %}
+<div class="mb-8 relative overflow-x-auto rounded-lg border border-slate-200 bg-white">
+  <table class="w-full min-w-4xl text-left text-sm">
+    <thead class="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+      <tr><th class="px-4 py-2.5 font-medium">Cobrança</th><th class="px-4 py-2.5 font-medium">Cliente</th><th class="px-4 py-2.5 text-right font-medium">Valor</th>
+          <th class="px-4 py-2.5 font-medium">Parcelas</th><th class="px-4 py-2.5 font-medium">Situação</th></tr>
+    </thead>
+    <tbody class="divide-y divide-slate-100">
+      {% for c, parcelas, ref in cobrancas %}
+      <tr class="align-top hover:bg-slate-50">
+        <td class="px-4 py-2.5"><a href="/financeiro/cobrancas/{{ c.id }}" class="font-medium text-teal-800 hover:underline">nº {{ c.id }} · {{ tipos[c.tipo] }}</a><div class="text-xs text-slate-500">{{ ref }}</div></td>
+        <td class="px-4 py-2.5"><a href="/clientes/{{ c.cliente_id }}" class="hover:underline">{{ c.cliente.razao_social }}</a></td>
+        <td class="px-4 py-2.5 text-right font-medium tabular-nums">{{ c.valor | brl }}</td>
+        <td class="px-4 py-2.5 tabular-nums">{% for p in parcelas %}<div>{{ p.numero }}ª · {{ p.vencimento | data_br }} · {{ p.valor | brl }}{% if p.pago_em %} <span class="text-emerald-800">paga</span>{% elif p.vencida_em(hoje) and c.status.value == "pendente" %} <span class="font-medium text-red-700">vencida</span>{% endif %}</div>{% endfor %}</td>
+        <td class="px-4 py-2.5">{{ status[c.status] }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p class="mb-8 rounded-lg border border-dashed border-slate-300 bg-white px-6 py-8 text-center text-sm text-slate-600">Nenhuma cobrança nesta situação. A parte fixa nasce na entrega do dossiê; o êxito, no registro do aditivo publicado; a mensalidade, na rotina mensal.</p>
+{% endif %}
+
+<h2 class="mb-1 text-lg font-semibold text-slate-900">Comissões</h2>
+<p class="mb-3 max-w-4xl text-sm text-slate-600">O comercial recebe sobre o que trouxe (parte fixa, êxito e mensalidade); o advogado parceiro, sobre o êxito. A comissão só é devida sobre parcela já paga pelo cliente.</p>
+{% if comissoes %}
+<div class="relative overflow-x-auto rounded-lg border border-slate-200 bg-white">
+  <table class="w-full min-w-3xl text-left text-sm">
+    <thead class="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+      <tr><th class="px-4 py-2.5 font-medium">Beneficiário</th><th class="px-4 py-2.5 font-medium">Cobrança</th><th class="px-4 py-2.5 text-right font-medium">%</th>
+          <th class="px-4 py-2.5 text-right font-medium">Prevista</th><th class="px-4 py-2.5 text-right font-medium">Devida</th></tr>
+    </thead>
+    <tbody class="divide-y divide-slate-100">
+      {% for x in comissoes %}
+      <tr>
+        <td class="px-4 py-2.5">{{ x.beneficiario }} <span class="text-xs text-slate-500">· {{ "comercial" if x.papel == "comercial" else "advogado parceiro" }}</span></td>
+        <td class="px-4 py-2.5"><a href="/financeiro/cobrancas/{{ x.cobranca.id }}" class="text-teal-800 hover:underline">nº {{ x.cobranca.id }} · {{ tipos[x.cobranca.tipo] }}</a> <span class="text-xs text-slate-500">· {{ x.cobranca.cliente.razao_social }} · {{ referencia(x.cobranca) }}</span></td>
+        <td class="px-4 py-2.5 text-right tabular-nums">{{ x.percentual | numero_br }}</td>
+        <td class="px-4 py-2.5 text-right tabular-nums">{{ x.prevista | brl }}</td>
+        <td class="px-4 py-2.5 text-right font-medium tabular-nums">{{ x.devida | brl }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p class="rounded-lg border border-dashed border-slate-300 bg-white px-6 py-8 text-center text-sm text-slate-600">Nenhuma comissão. Ela aparece quando o caso (ou a gestão) tem um comercial ou advogado parceiro registrado nas condições.</p>
+{% endif %}
+{% endblock %}

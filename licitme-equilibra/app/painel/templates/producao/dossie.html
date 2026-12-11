@@ -94,7 +94,7 @@
   {% if base %}
   <details class="mt-4 {{ cartao }} text-sm">
     <summary class="cursor-pointer font-medium text-slate-900">Marcadores disponíveis ({{ base.marcadores | length }}) e normas permitidas ({{ base.normas | length }})</summary>
-    <div class="mt-3 overflow-x-auto">
+    <div class="mt-3 relative overflow-x-auto">
       <table class="min-w-full text-xs">
         <thead class="text-left font-medium text-slate-600"><tr><th class="py-1 pr-3">Marcador</th><th class="py-1 pr-3">O que é</th><th class="py-1 pr-3">Valor hoje</th><th class="py-1">Origem</th></tr></thead>
         <tbody class="divide-y divide-slate-100">

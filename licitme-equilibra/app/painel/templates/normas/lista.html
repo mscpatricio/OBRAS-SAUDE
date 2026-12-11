@@ -4,9 +4,10 @@
 {% block conteudo %}
 {% call m.cabecalho("Base curada de normas", "A IA só cita o que está aqui, conferido por uma pessoa na fonte oficial e em vigor.") %}{% if pode_curar %}{{ m.link_botao("/normas/nova", "Nova norma", primario=true) }}{% endif %}{% endcall %}
 
+{{ m.abas_base_curada("normas") }}
 <p class="mb-6 max-w-4xl text-sm text-slate-600">{{ utilizaveis }} de {{ normas | length }} norma(s) podem ser usadas hoje. O sistema não traz norma pronta: quem cadastra escreve o resumo do teor e o endereço oficial, e quem confere declara que leu o dispositivo na fonte. Qualquer alteração desfaz a conferência.</p>
 
-<div class="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+<div class="relative overflow-x-auto rounded-lg border border-slate-200 bg-white">
   <table class="min-w-full text-sm">
     <thead class="bg-slate-50 text-left text-xs font-medium text-slate-600"><tr><th class="px-4 py-2">Código</th><th class="px-4 py-2">Dispositivo e resumo</th><th class="px-4 py-2">Vigência</th><th class="px-4 py-2">Situação</th><th class="px-4 py-2"></th></tr></thead>
     <tbody class="divide-y divide-slate-100">

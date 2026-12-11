@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Raio-X do contrato — estimativa nº {{ numero }}</title>
+<style>
+  @page { size: A4; margin: 16mm 18mm 14mm 18mm; }
+  html { font-family: "DejaVu Sans", "Liberation Sans", Arial, sans-serif; font-size: 9.5pt; line-height: 1.4; color: #111; }
+  h1 { font-size: 17pt; margin: 0; }
+  h2 { font-size: 10.5pt; margin: 6mm 0 2mm; text-transform: uppercase; letter-spacing: 0.3pt; color: #333; }
+  .topo { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1.2pt solid #111; padding-bottom: 3mm; }
+  .selo { border: 1.2pt solid #b00; color: #b00; font-weight: bold; font-size: 11pt; padding: 2pt 8pt; letter-spacing: 1pt; }
+  .sub { color: #444; font-size: 9pt; margin-top: 1pt; }
+  .dados { width: 100%; border-collapse: collapse; margin-top: 4mm; }
+  .dados td { padding: 1.5pt 0; vertical-align: top; }
+  .dados td.r { width: 34mm; color: #555; font-size: 8.5pt; }
+  .quadro { display: flex; gap: 4mm; margin-top: 4mm; }
+  .caixa { flex: 1; border: 0.6pt solid #888; padding: 5pt 8pt; }
+  .caixa .rotulo { font-size: 7.5pt; text-transform: uppercase; color: #555; letter-spacing: 0.3pt; }
+  .caixa .valor { font-size: 14pt; font-weight: bold; margin-top: 1pt; }
+  .caixa .nota { font-size: 7.5pt; color: #444; margin-top: 1pt; }
+  .caixa.prazo { background: #fde8e8; border-color: #b00; }
+  .caixa.principal { background: #fff4cf; }
+  table.t { width: 100%; border-collapse: collapse; }
+  table.t th, table.t td { border: 0.5pt solid #999; padding: 3pt 5pt; }
+  table.t th { background: #eee; font-size: 8.5pt; text-align: left; }
+  table.t td.n, table.t th.n { text-align: right; white-space: nowrap; }
+  table.t tr.total td { font-weight: bold; background: #f6f6f6; }
+  .obs { font-size: 8pt; color: #444; }
+  .aviso { margin-top: 5mm; border: 0.6pt solid #b00; padding: 5pt 8pt; font-size: 8.5pt; }
+  .rodape { position: absolute; bottom: 0; left: 0; right: 0; font-size: 7.5pt; color: #444; border-top: 0.4pt solid #999; padding-top: 3pt; }
+  ul { margin: 0; padding-left: 12pt; }
+</style>
+</head>
+<body>
+<div class="topo">
+  <div>
+    <h1>Raio-X do contrato</h1>
+    <div class="sub">{{ identidade }} — {{ identidade_descricao }}</div>
+  </div>
+  <div class="selo">{{ s.rotulo }}</div>
+</div>
+
+<table class="dados">
+  <tr><td class="r">Empresa</td><td><strong>{{ e.fornecedor.razao_social }}</strong> — CNPJ {{ e.fornecedor.cnpj|cnpj }}</td></tr>
+  <tr><td class="r">Órgão contratante</td><td>{{ e.contrato.orgao }}{% if e.contrato.municipio %} — {{ e.contrato.municipio }}{% if e.contrato.uf %}/{{ e.contrato.uf }}{% endif %}{% endif %}</td></tr>
+  <tr><td class="r">Contrato</td><td>nº {{ e.contrato.numero or "—" }} · vigência de {{ e.contrato.vigencia_inicio|dia }} a {{ e.contrato.vigencia_fim|dia }}{% if e.contrato.valor_global %} · valor global publicado {{ e.contrato.valor_global|dinheiro }}{% endif %}</td></tr>
+  <tr><td class="r">Objeto</td><td>{{ (e.contrato.objeto or "—")|truncate(260, true, "…") }}</td></tr>
+  <tr><td class="r">Publicação no PNCP</td><td>{{ e.contrato.numero_controle }}</td></tr>
+</table>
+
+<div class="quadro">
+  <div class="caixa prazo">
+    <div class="rotulo">Pedir até</div>
+    <div class="valor">{{ e.data_limite_protocolo|dia }}</div>
+    <div class="nota">O pedido precisa ser protocolado durante a vigência e antes da prorrogação{% if norma_do_prazo %} ({{ norma_do_prazo }}){% endif %}.</div>
+  </div>
+  <div class="caixa principal">
+    <div class="rotulo">Acréscimo mensal estimado (provável)</div>
+    <div class="valor">{{ s.total_mensal.provavel|dinheiro }}</div>
+    <div class="nota">de {{ s.total_mensal.minimo|dinheiro }} a {{ s.total_mensal.maximo|dinheiro }}</div>
+  </div>
+  <div class="caixa">
+    <div class="rotulo">Em 12 meses (provável)</div>
+    <div class="valor">{{ s.total_anual.provavel|dinheiro }}</div>
+    <div class="nota">sobre o valor mensal considerado de {{ s.valor_mensal|dinheiro }}</div>
+  </div>
+</div>
+
+<h2>Acréscimo mensal estimado, por instrumento</h2>
+<table class="t">
+  <tr><th>Instrumento</th><th class="n">Mínimo</th><th class="n">Provável</th><th class="n">Máximo</th></tr>
+  {% for l in linhas %}
+  <tr>
+    <td>{{ l.nome }}<div class="obs">{{ l.observacao }}{% if l.normas %} Fundamento: {{ l.normas|join("; ") }}.{% endif %}</div></td>
+    <td class="n">{{ l.mensal.minimo|dinheiro }}</td><td class="n">{{ l.mensal.provavel|dinheiro }}</td><td class="n">{{ l.mensal.maximo|dinheiro }}</td>
+  </tr>
+  {% endfor %}
+  <tr class="total"><td>Total por mês</td><td class="n">{{ s.total_mensal.minimo|dinheiro }}</td><td class="n">{{ s.total_mensal.provavel|dinheiro }}</td><td class="n">{{ s.total_mensal.maximo|dinheiro }}</td></tr>
+  <tr class="total"><td>Total em 12 meses</td><td class="n">{{ s.total_anual.minimo|dinheiro }}</td><td class="n">{{ s.total_anual.provavel|dinheiro }}</td><td class="n">{{ s.total_anual.maximo|dinheiro }}</td></tr>
+</table>
+{% if nao_estimados %}
+<p class="obs" style="margin: 2mm 0 0">Não estimado nesta análise: {% for n in nao_estimados %}{{ n.nome }} — {{ n.observacao }}{% if not loop.last %} {% endif %}{% endfor %}</p>
+{% endif %}
+
+<h2>Premissas usadas</h2>
+<table class="t">
+  <tr><th>Premissa</th><th class="n">Mínimo</th><th class="n">Provável</th><th class="n">Máximo</th></tr>
+  {% for chave, p in e.premissas.items() %}
+  <tr><td>{{ p.rotulo }}</td><td class="n">{{ p.minimo|num }} {{ p.unidade }}</td><td class="n">{{ p.provavel|num }} {{ p.unidade }}</td><td class="n">{{ p.maximo|num }} {{ p.unidade }}</td></tr>
+  {% endfor %}
+</table>
+{% if e.postos %}
+<p class="obs" style="margin: 2mm 0 0">Postos informados: {% for p in e.postos %}{{ p.postos }} de {{ p.funcao }} (escala {{ escalas.get(p.escala, p.escala) }}, {{ p.trabalhadores_por_posto|num }} trabalhador(es) por posto, cobertura de {{ p.dias_cobertura }} dias e {{ p.horas_cobertura|num }} h por semana){% if not loop.last %}; {% endif %}{% endfor %}.</p>
+{% endif %}
+
+<div class="aviso">
+  <strong>Isto é uma estimativa.</strong>
+  {% for a in s.alertas %}{{ a }} {% endfor %}
+  O valor mensal considerado foi informado a partir da publicação do contrato no PNCP, sem a planilha de custos.
+</div>
+
+<div class="rodape">
+  {{ identidade }} · {{ identidade_endereco }} · Estimativa nº {{ numero }}, gerada em {{ e.gerada_em|dia }} (motor de cálculo {{ versao_motor }}).
+  Documento comercial: não substitui o dossiê técnico nem garante resultado.
+</div>
+</body>
+</html>

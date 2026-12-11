@@ -159,3 +159,18 @@
   {{ botao_pequeno(texto, perigo) }}
 </form>
 {% endmacro %}
+
+{# Abas da base curada (M8): normas, índices e convenções coletivas #}
+{% macro abas_base_curada(ativa) %}
+<nav class="mb-6 flex flex-wrap gap-2 text-sm" aria-label="Base curada">
+  {% for chave, href, rotulo in (("normas", "/normas", "Normas"), ("indices", "/indices", "Índices de reajuste"), ("ccts", "/ccts", "Convenções coletivas")) %}
+  <a href="{{ href }}" {% if ativa == chave %}aria-current="page"{% endif %} class="rounded-md px-3 py-1.5 font-medium {{ 'bg-teal-700 text-white' if ativa == chave else 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50' }}">{{ rotulo }}</a>
+  {% endfor %}
+</nav>
+{% endmacro %}
+
+{% macro selo_conferencia(registro) %}
+  {% if registro.conferido_em %}<span class="rounded-md bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-900 ring-1 ring-emerald-200">Conferido</span>
+    <span class="mt-1 block text-xs text-slate-500">{{ registro.conferido_em | data_br }}{% if registro.conferido_por %} · {{ registro.conferido_por.nome }}{% endif %}</span>
+  {% else %}<span class="rounded-md bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-900 ring-1 ring-amber-300">Aguardando conferência</span>{% endif %}
+{% endmacro %}

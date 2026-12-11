@@ -7,7 +7,8 @@ Não é SaaS: quem opera são os analistas; o cliente envia documentos e recebe 
 Especificação completa: [`docs/ROTEIRO-MESTRE.md`](docs/ROTEIRO-MESTRE.md).
 Regras do motor de cálculo: [`docs/METODO.md`](docs/METODO.md). Ingestão de documentos e LGPD:
 [`docs/INGESTAO.md`](docs/INGESTAO.md). Do cálculo ao pacote de entrega:
-[`docs/PRODUCAO.md`](docs/PRODUCAO.md). Base curada: [`docs/NORMAS.md`](docs/NORMAS.md).
+[`docs/PRODUCAO.md`](docs/PRODUCAO.md). Base curada: [`docs/NORMAS.md`](docs/NORMAS.md). Radar,
+comercial, financeiro e Gestão Contínua: [`docs/CARTEIRA.md`](docs/CARTEIRA.md).
 
 ## Regras que nenhum módulo pode quebrar
 
@@ -20,7 +21,7 @@ Regras do motor de cálculo: [`docs/METODO.md`](docs/METODO.md). Ingestão de do
 6. **Prazo é o produto** — a data-limite de protocolo de cada contrato fica sempre em destaque.
 7. **LGPD** — criptografia em repouso, acesso por perfil, exclusão automática, IA sem retenção.
 
-## Situação: Fases 1 a 4 concluídas (Fundação, Motor, Ingestão, Redação/Auditoria/Entregáveis)
+## Situação: Fases 1 a 5 concluídas (Fundação, Motor, Ingestão, Produção do dossiê, Radar/Gestão/Financeiro)
 
 | Fase | Conteúdo | Situação |
 |---|---|---|
@@ -28,7 +29,7 @@ Regras do motor de cálculo: [`docs/METODO.md`](docs/METODO.md). Ingestão de do
 | 2 | Motor de cálculo (2.1 a 2.7) | **Feita** |
 | 3 | Ingestão (upload, OCR, classificador, extrator, validação de campos) | **Feita** — com IA simulada; falta medir com a API real |
 | 4 | Redação, auditoria e entregáveis (P2 · repactuação) | **Feita** — com IA simulada; falta medir com a API real |
-| 5 | Radar, Gestão Contínua e financeiro | — |
+| 5 | Radar, Gestão Contínua e financeiro | **Feita** — com respostas gravadas do PNCP; falta validar a consulta real |
 | 6 | Módulos 6x1 e tributário em produção | — |
 
 O que já funciona:
@@ -80,6 +81,24 @@ O que já funciona:
   - **entregáveis**: PDF do dossiê com paginação contínua e anexos, XLSX com fórmulas, DOCX do
     requerimento, PDF do resumo para a diretoria e um zip com LEIA-ME — minuta com marca d'água
     antes da aprovação, pacote final cifrado depois.
+- **Radar, comercial, financeiro e Gestão Contínua** (detalhes em `docs/CARTEIRA.md`):
+  - **Radar do PNCP**: os órgãos monitorados são sincronizados e a busca por CNPJ do fornecedor
+    lista os contratos publicados, cada um com a data-limite de protocolo (a API do PNCP só
+    consulta por órgão e período, então o radar cobre os órgãos marcados);
+  - **funil comercial** (prospect → Raio-X enviado → proposta → fechado/perdido) e **Raio-X**:
+    estimativa por instrumento em três cenários, feita pelo motor com premissas definidas pela
+    equipe técnica, e **one-pager em PDF sempre rotulado como ESTIMATIVA**;
+  - importação do contrato publicado para a **carteira do cliente**;
+  - depois da entrega: **protocolo, diligência, decisão e aditivo** registrados no caso;
+  - **financeiro**: parte fixa gerada na entrega; **êxito gerado quando o aditivo publicado é
+    registrado** (percentual × acréscimo mensal × 12, em parcelas, mais o percentual sobre o
+    retroativo), mensalidades, pagamentos e comissões do comercial e do advogado parceiro;
+  - **Gestão Contínua**: rotina diária que recalcula prazos, avisa aos 90/60/30 dias e abre em
+    `RASCUNHO` o caso de repactuação (CCT nova conferida) ou de reajuste (índice do aniversário
+    conferido); alertas no painel, por e-mail e por WhatsApp; **relatório mensal em PDF**;
+  - **base curada** de índices e convenções coletivas, com fonte e conferência;
+  - **indicadores**: dossiês por mês, tempo por etapa, taxa de deferimento, valor concedido e
+    receita por linha.
 
 ## Como rodar
 
@@ -116,7 +135,13 @@ Além disso:
 - `ANTHROPIC_API_KEY` definida (a IA simulada é recusada em produção);
 - `FILA_MODO=rq`, Redis no ar e o worker rodando: `rq worker equilibra --url $REDIS_URL`;
 - a rotina da LGPD agendada para todo dia: `python -m app.cli lgpd-excluir` (exemplo de cron em
-  `app/cli.py`).
+  `app/cli.py`);
+- `PNCP_MODO=api` (as respostas gravadas são recusadas em produção) e as rotinas da carteira
+  agendadas: `python -m app.cli gestao-diaria` todo dia e `python -m app.cli gestao-mensal` no
+  dia 1º. A carga inicial do radar é melhor pela linha de comando
+  (`python -m app.cli radar-sincronizar`): o PNCP responde devagar;
+- para os alertas saírem do painel: `SMTP_*` (e-mail) e, se houver provedor, `WHATSAPP_URL` e
+  `WHATSAPP_TOKEN`.
 
 ## Como testar
 
@@ -127,6 +152,7 @@ Além disso:
 .venv/bin/pytest tests/test_aceite_fase1.py                  # critério de aceite da Fase 1
 .venv/bin/pytest tests/test_aceite_fase3.py                  # critério de aceite da Fase 3 (IA simulada)
 .venv/bin/pytest tests/producao/test_aceite_fase4.py         # critério de aceite da Fase 4 (IA simulada)
+.venv/bin/pytest tests/fase5/test_aceite_fase5.py            # critério de aceite da Fase 5 (PNCP gravado)
 .venv/bin/python tests/fixtures/gerar_documentos.py          # regera os documentos fictícios e as respostas fixas
 
 # a mesma suíte contra o PostgreSQL (use um banco descartável: as tabelas são recriadas a cada teste)
@@ -178,6 +204,13 @@ auditoria reprovar, antes de auditar edite o requerimento e troque `{{retroativo
 | Calcular, redigir, editar textos, auditar, dispensar achado da IA | ✓ | ✓ | | |
 | Baixar minutas e o pacote final | ✓ | ✓ | | |
 | Aprovar ou devolver o dossiê (exige registro profissional) | | ✓ | | |
+| Radar, funil comercial, Raio-X | ✓ | ✓ | ✓ | |
+| Definir premissas do Raio-X; cadastrar e conferir índices e CCTs | ✓ | ✓ | | |
+| Registrar protocolo, diligência, decisão e aditivo | ✓ | ✓ | | |
+| Definir condições de cobrança do caso | ✓ | | ✓ | ✓ |
+| Financeiro: pagamentos, cancelamentos, confirmar cobrança do êxito | ✓ | | | ✓ |
+| Ativar e encerrar a Gestão Contínua | ✓ | | ✓ | |
+| Ver alertas, indicadores e relatórios mensais | ✓ | ✓ | ✓ | ✓ |
 
 ## Conflito de interesse
 
@@ -204,20 +237,26 @@ app/
 ├── db/           modelos SQLAlchemy 2, tipo DecimalExato, migrações Alembic
 ├── servicos/     autenticação, eventos, conflito de interesse, impedimentos, casos (máquina de estados),
 │                 documentos (termo, upload, validação, mascaramento), cofre (Fernet), lgpd (exclusão),
-│                 calculo (documentos → motor), producao (redação, auditoria, revisão, entrega)
+│                 calculo (documentos → motor), producao (redação, auditoria, revisão, entrega),
+│                 comercial (funil, premissas, Raio-X), acompanhamento (protocolo → aditivo),
+│                 financeiro (cobranças, pagamentos, comissões), gestao (rotinas diária e mensal),
+│                 indicadores
 ├── ia/           cliente da API da Anthropic e IA simulada (respostas fixas para testes)
 ├── ingestao/     M1 — ocr, classificador, extrator, schemas Pydantic, pipeline, fila (local ou RQ)
-├── motor/        M2 — cálculo em Python puro, um módulo por regra (2.1 a 2.7) + base.py
+├── motor/        M2 — cálculo em Python puro, um módulo por regra (2.1 a 2.8) + honorarios.py + base.py
 ├── painel/       M7 — rotas, formulários, templates Jinja2 + HTMX, CSS (Tailwind)
 ├── redator/      M3 — marcadores, prompts e redator (modelos com marcadores, validados em Python)
 ├── auditor/      M4 — checagens determinísticas e auditor de IA
-├── entregaveis/  M5 — xlsx (fórmulas), docx, pdf (WeasyPrint), pacote (zip)
-├── base_curada/  M8 — normas (cadastro e conferência)
-├── radar/        fase 5
+├── entregaveis/  M5 — xlsx (fórmulas), docx, pdf (WeasyPrint), pacote (zip), carteira (one-pager
+│                 do Raio-X e relatório mensal)
+├── base_curada/  M8 — normas, índices e convenções coletivas (cadastro e conferência)
+├── radar/        M6 — pncp (API de consulta e respostas gravadas), alertas (e-mail e WhatsApp)
 tests/            motor/ (casos da seção 7, com a conta à mão no comentário), ingestao/, producao/
-                  (Fase 4, com o aceite do upload ao zip), aceite das Fases 1 e 3, autenticação,
-                  modelo; fixtures/ com os documentos fictícios e as respostas fixas da IA
-docs/             ROTEIRO-MESTRE.md, METODO.md, INGESTAO.md, PRODUCAO.md, NORMAS.md
+                  (Fase 4, com o aceite do upload ao zip), fase5/ (radar, comercial, financeiro,
+                  gestão, telas e o aceite), aceite das Fases 1 e 3, autenticação, modelo;
+                  fixtures/ com os documentos fictícios, as respostas fixas da IA e as respostas
+                  gravadas do PNCP
+docs/             ROTEIRO-MESTRE.md, METODO.md, INGESTAO.md, PRODUCAO.md, NORMAS.md, CARTEIRA.md
 ```
 
 Decisões técnicas que valem conhecer:
@@ -236,6 +275,29 @@ Decisões técnicas que valem conhecer:
   migração de tipo.
 
 ## Pendências e riscos conhecidos
+
+Da Fase 5 (detalhes e decisões de interpretação em `docs/CARTEIRA.md`):
+
+- **O aceite foi demonstrado com respostas gravadas do PNCP** (dados fictícios no formato real da
+  API). O formato foi conferido contra a API pública, mas a sincronização real de um órgão ainda
+  precisa ser validada no servidor da LICITME (`PNCP_MODO=api`).
+- **A API do PNCP não consulta por fornecedor.** O radar só enxerga contratos de órgãos marcados
+  como monitorados; a busca por CNPJ é feita na cópia local.
+- **"Sincronizar agora" roda dentro da requisição** e a primeira carga de um órgão grande pode
+  levar minutos: use `python -m app.cli radar-sincronizar` para a carga inicial.
+- **As premissas do Raio-X começam vazias.** Sem que admin ou analista as definam, não há
+  estimativa. As usadas nos testes são fictícias.
+- **Interpretações a confirmar com a direção:** parcelamento do êxito (anual em parcelas iguais,
+  centavos e êxito do retroativo na 1ª), base das comissões (comercial sobre tudo o que trouxe,
+  advogado só sobre o êxito, devidas sobre parcela paga), vencimentos (fato gerador + 10 dias),
+  "deferido" = valor pedido e "deferido em parte" = menos, aniversário do reajuste e mensalidade
+  cheia com vencimento dentro do mês.
+- **WhatsApp é um adaptador genérico** (POST JSON com token), sem provedor homologado; e-mail e
+  WhatsApp foram testados com servidor simulado.
+- **O aditivo é registrado à mão**; não há leitura automática de termos aditivos no PNCP.
+- **"Caso de carteira" P6 da Fase 1 continua existindo** ao lado do cadastro de Gestão Contínua.
+- **Tela de alíquotas** da base curada fica para a Fase 6, com o módulo tributário.
+- Sem emissão de boleto ou nota fiscal, e sem tabela de feriados nos vencimentos.
 
 Da Fase 4 (detalhes e decisões de interpretação em `docs/PRODUCAO.md`):
 
