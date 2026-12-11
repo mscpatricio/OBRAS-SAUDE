@@ -18,12 +18,12 @@ Regras do motor de cálculo: [`docs/METODO.md`](docs/METODO.md). Base curada: [`
 6. **Prazo é o produto** — a data-limite de protocolo de cada contrato fica sempre em destaque.
 7. **LGPD** — criptografia em repouso, acesso por perfil, exclusão automática, IA sem retenção.
 
-## Situação: Fase 1 (Fundação) concluída
+## Situação: Fases 1 (Fundação) e 2 (Motor de cálculo) concluídas
 
 | Fase | Conteúdo | Situação |
 |---|---|---|
 | 1 | Projeto, banco, migrações, autenticação por perfil, cadastros, fila de produção | **Feita** |
-| 2 | Motor de cálculo (2.1 a 2.7) | Só `prazos` (2.7), adiantado para a fila |
+| 2 | Motor de cálculo (2.1 a 2.7) | **Feita** |
 | 3 | Ingestão (upload, OCR, classificador, extrator, validação de campos) | — |
 | 4 | Redação, auditoria e entregáveis | — |
 | 5 | Radar, Gestão Contínua e financeiro | — |
@@ -45,6 +45,10 @@ O que já funciona:
 - Máquina de estados do caso, já com a trava da regra 3 (sem aprovação não há entrega).
 - Log de eventos somente-inserção (quem fez o quê e quando).
 - Todas as tabelas da seção 4 do roteiro criadas por migração Alembic.
+- **Motor de cálculo** (`app/motor/`): planilha IN 05/2017, repactuação, dimensionamento 6x1 → 5x2,
+  tributário IBS/CBS, reajuste por índice, desconto do que já foi pago e prazos. Cada cálculo
+  devolve a memória de cálculo com a origem de cada número. O motor ainda não está ligado às telas:
+  os dados chegam a ele pela ingestão (Fase 3) e os resultados viram arquivos na Fase 4.
 
 ## Como rodar
 
@@ -70,7 +74,8 @@ Analistas precisam de registro profissional (CRC/Corecon). Para trocar uma senha
 
 ```bash
 .venv/bin/pytest                                             # tudo
-.venv/bin/pytest tests/motor --cov=app.motor --cov-fail-under=95   # motor, cobertura mínima de 95%
+.venv/bin/pytest tests/motor --cov=app.motor --cov-fail-under=95   # aceite da Fase 2: motor, cobertura mínima de 95%
+.venv/bin/python -m app.motor.demonstracao                   # memória de cálculo de um caso fictício
 .venv/bin/pytest tests/test_aceite_fase1.py                  # critério de aceite da Fase 1
 
 # a mesma suíte contra o PostgreSQL (use um banco descartável: as tabelas são recriadas a cada teste)
@@ -120,17 +125,21 @@ app/
 ├── dominio/      enumerações e validadores (CNPJ, valores em formato brasileiro, chave do órgão)
 ├── db/           modelos SQLAlchemy 2, tipo DecimalExato, migrações Alembic
 ├── servicos/     autenticação, eventos, conflito de interesse, impedimentos, casos (máquina de estados)
-├── motor/        M2 — cálculo em Python puro (por ora: prazos.py)
+├── motor/        M2 — cálculo em Python puro, um módulo por regra (2.1 a 2.7) + base.py
 ├── painel/       M7 — rotas, formulários, templates Jinja2 + HTMX, CSS (Tailwind)
 ├── ingestao/, redator/, auditor/, entregaveis/, radar/, base_curada/   fases 3 a 6
-tests/            motor/ (casos numéricos fechados), aceite da Fase 1, autenticação, modelo
+tests/            motor/ (casos da seção 7, com a conta à mão no comentário), aceite da Fase 1, autenticação, modelo
 docs/             ROTEIRO-MESTRE.md, METODO.md, NORMAS.md
 ```
 
 Decisões técnicas que valem conhecer:
 
 - **Dinheiro nunca passa por float.** As colunas usam `DecimalExato`: `NUMERIC` no PostgreSQL e
-  texto no SQLite (que não tem decimal nativo). Gravar `float` nessas colunas é erro.
+  texto no SQLite (que não tem decimal nativo). Gravar `float` nessas colunas é erro. O motor
+  também recusa `float` na entrada.
+- **Nenhum parâmetro legal está no código do motor.** Jornadas, alíquotas, índices e percentuais
+  de encargos chegam como dados, cada um com a sua origem. Parâmetro da base curada sem data de
+  conferência é recusado. As decisões de interpretação de cada regra estão em `docs/METODO.md`.
 - **Valores digitados** seguem o padrão brasileiro (`85.000,10`). Uma entrada ambígua como `85.000`
   é recusada com pedido de vírgula, em vez de adivinhada.
 - **CSS sem CDN.** O `app.css` gerado e o `htmx.min.js` ficam versionados; o sistema roda sem Node
@@ -146,6 +155,16 @@ Decisões técnicas que valem conhecer:
 - **Caso suspenso continua com o prazo correndo.** A data-limite de protocolo não para; a fila
   mostra o caso suspenso com o alerta de prazo, para a direção decidir (encerrar o impedimento,
   afastar o membro ou devolver o caso ao cliente).
+- **Tributário (2.4) usa a fórmula simples do roteiro** — diferença de carga aplicada sobre o valor
+  mensal. Não modela a diferença entre tributo por dentro (ISS/PIS/Cofins) e por fora (CBS/IBS),
+  créditos de PIS/Cofins não cumulativos nem regimes específicos. O responsável técnico precisa
+  validar a fórmula antes da Fase 6. Detalhes em `docs/METODO.md`.
+- **Carência dos terceirizados (2.3)** foi implementada como "a regra só vale a partir de
+  promulgação + N meses". É interpretação; confirmar com o texto da norma.
+- **Os números dos testes são fictícios.** Os testes provam a aritmética, não os parâmetros. Os
+  percentuais reais vêm da planilha do cliente e da base curada, que ainda está vazia.
+- **Postos × trabalhadores:** o motor 6x1 precisa de "quantidade de postos" e "trabalhadores por
+  posto" separados; a tabela `postos` só tem `quantidade`. A ingestão (Fase 3) terá de resolver.
 - **Log de eventos** é imutável na aplicação (ORM); em produção convém também revogar
   `UPDATE`/`DELETE` da tabela `eventos` para o usuário do banco.
 - **Login** ainda não limita tentativas nem tem segundo fator.

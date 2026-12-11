@@ -65,14 +65,170 @@ Princípios que valem para todo o motor:
 
 | Regra | Módulo | Situação |
 |---|---|---|
-| 2.1 Planilha IN 05/2017 | `planilha_in05.py` | Fase 2 |
-| 2.2 Repactuação | `repactuacao.py` | Fase 2 |
-| 2.3 Dimensionamento 6x1 → 5x2 | `dimensionamento_6x1.py` | Fase 2 |
-| 2.4 Tributário IBS/CBS | `tributario.py` | Fase 2 |
-| 2.5 Reajuste por índice | `reajuste.py` | Fase 2 |
-| 2.6 Desconto do que já foi pago | (em 2.2/2.5) | Fase 2 |
-| 2.7 Prazos | `prazos.py` | **Implementada na Fase 1** (a fila de produção depende dela) |
-| 2.8 Estimativa do Raio-X | `estimativa_raiox.py` | Fase 2/5 |
+| — Peças comuns | `base.py` | **Implementado** (origem, memória de cálculo, arredondamento, períodos) |
+| 2.1 Planilha IN 05/2017 | `planilha_in05.py` | **Implementada** |
+| 2.2 Repactuação | `repactuacao.py` | **Implementada** |
+| 2.3 Dimensionamento 6x1 → 5x2 | `dimensionamento_6x1.py` | **Implementada** |
+| 2.4 Tributário IBS/CBS | `tributario.py` | **Implementada** |
+| 2.5 Reajuste por índice | `reajuste.py` | **Implementada** |
+| 2.6 Desconto do que já foi pago | `desconto.py` | **Implementada** |
+| 2.7 Prazos | `prazos.py` | **Implementada** (Fase 1) |
+| 2.8 Estimativa do Raio-X | `estimativa_raiox.py` | Fase 5 (o roteiro põe na Fase 2 só as regras 2.1 a 2.7) |
+
+Testes em `tests/motor/`, um arquivo por módulo. Cada caso da seção 7 do roteiro tem o resultado
+esperado calculado à mão e escrito no comentário do teste. Cobertura de `app/motor/`: 100% de
+linhas e desvios (mínimo exigido: 95%).
+
+| Caso da seção 7 | Teste |
+|---|---|
+| 1. Repactuação simples | `test_repactuacao.py::test_repactuacao_simples_10_serventes` |
+| 2. 6x1 → 5x2 | `test_dimensionamento_6x1.py::test_portaria_6x1_com_jornada_de_42_horas` |
+| 3. 12x36 sem impacto | `test_dimensionamento_6x1.py::test_posto_12x36_fica_sem_impacto` |
+| 4. Tributário com crédito | `test_tributario.py::test_credito_incide_so_sobre_os_insumos_tributados` |
+| 5. Reajuste IPCA | `test_reajuste.py::test_reajuste_ipca_anualidade_e_retroativo` |
+| 6. Desconto de índice | `test_desconto.py::test_so_o_excedente_e_pedido` |
+| 7. Prazos | `test_prazos.py` |
+| 8. Arredondamento | `test_planilha_in05.py::test_arredondamento_37_postos_soma_igual_ao_total` |
+
+Para ver uma memória de cálculo completa: `python -m app.motor.demonstracao` (caso fictício).
+
+**Todos os números usados nos testes e na demonstração são fictícios** — percentuais de encargos,
+alíquotas de CBS/IBS, jornadas da transição, números-índice. Servem para conferir a aritmética.
+Os valores reais entram pela planilha do cliente e pela base curada conferida.
+
+### Como a rastreabilidade funciona (`base.py`)
+
+1. Nenhum número entra no motor "solto". Toda entrada é um `Valor` (número + `Origem`) ou uma
+   `Data` (data + `Origem`). `float` é recusado.
+2. Há quatro tipos de origem:
+   - **documento** — documento do caso, página e campo extraído;
+   - **base curada** — tabela, chave, fonte e data de conferência. **Parâmetro sem data de
+     conferência é recusado**: o motor não calcula com norma, índice ou alíquota não conferidos;
+   - **fórmula** — a expressão e os códigos das linhas da memória que ela usa;
+   - **premissa** — dado que o analista assume e que não está em documento nem na base curada
+     (ex.: a data provável do aditivo, a data de referência do dimensionamento). O roteiro lista
+     as três primeiras; a quarta foi acrescentada porque o retroativo depende de uma data futura
+     que nenhum documento traz.
+     Na memória ela aparece marcada como "premissa do analista".
+3. Cada cálculo devolve a **memória de cálculo**: lista ordenada de linhas (código, descrição,
+   valor exato, unidade, origem). Uma fórmula só pode citar linhas anteriores, então a memória é
+   sempre uma árvore fechada. `conferir_memoria` prova isso e `origens_primarias(memoria, código)`
+   devolve os dados de documento, base curada e premissa de que um número depende.
+4. `para_json` converte qualquer resultado para gravação em `calculos.saida_json`, com `Decimal`
+   como texto (sem perda). `VERSAO_MOTOR` é gravada junto e muda quando uma regra muda.
+5. As contas rodam sempre com 28 algarismos significativos, qualquer que seja a configuração
+   decimal do processo (`com_contexto_do_motor`).
+
+### Decisões de interpretação — arredondamento e períodos
+
+1. **Arredondamento só na saída.** Os itens e módulos são mantidos exatos. Arredonda-se o custo
+   mensal **por empregado** (2 casas, meio para cima). O custo do posto é esse valor × quantidade
+   e o total do contrato é a soma dos postos. Como o total é soma de parcelas já arredondadas, a
+   planilha fecha ao centavo (caso 8 da seção 7). Arredondar apenas o total exato daria outro
+   número — o teste mostra a diferença.
+2. As linhas de item exibidas na planilha são arredondadas uma a uma para leitura; a soma delas
+   pode diferir em centavos do custo por empregado, que é o arredondamento do valor exato.
+3. **Retroativo** = acréscimo mensal × meses, do início dos efeitos (inclusive) até a data
+   provável do aditivo (exclusive). Meses = meses completos + dias restantes ÷ 30 (mês comercial).
+   Se o aditivo é anterior ao início dos efeitos, o retroativo é zero.
+4. **Anual** = mensal × 12.
+
+### Decisões de interpretação — regra 2.1 (planilha)
+
+1. O motor **não embute percentual nenhum**. Cada item é `parcela fixa + percentual × soma das
+   bases`, com os valores lidos da planilha do cliente. As bases são itens ou módulos já
+   calculados (`M1`, `M2.1`, `M2.2`, `M2.3`, `M2`, `M3`, `M4.1`, `M4.2`, `M4`, `M5`); um item não
+   pode incidir sobre o que vem depois dele.
+2. Vale-transporte é `custo − 6% do salário`, com piso zero (`piso_zero`).
+3. Custos indiretos e lucro são itens do grupo 6 com as bases que a proposta usar.
+4. **Tributos por dentro:** `preço = custo sem tributos ÷ (1 − soma das alíquotas)`.
+5. A unidade de preço é o **empregado**: `quantidade` é sempre o número de empregados daquela
+   função, mesmo quando o contrato fala em postos (ex.: 2 postos 12x36 com 4 vigilantes cada =
+   quantidade 8).
+6. Se o valor por empregado do contrato for informado, o motor compara com o recálculo e alerta
+   quando não coincidem — sinal de parâmetro lido errado ou de planilha com regra não modelada.
+
+### Decisões de interpretação — regra 2.2 (repactuação)
+
+1. A CCT entra como lista de **alterações** (novo valor ou percentual de um item, identificado
+   pela `chave` do item, opcionalmente só para certas funções) e de **inclusões** (benefício novo).
+   A origem de cada novo valor é a CCT (documento, página, cláusula).
+2. Os reflexos saem do recálculo: os percentuais da proposta continuam incidindo sobre as novas
+   bases. O resultado classifica cada item como alterado pela CCT, incluído pela CCT, reflexo ou
+   inalterado.
+3. Custos indiretos e lucro (grupo 6) não podem ser alterados por CCT; os valores deles mudam só
+   como reflexo.
+4. Uma alteração que não atinge nenhum item é erro (chave ou função errada), não é ignorada.
+5. **Acréscimo por empregado** = diferença entre os custos por empregado já arredondados.
+6. **Interregno:** a data-base da CCT nova deve ser igual ou posterior ao marco anterior + 12
+   meses. O marco (data da proposta/orçamento ou data-base da última repactuação) é informado pelo
+   analista com a origem. Descumprido, o cálculo **sai com alerta** — a regra pede alerta, não
+   bloqueio.
+7. CCT que reduz custo dá resultado negativo, com alerta.
+
+### Decisões de interpretação — regra 2.3 (6x1 → 5x2)
+
+1. Os parâmetros vêm em **faixas** da base curada: cada faixa tem data de início, jornada máxima
+   semanal e dias de trabalho por semana. A faixa anterior à mudança também é cadastrada (ex.: 44 h
+   em 6 dias), de modo que um cálculo com data antiga não aponta impacto.
+2. **Carência dos terceirizados:** se a base curada trouxer a data de promulgação e o prazo em
+   meses, a nova jornada só é exigida a partir de promulgação + prazo. Antes disso, todos os postos
+   ficam "sem impacto" com alerta. *É a minha leitura da "regra especial para terceirizados do
+   poder público (prazo de 12 meses após a promulgação)"; confirmar com o texto da norma na Fase 6.*
+3. O resultado é **fracionário** (0,2 trabalhador por posto), como no exemplo do roteiro. Não há
+   arredondamento para cima.
+4. Dimensionam-se os postos 6x1 e 5x2 (um 5x2 de 44 h também é atingido pela redução de jornada).
+   12x36 e "outra" ficam sem impacto. Posto cujo efetivo atual já atende também fica sem impacto.
+5. O motor recebe, por posto, a quantidade de postos e os **trabalhadores atuais por posto** como
+   dados separados — a tabela `postos` do banco tem só `quantidade`, e a ingestão (Fase 3) terá de
+   distinguir as duas coisas.
+6. **Cenário de horas extras** (comparação): horas excedentes por semana × semanas por mês × valor
+   da hora × (1 + adicional) × fator de custo. Todos são dados de entrada com origem. Ele "respeita
+   a nova jornada" só se (a) os dias de cobertura cabem nos dias de trabalho do efetivo atual —
+   hora extra não resolve o sexto dia — e (b) as horas extras por trabalhador ficam dentro do
+   limite semanal da base curada. Adota-se o menor custo entre os cenários que respeitam; o motivo
+   da escolha vai no resultado para a nota técnica.
+
+### Decisões de interpretação — regra 2.4 (tributário)
+
+1. **Base** = valor mensal do contrato. Carga antes = base × (ISS + PIS + Cofins da proposta).
+2. **Depois:** débito = base × soma das alíquotas do ano; crédito = (CBS + IBS do ano) × insumos
+   tributados; carga depois = débito − crédito; ajuste = carga depois − carga antes.
+3. **Exige os cinco tributos cadastrados para o ano** (ISS, PIS, Cofins, CBS, IBS), ainda que com
+   alíquota zero. Motivo: na transição, tributos antigos e novos convivem; se o motor somasse só
+   CBS + IBS, um ano com ISS ainda vigente apareceria como redução de carga que não existe.
+   Faltando qualquer um, o cálculo para (`AliquotaNaoCadastrada`).
+4. Cada componente de custo é classificado como folha, insumo tributado ou outro. **Só insumo
+   tributado gera crédito.**
+5. O ajuste sai com o sinal que tiver. Redução gera alerta e nunca é zerada.
+6. **Simplificação a decidir antes da Fase 6:** a regra manda aplicar a diferença de carga "sobre a
+   base", e é isso que o motor faz. Não foram modelados (a) o fato de ISS/PIS/Cofins serem
+   calculados por dentro e CBS/IBS por fora, o que muda a base de cada um; (b) créditos de
+   PIS/Cofins no regime não cumulativo; (c) regimes específicos e reduções de alíquota. O
+   responsável técnico precisa dizer se a simplificação serve ao dossiê P4 ou se a fórmula deve
+   ser refinada.
+
+### Decisões de interpretação — regra 2.5 (reajuste)
+
+1. Valor novo = valor atual × (índice final ÷ índice inicial), arredondado a 2 casas.
+2. Os números-índice vêm da base curada. O motor exige o mesmo índice nas duas pontas e a
+   competência final posterior à inicial; **não** confere se as competências são as que o contrato
+   manda usar (isso varia de contrato para contrato e fica com o analista e o auditor).
+3. **Anualidade:** o início dos efeitos deve ser igual ou posterior à data-base + 12 meses.
+   Descumprida, sai alerta. Variação do índice com menos de 12 meses também gera alerta.
+4. Índice em queda dá resultado negativo, com alerta.
+
+### Decisões de interpretação — regra 2.6 (desconto)
+
+1. Entradas: custo mensal original e atual **dos itens atingidos** pelo fato extraordinário e as
+   concessões já feitas sobre esses mesmos itens (em percentual ou em valor mensal).
+2. Já concedido = custo original × (fator acumulado − 1) + concessões em valor. Percentuais se
+   acumulam por multiplicação (4% e depois 3% = 7,12%).
+3. Pedido = máx(0, variação apurada − já concedido). Se as concessões cobrem tudo, o pedido é zero
+   com alerta; nunca negativo.
+4. O desconto tem linha própria na memória (`DESCONTO`).
+5. Cabe ao analista garantir que a concessão descontada incidiu sobre os mesmos itens — o motor
+   não tem como saber.
 
 ### Decisões de interpretação — regra 2.7 (prazos)
 
