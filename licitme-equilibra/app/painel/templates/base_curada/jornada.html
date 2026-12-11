@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block titulo %}Jornada e parâmetros legais{% endblock %}
+{% block conteudo %}
+{% call m.cabecalho("Base curada de jornada e parâmetros legais", "Jornada máxima e dias de trabalho por semana de cada período, e os parâmetros legais avulsos. O dimensionamento só usa o que foi conferido por uma pessoa.") %}{% endcall %}
+{{ m.abas_base_curada("jornada") }}
+
+<h2 class="mb-3 text-base font-semibold text-slate-900">Faixas de jornada</h2>
+<p class="mb-4 text-sm text-slate-600">Cadastre também a faixa anterior à mudança (a regra que valia antes), para que um cálculo com data antiga não aponte impacto indevido.</p>
+
+{% if pode_curar %}
+<section class="mb-6 rounded-lg border border-slate-200 bg-white p-5">
+  <h3 class="mb-3 text-sm font-semibold text-slate-900">{{ "Alterar faixa" if editando else "Cadastrar faixa" }}</h3>
+  {% if erro %}<p role="alert" class="mb-4 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-900">{{ erro }}</p>{% endif %}
+  {% if editando and editando.conferido_em %}<p class="mb-4 rounded-md border border-amber-300 bg-amber-50 px-4 py-2.5 text-sm text-amber-950">Esta faixa está conferida. Ao salvar uma alteração, a conferência é desfeita.</p>{% endif %}
+  <form method="post" action="/jornada/faixas" class="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-[11rem_11rem_11rem_1fr_auto]">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    {% if editando %}<input type="hidden" name="id" value="{{ editando.id }}">{% endif %}
+    {{ m.campo("vigente_desde", "Vale a partir de", v, {}, tipo="date", obrigatorio=true) }}
+    {{ m.campo("jornada", "Jornada máxima semanal (h)", v, {}, tipo="decimal", obrigatorio=true) }}
+    {{ m.campo("dias", "Dias de trabalho por semana", v, {}, tipo="decimal", obrigatorio=true) }}
+    {{ m.campo("fonte", "Fonte (norma e dispositivo)", v, {}, obrigatorio=true, ajuda="Norma, artigo e endereço oficial consultado, com a data da consulta.") }}
+    <div class="pt-6">{{ m.botao("Salvar") }}{% if editando %} <a href="/jornada" class="ml-2 text-sm text-slate-600 hover:underline">Cancelar</a>{% endif %}</div>
+  </form>
+</section>
+{% endif %}
+
+{% if faixas %}
+<div class="relative mb-10 overflow-x-auto rounded-lg border border-slate-200 bg-white">
+  <table class="w-full min-w-3xl text-left text-sm">
+    <thead class="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+      <tr><th class="px-4 py-2.5 font-medium">Vale a partir de</th><th class="px-4 py-2.5 text-right font-medium">Jornada máxima semanal</th><th class="px-4 py-2.5 text-right font-medium">Dias de trabalho por semana</th><th class="px-4 py-2.5 font-medium">Fonte</th><th class="px-4 py-2.5 font-medium">Situação</th><th class="px-4 py-2.5"><span class="sr-only">Ações</span></th></tr>
+    </thead>
+    <tbody class="divide-y divide-slate-100">
+      {% for x in faixas %}
+      <tr class="align-top">
+        <td class="px-4 py-2.5 tabular-nums">{{ x.vigente_desde | data_br }}</td>
+        <td class="px-4 py-2.5 text-right tabular-nums">{{ x.jornada_maxima_semanal | numero_br }} h</td>
+        <td class="px-4 py-2.5 text-right tabular-nums">{{ x.dias_trabalho_semana | numero_br }}</td>
+        <td class="px-4 py-2.5 text-slate-600">{{ x.fonte }}</td>
+        <td class="px-4 py-2.5">{{ m.selo_conferencia(x) }}</td>
+        <td class="px-4 py-2.5 text-right whitespace-nowrap">
+          {% if pode_curar %}<a href="/jornada?editar={{ x.id }}" class="mr-1 text-xs font-medium text-teal-800 hover:underline">Alterar</a>
+          {% if not x.conferido_em %}{{ m.acao("/jornada/faixas/" ~ x.id ~ "/conferir", "Conferi na fonte", csrf_token, confirmar="Você abriu a norma e confirmou a jornada e os dias de trabalho desta faixa?") }}{% endif %}{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p class="mb-10 rounded-lg border border-dashed border-slate-300 bg-white px-6 py-8 text-center text-sm text-slate-600">Nenhuma faixa de jornada cadastrada. Sem faixa conferida, o dimensionamento 6x1 não roda.</p>
+{% endif %}
+
+<h2 id="parametros" class="mb-3 text-base font-semibold text-slate-900">Parâmetros legais</h2>
+<p class="mb-4 text-sm text-slate-600">Um valor por parâmetro. Salvar de novo altera o valor e desfaz a conferência.</p>
+<div class="grid gap-4 lg:grid-cols-2">
+  {% for chave in chaves %}{% set p = parametros.get(chave) %}
+  <section class="rounded-lg border border-slate-200 bg-white p-5">
+    <div class="mb-3 flex flex-wrap items-start justify-between gap-2">
+      <h3 class="text-sm font-semibold text-slate-900">{{ chave.rotulo }}</h3>
+      <div class="text-right">{% if p %}{{ m.selo_conferencia(p) }}{% else %}<span class="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700 ring-1 ring-slate-200">Não cadastrado</span>{% endif %}</div>
+    </div>
+    {% if erro_parametro and erro_parametro[0] == chave %}<p role="alert" class="mb-3 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-900">{{ erro_parametro[1] }}</p>{% endif %}
+    {% if pode_curar %}
+    <form method="post" action="/jornada/parametros/{{ chave.value }}" class="grid items-start gap-3 sm:grid-cols-[10rem_1fr]">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <div>
+        <label for="valor_{{ chave.value }}" class="block text-sm font-medium text-slate-700">{{ "Data" if chave.e_data else "Valor" }}</label>
+        <input id="valor_{{ chave.value }}" name="valor" type="{{ 'date' if chave.e_data else 'text' }}" {% if not chave.e_data %}inputmode="decimal"{% endif %} required value="{{ vp['valor_' ~ chave.value] }}" class="mt-1 block w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:outline-2 focus:outline-offset-1 focus:outline-teal-600">
+      </div>
+      <div>
+        <label for="fonte_{{ chave.value }}" class="block text-sm font-medium text-slate-700">Fonte (norma e dispositivo)</label>
+        <input id="fonte_{{ chave.value }}" name="fonte" type="text" required value="{{ vp['fonte_' ~ chave.value] }}" class="mt-1 block w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:outline-2 focus:outline-offset-1 focus:outline-teal-600">
+      </div>
+      <div class="sm:col-span-2">{{ m.botao("Salvar") }}</div>
+    </form>
+    {% if p and not p.conferido_em %}<div class="mt-3">{{ m.acao("/jornada/parametros/" ~ p.id ~ "/conferir", "Conferi na fonte", csrf_token, confirmar="Você abriu a norma e confirmou este parâmetro?") }}</div>{% endif %}
+    {% elif p %}
+    <p class="text-sm text-slate-800"><span class="font-semibold tabular-nums">{{ vp['valor_' ~ chave.value] }}</span><span class="mt-1 block text-slate-600">{{ p.fonte }}</span></p>
+    {% endif %}
+  </section>
+  {% endfor %}
+</div>
+{% endblock %}

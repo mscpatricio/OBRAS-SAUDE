@@ -1,7 +1,8 @@
 # NORMAS — base curada (M8)
 
 **Regra inegociável 2: a IA nunca inventa norma.** Toda citação legal, de acórdão ou de índice que
-aparece num dossiê vem das tabelas `normas`, `indices`, `ccts` e `aliquotas_tributarias`. O redator
+aparece num dossiê vem das tabelas `normas`, `indices`, `ccts`, `aliquotas_tributarias`,
+`faixas_jornada` e `parametros_legais`. O redator
 recebe a lista permitida; o auditor reprova qualquer citação fora dela.
 
 ## Como um item entra na base (tela **Normas**, desde a Fase 4)
@@ -22,9 +23,11 @@ No dossiê, a norma entra pelo marcador `{{norma:CODIGO}}`, que vira o texto do 
 "dispositivo". A auditoria reprova norma fora da base, não conferida ou fora de vigência na data
 da auditoria. O PDF traz a seção "Normas citadas" com o endereço oficial e a data de conferência.
 
-Para a demonstração com a **IA simulada**, os textos fixos citam seis códigos, que precisam
-estar cadastrados e conferidos: `CF-ART-37-XXI`, `L14133-ART-6-LIX`, `L14133-ART-92-V`,
-`L14133-ART-131-PU`, `L14133-ART-135` e `IN05-2017`.
+Para a demonstração com a **IA simulada**, os textos fixos citam códigos que precisam estar
+cadastrados e conferidos. P2: `CF-ART-37-XXI`, `L14133-ART-6-LIX`, `L14133-ART-92-V`,
+`L14133-ART-131-PU`, `L14133-ART-135` e `IN05-2017`. P3 e P4 (Fase 6) usam também
+`L14133-ART-124-II-D`, `L14133-ART-134`, `EC-141-2026` e `LC214-2025-ART-373-377`. São só
+**códigos de demonstração**: o teor de cada dispositivo é de quem cadastra e confere.
 
 ## Seeds iniciais a conferir
 
@@ -49,6 +52,22 @@ nenhum dossiê real passa da redação.
 | Índices: IPCA, INPC, IGP-M (séries históricas) | | | |
 | CCTs do Amapá: asseio e conservação, vigilância, apoio administrativo, saúde | | | |
 
-Parâmetros que o motor vai ler daqui (Fase 2 em diante): jornada máxima semanal por período de
-transição e suas datas; prazo dos terceirizados do poder público; alíquotas de ISS, PIS, Cofins,
-CBS e IBS por ano e município; prazo de decisão dos pedidos tributários.
+## Parâmetros numéricos dos módulos 6x1 e tributário (Fase 6)
+
+Além das normas, o motor lê da base curada os números abaixo. Vale a mesma regra: **o sistema
+não traz nenhum valor pronto**; cadastra-se com a fonte, só entra em cálculo depois de
+**conferido** (quem e quando), e qualquer alteração desfaz a conferência. Todos consultam;
+admin e analista cadastram e conferem. Cada operação fica no log.
+
+| Tela | Tabela | O que guarda | Quem usa |
+|---|---|---|---|
+| **Base curada → Alíquotas** | `aliquotas_tributarias` | Alíquota (%) por tributo (ISS, PIS, Cofins, CBS, IBS), ano e, se for o caso, município | P4 |
+| **Base curada → Jornada e parâmetros legais** | `faixas_jornada` | Por data de início: jornada máxima semanal e dias de trabalho por semana (inclusive a faixa anterior à mudança) | P3 |
+| idem | `parametros_legais` | Data de promulgação da mudança de jornada; carência dos terceirizados, em meses; limite semanal de horas extras; prazo de decisão do pedido tributário, em dias | P3 e acompanhamento do P4 |
+
+**Nenhum desses valores foi conferido por quem escreveu o sistema**, e os testes usam números
+fictícios. O que o roteiro afirma sobre a EC 141/2026 e a LC 214/2025 (datas, jornadas, prazos,
+alíquotas) precisa ser lido na fonte oficial por alguém da equipe antes de entrar aqui.
+
+Um cálculo guarda a impressão digital dos parâmetros que usou: se um deles for alterado ou
+desconferido depois, o cálculo tem de ser refeito e a auditoria reprova o dossiê até lá.

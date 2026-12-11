@@ -50,14 +50,23 @@ class Contexto:
     normas: dict[str, Norma]  # código → norma permitida (conferida e em vigor)
     fatos: tuple[str, ...]  # "documento, p. N — campo: valor", só de documentos validados
     produto: str
+    modulo: str = "repactuacao"  # nome curto do módulo: escolhe as instruções da tarefa
 
 
 def prompt_sistema() -> str:
     return (PROMPTS / "redator_system.md").read_text("utf-8").strip()
 
 
-def instrucoes(tipo: TipoTexto) -> str:
-    return (PROMPTS / f"{tipo.value}.md").read_text("utf-8").strip()
+def instrucoes(tipo: TipoTexto, modulo: str = "repactuacao") -> str:
+    """As instruções da tarefa. A repactuação usa `<tipo>.md`; os demais módulos, `<tipo>.<módulo>.md`."""
+    nome = f"{tipo.value}.md" if modulo == "repactuacao" else f"{tipo.value}.{modulo}.md"
+    return (PROMPTS / nome).read_text("utf-8").strip()
+
+
+def referencia_da_ia(papel: str, modulo: str, tipo: TipoTexto | None = None) -> str:
+    """Identifica o pedido para o cliente de IA (a IA simulada escolhe por aí a resposta gravada)."""
+    partes = [papel] + ([] if modulo == "repactuacao" else [modulo]) + ([tipo.value] if tipo else [])
+    return ":".join(partes)
 
 
 def _sem_acento(texto: str) -> str:
@@ -126,7 +135,7 @@ def montar_mensagem(tipo: TipoTexto, contexto: Contexto) -> str:
     )
     fatos = "\n".join(f"- {fato}" for fato in contexto.fatos) or "- (nenhum)"
     return (
-        f"TAREFA\n{instrucoes(tipo)}\n\n"
+        f"TAREFA\n{instrucoes(tipo, contexto.modulo)}\n\n"
         f"PRODUTO\n{contexto.produto}\n\n"
         f"NORMAS_PERMITIDAS (cite só estas, sempre pelo marcador)\n{normas}\n\n"
         f"MARCADORES (use exatamente como estão; o valor de hoje é só para você entender o caso)\n{marcadores}\n\n"
@@ -159,7 +168,7 @@ def redigir(ia: ClienteIA, modelo: str, tipo: TipoTexto, contexto: Contexto) -> 
             sistema=sistema,
             mensagem=pedido,
             formato=TextoRedigido,
-            referencia=f"redator:{tipo.value}",
+            referencia=referencia_da_ia("redator", contexto.modulo, tipo),
             esforco="high",
             max_tokens=MAX_TOKENS_REDACAO,
         )

@@ -49,7 +49,7 @@
   <div class="partes">
     <strong>Contratada:</strong> {{ d.caso.cliente.razao_social }} — CNPJ {{ cnpj }}<br>
     {% if d.caso.contrato %}<strong>Contratante:</strong> {{ d.caso.contrato.orgao.nome }}<br>{% endif %}
-    <strong>Fundamento:</strong> convenção coletiva de trabalho com data-base em {{ d.resultado.data_base_cct|data }}
+    <strong>Fundamento:</strong> {{ d.fundamento }}
   </div>
   {% if d.minuta %}<div class="minuta">MINUTA — sem aprovação do analista responsável</div>{% endif %}
   <div class="elaborado">
@@ -96,61 +96,11 @@
   </div>
 </section>
 
-<section>
-  <h1 id="sec-resumo">Quadro-resumo do pedido</h1>
-  <table class="dados">
-    <tbody>
-      <tr><td>Valor mensal vigente</td><td class="n">{{ r.planilha_antes.total_mensal|brl }}</td></tr>
-      <tr><td>Valor mensal repactuado</td><td class="n">{{ r.planilha_depois.total_mensal|brl }}</td></tr>
-      <tr class="destaque"><td>Acréscimo mensal pedido</td><td class="n">{{ r.acrescimo_mensal|brl }}</td></tr>
-      <tr><td>Acréscimo anual</td><td class="n">{{ r.acrescimo_anual|brl }}</td></tr>
-      <tr><td>Percentual sobre o valor mensal vigente</td><td class="n">{{ d.marcadores["percentual_repactuacao"].valor }}</td></tr>
-      <tr><td>Data-base da convenção nova (início dos efeitos)</td><td class="n">{{ r.data_base_cct|data }}</td></tr>
-      <tr><td>Data provável do aditivo (premissa)</td><td class="n">{{ r.data_provavel_aditivo|data }}</td></tr>
-      <tr><td>Meses retroativos</td><td class="n">{{ d.marcadores["meses_retroativos"].valor }}</td></tr>
-      <tr class="destaque"><td>Retroativo</td><td class="n">{{ r.retroativo|brl }}</td></tr>
-      <tr><td>Interregno de um ano completo em</td><td class="n">{{ r.data_minima_interregno|data }}</td></tr>
-      {% if d.caso.data_limite_protocolo %}<tr><td>Data-limite para o protocolo (vigência e prorrogação)</td><td class="n">{{ d.caso.data_limite_protocolo|data }}</td></tr>{% endif %}
-    </tbody>
-  </table>
-
-  <h2>Postos</h2>
-  <table class="dados">
-    <thead><tr><th>Posto</th><th>Função</th><th class="n">Qtd</th><th class="n">Por empregado (vigente)</th><th class="n">Por empregado (repactuado)</th><th class="n">Acréscimo por empregado</th><th class="n">Acréscimo mensal</th></tr></thead>
-    <tbody>
-      {% for p in r.postos %}
-      <tr><td>{{ p.identificador }}</td><td>{{ p.funcao }}</td><td class="n">{{ p.quantidade }}</td><td class="n">{{ p.custo_por_empregado_antes|brl }}</td><td class="n">{{ p.custo_por_empregado_depois|brl }}</td><td class="n">{{ p.acrescimo_por_empregado|brl }}</td><td class="n">{{ p.acrescimo_mensal|brl }}</td></tr>
-      {% endfor %}
-      <tr class="total"><td colspan="6">Total do contrato</td><td class="n">{{ r.acrescimo_mensal|brl }}</td></tr>
-    </tbody>
-  </table>
-</section>
-
-<section>
-  <h1 id="sec-planilhas">Planilha de custos — proposta × repactuada</h1>
-  <p class="nota">Módulos da IN SEGES/MP nº 5/2017. Valores por empregado. As rubricas aparecem com duas casas; as somas são feitas com os valores exatos e arredondadas só no custo por empregado (ver a memória de cálculo). A planilha editável, com fórmulas, acompanha o dossiê.</p>
-  {% for antes, depois, comparado in postos %}
-  <h2>{{ comparado.identificador }} — {{ comparado.funcao }} ({{ comparado.quantidade }} empregado{{ "s" if comparado.quantidade != 1 }})</h2>
-  <table class="dados">
-    <thead><tr><th>Item</th><th>Rubrica</th><th class="n">Proposta</th><th class="n">Repactuado</th><th class="n">Diferença</th><th>Situação</th></tr></thead>
-    <tbody>
-      {% for item in comparado.itens if not item.codigo.startswith('T.') %}
-      <tr><td>{{ item.codigo }}</td><td>{{ item.descricao }}</td><td class="n">{{ item.antes|brl }}</td><td class="n">{{ item.depois|brl }}</td><td class="n">{{ item.diferenca|brl }}</td><td>{{ situacoes[item.classificacao] }}</td></tr>
-      {% endfor %}
-      <tr class="total"><td colspan="2">Custo antes dos tributos</td><td class="n">{{ antes.custo_sem_tributos|brl }}</td><td class="n">{{ depois.custo_sem_tributos|brl }}</td><td class="n">{{ (depois.custo_sem_tributos - antes.custo_sem_tributos)|brl }}</td><td></td></tr>
-      {% for ta in antes.tributos %}{% set td = depois.tributos[loop.index0] %}
-      <tr><td>Tributo</td><td>{{ ta.nome }} ({{ ta.aliquota|pct }})</td><td class="n">{{ ta.valor|brl }}</td><td class="n">{{ td.valor|brl }}</td><td class="n">{{ (td.valor - ta.valor)|brl }}</td><td>Reflexo</td></tr>
-      {% endfor %}
-      <tr class="destaque"><td colspan="2">Custo mensal por empregado</td><td class="n">{{ antes.custo_por_empregado|brl }}</td><td class="n">{{ depois.custo_por_empregado|brl }}</td><td class="n">{{ comparado.acrescimo_por_empregado|brl }}</td><td></td></tr>
-      <tr class="destaque"><td colspan="2">Custo mensal do posto (× {{ comparado.quantidade }})</td><td class="n">{{ antes.custo_mensal|brl }}</td><td class="n">{{ depois.custo_mensal|brl }}</td><td class="n">{{ comparado.acrescimo_mensal|brl }}</td><td></td></tr>
-    </tbody>
-  </table>
-  {% endfor %}
-</section>
+{% include demonstrativo %}
 
 <section>
   <h1 id="sec-memoria">Memória de cálculo</h1>
-  <p class="nota">Cada número do dossiê está aqui, com a sua origem: documento, página e campo; premissa do analista; ou fórmula sobre linhas anteriores. Motor de cálculo versão {{ d.calculo.versao_motor }}; cálculo nº {{ d.calculo.id }}.</p>
+  <p class="nota">Cada número do dossiê está aqui, com a sua origem: documento, página e campo; premissa do analista; parâmetro da base curada, com a fonte e a data de conferência; ou fórmula sobre linhas anteriores. Motor de cálculo versão {{ d.calculo.versao_motor }}; cálculo nº {{ d.calculo.id }}.</p>
   <table class="dados memoria">
     <thead><tr><th>Código</th><th>Descrição</th><th class="n">Valor</th><th>Origem</th></tr></thead>
     <tbody>

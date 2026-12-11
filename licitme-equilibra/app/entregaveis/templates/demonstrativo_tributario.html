@@ -1,0 +1,68 @@
+{# Revisão tributária (P4): quadro-resumo e carga tributária, antes × depois. #}
+<section>
+  <h1 id="sec-resumo">Quadro-resumo do pedido</h1>
+  <table class="dados">
+    <tbody>
+      <tr><td>Valor mensal vigente</td><td class="n">{{ r.base|brl }}</td></tr>
+      <tr><td>Valor mensal com a revisão</td><td class="n">{{ r.base_ajustada|brl }}</td></tr>
+      <tr class="destaque"><td>Acréscimo mensal pedido</td><td class="n">{{ r.ajuste_mensal|brl }}</td></tr>
+      <tr><td>Acréscimo anual</td><td class="n">{{ r.ajuste_anual|brl }}</td></tr>
+      <tr><td>Percentual sobre o valor mensal vigente</td><td class="n">{{ d.marcadores["percentual_acrescimo"].valor }}</td></tr>
+      <tr><td>Ano de referência das alíquotas</td><td class="n">{{ r.ano_referencia }}</td></tr>
+      <tr><td>Carga tributária efetiva da proposta</td><td class="n">{{ d.marcadores["carga_efetiva_antes"].valor }}</td></tr>
+      <tr class="destaque"><td>Carga tributária efetiva em {{ r.ano_referencia }}</td><td class="n">{{ d.marcadores["carga_efetiva_depois"].valor }}</td></tr>
+      {% if d.caso.data_limite_protocolo %}<tr><td>Data-limite para o protocolo (vigência e prorrogação)</td><td class="n">{{ d.caso.data_limite_protocolo|data }}</td></tr>{% endif %}
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h1 id="sec-planilhas">Carga tributária — antes × depois</h1>
+  <p class="nota">A carga da proposta usa as alíquotas da planilha apresentada na licitação. A carga de {{ r.ano_referencia }} usa as alíquotas da base curada, com a fonte e a data de conferência na memória de cálculo, e desconta o crédito de CBS e IBS sobre os insumos tributados. A carga efetiva é a carga dividida pelo valor mensal vigente. A planilha editável, com fórmulas, acompanha o dossiê.</p>
+
+  <h2>Alíquotas</h2>
+  <table class="dados">
+    <thead><tr><th>Tributo</th><th class="n">Planilha da proposta</th><th class="n">Em {{ r.ano_referencia }} (base curada)</th></tr></thead>
+    <tbody>
+      {% for tributo, proposta, do_ano in aliquotas %}
+      <tr><td>{{ tributo }}</td><td class="n">{% if proposta is not none %}{{ proposta|pct }}{% else %}—{% endif %}</td><td class="n">{{ do_ano|pct }}</td></tr>
+      {% endfor %}
+      <tr class="total"><td>Soma</td><td class="n">{{ r.aliquota_antes|pct }}</td><td class="n">{{ r.aliquota_depois|pct }}</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Apuração</h2>
+  <table class="dados">
+    <thead><tr><th>Item</th><th class="n">Proposta</th><th class="n">Em {{ r.ano_referencia }}</th></tr></thead>
+    <tbody>
+      <tr><td>Valor mensal vigente (base)</td><td class="n">{{ r.base|brl }}</td><td class="n">{{ r.base|brl }}</td></tr>
+      <tr><td>Soma das alíquotas</td><td class="n">{{ r.aliquota_antes|pct }}</td><td class="n">{{ r.aliquota_depois|pct }}</td></tr>
+      <tr><td>Tributos sobre o valor mensal</td><td class="n">{{ r.carga_antes|brl }}</td><td class="n">{{ r.debito_depois|brl }}</td></tr>
+      <tr><td>Insumos tributados (base do crédito)</td><td class="n">—</td><td class="n">{{ r.base_de_credito|brl }}</td></tr>
+      <tr><td>Alíquota do crédito (CBS + IBS)</td><td class="n">—</td><td class="n">{{ r.aliquota_de_credito|pct }}</td></tr>
+      <tr><td>Crédito sobre os insumos</td><td class="n">—</td><td class="n">{{ r.credito|brl }}</td></tr>
+      <tr class="total"><td>Carga tributária mensal</td><td class="n">{{ r.carga_antes|brl }}</td><td class="n">{{ r.carga_depois|brl }}</td></tr>
+      <tr><td>Carga efetiva sobre o valor mensal</td><td class="n">{{ d.marcadores["carga_efetiva_antes"].valor }}</td><td class="n">{{ d.marcadores["carga_efetiva_depois"].valor }}</td></tr>
+      <tr class="destaque"><td>Diferença mensal (acréscimo pedido)</td><td class="n"></td><td class="n">{{ r.ajuste_mensal|brl }}</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Composição dos custos</h2>
+  <p class="nota">Rubricas da planilha da proposta, classificadas pelo analista. Só os insumos tributados geram crédito.</p>
+  <table class="dados">
+    <thead><tr><th>Rubrica</th><th>Natureza</th><th class="n">Por empregado</th><th class="n">Empregados</th><th class="n">Valor mensal</th></tr></thead>
+    <tbody>
+      {% for c in r.componentes %}
+      <tr><td>{{ c.descricao }}</td><td>{{ naturezas[c.natureza] }}</td><td class="n">{{ c.unitario|brl }}</td><td class="n">{{ c.quantidade|qtd }}</td><td class="n">{{ c.valor|brl }}</td></tr>
+      {% endfor %}
+      <tr class="total"><td colspan="4">Insumos tributados (base do crédito)</td><td class="n">{{ r.base_de_credito|brl }}</td></tr>
+    </tbody>
+  </table>
+
+  <p class="nota">Este demonstrativo trata da parcela de tributos do preço: mostra a carga efetiva da proposta e a de {{ r.ano_referencia }}. As demais parcelas do BDI ou dos custos indiretos e lucro da proposta não são alteradas por este pedido.</p>
+
+  {% if r.alertas %}
+  <h2>Observações do cálculo</h2>
+  <ul>{% for alerta in r.alertas %}<li>{{ alerta }}</li>{% endfor %}</ul>
+  {% endif %}
+</section>

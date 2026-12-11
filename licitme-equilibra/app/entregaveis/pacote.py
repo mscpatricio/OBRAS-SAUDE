@@ -57,7 +57,7 @@ def leia_me(dossie: Dossie) -> str:
         "ARQUIVOS",
         f"  {NOME_DOSSIE}      É o que vai ao protocolo do órgão: requerimento, nota técnica,",
         "                               tabelas, memória de cálculo e anexos, com páginas numeradas.",
-        f"  {NOME_PLANILHA}      Planilha de custos com fórmulas (proposta × repactuada).",
+        f"  {NOME_PLANILHA}      {dossie.modulo.descricao_planilha}",
         f"  {NOME_REQUERIMENTO}       Requerimento editável: complete local, data e quem assina.",
         f"  {NOME_RESUMO}     Uma página para a diretoria.",
         "",

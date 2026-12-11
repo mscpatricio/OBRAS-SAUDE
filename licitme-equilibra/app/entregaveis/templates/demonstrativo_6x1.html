@@ -1,0 +1,66 @@
+{# Revisão 6x1 (P3): quadro-resumo e dimensionamento dos postos, antes × depois. #}
+<section>
+  <h1 id="sec-resumo">Quadro-resumo do pedido</h1>
+  <table class="dados">
+    <tbody>
+      <tr><td>Custo mensal atual dos postos</td><td class="n">{{ r.custo_mensal_antes|brl }}</td></tr>
+      <tr><td>Custo mensal com o redimensionamento</td><td class="n">{{ r.custo_mensal_depois|brl }}</td></tr>
+      <tr class="destaque"><td>Acréscimo mensal pedido</td><td class="n">{{ r.acrescimo_mensal|brl }}</td></tr>
+      <tr><td>Acréscimo anual</td><td class="n">{{ r.acrescimo_anual|brl }}</td></tr>
+      <tr><td>Percentual sobre o custo mensal atual</td><td class="n">{{ d.marcadores["percentual_acrescimo"].valor }}</td></tr>
+      <tr><td>Trabalhadores atuais nos postos</td><td class="n">{{ r.trabalhadores_antes|qtd }}</td></tr>
+      <tr><td>Trabalhadores necessários com a nova jornada</td><td class="n">{{ r.trabalhadores_depois|qtd }}</td></tr>
+      <tr class="destaque"><td>Trabalhadores a acrescentar</td><td class="n">{{ r.acrescimo_trabalhadores|qtd }}</td></tr>
+      <tr><td>Data de referência do dimensionamento (premissa)</td><td class="n">{{ r.data_referencia|data }}</td></tr>
+      <tr><td>Jornada máxima semanal na data de referência</td><td class="n">{{ r.jornada_maxima_semanal|qtd }} h</td></tr>
+      <tr><td>Máximo de dias de trabalho por semana</td><td class="n">{{ r.dias_trabalho_semana|qtd }}</td></tr>
+      {% if r.exigivel_desde %}<tr><td>Nova jornada exigível para o contrato desde</td><td class="n">{{ r.exigivel_desde|data }}</td></tr>{% endif %}
+      {% if d.caso.data_limite_protocolo %}<tr><td>Data-limite para o protocolo (vigência e prorrogação)</td><td class="n">{{ d.caso.data_limite_protocolo|data }}</td></tr>{% endif %}
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h1 id="sec-planilhas">Dimensionamento dos postos — antes × depois</h1>
+  <p class="nota">Cada linha é um grupo de postos da planilha da proposta. Os trabalhadores necessários por posto são o maior entre (horas de cobertura ÷ jornada máxima) e (dias de cobertura ÷ dias de trabalho por semana); a fração é a parcela do folguista. O custo do trabalhador a acrescentar é o valor mensal por empregado da planilha da proposta. A planilha editável, com fórmulas, acompanha o dossiê.</p>
+
+  <h2>Efetivo</h2>
+  <table class="dados">
+    <thead><tr><th>Grupo</th><th>Função</th><th>Escala</th><th class="n">Postos</th><th class="n">Cobertura por semana</th><th class="n">Necessários por posto</th><th class="n">Atuais</th><th class="n">Necessários</th><th class="n">Acréscimo</th></tr></thead>
+    <tbody>
+      {% for l in r.linhas %}
+      <tr><td>{{ l.identificador }}</td><td>{{ l.funcao }}</td><td>{{ l.escala_atual.value }}{% if l.escala_nova != l.escala_atual %} → {{ l.escala_nova.value }}{% endif %}</td><td class="n">{{ l.quantidade_postos }}</td><td class="n">{% if memoria.get(l.identificador ~ "/HORAS_COBERTURA") is not none %}{{ memoria[l.identificador ~ "/HORAS_COBERTURA"]|qtd }} h · {{ memoria[l.identificador ~ "/DIAS_COBERTURA"]|qtd }} dias{% else %}—{% endif %}</td><td class="n">{{ l.necessarios_por_posto|qtd }}</td><td class="n">{{ l.trabalhadores_antes|qtd }}</td><td class="n">{{ l.trabalhadores_depois|qtd }}</td><td class="n">{{ l.acrescimo_trabalhadores|qtd }}</td></tr>
+      {% endfor %}
+      <tr class="total"><td colspan="6">Total do contrato</td><td class="n">{{ r.trabalhadores_antes|qtd }}</td><td class="n">{{ r.trabalhadores_depois|qtd }}</td><td class="n">{{ r.acrescimo_trabalhadores|qtd }}</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Custo</h2>
+  <table class="dados">
+    <thead><tr><th>Grupo</th><th>Função</th><th class="n">Custo por empregado</th><th class="n">Custo mensal atual</th><th class="n">Custo mensal novo</th><th class="n">Acréscimo mensal</th><th>Situação</th></tr></thead>
+    <tbody>
+      {% for l in r.linhas %}
+      <tr><td>{{ l.identificador }}</td><td>{{ l.funcao }}</td><td class="n">{{ memoria.get(l.identificador ~ "/CUSTO_EMPREGADO")|brl }}</td><td class="n">{{ l.custo_antes|brl }}</td><td class="n">{{ l.custo_depois|brl }}</td><td class="n">{{ l.acrescimo_mensal|brl }}</td><td>{% if l.motivo %}{{ motivos[l.motivo] }}{% else %}Com impacto: {{ cenarios[l.cenario_adotado] }}{% endif %}</td></tr>
+      {% endfor %}
+      <tr class="destaque"><td colspan="3">Total do contrato</td><td class="n">{{ r.custo_mensal_antes|brl }}</td><td class="n">{{ r.custo_mensal_depois|brl }}</td><td class="n">{{ r.acrescimo_mensal|brl }}</td><td></td></tr>
+    </tbody>
+  </table>
+
+  {% if tem_horas_extras %}
+  <h2>Cenários comparados</h2>
+  <p class="nota">Onde o analista pediu a comparação, o motor calcula também o custo de cobrir a diferença com horas extras. O cenário só é adotado se respeitar a nova jornada e o limite semanal de horas extras por trabalhador, e se custar menos que a contratação.</p>
+  <table class="dados">
+    <thead><tr><th>Grupo</th><th class="n">Contratação (mensal)</th><th class="n">Horas extras (mensal)</th><th class="n">Horas extras por trabalhador (h/sem)</th><th>Adotado</th><th>Motivo</th></tr></thead>
+    <tbody>
+      {% for l in r.linhas if l.cenario_horas_extras %}
+      <tr><td>{{ l.identificador }}</td><td class="n">{{ l.custo_contratacao|brl }}</td><td class="n">{{ l.cenario_horas_extras.custo_mensal|brl }}</td><td class="n">{{ l.cenario_horas_extras.horas_extras_semana_por_trabalhador|qtd }}</td><td>{{ cenarios[l.cenario_adotado]|capitalize }}</td><td>{{ escolhas[l.motivo_da_escolha]|capitalize }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+
+  {% if r.alertas %}
+  <h2>Observações do cálculo</h2>
+  <ul>{% for alerta in r.alertas %}<li>{{ alerta }}</li>{% endfor %}</ul>
+  {% endif %}
+</section>

@@ -1,0 +1,7 @@
+Redija o RESUMO PARA A DIRETORIA da empresa contratada: no máximo três parágrafos curtos, em linguagem direta, sem termos jurídicos.
+
+- Diga o que está sendo pedido ao órgão e por quê (a nova jornada de trabalho exige mais gente para cobrir os mesmos postos).
+- Diga quanto: trabalhadores a acrescentar, acréscimo mensal e acréscimo anual, pelos marcadores.
+- Diga até quando o pedido precisa ser protocolado, pelo marcador da data-limite, e que deve ser protocolado durante a vigência e antes da prorrogação.
+- Não estime chance de êxito: ela é informada pelo analista responsável e aparece no quadro do resumo.
+- Não use listas numeradas nem tabelas. Não escreva algarismo algum: todo número, data e valor entra pelo marcador correspondente.

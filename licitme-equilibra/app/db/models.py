@@ -22,6 +22,10 @@ Diferenças deliberadas em relação à lista do roteiro, todas aditivas:
   de cada caso); `cobrancas` passa a pertencer ao cliente, com caso opcional (a mensalidade
   é da Gestão Contínua, não de um caso); `gestoes_continuas`, `relatorios_mensais`, `alertas`;
   `usuarios.whatsapp`; `indices.conferido_por_id` e `ccts.conferido_por_id`.
+- Fase 6: `aliquotas_tributarias.conferido_por_id`; `faixas_jornada` (jornada máxima e dias de
+  trabalho por semana de cada período) e `parametros_legais` (promulgação, carência dos
+  terceirizados, limite de horas extras, prazo de decisão do pedido tributário) — os
+  parâmetros que o roteiro manda vir da base curada e que não tinham tabela.
 """
 
 from __future__ import annotations
@@ -775,3 +779,39 @@ class AliquotaTributaria(Base):
     observacao: Mapped[str | None] = mapped_column(Text)
     fonte: Mapped[str] = mapped_column(String(500))
     conferido_em: Mapped[date | None] = mapped_column(Date)
+    conferido_por_id: Mapped[int | None] = mapped_column(ForeignKey("usuarios.id"))
+
+    conferido_por: Mapped[Usuario | None] = relationship()
+
+
+class FaixaJornada(Base):
+    """Regime de jornada que vale a partir de uma data (regra 2.3). A faixa anterior à
+    mudança também é cadastrada, para que um cálculo com data antiga não aponte impacto."""
+
+    __tablename__ = "faixas_jornada"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    vigente_desde: Mapped[date] = mapped_column(Date, unique=True)
+    jornada_maxima_semanal: Mapped[Decimal] = mapped_column(DecimalExato(6, 2))  # horas
+    dias_trabalho_semana: Mapped[Decimal] = mapped_column(DecimalExato(4, 2))
+    fonte: Mapped[str] = mapped_column(String(500))
+    conferido_em: Mapped[date | None] = mapped_column(Date)
+    conferido_por_id: Mapped[int | None] = mapped_column(ForeignKey("usuarios.id"))
+
+    conferido_por: Mapped[Usuario | None] = relationship()
+
+
+class ParametroLegal(Base):
+    """Um parâmetro legal avulso (um por chave): número ou data, com fonte e conferência."""
+
+    __tablename__ = "parametros_legais"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    chave: Mapped[e.ParametroLegal] = mapped_column(_enum(e.ParametroLegal), unique=True)
+    valor_numero: Mapped[Decimal | None] = mapped_column(DecimalExato(12, 4))
+    valor_data: Mapped[date | None] = mapped_column(Date)
+    fonte: Mapped[str] = mapped_column(String(500))
+    conferido_em: Mapped[date | None] = mapped_column(Date)
+    conferido_por_id: Mapped[int | None] = mapped_column(ForeignKey("usuarios.id"))
+
+    conferido_por: Mapped[Usuario | None] = relationship()

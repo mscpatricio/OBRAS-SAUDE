@@ -7,6 +7,8 @@ Para cada posto de trabalho:
     acréscimo de força de trabalho = necessários − atuais
     custo = acréscimo × custo mensal por empregado (regra 2.1)
 
+Os totais do contrato (efetivo e custo mensal, antes e depois) são a soma dos grupos.
+
 O resultado é fracionário de propósito: 0,2 trabalhador por posto é a fração de um folguista.
 
 Todos os parâmetros legais vêm da base curada e são editáveis: a jornada máxima e os dias de
@@ -129,6 +131,10 @@ class PostoDimensionamento:
     dias_cobertura_semana: Valor
     custo_mensal_por_empregado: Valor
     horas_extras: ParametrosHorasExtras | None = None
+    # Quantidade de empregados do grupo na planilha da proposta. Quando informada, o motor
+    # exige que postos × trabalhadores por posto dê esse número: é o que garante que o custo
+    # "antes" do dimensionamento é o valor contratado.
+    empregados_na_planilha: Valor | None = None
 
     def __post_init__(self) -> None:
         if not self.identificador or "/" in self.identificador:
@@ -206,6 +212,13 @@ class ResultadoDimensionamento:
     linhas: tuple[LinhaDimensionamento, ...]
     acrescimo_mensal: Decimal
     acrescimo_anual: Decimal
+    # Totais do contrato (soma dos grupos): efetivo e custo mensal, antes e depois
+    trabalhadores_antes: Decimal
+    trabalhadores_depois: Decimal
+    acrescimo_trabalhadores: Decimal
+    custo_mensal_antes: Decimal
+    custo_mensal_depois: Decimal
+    percentual: Decimal  # acréscimo mensal ÷ custo mensal antes, em %
     alertas: tuple[str, ...]
     memoria: tuple[LinhaMemoria, ...]
 
@@ -278,6 +291,9 @@ def calcular_dimensionamento(
 
     linhas: list[LinhaDimensionamento] = []
     cods_acrescimo: list[str] = []
+    cods_custo_antes: list[str] = []
+    cods_efetivo: list[str] = []
+    cods_contratados: list[str] = []
     for posto in postos:
         p = f"{posto.identificador}/"
         quantidade = inteiro_positivo(posto.quantidade_postos, "quantidade de postos")
@@ -300,16 +316,43 @@ def calcular_dimensionamento(
         custo_empregado = posto.custo_mensal_por_empregado.valor
         trabalhadores_antes = atuais * quantidade
         custo_antes = arredondar(trabalhadores_antes * custo_empregado)
-        memoria.calculo(
-            f"{p}CUSTO_ANTES",
-            f"{posto.funcao} — custo mensal atual",
-            custo_antes,
-            Unidade.REAIS,
-            f"{cod_atuais} × {cod_postos} × {cod_custo}",
-            cod_atuais,
-            cod_postos,
-            cod_custo,
+        cods_custo_antes.append(
+            memoria.calculo(
+                f"{p}CUSTO_ANTES",
+                f"{posto.funcao} — custo mensal atual",
+                custo_antes,
+                Unidade.REAIS,
+                f"{cod_atuais} × {cod_postos} × {cod_custo}",
+                cod_atuais,
+                cod_postos,
+                cod_custo,
+            )
         )
+        cods_efetivo.append(
+            memoria.calculo(
+                f"{p}EFETIVO_ATUAL",
+                f"{posto.funcao} — trabalhadores atuais",
+                trabalhadores_antes,
+                Unidade.QUANTIDADE,
+                f"{cod_atuais} × {cod_postos}",
+                cod_atuais,
+                cod_postos,
+            )
+        )
+        if posto.empregados_na_planilha is not None:
+            memoria.entrada(
+                f"{p}EMPREGADOS_PLANILHA",
+                f"{posto.funcao} — empregados na planilha da proposta (conferência do efetivo atual)",
+                posto.empregados_na_planilha,
+                Unidade.QUANTIDADE,
+            )
+            if posto.empregados_na_planilha.valor != trabalhadores_antes:
+                raise ErroDeCalculo(
+                    f"Posto {posto.identificador} ({posto.funcao}): {quantidade} posto(s) × "
+                    f"{atuais.normalize():f} trabalhador(es) por posto = {trabalhadores_antes.normalize():f}, "
+                    f"mas a planilha da proposta tem {posto.empregados_na_planilha.valor.normalize():f} empregado(s). "
+                    "Ajuste os postos ou os trabalhadores por posto."
+                )
 
         def sem_impacto(
             motivo: Motivo,
@@ -500,6 +543,8 @@ def calcular_dimensionamento(
             )
         )
         por_contratacao = adotado is Cenario.CONTRATACAO
+        if por_contratacao:
+            cods_contratados.append(cod_acrescimo_trab)
         linhas.append(
             LinhaDimensionamento(
                 identificador=posto.identificador,
@@ -545,6 +590,64 @@ def calcular_dimensionamento(
         f"{cod_mensal} × 12",
         cod_mensal,
     )
+    # Totais do contrato: o que o dossiê mostra como "antes" e "depois"
+    trabalhadores_antes = sum((linha.trabalhadores_antes for linha in linhas), ZERO)
+    cod_efetivo = memoria.calculo(
+        "EFETIVO_ATUAL",
+        "Trabalhadores atuais nos postos do contrato",
+        trabalhadores_antes,
+        Unidade.QUANTIDADE,
+        " + ".join(cods_efetivo),
+        *cods_efetivo,
+    )
+    acrescimo_trabalhadores = sum((linha.acrescimo_trabalhadores for linha in linhas), ZERO)
+    cod_contratados = memoria.calculo(
+        "ACRESCIMO_TRABALHADORES",
+        "Acréscimo de força de trabalho (postos em que a contratação foi adotada)",
+        acrescimo_trabalhadores,
+        Unidade.QUANTIDADE,
+        " + ".join(cods_contratados) if cods_contratados else "nenhum posto com contratação",
+        *cods_contratados,
+    )
+    trabalhadores_depois = trabalhadores_antes + acrescimo_trabalhadores
+    memoria.calculo(
+        "EFETIVO_NOVO",
+        "Trabalhadores necessários com a nova jornada",
+        trabalhadores_depois,
+        Unidade.QUANTIDADE,
+        f"{cod_efetivo} + {cod_contratados}",
+        cod_efetivo,
+        cod_contratados,
+    )
+    custo_mensal_antes = sum((linha.custo_antes for linha in linhas), ZERO)
+    cod_custo_antes = memoria.calculo(
+        "CUSTO_MENSAL_ANTES",
+        "Custo mensal atual dos postos",
+        custo_mensal_antes,
+        Unidade.REAIS,
+        " + ".join(cods_custo_antes),
+        *cods_custo_antes,
+    )
+    custo_mensal_depois = custo_mensal_antes + acrescimo_mensal
+    memoria.calculo(
+        "CUSTO_MENSAL_DEPOIS",
+        "Custo mensal dos postos com o redimensionamento",
+        custo_mensal_depois,
+        Unidade.REAIS,
+        f"{cod_custo_antes} + {cod_mensal}",
+        cod_custo_antes,
+        cod_mensal,
+    )
+    percentual = acrescimo_mensal / custo_mensal_antes * CEM
+    memoria.calculo(
+        "PERCENTUAL",
+        "Acréscimo em relação ao custo mensal atual",
+        percentual,
+        Unidade.PERCENTUAL,
+        f"{cod_mensal} ÷ {cod_custo_antes}",
+        cod_mensal,
+        cod_custo_antes,
+    )
     return ResultadoDimensionamento(
         data_referencia=data_referencia.valor,
         jornada_maxima_semanal=jornada,
@@ -553,6 +656,12 @@ def calcular_dimensionamento(
         linhas=tuple(linhas),
         acrescimo_mensal=acrescimo_mensal,
         acrescimo_anual=acrescimo_anual,
+        trabalhadores_antes=trabalhadores_antes,
+        trabalhadores_depois=trabalhadores_depois,
+        acrescimo_trabalhadores=acrescimo_trabalhadores,
+        custo_mensal_antes=custo_mensal_antes,
+        custo_mensal_depois=custo_mensal_depois,
+        percentual=percentual,
         alertas=tuple(alertas),
         memoria=memoria.linhas,
     )

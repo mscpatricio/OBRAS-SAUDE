@@ -12,6 +12,9 @@ Lista do roteiro (M4) e o que cada uma faz aqui:
 - anexo obrigatório faltando (contrato, CCT, planilha original; a planilha nova é o próprio
   cálculo; a comprovação, na repactuação, é o registro da CCT);
 - impedimento ativo.
+
+A parte comum vale para todo produto; as somas e os anexos obrigatórios dependem do módulo de
+cálculo (repactuação, dimensionamento 6x1 ou tributário).
 """
 
 from __future__ import annotations
@@ -27,6 +30,8 @@ from app.db.models import Calculo, Caso, Norma, Texto
 from app.dominio.enums import StatusDocumento, TipoDocumento, TipoTexto
 from app.motor import VERSAO_MOTOR
 from app.motor.base import DOZE, ZERO, ErroDeCalculo, conferir_memoria
+from app.motor.dimensionamento_6x1 import ResultadoDimensionamento
+from app.motor.tributario import ResultadoTributario
 from app.redator import marcadores as mk
 from app.redator.redator import ROTULOS, validar_texto
 from app.servicos import calculo as servico_calculo
@@ -36,7 +41,6 @@ BLOQUEANTE = "bloqueante"
 ALERTA = "alerta"
 CENTAVO = Decimal("0.01")
 DIAS_UTEIS_DE_ALERTA = 5
-ANEXOS_OBRIGATORIOS = (TipoDocumento.CONTRATO, TipoDocumento.CCT, TipoDocumento.PLANILHA_PROPOSTA)
 
 
 def _achado(codigo: str, gravidade: str, titulo: str, detalhe: str = "") -> dict[str, str]:
@@ -116,7 +120,7 @@ def _calculo(caso: Caso, calculo: Calculo | None) -> tuple[list[dict[str, str]],
     except (ErroDeCaso, ErroDeCalculo) as erro:
         return [*achados, _achado("calculo", BLOQUEANTE, "O cálculo gravado não pôde ser refeito pelo motor.", str(erro))], None
 
-    refeito = servico_calculo.saida_para_json(resultado, calculo.saida_json.get("conferencia") or [])
+    refeito = servico_calculo.modulo_do_calculo(calculo).saida(resultado, calculo.saida_json.get("conferencia") or [])
     if refeito != calculo.saida_json:
         diferentes = [k for k in refeito if refeito[k] != calculo.saida_json.get(k)]
         achados.append(
@@ -136,7 +140,32 @@ def _calculo(caso: Caso, calculo: Calculo | None) -> tuple[list[dict[str, str]],
     for falta in servico_calculo.pendencias_do_calculo(calculo, leitura):
         achados.append(_achado("calculo", BLOQUEANTE, falta))
 
-    # Somas: postos × total, antes e depois; acréscimo mensal e anual
+    if isinstance(resultado, ResultadoDimensionamento):
+        achados += _somas_do_dimensionamento(caso, resultado)
+    elif isinstance(resultado, ResultadoTributario):
+        achados += _somas_do_tributario(caso, calculo, resultado)
+    else:
+        achados += _somas_da_repactuacao(caso, calculo, resultado, achados)
+    return achados, resultado
+
+
+def _valor_do_cadastro(caso: Caso, total, nome: str) -> list[dict[str, str]]:
+    contrato = caso.contrato
+    if contrato is None or contrato.valor_mensal is None or abs(contrato.valor_mensal - total) <= CENTAVO:
+        return []
+    return [
+        _achado(
+            "conferencia",
+            ALERTA,
+            f"O valor mensal no cadastro do contrato ({contrato.valor_mensal}) difere do {nome} ({total}).",
+            "Se houve aditivo ou repactuação anterior, a planilha vigente é a do último termo.",
+        )
+    ]
+
+
+def _somas_da_repactuacao(caso: Caso, calculo: Calculo, resultado, anteriores: list[dict[str, str]]) -> list[dict[str, str]]:
+    """Somas: postos × total, antes e depois; acréscimo mensal e anual."""
+    achados: list[dict[str, str]] = []
     for nome, planilha in (("vigente", resultado.planilha_antes), ("repactuada", resultado.planilha_depois)):
         soma = sum((p.custo_mensal for p in planilha.postos), ZERO)
         if abs(soma - planilha.total_mensal) > CENTAVO:
@@ -163,37 +192,78 @@ def _calculo(caso: Caso, calculo: Calculo | None) -> tuple[list[dict[str, str]],
             )
         )
     # Alertas do motor que não viraram bloqueio acima (ex.: diferença de exatamente um centavo)
-    ja_bloqueia_a_planilha = any("difere do valor contratado" in a["titulo"] for a in achados)
+    ja_bloqueia_a_planilha = any("difere do valor contratado" in a["titulo"] for a in anteriores)
     for alerta in resultado.alertas:
         if alerta.startswith(("Interregno", "A CCT nova reduz")) or (alerta.startswith("Posto") and ja_bloqueia_a_planilha):
             continue
         achados.append(_achado("calculo", ALERTA, alerta))
+    return achados + _valor_do_cadastro(caso, resultado.planilha_antes.total_mensal, "total da planilha da proposta")
 
-    contrato = caso.contrato
-    if contrato is not None and contrato.valor_mensal is not None:
-        if abs(contrato.valor_mensal - resultado.planilha_antes.total_mensal) > CENTAVO:
+
+def _somas_do_dimensionamento(caso: Caso, r: ResultadoDimensionamento) -> list[dict[str, str]]:
+    """Somas: grupos × total, do custo e do efetivo; acréscimo mensal e anual."""
+    achados: list[dict[str, str]] = []
+    for linha in r.linhas:
+        if abs(linha.custo_depois - linha.custo_antes - linha.acrescimo_mensal) > CENTAVO:
+            achados.append(_achado("somas", BLOQUEANTE, f"Posto {linha.identificador}: custo novo − custo atual difere do acréscimo do posto."))
+    for nome, soma, total in (
+        ("A soma dos acréscimos dos postos difere do acréscimo mensal.", sum((x.acrescimo_mensal for x in r.linhas), ZERO), r.acrescimo_mensal),
+        ("A soma dos custos atuais dos postos difere do custo mensal atual.", sum((x.custo_antes for x in r.linhas), ZERO), r.custo_mensal_antes),
+        ("A soma dos custos novos dos postos difere do custo mensal novo.", sum((x.custo_depois for x in r.linhas), ZERO), r.custo_mensal_depois),
+        ("Custo mensal novo − custo mensal atual difere do acréscimo mensal.", r.custo_mensal_depois - r.custo_mensal_antes, r.acrescimo_mensal),
+        ("O acréscimo anual difere de doze vezes o acréscimo mensal.", r.acrescimo_mensal * DOZE, r.acrescimo_anual),
+    ):
+        if abs(soma - total) > CENTAVO:
+            achados.append(_achado("somas", BLOQUEANTE, nome))
+    if r.trabalhadores_depois - r.trabalhadores_antes != r.acrescimo_trabalhadores:
+        achados.append(_achado("somas", BLOQUEANTE, "Trabalhadores necessários − trabalhadores atuais difere do acréscimo de força de trabalho."))
+    achados += [_achado("calculo", ALERTA, alerta) for alerta in r.alertas]
+    return achados + _valor_do_cadastro(caso, r.custo_mensal_antes, "custo mensal atual dos postos, pela planilha da proposta")
+
+
+def _somas_do_tributario(caso: Caso, calculo: Calculo, r: ResultadoTributario) -> list[dict[str, str]]:
+    """Somas: débito − crédito = carga; carga depois − carga antes = ajuste; anual = 12 × mensal."""
+    achados: list[dict[str, str]] = []
+    for nome, calculado, gravado in (
+        ("Tributos devidos − créditos difere da carga tributária depois.", r.debito_depois - r.credito, r.carga_depois),
+        ("Carga depois − carga antes difere do ajuste mensal.", r.carga_depois - r.carga_antes, r.ajuste_mensal),
+        ("Valor mensal com o ajuste − valor mensal vigente difere do ajuste mensal.", r.base_ajustada - r.base, r.ajuste_mensal),
+        ("O ajuste anual difere de doze vezes o ajuste mensal.", r.ajuste_mensal * DOZE, r.ajuste_anual),
+    ):
+        # O motor arredonda cada parcela a centavos: a diferença entre parcelas arredondadas é de até um centavo
+        if abs(calculado - gravado) > CENTAVO:
+            achados.append(_achado("somas", BLOQUEANTE, nome))
+    insumos = sum((c.valor for c in r.componentes if c.natureza.value == "insumo_tributado"), ZERO)
+    if abs(insumos - r.base_de_credito) > CENTAVO:
+        achados.append(_achado("somas", BLOQUEANTE, "A soma dos insumos tributados difere da base dos créditos."))
+    for linha in calculo.saida_json.get("conferencia") or []:
+        if linha.get("tipo") == "tributo_ignorado":
             achados.append(
                 _achado(
                     "conferencia",
                     ALERTA,
-                    f"O valor mensal no cadastro do contrato ({contrato.valor_mensal}) difere do total da planilha "
-                    f"da proposta ({resultado.planilha_antes.total_mensal}).",
-                    "Se houve aditivo ou repactuação anterior, a planilha vigente é a do último termo.",
+                    f"A planilha da proposta traz o tributo “{linha['nome']}”, que não entra na carga anterior.",
+                    "A carga anterior é formada por ISS, PIS e Cofins. Confira se o tributo deveria ser tratado no pedido.",
                 )
             )
-    return achados, resultado
+    achados += [_achado("calculo", ALERTA, alerta) for alerta in r.alertas if not alerta.startswith("A carga tributária cai")]
+    return achados + _valor_do_cadastro(caso, r.base, "valor mensal total da planilha da proposta")
 
 
 def _anexos(caso: Caso) -> list[dict[str, str]]:
     achados = []
-    for tipo in ANEXOS_OBRIGATORIOS:
+    try:
+        obrigatorios = servico_calculo.modulo_do_produto(caso.produto).anexos_obrigatorios
+    except ErroDeCaso:
+        return []  # produto sem dossiê: o bloqueio já veio do cálculo
+    for tipo in obrigatorios:
         docs = [d for d in caso.documentos if d.tipo is tipo and d.status is StatusDocumento.VALIDADO]
         if not docs:
             achados.append(_achado("anexos", BLOQUEANTE, f"Anexo obrigatório faltando: {tipo.rotulo}."))
         elif any(d.excluido_em is not None for d in docs):
             achados.append(_achado("anexos", BLOQUEANTE, f"O arquivo do anexo “{tipo.rotulo}” já foi excluído (LGPD): envie-o de novo."))
     cct = next((d for d in caso.documentos if d.tipo is TipoDocumento.CCT and d.status is StatusDocumento.VALIDADO), None)
-    if cct is not None:
+    if cct is not None and TipoDocumento.CCT in obrigatorios:
         registro = next((c for c in cct.campos if c.campo == "registro_mediador"), None)
         if registro is None or registro.valor is None:
             achados.append(

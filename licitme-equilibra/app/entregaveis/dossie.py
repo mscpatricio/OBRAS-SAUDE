@@ -14,8 +14,7 @@ from app.db.models import Aprovacao, Calculo, Caso, Norma, agora_utc
 from app.dominio.enums import StatusDocumento, TipoDocumento, TipoTexto
 from app.motor.base import ErroDeCalculo
 from app.motor.planilha_in05 import PostoPlanilha
-from app.motor.repactuacao import ResultadoRepactuacao, aplicar_cct
-from app.motor.serial import repactuacao_de_json
+from app.motor.repactuacao import aplicar_cct
 from app.redator.marcadores import Marcador
 
 IDENTIDADE = "LICITME ADMTEC"
@@ -36,9 +35,10 @@ class Anexo:
 class Dossie:
     caso: Caso
     calculo: Calculo
-    resultado: ResultadoRepactuacao
-    entrada: dict[str, Any]  # argumentos do motor (postos, alteracoes, datas), com origem
-    postos_depois: tuple[PostoPlanilha, ...]
+    modulo: Any  # app.servicos.calculo.Modulo: o que muda de um produto para outro
+    resultado: Any  # ResultadoRepactuacao, ResultadoDimensionamento ou ResultadoTributario
+    entrada: dict[str, Any]  # argumentos do motor, com origem
+    postos_depois: tuple[PostoPlanilha, ...]  # só na repactuação: a planilha com a CCT nova
     marcadores: dict[str, Marcador]
     normas: dict[str, Norma]
     textos: dict[TipoTexto, str]  # Markdown final, marcadores já trocados
@@ -53,7 +53,17 @@ class Dossie:
 
     @property
     def titulo(self) -> str:
-        return "Dossiê de repactuação"
+        return self.modulo.titulo
+
+    @property
+    def fundamento(self) -> str:
+        """A linha "Fundamento" da capa: o fato que motiva o pedido, com as datas do motor."""
+        m = self.marcadores
+        if self.modulo.sufixo == "6x1":
+            return f"nova jornada máxima de trabalho, com dimensionamento dos postos na data de {m['data_referencia'].valor}"
+        if self.modulo.sufixo == "tributario":
+            return f"mudança da carga tributária sobre o preço, com as alíquotas de {m['ano_referencia'].valor}"
+        return f"convenção coletiva de trabalho com data-base em {m['data_base_cct'].valor}"
 
     @property
     def contrato_rotulo(self) -> str:
@@ -72,15 +82,15 @@ class ErroDeEntregavel(Exception):
     """O dossiê não pôde ser montado; a mensagem pode ser mostrada ao analista."""
 
 
-TIPOS_DE_ANEXO = (TipoDocumento.CONTRATO, TipoDocumento.ADITIVO, TipoDocumento.PLANILHA_PROPOSTA, TipoDocumento.CCT)
 ROMANOS = ("I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV", "XV", "XVI")
 
 
-def anexos_do_caso(caso: Caso, cofre) -> list[Anexo]:
-    """Contrato, aditivos, planilha da proposta e CCT validados. Folha de pagamento e demais
-    documentos com dados pessoais nunca vão para o dossiê."""
+def anexos_do_caso(caso: Caso, cofre, tipos: tuple[TipoDocumento, ...]) -> list[Anexo]:
+    """Os documentos validados dos tipos que o módulo junta (contrato, aditivos, planilha da
+    proposta e, na repactuação, a CCT). Folha de pagamento, escala e demais documentos com
+    dados pessoais nunca vão para o dossiê."""
     anexos = []
-    for tipo in TIPOS_DE_ANEXO:
+    for tipo in tipos:
         for doc in caso.documentos:
             if doc.tipo is not tipo or doc.status is not StatusDocumento.VALIDADO or doc.excluido_em is not None:
                 continue
@@ -112,9 +122,12 @@ def montar_dossie(
     from app.servicos.casos import ErroDeCaso
 
     try:
+        modulo = servico_calculo.modulo_do_calculo(calculo)
         resultado = servico_calculo.refazer(calculo)
-        entrada = repactuacao_de_json(calculo.entrada_json["motor"])
-        postos_depois, _ = aplicar_cct(entrada["postos"], entrada["alteracoes"])
+        entrada = modulo.de_json(calculo.entrada_json["motor"])
+        postos_depois: tuple[PostoPlanilha, ...] = ()
+        if modulo is servico_calculo.REPACTUACAO:
+            postos_depois, _ = aplicar_cct(entrada["postos"], entrada["alteracoes"])
     except (ErroDeCaso, ErroDeCalculo) as erro:
         raise ErroDeEntregavel(str(erro)) from erro
     marcadores = mk.marcadores_do_caso(caso, calculo, resultado)
@@ -134,6 +147,7 @@ def montar_dossie(
     return Dossie(
         caso=caso,
         calculo=calculo,
+        modulo=modulo,
         resultado=resultado,
         entrada=entrada,
         postos_depois=postos_depois,
@@ -141,7 +155,7 @@ def montar_dossie(
         normas=normas,
         textos=finais,
         versoes={tipo: textos[tipo].versao for tipo in TipoTexto},
-        anexos=anexos_do_caso(caso, cofre),
+        anexos=anexos_do_caso(caso, cofre, modulo.tipos_de_anexo),
         hoje=hoje,
         gerado_em=agora_utc(),
         minuta=minuta,

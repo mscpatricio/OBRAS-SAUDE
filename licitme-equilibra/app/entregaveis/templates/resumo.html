@@ -25,13 +25,13 @@
 <div class="sub">{{ d.titulo }} · {{ d.contrato_rotulo }}{% if d.caso.contrato %} · {{ d.caso.contrato.orgao.nome }}{% endif %}<br>{{ d.caso.cliente.razao_social }} — CNPJ {{ cnpj }}</div>
 
 <div class="quadro">
-  <div class="caixa principal"><div class="rotulo">Acréscimo mensal pedido</div><div class="valor">{{ r.acrescimo_mensal|brl }}</div></div>
-  <div class="caixa"><div class="rotulo">Acréscimo anual</div><div class="valor">{{ r.acrescimo_anual|brl }}</div></div>
-  <div class="caixa"><div class="rotulo">Retroativo</div><div class="valor">{{ r.retroativo|brl }}</div></div>
+  <div class="caixa principal"><div class="rotulo">Acréscimo mensal pedido</div><div class="valor">{{ d.marcadores["acrescimo_mensal"].valor }}</div></div>
+  <div class="caixa"><div class="rotulo">Acréscimo anual</div><div class="valor">{{ d.marcadores["acrescimo_anual"].valor }}</div></div>
+  <div class="caixa"><div class="rotulo">{{ destaque[1] }}</div><div class="valor">{{ d.marcadores[destaque[0]].valor }}</div></div>
 </div>
 <div class="quadro">
   <div class="caixa prazo"><div class="rotulo">Protocolar até</div><div class="valor">{{ d.caso.data_limite_protocolo|data }}</div></div>
-  <div class="caixa"><div class="rotulo">Novo valor mensal do contrato</div><div class="valor">{{ r.planilha_depois.total_mensal|brl }}</div></div>
+  <div class="caixa"><div class="rotulo">Novo valor mensal do contrato</div><div class="valor">{{ d.marcadores["valor_mensal_novo"].valor }}</div></div>
   <div class="caixa"><div class="rotulo">Chance estimada pelo analista</div><div class="valor">{{ d.chance_rotulo }}</div></div>
 </div>
 

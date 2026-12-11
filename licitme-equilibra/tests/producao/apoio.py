@@ -1,12 +1,15 @@
-"""Apoio dos testes da Fase 4: um caso de repactuação levado até a etapa de cálculo com os
-documentos fictícios de tests/fixtures e a IA simulada."""
+"""Apoio dos testes da produção do dossiê: um caso levado até a etapa de cálculo com os
+documentos fictícios de tests/fixtures e a IA simulada. Repactuação (Fase 4) e, na Fase 6,
+revisão 6x1 e revisão tributária, com base curada FICTÍCIA cadastrada só para o teste."""
 
 from __future__ import annotations
 
 from datetime import date
+from decimal import Decimal
 
+from app.base_curada import parametros as base_curada
 from app.db.models import Caso, Norma
-from app.dominio.enums import CategoriaContrato, Esfera, Produto, StatusCaso
+from app.dominio.enums import CategoriaContrato, Esfera, ParametroLegal, Produto, StatusCaso, Tributo
 from app.ia.cliente import criar_cliente
 from app.ingestao import pipeline
 from app.servicos import calculo as servico_calculo
@@ -20,6 +23,7 @@ from tests.conftest import FIXTURES
 HOJE = date(2026, 12, 11)
 ADITIVO = date(2027, 2, 1)
 DOCUMENTOS = ("contrato.pdf", "planilha_proposta.pdf", "cct.pdf")
+DOCUMENTOS_SEM_CCT = ("contrato.pdf", "planilha_proposta.pdf")  # o que o 6x1 e o tributário usam
 
 
 def fixar_hoje(monkeypatch, dia: date = HOJE) -> None:
@@ -46,9 +50,9 @@ def criar_contrato(db, cliente, novo_orgao):
     return contrato
 
 
-def caso_em_calculo(db, config, cliente, novo_orgao, analista, *, documentos=DOCUMENTOS, hoje: date = HOJE) -> Caso:
+def caso_em_calculo(db, config, cliente, novo_orgao, analista, *, documentos=DOCUMENTOS, hoje: date = HOJE, produto: Produto = Produto.P2) -> Caso:
     """Abre o caso, envia e processa os documentos, valida o que ficou pendente e conclui."""
-    caso = abrir_caso(db, cliente=cliente, contrato=criar_contrato(db, cliente, novo_orgao), produto=Produto.P2, analista=analista, usuario=analista, hoje=hoje)
+    caso = abrir_caso(db, cliente=cliente, contrato=criar_contrato(db, cliente, novo_orgao), produto=produto, analista=analista, usuario=analista, hoje=hoje)
     servico_docs.registrar_termo(db, caso, referencia="Termo assinado, pasta 1", assinado_em=hoje, usuario=analista, hoje=hoje)
     cofre = Cofre.da_config(config)
     for nome in documentos:
@@ -117,12 +121,19 @@ NORMAS_DE_TESTE = (
     ("L14133-ART-135", "Lei nº 14.133/2021, art. 135"),
     ("IN05-2017", "Instrução Normativa SEGES/MP nº 5/2017"),
 )
+# Fase 6: o que os textos de demonstração do 6x1 e do tributário citam a mais
+NORMAS_DA_FASE6 = (
+    ("L14133-ART-124-II-D", "Lei nº 14.133/2021, art. 124, II, d"),
+    ("L14133-ART-134", "Lei nº 14.133/2021, art. 134"),
+    ("EC-141-2026", "Emenda Constitucional nº 141/2026"),
+    ("LC214-2025-ART-373-377", "Lei Complementar nº 214/2025, arts. 373 a 377"),
+)
 
 
-def cadastrar_normas(db, conferidas: bool = True, hoje: date = HOJE) -> list[Norma]:
+def cadastrar_normas(db, conferidas: bool = True, hoje: date = HOJE, normas=NORMAS_DE_TESTE) -> list[Norma]:
     """Normas FICTÍCIAS de teste: códigos da lista do roteiro, com resumo e conferência de
     mentira. Em produção, quem cadastra e confere é uma pessoa, na fonte oficial."""
-    normas = [
+    registros = [
         Norma(
             codigo=codigo,
             dispositivo=dispositivo,
@@ -132,11 +143,11 @@ def cadastrar_normas(db, conferidas: bool = True, hoje: date = HOJE) -> list[Nor
             fonte="https://exemplo.invalid/norma",
             conferido_em=hoje if conferidas else None,
         )
-        for codigo, dispositivo in NORMAS_DE_TESTE
+        for codigo, dispositivo in normas
     ]
-    db.add_all(normas)
+    db.add_all(registros)
     db.commit()
-    return normas
+    return registros
 
 
 class IAFalsa:
@@ -155,3 +166,98 @@ class IAFalsa:
         if isinstance(resposta, Exception):
             raise resposta
         return resposta
+
+
+# ------------------------------------------------------------------ Fase 6: revisão 6x1 (P3)
+
+REFERENCIA_6X1 = date(2027, 1, 1)
+FONTE_FICTICIA = "Fonte fictícia, só para teste"
+# Números FICTÍCIOS: servem para exercitar o motor, não descrevem norma alguma.
+FAIXAS_DE_TESTE = ((date(2000, 1, 1), "44", "6"), (date(2026, 11, 1), "40", "5"))
+PROMULGACAO_DE_TESTE, CARENCIA_DE_TESTE, LIMITE_HE_DE_TESTE = date(2026, 5, 1), "6", "10"
+
+
+def cadastrar_jornada(db, usuario, *, conferir: bool = True, com_carencia: bool = True, com_limite: bool = True, hoje: date = HOJE) -> None:
+    """Faixas de jornada e parâmetros legais FICTÍCIOS na base curada."""
+    for desde, jornada, dias in FAIXAS_DE_TESTE:
+        faixa = base_curada.salvar_faixa(db, None, vigente_desde=desde, jornada=Decimal(jornada), dias=Decimal(dias), fonte=FONTE_FICTICIA, usuario=usuario)
+        if conferir:
+            base_curada.conferir_faixa(db, faixa, usuario, hoje)
+    parametros = []
+    if com_carencia:
+        parametros += [(ParametroLegal.PROMULGACAO_JORNADA, None, PROMULGACAO_DE_TESTE), (ParametroLegal.CARENCIA_TERCEIRIZADOS_MESES, Decimal(CARENCIA_DE_TESTE), None)]
+    if com_limite:
+        parametros.append((ParametroLegal.LIMITE_HORAS_EXTRAS_SEMANA, Decimal(LIMITE_HE_DE_TESTE), None))
+    for chave, numero, data in parametros:
+        parametro = base_curada.salvar_parametro(db, chave=chave, numero=numero, data=data, fonte=FONTE_FICTICIA, usuario=usuario)
+        if conferir:
+            base_curada.conferir_parametro(db, parametro, usuario, hoje)
+
+
+def parametros_6x1(leitura, *, comparar_he: bool = False) -> dict:
+    """O que o analista informa para o caso fictício: dez postos de servente em 6x1, um
+    trabalhador por posto, cobertura de 44 h em 6 dias; referência em 01/01/2027."""
+    p = servico_calculo.parametros_propostos(leitura)
+    for grupo in p["grupos"].values():
+        grupo.update(escala="6x1", postos="10", trabalhadores="1", horas="44", dias="6")
+        if comparar_he:
+            grupo["hora_normal"] = "7.50"
+    p["fonte_cobertura"] = "Termo de referência fictício, item 5.2"
+    p["data_referencia"] = REFERENCIA_6X1.isoformat()
+    if comparar_he:
+        p.update(comparar_he=True, he_adicional="50", he_semanas="4.345", he_fator="1.8", he_fonte="Convenção coletiva fictícia, cláusula 12")
+    return p
+
+
+def formulario_6x1(leitura, *, comparar_he: bool = False) -> dict[str, str]:
+    """Os mesmos parâmetros, como o navegador os envia pela tela de cálculo."""
+    p = parametros_6x1(leitura, comparar_he=comparar_he)
+    form = {"fonte_cobertura": p["fonte_cobertura"], "data_referencia": p["data_referencia"]}
+    for chave, grupo in p["grupos"].items():
+        for campo, valor in grupo.items():
+            if valor is not None:
+                form[f"{campo}_{chave}"] = str(valor).replace(".", ",")
+    if comparar_he:
+        form.update(comparar_he="on", he_adicional="50", he_semanas="4,345", he_fator="1,8", he_fonte=p["he_fonte"])
+    return form
+
+
+def calcular_6x1(db, caso, analista, hoje: date = HOJE, **opcoes):
+    leitura = servico_calculo.ler_documentos(caso)
+    return servico_calculo.calcular(db, caso, parametros_6x1(leitura, **opcoes), analista, hoje)
+
+
+# ------------------------------------------------------------------ Fase 6: revisão tributária (P4)
+
+ANO_TRIBUTARIO = 2027
+# Alíquotas FICTÍCIAS, em %: servem para exercitar o motor, não descrevem a lei.
+ALIQUOTAS_DE_TESTE = ((Tributo.ISS, "5"), (Tributo.PIS, "0"), (Tributo.COFINS, "0"), (Tributo.CBS, "9"), (Tributo.IBS, "1"))
+
+
+def cadastrar_aliquotas(db, usuario, *, ano: int = ANO_TRIBUTARIO, aliquotas=ALIQUOTAS_DE_TESTE, conferir: bool = True, hoje: date = HOJE) -> list:
+    criadas = []
+    for tributo, valor in aliquotas:
+        aliquota = base_curada.salvar_aliquota(
+            db, None, tributo=tributo, ano=ano, valor=Decimal(valor), municipio="", observacao="", fonte=FONTE_FICTICIA, usuario=usuario
+        )
+        if conferir:
+            base_curada.conferir_aliquota(db, aliquota, usuario, hoje)
+        criadas.append(aliquota)
+    return criadas
+
+
+def parametros_tributario(leitura, ano: int = ANO_TRIBUTARIO) -> dict:
+    """Ano de referência e a natureza proposta de cada rubrica (módulo 5 = insumo tributado)."""
+    p = servico_calculo.parametros_propostos(leitura)
+    p["ano_referencia"] = ano
+    return p
+
+
+def formulario_tributario(leitura, ano: int = ANO_TRIBUTARIO) -> dict[str, str]:
+    p = parametros_tributario(leitura, ano)
+    return {"ano_referencia": str(ano), "municipio": ""} | {f"natureza_{chave}": natureza for chave, natureza in p["naturezas"].items()}
+
+
+def calcular_tributario(db, caso, analista, hoje: date = HOJE, ano: int = ANO_TRIBUTARIO):
+    leitura = servico_calculo.ler_documentos(caso)
+    return servico_calculo.calcular(db, caso, parametros_tributario(leitura, ano), analista, hoje)

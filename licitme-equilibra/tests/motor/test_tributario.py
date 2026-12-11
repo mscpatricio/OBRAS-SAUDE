@@ -170,3 +170,38 @@ def test_entradas_invalidas_sao_recusadas(chamar, mensagem):
 def test_data_de_conferencia_aparece_na_descricao_da_origem():
     origem = Origem.de_base_curada("aliquotas_tributarias", "CBS/2033", "fonte fictícia", date(2026, 1, 15))
     assert "conferido em 15/01/2026" in origem.descrever()
+
+
+# ------------------------------------------------------------------ Fase 6: rubricas por empregado e totais
+
+
+def test_componente_por_empregado_e_multiplicado_pelo_motor():
+    # Rubricas como na planilha da proposta: valor por empregado × 10 empregados.
+    #   folha: 7.000,00 × 10 = 70.000,00 · insumos: 3.000,00 × 10 = 30.000,00
+    # O resultado é o mesmo do caso 4 (crédito de 7.950,00; ajuste de +9.900,00).
+    dez = doc(10, "quantidade de empregados")
+    r = calcular(
+        (
+            Componente("Folha", doc("7000", "módulos 1 a 4"), Natureza.FOLHA, dez),
+            Componente("Materiais", doc("3000", "módulo 5"), Natureza.INSUMO_TRIBUTADO, dez),
+        )
+    )
+    assert r.base_de_credito == D("30000.00") and r.credito == D("7950.00") and r.ajuste_mensal == D("9900.00")
+    assert [(c.unitario, c.quantidade, c.valor) for c in r.componentes] == [(7000, 10, 70000), (3000, 10, 30000)]
+    memoria = {linha.codigo: linha for linha in r.memoria}
+    assert memoria["CUSTO/2"].origem.operandos == ("CUSTO/2/UNITARIO", "CUSTO/2/QTD")
+    assert memoria["CUSTO/2/QTD"].origem.tipo is TipoOrigem.DOCUMENTO
+    conferir_memoria(r.memoria)
+    # sem quantidade, o valor já é o total do mês
+    assert [c.quantidade for c in calcular().componentes] == [None, None]
+    with pytest.raises(ErroDeCalculo, match="Quantidade de “Materiais”"):
+        Componente("Materiais", doc("3000", "módulo 5"), Natureza.INSUMO_TRIBUTADO, doc("2.5", "quantidade"))
+
+
+def test_valor_mensal_com_o_ajuste_e_percentual():
+    # Caso 4: 100.000,00 + 9.900,00 = 109.900,00; 9.900 ÷ 100.000 = 9,9%.
+    r = calcular()
+    assert r.base_ajustada == D("109900.00") and r.percentual == D("9.9")
+    memoria = {linha.codigo: linha for linha in r.memoria}
+    assert memoria["BASE_AJUSTADA"].origem.operandos == ("BASE", "AJUSTE_MENSAL")
+    assert memoria["ANTES/CARGA_EFETIVA"].valor == D("8.65") and memoria["PERCENTUAL"].valor == D("9.9")

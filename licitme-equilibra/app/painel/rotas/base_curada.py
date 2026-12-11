@@ -1,22 +1,26 @@
-"""Base curada (M8): índices de reajuste e convenções coletivas, com "fonte" e "conferido em".
+"""Base curada (M8): índices de reajuste, convenções coletivas, alíquotas tributárias e
+parâmetros de jornada, com "fonte" e "conferido em".
 
 Como nas normas, o sistema não traz dado pronto: uma pessoa cadastra com a fonte e outra
-conferência o libera. A Gestão Contínua só reage a índice e a CCT conferidos.
+conferência o libera. A Gestão Contínua só reage a índice e a CCT conferidos; os cálculos do
+6x1 e do tributário só usam jornada, parâmetro e alíquota conferidos.
 """
 
 from __future__ import annotations
 
 from datetime import date
 
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import RedirectResponse
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.base_curada import indices as servico
+from app.base_curada import parametros as servico_parametros
 from app.config import Config
-from app.db.models import Cct, Indice, Usuario
-from app.dominio.enums import NomeIndice
+from app.db.models import AliquotaTributaria, Cct, FaixaJornada, Indice, ParametroLegal, Usuario
+from app.dominio.enums import NomeIndice, Tributo
+from app.dominio.enums import ParametroLegal as ChaveParametro
 from app.dominio.validadores import decimal_br
 from app.painel.web import (
     PODE_OPERAR_DOCUMENTOS,
@@ -161,3 +165,159 @@ def conferir_cct(
     servico.conferir_cct(db, cct, usuario, config.hoje(), ip_de(request))
     avisar(request, f"Convenção de {cct.sindicato_laboral} (data-base {cct.data_base:%d/%m/%Y}) conferida por {usuario.nome}.")
     return RedirectResponse("/ccts", 303)
+
+
+# ------------------------------------------------------------------ alíquotas tributárias
+
+
+def _decimal(texto: str, nome: str):
+    try:
+        return decimal_br(texto) if texto else None
+    except ValueError:
+        raise servico.ErroDeBaseCurada(f"{nome}: número inválido.") from None
+
+
+def _tela_aliquotas(request, db, usuario, v=None, erro=None, editando=None, status_code=200):
+    aliquotas = db.scalars(
+        select(AliquotaTributaria).order_by(AliquotaTributaria.ano.desc(), AliquotaTributaria.tributo, AliquotaTributaria.municipio)
+    ).all()
+    return render(
+        request, "base_curada/aliquotas.html", status_code=status_code, aliquotas=aliquotas, tributos=[(t.value, t.value) for t in Tributo],
+        pode_curar=usuario.perfil in PODE_OPERAR_DOCUMENTOS, v=v or {}, erro=erro, editando=editando,
+    )  # fmt: skip
+
+
+@rotas.get("/aliquotas")
+def aliquotas(request: Request, editar: int | None = None, db: Session = Depends(obter_db), usuario: Usuario = Depends(usuario_atual)):
+    editando = db.get(AliquotaTributaria, editar) if editar and usuario.perfil in PODE_OPERAR_DOCUMENTOS else None
+    v = {}
+    if editando is not None:
+        v = {
+            "tributo": editando.tributo.value, "ano": str(editando.ano), "municipio": editando.municipio or "",
+            "aliquota": format(editando.aliquota.normalize(), "f").replace(".", ","), "observacao": editando.observacao or "",
+            "fonte": editando.fonte,
+        }  # fmt: skip
+    return _tela_aliquotas(request, db, usuario, v, editando=editando)
+
+
+@rotas.post("/aliquotas")
+async def salvar_aliquota(request: Request, db: Session = Depends(obter_db), usuario: Usuario = Depends(curador)):
+    form = await request.form()
+    v = {k: str(form.get(k) or "").strip() for k in ("id", "tributo", "ano", "municipio", "aliquota", "observacao", "fonte")}
+    aliquota = db.get(AliquotaTributaria, int(v["id"])) if v["id"].isdigit() else None
+    try:
+        try:
+            tributo = Tributo(v["tributo"])
+        except ValueError:
+            raise servico.ErroDeBaseCurada("Escolha o tributo.") from None
+        servico_parametros.salvar_aliquota(
+            db, aliquota, tributo=tributo, ano=int(v["ano"]) if v["ano"].isdigit() else None, valor=_decimal(v["aliquota"], "Alíquota"),
+            municipio=v["municipio"], observacao=v["observacao"], fonte=v["fonte"], usuario=usuario, ip=ip_de(request),
+        )  # fmt: skip
+    except ErroDeCaso as erro:
+        db.rollback()
+        return _tela_aliquotas(request, db, usuario, v, str(erro), aliquota, 422)
+    avisar(request, "Alíquota salva. Ela só entra em cálculo depois de conferida na fonte.")
+    return RedirectResponse("/aliquotas", 303)
+
+
+@rotas.post("/aliquotas/{aliquota_id}/conferir")
+def conferir_aliquota(
+    aliquota_id: int, request: Request, db: Session = Depends(obter_db), config: Config = Depends(obter_config), usuario: Usuario = Depends(curador)
+):
+    aliquota = obter_ou_404(db, AliquotaTributaria, aliquota_id)
+    servico_parametros.conferir_aliquota(db, aliquota, usuario, config.hoje(), ip_de(request))
+    avisar(request, f"Alíquota de {servico_parametros.rotulo_da_aliquota(aliquota)} conferida por {usuario.nome}.")
+    return RedirectResponse("/aliquotas", 303)
+
+
+# ------------------------------------------------------------------ jornada de trabalho
+
+
+def _numero_tela(valor) -> str:
+    return format(valor.normalize(), "f").replace(".", ",") if valor is not None else ""
+
+
+def _tela_jornada(request, db, usuario, v=None, erro=None, editando=None, erro_parametro=None, vp=None, status_code=200):
+    salvos = servico_parametros.parametros(db)
+    valores = {}
+    for chave in ChaveParametro:
+        p = salvos.get(chave)
+        valores[f"valor_{chave.value}"] = "" if p is None else (p.valor_data.isoformat() if chave.e_data else _numero_tela(p.valor_numero))
+        valores[f"fonte_{chave.value}"] = p.fonte if p else ""
+    valores.update(vp or {})
+    return render(
+        request, "base_curada/jornada.html", status_code=status_code, faixas=servico_parametros.faixas(db), parametros=salvos,
+        chaves=list(ChaveParametro), pode_curar=usuario.perfil in PODE_OPERAR_DOCUMENTOS, v=v or {}, erro=erro, editando=editando,
+        vp=valores, erro_parametro=erro_parametro,
+    )  # fmt: skip
+
+
+@rotas.get("/jornada")
+def jornada(request: Request, editar: int | None = None, db: Session = Depends(obter_db), usuario: Usuario = Depends(usuario_atual)):
+    editando = db.get(FaixaJornada, editar) if editar and usuario.perfil in PODE_OPERAR_DOCUMENTOS else None
+    v = {}
+    if editando is not None:
+        v = {
+            "vigente_desde": editando.vigente_desde.isoformat(), "jornada": _numero_tela(editando.jornada_maxima_semanal),
+            "dias": _numero_tela(editando.dias_trabalho_semana), "fonte": editando.fonte,
+        }  # fmt: skip
+    return _tela_jornada(request, db, usuario, v, editando=editando)
+
+
+@rotas.post("/jornada/faixas")
+async def salvar_faixa(request: Request, db: Session = Depends(obter_db), usuario: Usuario = Depends(curador)):
+    form = await request.form()
+    v = {k: str(form.get(k) or "").strip() for k in ("id", "vigente_desde", "jornada", "dias", "fonte")}
+    faixa = db.get(FaixaJornada, int(v["id"])) if v["id"].isdigit() else None
+    try:
+        servico_parametros.salvar_faixa(
+            db, faixa, vigente_desde=_data(v["vigente_desde"]), jornada=_decimal(v["jornada"], "Jornada máxima semanal"),
+            dias=_decimal(v["dias"], "Dias de trabalho por semana"), fonte=v["fonte"], usuario=usuario, ip=ip_de(request),
+        )  # fmt: skip
+    except ErroDeCaso as erro:
+        db.rollback()
+        return _tela_jornada(request, db, usuario, v, str(erro), faixa, status_code=422)
+    avisar(request, "Faixa de jornada salva. Ela só entra em cálculo depois de conferida na fonte.")
+    return RedirectResponse("/jornada", 303)
+
+
+@rotas.post("/jornada/faixas/{faixa_id}/conferir")
+def conferir_faixa(
+    faixa_id: int, request: Request, db: Session = Depends(obter_db), config: Config = Depends(obter_config), usuario: Usuario = Depends(curador)
+):
+    faixa = obter_ou_404(db, FaixaJornada, faixa_id)
+    servico_parametros.conferir_faixa(db, faixa, usuario, config.hoje(), ip_de(request))
+    avisar(request, f"Jornada vigente desde {faixa.vigente_desde:%d/%m/%Y} conferida por {usuario.nome}.")
+    return RedirectResponse("/jornada", 303)
+
+
+@rotas.post("/jornada/parametros/{chave}")
+async def salvar_parametro(chave: str, request: Request, db: Session = Depends(obter_db), usuario: Usuario = Depends(curador)):
+    try:
+        qual = ChaveParametro(chave)
+    except ValueError:
+        raise HTTPException(404) from None
+    form = await request.form()
+    valor, fonte = str(form.get("valor") or "").strip(), str(form.get("fonte") or "").strip()
+    try:
+        servico_parametros.salvar_parametro(
+            db, chave=qual, numero=None if qual.e_data else _decimal(valor, qual.rotulo), data=_data(valor) if qual.e_data else None,
+            fonte=fonte, usuario=usuario, ip=ip_de(request),
+        )  # fmt: skip
+    except ErroDeCaso as erro:
+        db.rollback()
+        vp = {f"valor_{qual.value}": valor, f"fonte_{qual.value}": fonte}
+        return _tela_jornada(request, db, usuario, erro_parametro=(qual, str(erro)), vp=vp, status_code=422)
+    avisar(request, "Parâmetro salvo. Ele só entra em cálculo depois de conferido na fonte.")
+    return RedirectResponse("/jornada#parametros", 303)
+
+
+@rotas.post("/jornada/parametros/{parametro_id}/conferir")
+def conferir_parametro(
+    parametro_id: int, request: Request, db: Session = Depends(obter_db), config: Config = Depends(obter_config), usuario: Usuario = Depends(curador)
+):
+    parametro = obter_ou_404(db, ParametroLegal, parametro_id)
+    servico_parametros.conferir_parametro(db, parametro, usuario, config.hoje(), ip_de(request))
+    avisar(request, f"“{parametro.chave.rotulo}” conferido por {usuario.nome}.")
+    return RedirectResponse("/jornada#parametros", 303)

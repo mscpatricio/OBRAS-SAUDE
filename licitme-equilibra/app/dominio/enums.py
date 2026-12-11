@@ -272,6 +272,24 @@ class Tributo(StrEnum):
     IBS = "IBS"
 
 
+class ParametroLegal(_ComRotulo):
+    """Parâmetros legais avulsos da base curada (Fase 6). O sistema não traz nenhum deles
+    preenchido: a equipe cadastra o valor com a fonte e confere."""
+
+    PROMULGACAO_JORNADA = "promulgacao_jornada"
+    CARENCIA_TERCEIRIZADOS_MESES = "carencia_terceirizados_meses"
+    LIMITE_HORAS_EXTRAS_SEMANA = "limite_horas_extras_semana"
+    PRAZO_DECISAO_TRIBUTARIA_DIAS = "prazo_decisao_tributaria_dias"
+
+    @property
+    def e_data(self) -> bool:
+        return self is ParametroLegal.PROMULGACAO_JORNADA
+
+    @property
+    def inteiro(self) -> bool:
+        return self in (ParametroLegal.CARENCIA_TERCEIRIZADOS_MESES, ParametroLegal.PRAZO_DECISAO_TRIBUTARIA_DIAS)
+
+
 class NomeIndice(_ComRotulo):
     IPCA = "IPCA"
     INPC = "INPC"
@@ -281,6 +299,10 @@ class NomeIndice(_ComRotulo):
 
 
 ROTULOS: dict[StrEnum, str] = {
+    ParametroLegal.PROMULGACAO_JORNADA: "Data de promulgação da norma da nova jornada",
+    ParametroLegal.CARENCIA_TERCEIRIZADOS_MESES: "Carência para terceirizados do poder público (meses)",
+    ParametroLegal.LIMITE_HORAS_EXTRAS_SEMANA: "Limite semanal de horas extras por trabalhador (horas)",
+    ParametroLegal.PRAZO_DECISAO_TRIBUTARIA_DIAS: "Prazo de decisão do órgão no pedido tributário (dias)",
     Perfil.ADMIN: "Admin",
     Perfil.ANALISTA: "Analista",
     Perfil.COMERCIAL: "Comercial",

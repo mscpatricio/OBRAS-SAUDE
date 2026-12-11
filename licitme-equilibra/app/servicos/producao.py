@@ -34,10 +34,9 @@ from app.dominio.enums import (
     TipoTexto,
 )
 from app.entregaveis import pacote
-from app.entregaveis.dossie import TIPOS_DE_ANEXO, ErroDeEntregavel, montar_dossie
+from app.entregaveis.dossie import ErroDeEntregavel, montar_dossie
 from app.ia.cliente import ClienteIA, ErroIA, criar_cliente
 from app.motor.base import formatar_numero
-from app.motor.repactuacao import ResultadoRepactuacao
 from app.redator import marcadores as mk
 from app.redator import redator
 from app.servicos import calculo as servico_calculo
@@ -137,9 +136,13 @@ class Base:
     """O que redator, auditor e entregáveis usam: o cálculo refeito pelo motor e o que deriva dele."""
 
     calculo: Calculo
-    resultado: ResultadoRepactuacao
+    resultado: Any  # ResultadoRepactuacao, ResultadoDimensionamento ou ResultadoTributario
     marcadores: dict[str, mk.Marcador]
     normas: dict[str, Norma]
+
+    @property
+    def modulo(self) -> servico_calculo.Modulo:
+        return servico_calculo.modulo_do_calculo(self.calculo)
 
 
 def base_do_caso(db: Session, caso: Caso, hoje: date) -> Base:
@@ -155,9 +158,10 @@ def fatos_do_caso(caso: Caso, calculo: Calculo) -> tuple[str, ...]:
     redator pode afirmar e o que o auditor confere. Folha de pagamento não entra: nenhum dado
     pessoal vai para a IA nesta etapa."""
     usados = {d["id"] for d in (calculo.entrada_json.get("documentos") or {}).values() if d}
+    tipos = servico_calculo.modulo_do_calculo(calculo).tipos_de_anexo
     fatos = []
     for doc in caso.documentos:
-        if doc.id not in usados or doc.tipo not in TIPOS_DE_ANEXO:
+        if doc.id not in usados or doc.tipo not in tipos:
             continue
         for campo in doc.campos:
             if campo.pendente or campo.valor is None:
@@ -246,7 +250,9 @@ def executar_redacao(
         try:
             ia = ia or criar_cliente(config)
             base = base_do_caso(db, caso, config.hoje())
-            contexto = redator.Contexto(base.marcadores, base.normas, fatos_do_caso(caso, base.calculo), caso.produto.rotulo)
+            contexto = redator.Contexto(
+                base.marcadores, base.normas, fatos_do_caso(caso, base.calculo), caso.produto.rotulo, base.modulo.sufixo
+            )
             for tipo in [TipoTexto(t) for t in tipos] if tipos else list(TipoTexto):
                 markdown, prompt_hash = redator.redigir(ia, config.ia_modelo_redacao, tipo, contexto)
                 texto = _nova_versao(
@@ -395,6 +401,7 @@ def _auditar(db: Session, caso: Caso, config: Config, ia: ClienteIA | None, hoje
         dados_extraidos=list(fatos_do_caso(caso, base.calculo)),
         calculos=_numeros_para_o_auditor(base),
         normas=[f"{n.dispositivo} — {n.texto_resumo}" for n in base.normas.values()],
+        referencia=redator.referencia_da_ia("auditor", base.modulo.sufixo),
     )
     bloqueantes = sum(a["gravidade"] == "bloqueante" for a in achados_ia)
     db.add(

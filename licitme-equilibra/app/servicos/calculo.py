@@ -1,20 +1,26 @@
-"""Etapa CALCULANDO: dos campos validados ao motor de cálculo (P2 — repactuação).
+"""Etapa CALCULANDO: dos campos validados ao motor de cálculo.
 
-Nenhuma conta é feita aqui. Este módulo só:
-1. lê os campos já validados da planilha da proposta, da CCT nova e do contrato;
-2. junta a eles os parâmetros que o analista confirma na tela (como cada rubrica é calculada,
-   qual cláusula da CCT altera qual rubrica, a data provável do aditivo);
-3. entrega tudo ao motor, cada número com a sua origem (documento + página + campo, ou
-   premissa do analista), e grava a entrada e a saída em `calculos`.
+Nenhuma conta é feita aqui. Para cada produto com dossiê, um "módulo" só:
+1. lê os campos já validados dos documentos do caso (e, no 6x1 e no tributário, os parâmetros
+   conferidos da base curada);
+2. junta a eles os parâmetros que o analista confirma na tela;
+3. entrega tudo ao motor, cada número com a sua origem (documento + página + campo, base
+   curada ou premissa do analista), e grava a entrada e a saída em `calculos`.
+
+Este arquivo tem a parte comum (calcular, refazer, pendências, concluir) e o módulo da
+repactuação (P2). Os módulos do 6x1 (P3) e do tributário (P4) estão em `calculo_6x1.py` e
+`calculo_tributario.py`; `modulo_do_produto` escolhe entre eles.
 """
 
 from __future__ import annotations
 
 import hashlib
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import date
 from decimal import Decimal, InvalidOperation
-from typing import Any
+from functools import cache
+from typing import Any, ClassVar
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -94,6 +100,8 @@ class PostoDoCaso:
 
 @dataclass
 class Leitura:
+    MODULO: ClassVar[str] = MODULO
+
     planilha: Documento
     cct: Documento
     contrato: Documento | None
@@ -143,13 +151,8 @@ def _com_valor(campo: CampoExtraido | None) -> CampoExtraido | None:
     return campo if campo is not None and campo.valor is not None and not campo.pendente else None
 
 
-def ler_documentos(caso: Caso) -> Leitura:
+def _ler_repactuacao(caso: Caso) -> Leitura:
     """Reúne o que o cálculo da repactuação usa. Levanta `ErroDeCalculoDoCaso` se faltar algo."""
-    if caso.produto is not Produto.P2:
-        raise ErroDeCalculoDoCaso(
-            f"O cálculo pelo painel cobre, por ora, o produto P2 (repactuação). "
-            f"Este caso é {caso.produto.value} · {caso.produto.rotulo}."
-        )
     planilha = _um_documento(caso, TipoDocumento.PLANILHA_PROPOSTA)
     cct = _um_documento(caso, TipoDocumento.CCT)
     contrato = _um_documento(caso, TipoDocumento.CONTRATO, obrigatorio=False)
@@ -224,14 +227,21 @@ def ler_documentos(caso: Caso) -> Leitura:
     return leitura
 
 
-def impressao_digital(leitura: Leitura) -> str:
-    """Muda se qualquer campo usado no cálculo mudar: é como se sabe que um cálculo ficou velho."""
+def impressao_dos_documentos(documentos: list[Documento], *da_base_curada: str) -> str:
+    """Muda se qualquer campo usado no cálculo mudar: é como se sabe que um cálculo ficou velho.
+    `da_base_curada` são os parâmetros da base usados pelo módulo, já em texto."""
     h = hashlib.sha256()
-    for doc in leitura.documentos:
+    for doc in documentos:
         h.update(f"{doc.id}:{doc.hash_sha256}\n".encode())
         for campo in doc.campos:
             h.update(f"{campo.campo}={campo.valor}|{campo.pagina}\n".encode())
+    for linha in da_base_curada:
+        h.update(f"base:{linha}\n".encode())
     return h.hexdigest()
+
+
+def _impressao_repactuacao(leitura: Leitura) -> str:
+    return impressao_dos_documentos(leitura.documentos)
 
 
 # ------------------------------------------------------------------ número com origem
@@ -273,7 +283,7 @@ def _rubrica_lida(leitura: Leitura, r: RubricaDoCaso) -> RubricaLida:
 # ------------------------------------------------------------------ parâmetros do analista
 
 
-def parametros_propostos(leitura: Leitura) -> dict[str, Any]:
+def _propor_repactuacao(leitura: Leitura) -> dict[str, Any]:
     """Ponto de partida da tela: a forma de cálculo de cada rubrica proposta pelo motor.
     O que a CCT altera e as datas ficam em branco — quem diz é o analista."""
     itens = {
@@ -316,7 +326,7 @@ def _data_digitada(texto: str, nome: str) -> str | None:
         raise ErroDeCalculoDoCaso(f"{nome}: data inválida.") from None
 
 
-def parametros_do_formulario(leitura: Leitura, form: Any) -> dict[str, Any]:
+def _formulario_repactuacao(leitura: Leitura, form: Any) -> dict[str, Any]:
     """Lê o formulário da tela de cálculo. Só troca de formato; a validação de regra é do `calcular`."""
     itens: dict[str, Any] = {}
     for r in leitura.rubricas:
@@ -347,7 +357,7 @@ def _premissa(valor: str, descricao: str) -> Valor:
     return Valor(Decimal(valor), Origem.de_premissa(descricao))
 
 
-def montar_entrada(leitura: Leitura, parametros: dict[str, Any], hoje: date) -> dict[str, Any]:
+def _montar_repactuacao(leitura: Leitura, parametros: dict[str, Any], hoje: date) -> dict[str, Any]:
     """Transforma campos validados + parâmetros do analista nos argumentos do motor."""
     planilha, cct = leitura.planilha, leitura.cct
     opcoes = {c.id: c for c in leitura.opcoes_cct}
@@ -532,6 +542,127 @@ def _conferir_com_a_planilha(leitura: Leitura, r: ResultadoRepactuacao) -> list[
     return divergencias
 
 
+def _pendencias_repactuacao(saida: dict[str, Any]) -> list[str]:
+    faltas = []
+    for posto in saida["postos"]:
+        diferenca = posto.get("diferenca_para_contratado")
+        if diferenca is not None and abs(Decimal(diferenca)) > CENTAVO:
+            faltas.append(
+                f"Posto {posto['identificador']} ({posto['funcao']}): o recálculo da planilha difere do valor "
+                f"contratado em R$ {diferenca.replace('.', ',')} por empregado. Revise a forma de cálculo das rubricas."
+            )
+    if not saida["resumo"]["interregno_cumprido"]:
+        faltas.append("Interregno mínimo de 1 ano não cumprido: a repactuação ainda não pode ser pedida.")
+    if Decimal(saida["resumo"]["acrescimo_mensal"]) <= 0:
+        faltas.append("O resultado não é um acréscimo: não há o que pedir.")
+    return faltas
+
+
+# ------------------------------------------------------------------ módulos por produto
+
+
+@dataclass(frozen=True)
+class Modulo:
+    """O que muda de um produto para outro na produção do dossiê. A parte de cálculo são as
+    funções; o resto são os nomes que os entregáveis e as telas usam."""
+
+    nome: str  # gravado em `calculos.modulo`
+    sufixo: str  # nome curto: tela de cálculo, modelos de texto, modelos do PDF, IA simulada
+    produto: Produto
+    titulo: str  # "Dossiê de repactuação"
+    titulo_requerimento: str  # "Requerimento de repactuação"
+    secao_demonstrativo: str  # título da seção do PDF com o demonstrativo do cálculo
+    descricao_planilha: str  # linha do LEIA-ME sobre o 02_Planilha_Custos.xlsx
+    anexos_obrigatorios: tuple[TipoDocumento, ...]
+    tipos_de_anexo: tuple[TipoDocumento, ...]  # o que vai para o PDF, nesta ordem
+    ler: Callable[[Caso], Any]
+    impressao: Callable[[Any], str]
+    propor: Callable[[Any], dict[str, Any]]
+    do_formulario: Callable[[Any, Any], dict[str, Any]]
+    montar: Callable[[Any, dict[str, Any], date], dict[str, Any]]
+    rodar: Callable[..., Any]  # os argumentos do motor → resultado
+    para_json: Callable[..., dict[str, Any]]
+    de_json: Callable[[dict[str, Any]], dict[str, Any]]
+    saida: Callable[[Any, list[dict[str, str]]], dict[str, Any]]
+    conferir: Callable[[Any, Any], list[dict[str, str]]]
+    pendencias: Callable[[dict[str, Any]], list[str]]
+    pedido: Callable[[Any], tuple[Decimal, Decimal]]  # (mensal, anual) pedidos
+
+
+REPACTUACAO = Modulo(
+    nome=MODULO,
+    sufixo="repactuacao",
+    produto=Produto.P2,
+    titulo="Dossiê de repactuação",
+    titulo_requerimento="Requerimento de repactuação",
+    secao_demonstrativo="Planilha de custos — proposta × repactuada",
+    descricao_planilha="Planilha de custos com fórmulas (proposta × repactuada).",
+    anexos_obrigatorios=(TipoDocumento.CONTRATO, TipoDocumento.CCT, TipoDocumento.PLANILHA_PROPOSTA),
+    tipos_de_anexo=(TipoDocumento.CONTRATO, TipoDocumento.ADITIVO, TipoDocumento.PLANILHA_PROPOSTA, TipoDocumento.CCT),
+    ler=_ler_repactuacao,
+    impressao=_impressao_repactuacao,
+    propor=_propor_repactuacao,
+    do_formulario=_formulario_repactuacao,
+    montar=_montar_repactuacao,
+    rodar=calcular_repactuacao,
+    para_json=repactuacao_para_json,
+    de_json=repactuacao_de_json,
+    saida=saida_para_json,
+    conferir=_conferir_com_a_planilha,
+    pendencias=_pendencias_repactuacao,
+    pedido=lambda r: (r.acrescimo_mensal, r.acrescimo_anual),
+)
+
+
+@cache
+def _modulos() -> dict[str, Modulo]:
+    from app.servicos import calculo_6x1, calculo_tributario
+
+    return {m.nome: m for m in (REPACTUACAO, calculo_6x1.DIMENSIONAMENTO, calculo_tributario.TRIBUTARIO)}
+
+
+def modulo_do_produto(produto: Produto) -> Modulo:
+    for modulo in _modulos().values():
+        if modulo.produto is produto:
+            return modulo
+    cobertos = ", ".join(m.produto.value for m in _modulos().values())
+    raise ErroDeCalculoDoCaso(
+        f"A produção do dossiê pelo painel cobre os produtos {cobertos}. Este caso é {produto.value} · {produto.rotulo}."
+    )
+
+
+def modulo_do_calculo(calculo: Calculo) -> Modulo:
+    try:
+        return _modulos()[calculo.modulo]
+    except KeyError:
+        raise ErroDeCalculoDoCaso(f"Cálculo de um módulo desconhecido: {calculo.modulo}.") from None
+
+
+def _modulo_da_leitura(leitura: Any) -> Modulo:
+    return _modulos()[leitura.MODULO]
+
+
+def ler_documentos(caso: Caso) -> Any:
+    """Reúne o que o cálculo do produto do caso usa. Levanta `ErroDeCalculoDoCaso` se faltar algo."""
+    return modulo_do_produto(caso.produto).ler(caso)
+
+
+def impressao_digital(leitura: Any) -> str:
+    return _modulo_da_leitura(leitura).impressao(leitura)
+
+
+def parametros_propostos(leitura: Any) -> dict[str, Any]:
+    return _modulo_da_leitura(leitura).propor(leitura)
+
+
+def parametros_do_formulario(leitura: Any, form: Any) -> dict[str, Any]:
+    return _modulo_da_leitura(leitura).do_formulario(leitura, form)
+
+
+def montar_entrada(leitura: Any, parametros: dict[str, Any], hoje: date) -> dict[str, Any]:
+    return _modulo_da_leitura(leitura).montar(leitura, parametros, hoje)
+
+
 # ------------------------------------------------------------------ operações do caso
 
 
@@ -550,30 +681,32 @@ def calcular(
     suspensivos = impedimentos_do_caso(db, caso, hoje)
     if suspensivos:
         raise CasoSuspenso(suspensivos)
-    leitura = ler_documentos(caso)
-    entrada = montar_entrada(leitura, parametros, hoje)
+    modulo = modulo_do_produto(caso.produto)
+    leitura = modulo.ler(caso)
+    entrada = modulo.montar(leitura, parametros, hoje)
     try:
-        resultado = calcular_repactuacao(**entrada)
+        resultado = modulo.rodar(**entrada)
     except ErroDeCalculo as erro:
         raise ErroDeCalculoDoCaso(str(erro)) from erro
     calculo = Calculo(
         caso_id=caso.id,
-        modulo=MODULO,
+        modulo=modulo.nome,
         entrada_json={
             "parametros": parametros,
-            "impressao": impressao_digital(leitura),
+            "impressao": modulo.impressao(leitura),
             "documentos": {
                 d.tipo.value: {"id": d.id, "nome": d.nome_arquivo, "sha256": d.hash_sha256} for d in leitura.documentos
             },
-            "motor": repactuacao_para_json(**entrada),
+            "motor": modulo.para_json(**entrada),
         },
-        saida_json=saida_para_json(resultado, _conferir_com_a_planilha(leitura, resultado)),
+        saida_json=modulo.saida(resultado, modulo.conferir(leitura, resultado)),
         versao_motor=VERSAO_MOTOR,
         autor_id=usuario.id,
     )
     db.add(calculo)
-    caso.valor_pedido_mensal = arredondar(resultado.acrescimo_mensal)
-    caso.valor_pedido_anual = arredondar(resultado.acrescimo_anual)
+    mensal, anual = modulo.pedido(resultado)
+    caso.valor_pedido_mensal = arredondar(mensal)
+    caso.valor_pedido_anual = arredondar(anual)
     db.flush()
     eventos.registrar(
         db,
@@ -581,7 +714,7 @@ def calcular(
         usuario=usuario,
         entidade="caso",
         entidade_id=caso.id,
-        detalhes={"calculo_id": calculo.id, "modulo": MODULO, "versao_motor": VERSAO_MOTOR},
+        detalhes={"calculo_id": calculo.id, "modulo": modulo.nome, "versao_motor": VERSAO_MOTOR},
         ip=ip,
     )
     db.commit()
@@ -589,40 +722,39 @@ def calcular(
 
 
 def ultimo_calculo(db: Session, caso: Caso) -> Calculo | None:
+    """O cálculo mais recente do módulo do produto do caso (None se o produto não tem dossiê)."""
+    try:
+        modulo = modulo_do_produto(caso.produto)
+    except ErroDeCalculoDoCaso:
+        return None
     return db.scalar(
-        select(Calculo).where(Calculo.caso_id == caso.id, Calculo.modulo == MODULO).order_by(Calculo.id.desc()).limit(1)
+        select(Calculo).where(Calculo.caso_id == caso.id, Calculo.modulo == modulo.nome).order_by(Calculo.id.desc()).limit(1)
     )
 
 
-def refazer(calculo: Calculo) -> ResultadoRepactuacao:
+def refazer(calculo: Calculo) -> Any:
     """Roda o motor de novo sobre a entrada gravada. É a fonte dos entregáveis e da auditoria:
     nenhum número do dossiê é lido de `saida_json` sem passar por aqui."""
+    modulo = modulo_do_calculo(calculo)
     try:
-        return calcular_repactuacao(**repactuacao_de_json(calculo.entrada_json["motor"]))
+        return modulo.rodar(**modulo.de_json(calculo.entrada_json["motor"]))
     except (ErroDeCalculo, KeyError, TypeError) as erro:
         raise ErroDeCalculoDoCaso(f"O cálculo gravado não pôde ser refeito: {erro}") from erro
 
 
-def pendencias_do_calculo(calculo: Calculo | None, leitura: Leitura | None = None) -> list[str]:
+def pendencias_do_calculo(calculo: Calculo | None, leitura: Any | None = None) -> list[str]:
     """O que impede o caso de seguir para a redação."""
     if calculo is None:
         return ["O cálculo ainda não foi feito."]
     faltas = []
-    saida = calculo.saida_json
-    if leitura is not None and calculo.entrada_json.get("impressao") != impressao_digital(leitura):
-        faltas.append("Os documentos mudaram depois do cálculo: calcule de novo.")
-    for posto in saida["postos"]:
-        diferenca = posto.get("diferenca_para_contratado")
-        if diferenca is not None and abs(Decimal(diferenca)) > CENTAVO:
-            faltas.append(
-                f"Posto {posto['identificador']} ({posto['funcao']}): o recálculo da planilha difere do valor "
-                f"contratado em R$ {diferenca.replace('.', ',')} por empregado. Revise a forma de cálculo das rubricas."
-            )
-    if not saida["resumo"]["interregno_cumprido"]:
-        faltas.append("Interregno mínimo de 1 ano não cumprido: a repactuação ainda não pode ser pedida.")
-    if Decimal(saida["resumo"]["acrescimo_mensal"]) <= 0:
-        faltas.append("O resultado não é um acréscimo: não há o que pedir.")
-    return faltas
+    modulo = modulo_do_calculo(calculo)
+    if leitura is not None and calculo.entrada_json.get("impressao") != modulo.impressao(leitura):
+        faltas.append(
+            "Os documentos mudaram depois do cálculo: calcule de novo."
+            if modulo is REPACTUACAO
+            else "Os documentos ou os parâmetros da base curada mudaram depois do cálculo: calcule de novo."
+        )
+    return faltas + modulo.pendencias(calculo.saida_json)
 
 
 def concluir_calculo(db: Session, caso: Caso, usuario: Usuario, hoje: date, ip: str | None = None) -> Calculo:

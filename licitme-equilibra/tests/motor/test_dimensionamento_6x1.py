@@ -281,3 +281,43 @@ def test_parametros_legais_vem_da_base_curada():
 def test_entradas_invalidas_sao_recusadas(montar, mensagem):
     with pytest.raises(ErroDeCalculo, match=mensagem):
         montar()
+
+
+# ------------------------------------------------------------------ Fase 6: totais e conferência do efetivo
+
+
+def test_totais_do_contrato_antes_e_depois():
+    # Portaria: 5 postos × 1 = 5 trabalhadores → 6; custo 21.357,50 → 25.629,00.
+    # Vigilância 12x36 (sem impacto): 2 postos × 4 = 8 trabalhadores; custo 48.000,00.
+    #   efetivo: 13 → 14 (acréscimo de 1) · custo: 69.357,50 → 73.629,00
+    #   percentual: 4.271,50 ÷ 69.357,50 = 6,1586…%
+    r = dimensionar(portaria(), vigilancia())
+    assert (r.trabalhadores_antes, r.trabalhadores_depois, r.acrescimo_trabalhadores) == (13, 14, 1)
+    assert (r.custo_mensal_antes, r.custo_mensal_depois) == (D("69357.50"), D("73629.00"))
+    assert r.custo_mensal_depois - r.custo_mensal_antes == r.acrescimo_mensal
+    assert round(r.percentual, 4) == D("6.1587")
+    memoria = {linha.codigo: linha for linha in r.memoria}
+    assert memoria["EFETIVO_ATUAL"].origem.operandos == ("PORT/EFETIVO_ATUAL", "VIG/EFETIVO_ATUAL")
+    assert memoria["ACRESCIMO_TRABALHADORES"].origem.operandos == ("PORT/ACRESCIMO_TRABALHADORES",)
+    assert memoria["CUSTO_MENSAL_DEPOIS"].valor == D("73629.00") and memoria["PERCENTUAL"].valor == r.percentual
+    conferir_memoria(r.memoria)
+
+
+def test_horas_extras_adotadas_nao_acrescentam_trabalhadores_ao_total():
+    # Posto 5x2 em que as horas extras custam menos: o custo sobe, o efetivo não.
+    r = dimensionar(posto_5x2(horas_extras(fator="1.2")))
+    assert r.linhas[0].cenario_adotado is Cenario.HORAS_EXTRAS
+    assert r.acrescimo_trabalhadores == 0 and r.trabalhadores_depois == r.trabalhadores_antes
+    assert r.custo_mensal_depois == r.custo_mensal_antes + r.acrescimo_mensal and r.acrescimo_mensal > 0
+    memoria = {linha.codigo: linha for linha in r.memoria}
+    assert memoria["ACRESCIMO_TRABALHADORES"].origem.operandos == ()
+
+
+def test_efetivo_informado_confere_com_os_empregados_da_planilha():
+    # 5 postos × 1 trabalhador = 5 = empregados da planilha: passa e fica na memória.
+    r = dimensionar(portaria(empregados_na_planilha=doc(5, "quantidade de empregados")))
+    linha = next(x for x in r.memoria if x.codigo == "PORT/EMPREGADOS_PLANILHA")
+    assert linha.valor == 5 and linha.origem.tipo is TipoOrigem.DOCUMENTO
+    # 5 × 1 ≠ 6: o motor recusa, em vez de dimensionar um efetivo que a planilha não paga.
+    with pytest.raises(ErroDeCalculo, match=r"5 posto\(s\) × 1 trabalhador\(es\) por posto = 5, mas a planilha da proposta tem 6"):
+        dimensionar(portaria(empregados_na_planilha=doc(6, "quantidade de empregados")))

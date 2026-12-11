@@ -59,6 +59,7 @@ def auditar(
     dados_extraidos: list[str],
     calculos: list[str],
     normas: list[str],
+    referencia: str = "auditor",
 ) -> tuple[list[dict], str]:
     """Devolve (achados, hash do prompt). Cada achado ganha `localizado`: o trecho citado
     existe em algum dos textos?"""
@@ -75,7 +76,7 @@ def auditar(
             sistema=sistema,
             mensagem=pedido,
             formato=Parecer,
-            referencia="auditor",
+            referencia=referencia,
             esforco="high",
             max_tokens=MAX_TOKENS_AUDITORIA,
         )

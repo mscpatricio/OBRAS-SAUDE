@@ -38,19 +38,32 @@ from app.entregaveis.dossie import (
 )
 from app.entregaveis.xlsx import ROTULOS_CLASSIFICACAO
 from app.motor.base import formatar_numero
+from app.motor.dimensionamento_6x1 import Motivo
+from app.motor.tributario import Natureza
+from app.redator.marcadores import DESTAQUES, ROTULOS_CENARIO, ROTULOS_ESCOLHA
 
 MODELOS = Path(__file__).parent / "templates"
 A4 = (595.276, 841.89)  # pontos
 # Área de uma folha A4 em que a página do anexo é encaixada (sobra para o carimbo)
 MARGEM_LATERAL, MARGEM_DE_BAIXO, MARGEM_DE_CIMA = 26.0, 54.0, 46.0
-SECOES = (
-    ("Requerimento", "sec-requerimento"),
-    ("Nota técnica", "sec-nota"),
-    ("Quadro-resumo do pedido", "sec-resumo"),
-    ("Planilha de custos — proposta × repactuada", "sec-planilhas"),
-    ("Memória de cálculo", "sec-memoria"),
-    ("Normas citadas e relação de anexos", "sec-normas"),
-)
+ROTULOS_MOTIVO = {
+    Motivo.ESCALA_NAO_ALCANCADA: "Sem impacto: a escala do posto não é alcançada pela mudança",
+    Motivo.EFETIVO_JA_ATENDE: "Sem impacto: o efetivo atual já atende à nova jornada",
+    Motivo.REGRA_AINDA_NAO_EXIGIVEL: "Sem impacto: a nova jornada ainda não é exigível na data de referência",
+}
+ROTULOS_NATUREZA = {Natureza.FOLHA: "Folha", Natureza.INSUMO_TRIBUTADO: "Insumo tributado", Natureza.OUTRO: "Outro custo"}
+
+
+def secoes(dossie: Dossie) -> tuple[tuple[str, str], ...]:
+    """Título e âncora de cada seção do corpo; só o demonstrativo muda de um produto para outro."""
+    return (
+        ("Requerimento", "sec-requerimento"),
+        ("Nota técnica", "sec-nota"),
+        ("Quadro-resumo do pedido", "sec-resumo"),
+        (dossie.modulo.secao_demonstrativo, "sec-planilhas"),
+        ("Memória de cálculo", "sec-memoria"),
+        ("Normas citadas e relação de anexos", "sec-normas"),
+    )
 
 
 def _markdown() -> MarkdownIt:
@@ -70,9 +83,17 @@ def _pct(valor: Decimal) -> str:
     return f"{valor.normalize():f}".replace(".", ",") + "%"
 
 
+def _quantidade(valor: Decimal | int | None) -> str:
+    """Só formatação: até quatro casas, sem zeros à direita (0,2 trabalhador; 1,2 por posto)."""
+    if valor is None:
+        return "—"
+    texto = f"{Decimal(valor):.4f}".rstrip("0").rstrip(".")
+    return texto.replace(".", ",")
+
+
 def _ambiente() -> Environment:
     ambiente = Environment(loader=FileSystemLoader(MODELOS), autoescape=select_autoescape(["html"]))
-    ambiente.filters.update(brl=formatar_brl, data=_data, pct=_pct, numero=formatar_numero)
+    ambiente.filters.update(brl=formatar_brl, data=_data, pct=_pct, numero=formatar_numero, qtd=_quantidade)
     return ambiente
 
 
@@ -99,6 +120,32 @@ def _contexto(dossie: Dossie, fuso: str) -> dict:
         "identidade_descricao": IDENTIDADE_DESCRICAO,
         "identidade_endereco": IDENTIDADE_ENDERECO,
         "aprovado_em": aprovado_em,
+        "destaque": DESTAQUES[dossie.modulo.nome][2],  # terceiro quadro do resumo: muda com o produto
+    }
+
+
+def _contexto_do_demonstrativo(dossie: Dossie) -> dict:
+    """O que o modelo do demonstrativo de cada produto usa, além do resultado do motor."""
+    r = dossie.resultado
+    if dossie.modulo.sufixo == "6x1":
+        memoria = {linha.codigo: linha.valor for linha in r.memoria}
+        return {
+            "memoria": memoria,
+            "motivos": ROTULOS_MOTIVO,
+            "cenarios": ROTULOS_CENARIO,
+            "escolhas": ROTULOS_ESCOLHA,
+            "tem_horas_extras": any(linha.cenario_horas_extras for linha in r.linhas),
+        }
+    if dossie.modulo.sufixo == "tributario":
+        do_ano = {a.tributo: a.aliquota.valor for a in dossie.entrada["tabela"] if a.ano == r.ano_referencia}
+        da_proposta = {a.tributo: a.aliquota.valor for a in dossie.entrada["aliquotas_da_planilha"]}
+        return {
+            "aliquotas": [(tributo.value, da_proposta.get(tributo), do_ano.get(tributo)) for tributo in do_ano],
+            "naturezas": ROTULOS_NATUREZA,
+        }
+    return {
+        "postos": list(zip(r.planilha_antes.postos, r.planilha_depois.postos, r.postos, strict=True)),
+        "situacoes": ROTULOS_CLASSIFICACAO,
     }
 
 
@@ -161,15 +208,14 @@ def _folhas_do_anexo(anexo: Anexo) -> list[_Folha]:
 
 
 def _corpo(dossie: Dossie, ambiente: Environment, contexto: dict, sumario, anexos):
-    r = dossie.resultado
     html = ambiente.get_template("dossie.html").render(
         **contexto,
+        **_contexto_do_demonstrativo(dossie),
         sumario=sumario,
         anexos=anexos,
         requerimento=markdown_para_html(dossie.textos[TipoTexto.REQUERIMENTO]),
         nota_tecnica=markdown_para_html(dossie.textos[TipoTexto.NOTA_TECNICA]),
-        postos=list(zip(r.planilha_antes.postos, r.planilha_depois.postos, r.postos, strict=True)),
-        situacoes=ROTULOS_CLASSIFICACAO,
+        demonstrativo=f"demonstrativo_{dossie.modulo.sufixo}.html",
     )
     return _para_pdf(html)
 
@@ -188,7 +234,8 @@ def gerar_dossie(dossie: Dossie, fuso: str = "America/Belem") -> bytes:
     grupos = [(anexo, _folhas_do_anexo(anexo)) for anexo in dossie.anexos]
 
     # O sumário precisa das páginas, e as páginas dependem do sumário: monta-se até estabilizar.
-    sumario = [(titulo, "") for titulo, _ in SECOES] + [(anexo.titulo, "") for anexo, _ in grupos]
+    das_secoes = secoes(dossie)
+    sumario = [(titulo, "") for titulo, _ in das_secoes] + [(anexo.titulo, "") for anexo, _ in grupos]
     anexos = [(anexo.titulo, anexo.nome_arquivo, "") for anexo, _ in grupos]
     corpo = None
     for _ in range(4):
@@ -198,7 +245,7 @@ def gerar_dossie(dossie: Dossie, fuso: str = "America/Belem") -> bytes:
         for _, folhas in grupos:
             inicios.append(inicio)
             inicio += len(folhas)
-        novo_sumario = [(titulo, onde.get(ancora, "")) for titulo, ancora in SECOES]
+        novo_sumario = [(titulo, onde.get(ancora, "")) for titulo, ancora in das_secoes]
         novo_sumario += [(anexo.titulo, pagina) for (anexo, _), pagina in zip(grupos, inicios, strict=True)]
         novos_anexos = [(anexo.titulo, anexo.nome_arquivo, pagina) for (anexo, _), pagina in zip(grupos, inicios, strict=True)]
         if novo_sumario == sumario:

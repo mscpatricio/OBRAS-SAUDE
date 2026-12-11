@@ -1,0 +1,10 @@
+{
+ "achados": [
+  {
+   "gravidade": "sugestao",
+   "trecho": "Postos sem impacto ficam fora do pedido.",
+   "problema": "A frase poderia dizer se há ou não postos sem impacto neste contrato.",
+   "evidencia": "Sugestão de redação; não há divergência com DADOS_EXTRAIDOS nem com CALCULOS."
+  }
+ ]
+}

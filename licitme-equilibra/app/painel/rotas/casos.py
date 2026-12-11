@@ -40,7 +40,8 @@ rotas = APIRouter()
 
 
 def _alvo(db: Session, contrato_id: int | None, cliente_id: int | None) -> tuple[Cliente, Contrato | None]:
-    """Um caso nasce de um contrato (P2 a P5) ou da carteira de um cliente (P1 e P6)."""
+    """Um caso nasce de um contrato (P2 a P5) ou da carteira de um cliente (P1). A Gestão
+    Contínua (P6) é contratada na página do cliente, não aberta como caso."""
     if contrato_id is not None:
         contrato = obter_ou_404(db, Contrato, contrato_id)
         return contrato.cliente, contrato
@@ -59,7 +60,7 @@ def _form(request, db, config, cliente, contrato, valores, erros, status_code=20
         cliente=cliente,
         contrato=contrato,
         alcancados=alcancados,
-        produtos=[p for p in Produto if p.de_carteira == (contrato is None)],
+        produtos=[p for p in Produto if p.de_carteira == (contrato is None) and p is not Produto.P6],
         analistas=db.scalars(
             select(Usuario).where(Usuario.perfil == Perfil.ANALISTA, Usuario.ativo).order_by(Usuario.nome)
         ).all(),

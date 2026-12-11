@@ -31,6 +31,7 @@ def contexto_de_acompanhamento(caso: Caso, usuario: Usuario) -> dict:
         "acompanha": caso.status in DEPOIS_DA_ENTREGA,
         "pode_acompanhar": usuario.perfil in servico.PODE_ACOMPANHAR,
         "decisoes": [(s.value, s.rotulo) for s in servico.DECISOES],
+        "prazo_de_decisao": servico.prazo_de_decisao(caso),
     }
 
 

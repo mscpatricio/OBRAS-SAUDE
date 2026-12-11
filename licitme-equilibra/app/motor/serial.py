@@ -1,4 +1,5 @@
-"""Ida e volta das entradas da repactuação para JSON (`calculos.entrada_json`).
+"""Ida e volta das entradas do motor para JSON (`calculos.entrada_json`): repactuação,
+dimensionamento 6x1 e tributário.
 
 Guardar a entrada inteira — cada número com a sua origem — permite refazer o cálculo depois,
 com o mesmo motor, e conferir que o resultado gravado não foi alterado. Também é dela que os
@@ -11,9 +12,12 @@ from datetime import date
 from decimal import Decimal
 from typing import Any
 
+from app.dominio.enums import Escala, Tributo
 from app.motor.base import Data, ErroDeCalculo, Origem, TipoOrigem, Valor, para_json
+from app.motor.dimensionamento_6x1 import FaixaJornada, ParametrosHorasExtras, ParametrosJornada, PostoDimensionamento
 from app.motor.planilha_in05 import Item, PostoPlanilha, TributoPlanilha
 from app.motor.repactuacao import Alteracao
+from app.motor.tributario import AliquotaAno, AliquotaPlanilha, Componente, Natureza
 
 
 def _origem(d: dict[str, Any]) -> Origem:
@@ -96,6 +100,96 @@ def repactuacao_de_json(d: dict[str, Any]) -> dict[str, Any]:
             "data_base_cct": _data(d["data_base_cct"]),
             "data_provavel_aditivo": _data(d["data_provavel_aditivo"]),
             "inicio_do_interregno": _data(d["inicio_do_interregno"]),
+        }
+    except (KeyError, TypeError, ValueError, ArithmeticError) as erro:
+        raise ErroDeCalculo(f"Entrada de cálculo gravada em formato inválido: {erro!r}.") from erro
+
+
+# ------------------------------------------------------------------ dimensionamento 6x1
+
+
+def _horas_extras(d: dict[str, Any] | None) -> ParametrosHorasExtras | None:
+    if d is None:
+        return None
+    return ParametrosHorasExtras(
+        valor_hora_normal=_obrigatorio(d["valor_hora_normal"], "o valor da hora normal"),
+        adicional_percentual=_obrigatorio(d["adicional_percentual"], "o adicional de hora extra"),
+        semanas_por_mes=_obrigatorio(d["semanas_por_mes"], "as semanas por mês"),
+        fator_de_custo=_obrigatorio(d["fator_de_custo"], "o fator de custo"),
+        limite_semanal_por_trabalhador=_obrigatorio(d["limite_semanal_por_trabalhador"], "o limite de horas extras"),
+    )
+
+
+def _posto_dimensionado(d: dict[str, Any]) -> PostoDimensionamento:
+    return PostoDimensionamento(
+        identificador=d["identificador"],
+        funcao=d["funcao"],
+        escala=Escala(d["escala"]),
+        quantidade_postos=_obrigatorio(d["quantidade_postos"], "a quantidade de postos"),
+        trabalhadores_por_posto=_obrigatorio(d["trabalhadores_por_posto"], "os trabalhadores por posto"),
+        horas_cobertura_semana=_obrigatorio(d["horas_cobertura_semana"], "as horas de cobertura"),
+        dias_cobertura_semana=_obrigatorio(d["dias_cobertura_semana"], "os dias de cobertura"),
+        custo_mensal_por_empregado=_obrigatorio(d["custo_mensal_por_empregado"], "o custo por empregado"),
+        horas_extras=_horas_extras(d.get("horas_extras")),
+        empregados_na_planilha=_valor(d.get("empregados_na_planilha")),
+    )
+
+
+def _parametros_jornada(d: dict[str, Any]) -> ParametrosJornada:
+    return ParametrosJornada(
+        faixas=tuple(
+            FaixaJornada(
+                vigente_desde=date.fromisoformat(f["vigente_desde"]),
+                jornada_maxima_semanal=_obrigatorio(f["jornada_maxima_semanal"], "a jornada máxima"),
+                dias_trabalho_semana=_obrigatorio(f["dias_trabalho_semana"], "os dias de trabalho"),
+            )
+            for f in d["faixas"]
+        ),
+        data_promulgacao=_data(d["data_promulgacao"]) if d.get("data_promulgacao") else None,
+        carencia_terceirizados_meses=_valor(d.get("carencia_terceirizados_meses")),
+    )
+
+
+def dimensionamento_para_json(**entrada: Any) -> dict[str, Any]:
+    """Os argumentos de `calcular_dimensionamento`, prontos para gravar."""
+    return para_json(entrada)
+
+
+def dimensionamento_de_json(d: dict[str, Any]) -> dict[str, Any]:
+    try:
+        return {
+            "postos": [_posto_dimensionado(p) for p in d["postos"]],
+            "parametros": _parametros_jornada(d["parametros"]),
+            "data_referencia": _data(d["data_referencia"]),
+        }
+    except (KeyError, TypeError, ValueError, ArithmeticError) as erro:
+        raise ErroDeCalculo(f"Entrada de cálculo gravada em formato inválido: {erro!r}.") from erro
+
+
+# ------------------------------------------------------------------ tributário
+
+
+def tributario_para_json(**entrada: Any) -> dict[str, Any]:
+    """Os argumentos de `calcular_tributario`, prontos para gravar."""
+    return para_json(entrada)
+
+
+def tributario_de_json(d: dict[str, Any]) -> dict[str, Any]:
+    try:
+        return {
+            "base": _obrigatorio(d["base"], "a base"),
+            "aliquotas_da_planilha": [
+                AliquotaPlanilha(Tributo(a["tributo"]), _obrigatorio(a["aliquota"], "a alíquota da planilha"))
+                for a in d["aliquotas_da_planilha"]
+            ],
+            "tabela": [
+                AliquotaAno(Tributo(a["tributo"]), int(a["ano"]), _obrigatorio(a["aliquota"], "a alíquota do ano")) for a in d["tabela"]
+            ],
+            "ano_referencia": int(d["ano_referencia"]),
+            "componentes": [
+                Componente(c["descricao"], _obrigatorio(c["valor"], "o valor do componente"), Natureza(c["natureza"]), _valor(c.get("quantidade")))
+                for c in d["componentes"]
+            ],
         }
     except (KeyError, TypeError, ValueError, ArithmeticError) as erro:
         raise ErroDeCalculo(f"Entrada de cálculo gravada em formato inválido: {erro!r}.") from erro

@@ -5,7 +5,7 @@
 {% set em_redacao = caso.status == StatusCaso.REDIGINDO and not suspensao and not tarefa %}
 {% block conteudo %}
 <p class="mb-2 text-sm"><a href="/casos/{{ caso.id }}" class="text-teal-800 hover:underline">← Caso nº {{ caso.id }}</a></p>
-{% call m.cabecalho("Dossiê de repactuação", caso.cliente.razao_social ~ (" · Contrato nº " ~ caso.contrato.numero if caso.contrato else "")) %}{{ m.selo_prazo(caso.data_limite_protocolo, alerta(caso.data_limite_protocolo)) }}{{ m.selo_status(caso.status) }}{% if suspensao %}{{ m.selo_suspenso() }}{% endif %}{% endcall %}
+{% call m.cabecalho(titulo_do_dossie, caso.cliente.razao_social ~ (" · Contrato nº " ~ caso.contrato.numero if caso.contrato else "")) %}{{ m.selo_prazo(caso.data_limite_protocolo, alerta(caso.data_limite_protocolo)) }}{{ m.selo_status(caso.status) }}{% if suspensao %}{{ m.selo_suspenso() }}{% endif %}{% endcall %}
 {% include "producao/_trilha.html" %}
 
 {% if suspensao %}
@@ -25,7 +25,7 @@
 
 {% if base %}
 <dl class="mb-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-  {% for nome, rotulo in (("acrescimo_mensal", "Acréscimo mensal pedido"), ("acrescimo_anual", "Acréscimo anual"), ("retroativo", "Retroativo"), ("valor_mensal_novo", "Novo valor mensal")) %}
+  {% for nome, rotulo in destaques %}
   <div class="{{ cartao }} !p-4"><dt class="text-xs text-slate-500">{{ rotulo }}</dt><dd class="mt-1 text-xl font-semibold tabular-nums text-slate-900">{{ base.marcadores[nome].valor }}</dd></div>
   {% endfor %}
 </dl>

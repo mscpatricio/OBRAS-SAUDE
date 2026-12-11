@@ -1,11 +1,14 @@
 """02_Planilha_Custos.xlsx — a planilha nova, com fórmulas vivas (M5).
 
+Este arquivo tem o que é comum aos produtos e a planilha da repactuação (P2); a do 6x1 está
+em `xlsx_6x1.py` e a da revisão tributária em `xlsx_tributario.py`. Na repactuação:
+
 - Uma aba por posto, no desenho da IN SEGES/MP nº 5/2017: proposta e repactuado lado a lado.
 - Entradas (o que veio de documento ou é premissa) em azul e destravadas; fórmulas em preto
   e protegidas. Quem abre a planilha muda uma entrada e vê o resultado mudar.
 - Abas Resumo, Comparativo e Memória de Cálculo (cada linha com a sua origem).
 
-As fórmulas repetem, célula a célula, as contas do motor. `gerar` devolve também o valor que
+As fórmulas repetem, célula a célula, as contas do motor. `montar` devolve também o valor que
 o motor calculou para cada célula de fórmula: os testes recalculam a planilha num programa de
 planilhas e comparam.
 """
@@ -276,7 +279,7 @@ def _valor_da_memoria(linha: LinhaMemoria):
     return float(linha.valor), "General"
 
 
-def montar(dossie: Dossie) -> tuple[Workbook, Esperados]:
+def _montar_repactuacao(dossie: Dossie) -> tuple[Workbook, Esperados]:
     r = dossie.resultado
     esperados: Esperados = {}
     wb = Workbook()
@@ -320,10 +323,7 @@ def montar(dossie: Dossie) -> tuple[Workbook, Esperados]:
     comp.protection.sheet = True
 
     # ---- Resumo
-    s = _Aba(resumo, esperados)
-    s.texto("A1", f"{dossie.titulo} — {dossie.contrato_rotulo}", TITULO)
-    s.texto("A2", f"{dossie.caso.cliente.razao_social} · elaborado por {IDENTIDADE}" + (" · MINUTA, sem aprovação" if dossie.minuta else ""))
-    s.texto("A3", "Todos os valores desta aba são fórmulas sobre as abas dos postos.")
+    s = abrir_resumo(wb, dossie, esperados, "Todos os valores desta aba são fórmulas sobre as abas dos postos.")
     linhas = [
         ("Valor mensal vigente", _ref("Comparativo", f"G{total}"), r.planilha_antes.total_mensal, REAIS),
         ("Valor mensal repactuado", _ref("Comparativo", f"H{total}"), r.planilha_depois.total_mensal, REAIS),
@@ -345,17 +345,26 @@ def montar(dossie: Dossie) -> tuple[Workbook, Esperados]:
     s.texto("C12", "calculado pelo motor a partir das duas datas acima — memória de cálculo: RETRO_MESES")
     s.texto("A13", "Retroativo", NEGRITO)
     s.formula("B13", "ROUND(B7*B12,2)", r.retroativo, fonte=NEGRITO)
-    resumo.column_dimensions["A"].width = 48
-    resumo.column_dimensions["B"].width = 20
-    resumo.column_dimensions["C"].width = 90
-    resumo.protection.sheet = True
+    return _fechar(wb, dossie, esperados)
 
-    # ---- Memória de cálculo: valores do motor, cada linha com a origem
+
+def cabecalho(ws: Worksheet, linha: int, titulos: list[str], altura: int | None = 32) -> None:
+    for i, titulo in enumerate(titulos, start=1):
+        celula = ws.cell(row=linha, column=i, value=titulo)
+        celula.font, celula.fill, celula.border = NEGRITO, CABECALHO, BORDA
+        celula.alignment = Alignment(wrap_text=True, vertical="center", horizontal="center")
+    if altura:
+        ws.row_dimensions[linha].height = altura
+
+
+def _fechar(wb: Workbook, dossie: Dossie, esperados: Esperados) -> tuple[Workbook, Esperados]:
+    """A aba de memória (valores do motor, cada linha com a origem), a ordem das abas e as
+    propriedades do arquivo: igual em todos os produtos."""
     mem = wb.create_sheet("Memória de Cálculo")
     for i, titulo in enumerate(["Código", "Descrição", "Valor", "Unidade", "Origem"], start=1):
         celula = mem.cell(row=1, column=i, value=titulo)
         celula.font, celula.fill = NEGRITO, CABECALHO
-    for n, linha in enumerate(r.memoria, start=2):
+    for n, linha in enumerate(dossie.resultado.memoria, start=2):
         valor, formato = _valor_da_memoria(linha)
         mem.cell(row=n, column=1, value=linha.codigo)
         mem.cell(row=n, column=2, value=linha.descricao)
@@ -372,6 +381,33 @@ def montar(dossie: Dossie) -> tuple[Workbook, Esperados]:
     wb.properties.creator = IDENTIDADE
     wb.properties.title = f"{dossie.titulo} — {dossie.contrato_rotulo}"
     return wb, esperados
+
+
+def abrir_resumo(wb: Workbook, dossie: Dossie, esperados: Esperados, nota: str) -> _Aba:
+    """A aba Resumo começa igual em todos os produtos: título, cliente e de onde vêm os valores."""
+    resumo = wb["Resumo"]
+    s = _Aba(resumo, esperados)
+    s.texto("A1", f"{dossie.titulo} — {dossie.contrato_rotulo}", TITULO)
+    s.texto("A2", f"{dossie.caso.cliente.razao_social} · elaborado por {IDENTIDADE}" + (" · MINUTA, sem aprovação" if dossie.minuta else ""))
+    s.texto("A3", nota)
+    resumo.column_dimensions["A"].width = 48
+    resumo.column_dimensions["B"].width = 20
+    resumo.column_dimensions["C"].width = 90
+    resumo.protection.sheet = True
+    return s
+
+
+def montar(dossie: Dossie) -> tuple[Workbook, Esperados]:
+    """A planilha do produto do caso e, para cada célula de fórmula, o valor do motor."""
+    if dossie.modulo.sufixo == "6x1":
+        from app.entregaveis import xlsx_6x1
+
+        return xlsx_6x1.montar(dossie)
+    if dossie.modulo.sufixo == "tributario":
+        from app.entregaveis import xlsx_tributario
+
+        return xlsx_tributario.montar(dossie)
+    return _montar_repactuacao(dossie)
 
 
 def gerar(dossie: Dossie) -> bytes:

@@ -197,8 +197,8 @@ Exemplo de agendamento em `app/cli.py`.
 
 Como nas normas: cadastro com **fonte**, e uso só depois de **conferido em** (quem e quando).
 Alterar um registro derruba a conferência. A Gestão Contínua ignora índice e CCT não conferidos.
-Todos consultam; admin e analista cadastram e conferem. A tela de **alíquotas** fica para a Fase 6,
-junto com o módulo tributário.
+Todos consultam; admin e analista cadastram e conferem. As telas de **alíquotas** e de **jornada
+e parâmetros legais** vieram na Fase 6 (ver `docs/NORMAS.md`).
 
 ## 7. Indicadores (`app/servicos/indicadores.py`, tela **Indicadores**)
 
@@ -245,8 +245,8 @@ e médias, não valores de pedido.
 - **Sem tabela de feriados**: vencimentos e prazos contam dias corridos.
 - **Aditivo é registrado à mão.** O PNCP tem consulta de termos de contrato; detectar o aditivo
   automaticamente por ela é evolução possível, não implementada.
-- **P6 em dois lugares:** a Fase 1 permite abrir um "caso de carteira" P6; a Gestão Contínua da
-  Fase 5 é um cadastro próprio do cliente (não um caso). A opção antiga não foi removida.
+- **P6 não é caso:** a Gestão Contínua é um cadastro próprio do cliente. A opção antiga de abrir
+  um "caso de carteira" P6 foi retirada na Fase 6; casos P6 já abertos continuam no banco.
 - **WhatsApp:** adaptador genérico, sem provedor homologado. E-mail e WhatsApp foram testados com
   servidor simulado, não com envio real.
 - **Sem emissão de nota fiscal nem boleto**: o financeiro controla o que cobrar e o que entrou.

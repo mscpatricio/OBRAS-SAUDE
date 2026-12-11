@@ -89,7 +89,7 @@ def gerar(dossie: Dossie) -> bytes:
 
     titulo = documento.add_paragraph()
     titulo.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    trecho = titulo.add_run("REQUERIMENTO DE REPACTUAÇÃO")
+    trecho = titulo.add_run(dossie.modulo.titulo_requerimento.upper())
     trecho.bold, trecho.font.size = True, Pt(13)
 
     escrever_markdown(documento, dossie.textos[TipoTexto.REQUERIMENTO])
@@ -105,7 +105,7 @@ def gerar(dossie: Dossie) -> bytes:
     assinatura.add_run(cliente.razao_social).bold = True
     assinatura.add_run(f"\nCNPJ {formatar_cnpj(cliente.cnpj)}\nRepresentante legal")
 
-    documento.core_properties.title = f"Requerimento de repactuação — {dossie.contrato_rotulo}"
+    documento.core_properties.title = f"{dossie.modulo.titulo_requerimento} — {dossie.contrato_rotulo}"
     documento.core_properties.author = IDENTIDADE
     saida = io.BytesIO()
     documento.save(saida)

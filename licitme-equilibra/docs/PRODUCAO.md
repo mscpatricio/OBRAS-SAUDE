@@ -1,6 +1,8 @@
-# PRODUÇÃO — do cálculo ao pacote de entrega (Fase 4 · M2 ligado às telas, M3, M4, M5)
+# PRODUÇÃO — do cálculo ao pacote de entrega (Fases 4 e 6 · M2 ligado às telas, M3, M4, M5)
 
-Esta fase cobre o **P2 · Dossiê de Repactuação**. O caminho é sempre o mesmo:
+Três produtos passam por aqui: **P2 · Dossiê de Repactuação** (Fase 4), **P3 · Dossiê de Revisão
+6x1** e **P4 · Dossiê de Revisão Tributária** (Fase 6). As seções 1 a 8 descrevem o caminho com o
+P2; o que muda no P3 e no P4 está na **seção 9**. O caminho é sempre o mesmo:
 
 ```
 Validação de campos → CALCULANDO → REDIGINDO → AUDITANDO → REVISAO_HUMANA → ENTREGUE
@@ -65,7 +67,7 @@ Três textos: **nota técnica**, **requerimento** e **resumo para a diretoria**.
 | Data-limite de protocolo vencida | bloqueante |
 | Data-limite a menos de 5 dias úteis | alerta vermelho |
 | Soma dos postos diferente do total; arredondamento divergente em mais de R$ 0,01 | bloqueante |
-| Anexo obrigatório faltando (contrato, CCT, planilha da proposta) | bloqueante |
+| Anexo obrigatório faltando (contrato e planilha da proposta; no P2, também a CCT) | bloqueante |
 | Impedimento ativo com o órgão | bloqueante |
 | Texto faltando; requerimento sem o valor pedido (`{{acrescimo_mensal}}`) | bloqueante |
 | Valor do contrato no cadastro diferente do total da planilha | alerta |
@@ -121,8 +123,9 @@ há mais de 30 minutos é considerada perdida e pode ser refeita. Erro da tarefa
 ## 7. Configuração
 
 - `IA_MODELO_REDACAO` (padrão `claude-opus-5-5`) e `IA_MODELO_AUDITORIA` (padrão `claude-sonnet-5-5`).
-- Sem `ANTHROPIC_API_KEY`, a **IA simulada** devolve textos fixos escritos para o caso de exemplo
-  (`tests/fixtures/respostas_ia/redator.*.json` e `auditor.json`). A tela avisa. Não usar em caso real.
+- Sem `ANTHROPIC_API_KEY`, a **IA simulada** devolve textos fixos escritos para os casos de exemplo
+  (`tests/fixtures/respostas_ia/redator.*.json` e `auditor*.json`, um jogo por produto). A tela
+  avisa. Não usar em caso real.
 - O PDF usa o WeasyPrint, que precisa de bibliotecas do sistema:
   `apt-get install libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0 fonts-dejavu`.
 - LibreOffice é opcional: só os testes o usam para recalcular a planilha (pulam se não houver).
@@ -143,5 +146,94 @@ há mais de 30 minutos é considerada perdida e pode ser refeita. Erro da tarefa
    conferência. Ver `docs/NORMAS.md`.
 6. **Comercial e financeiro não baixam** minuta nem pacote.
 7. **Sem volta depois de ENTREGUE** por esta tela: correção posterior ainda não tem fluxo.
-8. Não entram nesta fase: logotipo do cliente, modelo de requerimento próprio do órgão, produtos
-   além do P2, e o reenvio automático a outro modelo quando a IA recusa a resposta.
+8. Não entram: logotipo do cliente, modelo de requerimento próprio do órgão, produção do P5
+   (reajuste por índice) e o reenvio automático a outro modelo quando a IA recusa a resposta.
+
+## 9. P3 · Revisão 6x1 e P4 · Revisão Tributária (Fase 6)
+
+Cada produto é um **módulo** (`Modulo`, em `app/servicos/calculo.py`): diz que documentos lê, como
+monta a entrada do motor, que marcadores oferece ao redator, que instruções a IA recebe, que
+somas a auditoria confere e que modelos o PDF e a planilha usam. O resto — estados, validação de
+texto, auditorias, revisão humana, pacote, log — é o mesmo código do P2.
+
+| | P2 Repactuação | P3 Revisão 6x1 | P4 Revisão Tributária |
+|---|---|---|---|
+| Módulo | `calculo.py` | `calculo_6x1.py` | `calculo_tributario.py` |
+| Motor | `repactuacao.py` | `dimensionamento_6x1.py` | `tributario.py` |
+| Documentos lidos | contrato, planilha, CCT | contrato, planilha | contrato, planilha |
+| Base curada usada | normas | faixas de jornada, parâmetros legais, normas | alíquotas do ano, normas |
+| Planilha entregue | abas por posto | `Resumo` + `Dimensionamento` | `Resumo` + demonstrativo da carga |
+| Retroativo | sim | não | não |
+
+### 9.1 Cálculo do P3 (tela **Cálculo** do caso)
+
+- **Da base curada, só o que está conferido:** a faixa de jornada vigente na data de referência
+  (jornada máxima semanal e dias de trabalho por semana), a data de promulgação e a carência dos
+  terceirizados (os dois juntos ou nenhum) e, se houver cenário de horas extras, o limite semanal
+  de horas extras. Sem faixa conferida, o cálculo não é feito. Tela **Base curada → Jornada e
+  parâmetros legais**.
+- **Do analista, por posto da planilha:** quantidade de postos, trabalhadores por posto, horas e
+  dias de cobertura por semana e a escala (6x1, 5x2, 12x36, outra). O sistema sugere o que achar
+  no cadastro de postos do contrato; a escala de trabalho do cliente **não é anexada nem lida**.
+- **Custo do trabalhador adicional** = "valor mensal por empregado" da planilha da proposta,
+  campo validado. O sistema confere postos × trabalhadores com a quantidade de empregados da
+  planilha e avisa se não bater.
+- **Cenário de horas extras** (opcional, por posto): valor da hora, adicional, semanas por mês e
+  fator de custo, informados pelo analista. Só é adotado se respeitar a nova jornada (dias de
+  trabalho e limite semanal) **e** sair mais barato; o motivo vai para a nota técnica.
+- Antes da data em que a nova jornada passa a ser exigível, ou quando nenhum posto é atingido, o
+  resultado é **sem impacto**: aparece na tela e **não segue para a redação**.
+
+### 9.2 Cálculo do P4
+
+- **Carga antes:** ISS, PIS e Cofins lidos da planilha da proposta (campos validados) sobre o
+  valor mensal. Tributo que o módulo não trata (ex.: CPRB) fica de fora, com alerta e nota na
+  conferência. ISS diferente entre postos trava o cálculo.
+- **Carga depois:** as cinco alíquotas do **ano escolhido**, conferidas na base curada (ISS, PIS,
+  Cofins, CBS e IBS — zero também se cadastra). O ISS do município do contrato, se cadastrado,
+  prevalece sobre o geral. Tela **Base curada → Alíquotas**.
+- **Crédito:** o analista classifica cada componente de custo como folha, insumo tributado ou
+  outro. Só insumo tributado gera crédito de CBS + IBS.
+- **Redução ou resultado nulo** aparece na tela com o sinal que tiver e **não segue para a
+  redação**: não há pedido de reequilíbrio a favor da empresa.
+- A fórmula é a simplificação descrita em `docs/METODO.md` (regra 2.4). O **novo BDI não é
+  recalculado**: o roteiro cita o item sem dar a fórmula. O dossiê diz isso em nota.
+
+### 9.3 O que vale para os dois
+
+- **Mudou a base curada, o cálculo envelhece.** O cálculo guarda a impressão digital dos
+  documentos e dos parâmetros usados. Alterar ou desconferir faixa, parâmetro ou alíquota depois
+  do cálculo faz a tela pedir novo cálculo e a auditoria reprovar.
+- **Redação:** instruções e textos de exemplo próprios (`app/redator/prompts/*.6x1.md` e
+  `*.tributario.md`), marcadores próprios (`{{trabalhadores_antes}}`, `{{carga_depois}}`, …) com a
+  origem de cada valor. As regras são as mesmas: nenhum algarismo solto, norma só por marcador.
+- **Auditoria determinística:** refaz o cálculo com a entrada gravada e confere as somas do
+  módulo (postos × acréscimo = total, débito − crédito = carga, anual = 12 × mensal). Anexos
+  obrigatórios: contrato e planilha da proposta.
+- **PDF:** mesma estrutura do P2, com o demonstrativo do módulo no lugar da planilha proposta ×
+  repactuada e, no P3 com horas extras, a seção "Cenários comparados".
+- **Planilha com fórmulas**, conferida nos testes pelo LibreOffice em todos os desvios: contratação,
+  horas extras adotadas, horas extras recusadas (dias e limite), 12x36 sem impacto, antes da
+  exigibilidade, e a carga tributária com crédito.
+- **Prazo de decisão do pedido tributário:** se o parâmetro estiver conferido na base curada, o
+  acompanhamento do P4 mostra a data prevista da decisão a partir do protocolo. Sem ele, a tela
+  diz que o prazo não está cadastrado — não presume nenhum.
+- **P6 não abre mais caso.** A Gestão Contínua é o cadastro próprio da Fase 5 (`docs/CARTEIRA.md`).
+  Casos P6 antigos continuam no banco, sem produção.
+
+### 9.4 O aceite da Fase 6 e o que ele não prova
+
+"Dossiês de exemplo de P3 e P4 aprovados pelo analista responsável" e "base curada conferida" são
+**atos de pessoas da LICITME**. O teste `tests/producao/test_aceite_fase6.py` percorre o caminho
+inteiro pelas telas — cadastro e conferência da base curada, cálculo, redação, auditoria,
+aprovação com registro profissional, pacote — com **faixas, alíquotas, prazos e normas fictícios**
+e **IA simulada**. Ele prova que o sistema funciona e que as travas seguram; não prova que os
+parâmetros legais estão certos nem que um analista real leu e aprovou um dossiê.
+
+Antes do primeiro P3 ou P4 real:
+
+1. Cadastrar e conferir **na fonte oficial** as normas, as faixas de jornada, a promulgação, a
+   carência, o limite de horas extras, as alíquotas do ano e o prazo de decisão.
+2. O responsável técnico confirma as decisões de interpretação das regras 2.3 e 2.4
+   (`docs/METODO.md`), em especial a fórmula simplificada do tributário e o BDI.
+3. Um analista com registro produz e aprova um dossiê de exemplo de cada produto com a IA real.

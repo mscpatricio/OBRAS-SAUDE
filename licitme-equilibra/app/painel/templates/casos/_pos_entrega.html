@@ -10,6 +10,12 @@
       <div><dt class="text-xs text-slate-500">Acréscimo mensal: pedido → concedido</dt><dd class="tabular-nums">{{ caso.valor_pedido_mensal | brl }} → <strong>{{ caso.valor_concedido_mensal | brl }}</strong></dd></div>
       <div><dt class="text-xs text-slate-500">Aditivo publicado em</dt><dd class="tabular-nums">{{ caso.data_aditivo | data_br }}{% if caso.retroativo_concedido %} · retroativo {{ caso.retroativo_concedido | brl }}{% endif %}</dd></div>
     </dl>
+    {% if prazo_de_decisao %}
+    <p class="mt-3 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-amber-950">
+      {% if prazo_de_decisao.data %}O órgão tem até <strong class="tabular-nums">{{ prazo_de_decisao.data | data_br }}</strong> para decidir o pedido de revisão tributária: {{ prazo_de_decisao.dias }} dias contados do protocolo (base curada — {{ prazo_de_decisao.fonte }}).
+      {% else %}O prazo de decisão do órgão para pedidos tributários não está conferido na base curada (Base curada → Jornada e parâmetros legais): a data não é calculada.{% endif %}
+    </p>
+    {% endif %}
 
     {% if pode_acompanhar and not suspensao %}
     <div class="mt-4 border-t border-slate-100 pt-4">

@@ -1,6 +1,7 @@
 """Máquina de estados e regras da abertura de caso, direto no serviço."""
 
 import pytest
+from sqlalchemy import select
 
 from app.db.models import Aprovacao, Caso
 from app.dominio.enums import DecisaoAprovacao, Produto, StatusCaso
@@ -85,6 +86,19 @@ def test_contrato_de_outro_cliente_e_recusado(db, cliente, novo_contrato, usuari
 
 def test_caso_de_carteira_sem_contrato_vigente_fica_sem_data_limite(db, cliente, novo_contrato, usuarios, hoje):
     novo_contrato(fim_em_dias=-10)  # contrato já encerrado
-    caso = abrir_caso(db, cliente=cliente, contrato=None, produto=Produto.P6,
+    caso = abrir_caso(db, cliente=cliente, contrato=None, produto=Produto.P1,
                       analista=None, usuario=usuarios["admin"], hoje=hoje)  # fmt: skip
     assert caso.data_limite_protocolo is None
+
+
+def test_gestao_continua_nao_e_aberta_como_caso(db, cliente, novo_contrato, usuarios, hoje, navegador):
+    """Fase 6: o P6 é contratado na página do cliente; a abertura de caso não o oferece nem aceita."""
+    novo_contrato()
+    with pytest.raises(ErroDeCaso, match="Gestão contínua"):
+        abrir_caso(db, cliente=cliente, contrato=None, produto=Produto.P6, analista=None, usuario=usuarios["admin"], hoje=hoje)
+    n = navegador("admin")
+    tela = n.get(f"/casos/novo?cliente_id={cliente.id}").text
+    assert 'value="P1"' in tela and 'value="P6"' not in tela
+    resposta = n.post(f"/casos/novo?cliente_id={cliente.id}", {"produto": "P6"})
+    assert resposta.status_code == 422 and "não é aberta como caso" in resposta.text
+    assert db.scalars(select(Caso)).all() == []

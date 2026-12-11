@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block titulo %}Cálculo · Caso nº {{ caso.id }}{% endblock %}
+{% set campo_pequeno = "w-full rounded-md border border-slate-300 bg-white px-2 py-1 text-sm" %}
+{% block conteudo %}
+<p class="mb-2 text-sm"><a href="/casos/{{ caso.id }}" class="text-teal-800 hover:underline">← Caso nº {{ caso.id }}</a></p>
+{% call m.cabecalho("Cálculo da revisão tributária", caso.cliente.razao_social ~ (" · Contrato nº " ~ caso.contrato.numero if caso.contrato else "")) %}{{ m.selo_status(caso.status) }}{% if suspensao %}{{ m.selo_suspenso() }}{% endif %}{% endcall %}
+{% include "producao/_trilha.html" %}
+
+<p class="mb-6 max-w-4xl text-sm text-slate-600">Aqui o analista escolhe <strong>o ano de referência</strong> das alíquotas e confirma <strong>a natureza de cada rubrica</strong> da planilha: só os insumos tributados geram crédito. Quem faz a conta é o motor de cálculo, com as alíquotas conferidas da base curada — nenhum número desta tela vem da IA.</p>
+
+{% if erro %}<div role="alert" class="mb-6 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-900">{{ erro }}</div>{% endif %}
+
+{% if falta %}
+<div role="alert" class="rounded-lg border border-amber-300 bg-amber-50 px-5 py-4 text-sm text-amber-950">
+  <p class="font-semibold">O cálculo ainda não pode ser montado.</p>
+  <p class="mt-1">{{ falta }}</p>
+  <p class="mt-2"><a href="/casos/{{ caso.id }}#documentos" class="font-medium text-teal-800 hover:underline">Ver os documentos do caso</a></p>
+</div>
+{% else %}
+<form method="post" action="/casos/{{ caso.id }}/calculo">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <fieldset class="min-w-0" {% if not editavel or suspensao %}disabled{% endif %}>
+  <section class="mb-8 grid gap-6 rounded-lg border border-slate-200 bg-white p-5 text-sm lg:grid-cols-2">
+    <div>
+      <h2 class="font-semibold text-slate-900">Carga da proposta</h2>
+      <p class="mt-1 text-slate-600">Valor mensal da proposta: <strong class="tabular-nums">{{ leitura.base.valor | decimal_texto | brl }}</strong> ({{ leitura.planilha.nome_arquivo }}, p. {{ leitura.base.pagina or "—" }}).</p>
+      <p class="mt-1 text-slate-600">Alíquotas da planilha: {% for tributo, campo in leitura.aliquotas.items() %}{{ tributo.value }} <span class="tabular-nums">{{ campo.valor | replace(".", ",") }}%</span> (p. {{ campo.pagina or "—" }}){{ ", " if not loop.last }}{% endfor %}.</p>
+      {% if leitura.ignorados %}<p class="mt-1 text-amber-800">A planilha traz também {{ leitura.ignorados | join(", ") }}, que não entra(m) na carga de ISS, PIS e Cofins comparada aqui.</p>{% endif %}
+    </div>
+    <div>
+      <h2 class="font-semibold text-slate-900">Alíquotas do ano de referência</h2>
+      {% if not leitura.anos %}
+      <p class="mt-1 text-amber-800">Não há alíquota conferida na base curada{% if leitura.aguardando %} ({{ leitura.aguardando }} aguardando conferência){% endif %}. <a href="/aliquotas" class="font-medium text-teal-800 hover:underline">Base curada → Alíquotas tributárias</a></p>
+      {% else %}
+      <div class="mt-2 grid gap-3 sm:grid-cols-2">
+        <div><label for="ano_referencia" class="block text-xs font-medium text-slate-700">Ano de referência</label>
+          <select id="ano_referencia" name="ano_referencia" required class="{{ campo_pequeno }} mt-1">
+            <option value="">—</option>
+            {% for ano in leitura.anos %}<option value="{{ ano }}" {% if p.ano_referencia == ano %}selected{% endif %}>{{ ano }}</option>{% endfor %}
+          </select></div>
+        <div><label for="municipio" class="block text-xs font-medium text-slate-700">Município (alíquotas locais)</label>
+          <select id="municipio" name="municipio" class="{{ campo_pequeno }} mt-1">
+            <option value="">Alíquotas gerais</option>
+            {% for nome in leitura.municipios %}<option value="{{ nome }}" {% if p.municipio == nome %}selected{% endif %}>{{ nome }}</option>{% endfor %}
+          </select></div>
+      </div>
+      <p class="mt-2 text-xs text-slate-500">Só entram alíquotas conferidas{% if leitura.aguardando %} — há {{ leitura.aguardando }} aguardando conferência{% endif %}. O ano precisa ter os cinco tributos (ISS, PIS, Cofins, CBS e IBS), ainda que com zero. <a href="/aliquotas" class="text-teal-800 hover:underline">Ver a base curada</a></p>
+      {% endif %}
+    </div>
+  </section>
+
+  <section class="mb-6">
+    <h2 class="mb-1 text-lg font-semibold text-slate-900">Natureza das rubricas</h2>
+    <p class="mb-3 text-sm text-slate-600">O ponto de partida segue os módulos da IN 05/2017 (1 a 4, folha; 5, insumos; 6, custos indiretos e lucro). Confirme rubrica por rubrica: o crédito de CBS e IBS só existe sobre insumo tributado.</p>
+    <div class="relative overflow-x-auto rounded-lg border border-slate-200 bg-white">
+      <table class="min-w-full text-sm">
+        <thead class="bg-slate-50 text-left text-xs font-medium text-slate-600"><tr><th class="px-3 py-2">Posto</th><th class="px-3 py-2">Rubrica</th><th class="px-3 py-2 text-right">Por empregado</th><th class="px-3 py-2 text-right">Empregados</th><th class="px-3 py-2">Natureza</th></tr></thead>
+        <tbody class="divide-y divide-slate-100">
+          {% for c in leitura.componentes %}
+          <tr class="align-top">
+            <td class="px-3 py-1.5 text-xs text-slate-500 whitespace-nowrap">{{ c.identificador }} {{ c.funcao }}</td>
+            <td class="px-3 py-1.5"><span class="text-xs text-slate-500">{{ c.codigo }}</span> {{ c.descricao }}</td>
+            <td class="px-3 py-1.5 text-right tabular-nums">{{ c.valor.valor | replace(".", ",") }}<span class="block text-xs text-slate-400">p. {{ c.valor.pagina or "—" }}</span></td>
+            <td class="px-3 py-1.5 text-right tabular-nums">{{ c.quantidade.valor }}</td>
+            <td class="px-3 py-1.5">
+              <label class="sr-only" for="natureza_{{ c.chave }}">Natureza de {{ c.descricao }}</label>
+              <select id="natureza_{{ c.chave }}" name="natureza_{{ c.chave }}" class="{{ campo_pequeno }} min-w-64">
+                {% for valor, rotulo in naturezas %}<option value="{{ valor }}" {% if p["naturezas"].get(c.chave) == valor %}selected{% endif %}>{{ rotulo }}</option>{% endfor %}
+              </select>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  {% if editavel and not suspensao %}<p class="mb-10">{{ m.botao("Calcular" if not calculo else "Calcular de novo") }}</p>{% endif %}
+  </fieldset>
+</form>
+{% endif %}
+
+{% if calculo %}
+{% set s = calculo.saida_json %}{% set r = s.resumo %}
+<section id="resultado" class="scroll-mt-6">
+  {% include "producao/_topo_do_resultado.html" %}
+  <dl class="mb-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    {% for rotulo, valor in (("Ajuste mensal", r.ajuste_mensal), ("Ajuste anual", r.ajuste_anual), ("Novo valor mensal", r.base_ajustada)) %}
+    <div class="rounded-lg border border-slate-200 bg-white p-4"><dt class="text-xs text-slate-500">{{ rotulo }}</dt><dd class="mt-1 text-xl font-semibold tabular-nums text-slate-900">{{ valor | decimal_texto | brl }}</dd></div>
+    {% endfor %}
+    <div class="rounded-lg border border-slate-200 bg-white p-4"><dt class="text-xs text-slate-500">Carga efetiva: proposta → {{ r.ano_referencia }}</dt><dd class="mt-1 text-xl font-semibold tabular-nums text-slate-900">{{ r.carga_efetiva_antes | numero2 }}% → {{ r.carga_efetiva_depois | numero2 }}%</dd></div>
+  </dl>
+
+  {% if s.alertas or s.conferencia %}
+  <div class="mb-4 rounded-lg border border-amber-300 bg-amber-50 px-5 py-4 text-sm text-amber-950">
+    <p class="font-semibold">Pontos de atenção</p>
+    <ul class="mt-1 list-disc pl-5">
+      {% for a in s.alertas %}<li>{{ a }}</li>{% endfor %}
+      {% for c in s.conferencia %}<li>A planilha traz o tributo “{{ c.nome }}”, que não entra na carga de ISS, PIS e Cofins comparada.</li>{% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+
+  <div class="relative overflow-x-auto rounded-lg border border-slate-200 bg-white">
+    <table class="min-w-full text-sm">
+      <thead class="bg-slate-50 text-left text-xs font-medium text-slate-600"><tr><th class="px-3 py-2">Apuração</th><th class="px-3 py-2 text-right">Proposta</th><th class="px-3 py-2 text-right">Em {{ r.ano_referencia }}</th></tr></thead>
+      <tbody class="divide-y divide-slate-100">
+        <tr><td class="px-3 py-1.5">Valor mensal vigente (base)</td><td class="px-3 py-1.5 text-right tabular-nums">{{ r.base | decimal_texto | brl }}</td><td class="px-3 py-1.5 text-right tabular-nums">{{ r.base | decimal_texto | brl }}</td></tr>
+        <tr><td class="px-3 py-1.5">Soma das alíquotas</td><td class="px-3 py-1.5 text-right tabular-nums">{{ r.aliquota_antes | decimal_texto | numero_br }}%</td><td class="px-3 py-1.5 text-right tabular-nums">{{ r.aliquota_depois | decimal_texto | numero_br }}%</td></tr>
+        <tr><td class="px-3 py-1.5">Tributos sobre o valor mensal</td><td class="px-3 py-1.5 text-right tabular-nums">{{ r.carga_antes | decimal_texto | brl }}</td><td class="px-3 py-1.5 text-right tabular-nums">{{ r.debito_depois | decimal_texto | brl }}</td></tr>
+        <tr><td class="px-3 py-1.5">Insumos tributados (base do crédito)</td><td class="px-3 py-1.5 text-right">—</td><td class="px-3 py-1.5 text-right tabular-nums">{{ r.base_de_credito | decimal_texto | brl }}</td></tr>
+        <tr><td class="px-3 py-1.5">Crédito de CBS e IBS ({{ r.aliquota_de_credito | decimal_texto | numero_br }}%)</td><td class="px-3 py-1.5 text-right">—</td><td class="px-3 py-1.5 text-right tabular-nums">{{ r.credito | decimal_texto | brl }}</td></tr>
+        <tr class="bg-slate-50 font-semibold"><td class="px-3 py-2">Carga tributária mensal</td><td class="px-3 py-2 text-right tabular-nums">{{ r.carga_antes | decimal_texto | brl }}</td><td class="px-3 py-2 text-right tabular-nums">{{ r.carga_depois | decimal_texto | brl }}</td></tr>
+      </tbody>
+    </table>
+  </div>
+  {% include "producao/_fim_do_resultado.html" %}
+</section>
+{% endif %}
+{% endblock %}

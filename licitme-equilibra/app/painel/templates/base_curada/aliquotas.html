@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block titulo %}Alíquotas tributárias{% endblock %}
+{% block conteudo %}
+{% call m.cabecalho("Base curada de alíquotas tributárias", "Alíquota de cada tributo em cada ano, com a fonte. O cálculo tributário só usa alíquota conferida por uma pessoa.") %}{% endcall %}
+{{ m.abas_base_curada("aliquotas") }}
+
+<p class="mb-6 rounded-md border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700">O cálculo exige os cinco tributos (ISS, PIS, Cofins, CBS e IBS) para o ano de referência — com alíquota zero, se o tributo não for devido naquele ano. Deixe o município em branco quando a alíquota valer para qualquer lugar; quando houver uma linha do município do contrato, é ela que o cálculo usa.</p>
+
+{% if pode_curar %}
+<section class="mb-8 rounded-lg border border-slate-200 bg-white p-5">
+  <h2 class="mb-3 text-sm font-semibold text-slate-900">{{ "Alterar alíquota" if editando else "Cadastrar alíquota" }}</h2>
+  {% if erro %}<p role="alert" class="mb-4 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-900">{{ erro }}</p>{% endif %}
+  {% if editando and editando.conferido_em %}<p class="mb-4 rounded-md border border-amber-300 bg-amber-50 px-4 py-2.5 text-sm text-amber-950">Esta alíquota está conferida. Ao salvar uma alteração, a conferência é desfeita.</p>{% endif %}
+  <form method="post" action="/aliquotas" class="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    {% if editando %}<input type="hidden" name="id" value="{{ editando.id }}">{% endif %}
+    {{ m.selecao("tributo", "Tributo", tributos, v, {}, obrigatorio=true) }}
+    {{ m.campo("ano", "Ano", v, {}, tipo="number", obrigatorio=true) }}
+    {{ m.campo("aliquota", "Alíquota (%)", v, {}, tipo="decimal", obrigatorio=true, ajuda="Em porcentagem: 5 para 5%.") }}
+    {{ m.campo("municipio", "Município (se a alíquota for local)", v, {}, ajuda="Ex.: Macapá-AP. Em branco = vale para qualquer lugar.") }}
+    {{ m.campo("fonte", "Fonte (de onde a alíquota foi tirada)", v, {}, obrigatorio=true, extra="sm:col-span-2", ajuda="Lei, artigo e endereço oficial consultado, com a data da consulta.") }}
+    {{ m.campo("observacao", "Observação", v, {}, extra="sm:col-span-2") }}
+    <div class="sm:col-span-2 lg:col-span-4">{{ m.botao("Salvar") }}{% if editando %} <a href="/aliquotas" class="ml-2 text-sm text-slate-600 hover:underline">Cancelar</a>{% endif %}</div>
+  </form>
+</section>
+{% endif %}
+
+{% if aliquotas %}
+<div class="relative overflow-x-auto rounded-lg border border-slate-200 bg-white">
+  <table class="w-full min-w-3xl text-left text-sm">
+    <thead class="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+      <tr><th class="px-4 py-2.5 font-medium">Ano</th><th class="px-4 py-2.5 font-medium">Tributo</th><th class="px-4 py-2.5 font-medium">Município</th><th class="px-4 py-2.5 text-right font-medium">Alíquota</th><th class="px-4 py-2.5 font-medium">Fonte</th><th class="px-4 py-2.5 font-medium">Situação</th><th class="px-4 py-2.5"><span class="sr-only">Ações</span></th></tr>
+    </thead>
+    <tbody class="divide-y divide-slate-100">
+      {% for x in aliquotas %}
+      <tr class="align-top">
+        <td class="px-4 py-2.5 tabular-nums">{{ x.ano }}</td>
+        <td class="px-4 py-2.5 font-medium">{{ x.tributo.value }}</td>
+        <td class="px-4 py-2.5">{{ x.municipio or "Qualquer" }}</td>
+        <td class="px-4 py-2.5 text-right tabular-nums">{{ x.aliquota | numero_br }}%</td>
+        <td class="px-4 py-2.5 text-slate-600">{{ x.fonte }}{% if x.observacao %}<span class="mt-1 block text-xs text-slate-500">{{ x.observacao }}</span>{% endif %}</td>
+        <td class="px-4 py-2.5">{{ m.selo_conferencia(x) }}</td>
+        <td class="px-4 py-2.5 text-right whitespace-nowrap">
+          {% if pode_curar %}<a href="/aliquotas?editar={{ x.id }}" class="mr-1 text-xs font-medium text-teal-800 hover:underline">Alterar</a>
+          {% if not x.conferido_em %}{{ m.acao("/aliquotas/" ~ x.id ~ "/conferir", "Conferi na fonte", csrf_token, confirmar="Você abriu a fonte e confirmou a alíquota deste tributo para este ano?") }}{% endif %}{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p class="rounded-lg border border-dashed border-slate-300 bg-white px-6 py-8 text-center text-sm text-slate-600">Nenhuma alíquota cadastrada. Sem as alíquotas do ano conferidas, o cálculo tributário não roda.</p>
+{% endif %}
+{% endblock %}

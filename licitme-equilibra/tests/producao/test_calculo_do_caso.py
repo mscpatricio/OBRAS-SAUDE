@@ -152,10 +152,17 @@ def test_caso_suspenso_por_impedimento_nao_calcula(db, caso_calculando, analista
         apoio.calcular_exemplo(db, caso_calculando, analista)
 
 
-def test_calculo_pelo_painel_cobre_so_repactuacao(db, cliente, novo_orgao, analista):
-    caso = abrir_caso(db, cliente=cliente, contrato=apoio.criar_contrato(db, cliente, novo_orgao), produto=Produto.P3, analista=analista, usuario=analista, hoje=apoio.HOJE)
-    with pytest.raises(ErroDeCaso, match="produto P2"):
+def test_calculo_pelo_painel_cobre_p2_p3_e_p4(db, cliente, novo_orgao, analista, navegador):
+    """A consultoria sob medida (P5) não tem módulo de cálculo: a tela diz isso, sem erro."""
+    caso = abrir_caso(db, cliente=cliente, contrato=apoio.criar_contrato(db, cliente, novo_orgao), produto=Produto.P5, analista=analista, usuario=analista, hoje=apoio.HOJE)
+    with pytest.raises(ErroDeCaso, match="cobre os produtos P2, P3, P4"):
         servico.ler_documentos(caso)
+    assert servico.ultimo_calculo(db, caso) is None
+    assert {m.produto for m in servico._modulos().values()} == {Produto.P2, Produto.P3, Produto.P4}
+    tela = navegador("analista").get(f"/casos/{caso.id}/calculo")
+    assert tela.status_code == 200 and "cobre os produtos P2, P3, P4" in tela.text
+    dossie = navegador("analista").get(f"/casos/{caso.id}/dossie")
+    assert dossie.status_code == 200 and "O dossiê depende do cálculo" in dossie.text
 
 
 def test_formulario_da_tela_vira_parametros(caso_calculando):

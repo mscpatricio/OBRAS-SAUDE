@@ -21,7 +21,7 @@ comercial, financeiro e Gestão Contínua: [`docs/CARTEIRA.md`](docs/CARTEIRA.md
 6. **Prazo é o produto** — a data-limite de protocolo de cada contrato fica sempre em destaque.
 7. **LGPD** — criptografia em repouso, acesso por perfil, exclusão automática, IA sem retenção.
 
-## Situação: Fases 1 a 5 concluídas (Fundação, Motor, Ingestão, Produção do dossiê, Radar/Gestão/Financeiro)
+## Situação: Fases 1 a 6 implementadas (Fundação, Motor, Ingestão, Produção do dossiê, Radar/Gestão/Financeiro, 6x1 e tributário)
 
 | Fase | Conteúdo | Situação |
 |---|---|---|
@@ -30,7 +30,7 @@ comercial, financeiro e Gestão Contínua: [`docs/CARTEIRA.md`](docs/CARTEIRA.md
 | 3 | Ingestão (upload, OCR, classificador, extrator, validação de campos) | **Feita** — com IA simulada; falta medir com a API real |
 | 4 | Redação, auditoria e entregáveis (P2 · repactuação) | **Feita** — com IA simulada; falta medir com a API real |
 | 5 | Radar, Gestão Contínua e financeiro | **Feita** — com respostas gravadas do PNCP; falta validar a consulta real |
-| 6 | Módulos 6x1 e tributário em produção | — |
+| 6 | Módulos 6x1 (P3) e tributário (P4) em produção | **Implementada** — demonstrada com base curada e normas fictícias e IA simulada; faltam os dois atos humanos do aceite: conferir a base curada na fonte oficial e o analista responsável aprovar os dossiês de exemplo |
 
 O que já funciona:
 
@@ -42,7 +42,8 @@ O que já funciona:
   ativo com o órgão contratante; a tentativa bloqueada fica no log.
 - **Suspensão dos casos em andamento** quando surge um impedimento com o órgão: o caso não muda
   de etapa enquanto o impedimento estiver vigente (ver "Conflito de interesse" abaixo).
-- Abertura de caso por contrato (P2 a P5) ou por carteira do cliente (P1 e P6), em `RASCUNHO`.
+- Abertura de caso por contrato (P2 a P5) ou por carteira do cliente (P1), em `RASCUNHO`. A Gestão
+  Contínua (P6) não é caso: é contratada na página do cliente.
 - Fila de produção ordenada pela menor data-limite de protocolo, com filtro por status e analista
   e alertas de 90/60/30 dias.
 - Máquina de estados do caso, já com a trava da regra 3 (sem aprovação não há entrega).
@@ -81,6 +82,24 @@ O que já funciona:
   - **entregáveis**: PDF do dossiê com paginação contínua e anexos, XLSX com fórmulas, DOCX do
     requerimento, PDF do resumo para a diretoria e um zip com LEIA-ME — minuta com marca d'água
     antes da aprovação, pacote final cifrado depois.
+- **Produção dos dossiês de revisão 6x1 (P3) e de revisão tributária (P4)** — mesma esteira da
+  repactuação (cálculo → redação → auditoria → revisão humana → pacote), com o que é próprio de
+  cada produto (detalhes em `docs/PRODUCAO.md`):
+  - **Base curada → Jornada e parâmetros legais**: faixas de jornada (horas e dias por semana,
+    com a data em que passam a valer), promulgação, carência dos terceirizados, limite de horas
+    extras e prazo de decisão do órgão; **Base curada → Alíquotas tributárias**: ISS, PIS, Cofins,
+    CBS e IBS por ano (e por município, quando houver). Tudo com fonte, e **o cálculo só usa o que
+    uma pessoa conferiu**; alterar um valor desfaz a conferência e envelhece os cálculos feitos;
+  - **P3**: o analista informa, por posto da planilha, escala, postos de trabalho, trabalhadores
+    por posto e cobertura semanal, com a fonte; o motor diz quantos trabalhadores faltam e quanto
+    custa, e compara com horas extras quando pedido. O dossiê traz o dimensionamento antes ×
+    depois e a planilha com as mesmas fórmulas;
+  - **P4**: o analista escolhe o ano de referência e confirma a natureza de cada rubrica (só
+    insumo tributado gera crédito); o motor apura a carga antes × depois. Resultado de redução
+    ou neutro é mostrado e **não segue para a redação**. Depois do protocolo, o caso mostra até
+    quando o órgão decide, se o prazo estiver conferido na base curada;
+  - instruções de redação, marcadores, checagens de soma, demonstrativo do PDF e planilha XLSX
+    próprios de cada produto; a escala de trabalho e a folha nunca viram anexo (LGPD).
 - **Radar, comercial, financeiro e Gestão Contínua** (detalhes em `docs/CARTEIRA.md`):
   - **Radar do PNCP**: os órgãos monitorados são sincronizados e a busca por CNPJ do fornecedor
     lista os contratos publicados, cada um com a data-limite de protocolo (a API do PNCP só
@@ -126,6 +145,8 @@ a API.
 Para gerar os PDFs o servidor precisa das bibliotecas do WeasyPrint
 (`apt-get install libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0 fonts-dejavu`).
 Antes do primeiro dossiê, cadastre e confira as normas na tela **Normas** — a base começa vazia.
+Para o 6x1 e o tributário, cadastre e confira também a jornada, os parâmetros legais e as
+alíquotas (menu **Base curada**): o sistema não traz nenhum desses valores preenchido.
 
 **Produção:** `AMBIENTE=producao`, `SECRET_KEY` obrigatória, PostgreSQL 16 em UTF-8
 (`DATABASE_URL=postgresql+psycopg://...`), atrás de HTTPS (o cookie de sessão passa a ser `Secure`).
@@ -153,6 +174,7 @@ Além disso:
 .venv/bin/pytest tests/test_aceite_fase3.py                  # critério de aceite da Fase 3 (IA simulada)
 .venv/bin/pytest tests/producao/test_aceite_fase4.py         # critério de aceite da Fase 4 (IA simulada)
 .venv/bin/pytest tests/fase5/test_aceite_fase5.py            # critério de aceite da Fase 5 (PNCP gravado)
+.venv/bin/pytest tests/producao/test_aceite_fase6.py         # Fase 6: dossiês de exemplo de P3 e P4 (base curada fictícia, IA simulada)
 .venv/bin/python tests/fixtures/gerar_documentos.py          # regera os documentos fictícios e as respostas fixas
 
 # a mesma suíte contra o PostgreSQL (use um banco descartável: as tabelas são recriadas a cada teste)
@@ -187,6 +209,21 @@ a chance, a senha e aprove — o zip com os quatro arquivos fica disponível; (6
 auditoria reprovar, antes de auditar edite o requerimento e troque `{{retroativo}}` por
 `R$ 3.403,20`: o caso volta para "Redigindo" com o achado apontando o trecho.
 
+Roteiro manual da Fase 6 (IA simulada; **os valores abaixo são fictícios, só para ver o fluxo** —
+em produção entram os valores conferidos na fonte oficial): (1) em **Normas**, cadastre e confira
+os dez códigos que os textos de demonstração citam (lista em `docs/NORMAS.md`); (2) **6x1** — em
+**Base curada → Jornada e parâmetros legais**, cadastre duas faixas (44 h e 6 dias desde
+01/01/2000; 40 h e 5 dias desde 01/11/2026), a promulgação (01/05/2026), a carência (6 meses) e o
+limite de horas extras (10 h), e confira cada linha; abra um caso de "Dossiê de Revisão 6x1",
+registre o termo, envie `contrato.pdf` e `planilha_proposta.pdf` e valide os campos; em
+**Cálculo**, informe escala 6x1, 10 postos, 1 trabalhador por posto, cobertura de 44 h em 6 dias,
+a fonte e a data de referência 01/01/2027 — acréscimo mensal de R$ 8.543,00 (de 10 para 12
+trabalhadores); conclua, audite e aprove; (3) **tributário** — em **Base curada → Alíquotas
+tributárias**, cadastre para 2027 ISS 5, PIS 0, Cofins 0, CBS 9 e IBS 1 e confira as cinco; abra
+um caso de "Dossiê de Revisão Tributária" com os mesmos dois documentos; em **Cálculo**, escolha
+2027 e mantenha as naturezas propostas — acréscimo mensal de R$ 2.632,40 (carga efetiva de 8,65%
+para 14,81%); conclua, audite e aprove. Em cada caso o zip sai com os quatro arquivos.
+
 ## Quem pode o quê
 
 | Operação | admin | analista | comercial | financeiro |
@@ -201,6 +238,7 @@ auditoria reprovar, antes de auditar edite o requerimento e troque `{{retroativo
 | Cadastrar e encerrar impedimentos | ✓ | | | |
 | Gerenciar a equipe | ✓ | | | |
 | Cadastrar e conferir normas da base curada | ✓ | ✓ | | |
+| Cadastrar e conferir alíquotas, faixas de jornada e parâmetros legais (os demais só consultam) | ✓ | ✓ | | |
 | Calcular, redigir, editar textos, auditar, dispensar achado da IA | ✓ | ✓ | | |
 | Baixar minutas e o pacote final | ✓ | ✓ | | |
 | Aprovar ou devolver o dossiê (exige registro profissional) | | ✓ | | |
@@ -237,7 +275,8 @@ app/
 ├── db/           modelos SQLAlchemy 2, tipo DecimalExato, migrações Alembic
 ├── servicos/     autenticação, eventos, conflito de interesse, impedimentos, casos (máquina de estados),
 │                 documentos (termo, upload, validação, mascaramento), cofre (Fernet), lgpd (exclusão),
-│                 calculo (documentos → motor), producao (redação, auditoria, revisão, entrega),
+│                 calculo (documentos → motor; calculo_6x1 e calculo_tributario para P3 e P4),
+│                 producao (redação, auditoria, revisão, entrega),
 │                 comercial (funil, premissas, Raio-X), acompanhamento (protocolo → aditivo),
 │                 financeiro (cobranças, pagamentos, comissões), gestao (rotinas diária e mensal),
 │                 indicadores
@@ -247,12 +286,13 @@ app/
 ├── painel/       M7 — rotas, formulários, templates Jinja2 + HTMX, CSS (Tailwind)
 ├── redator/      M3 — marcadores, prompts e redator (modelos com marcadores, validados em Python)
 ├── auditor/      M4 — checagens determinísticas e auditor de IA
-├── entregaveis/  M5 — xlsx (fórmulas), docx, pdf (WeasyPrint), pacote (zip), carteira (one-pager
-│                 do Raio-X e relatório mensal)
-├── base_curada/  M8 — normas, índices e convenções coletivas (cadastro e conferência)
+├── entregaveis/  M5 — xlsx (fórmulas; xlsx_6x1 e xlsx_tributario), docx, pdf (WeasyPrint), pacote
+│                 (zip), carteira (one-pager do Raio-X e relatório mensal)
+├── base_curada/  M8 — normas, índices, convenções coletivas, alíquotas, faixas de jornada e
+│                 parâmetros legais (cadastro e conferência)
 ├── radar/        M6 — pncp (API de consulta e respostas gravadas), alertas (e-mail e WhatsApp)
 tests/            motor/ (casos da seção 7, com a conta à mão no comentário), ingestao/, producao/
-                  (Fase 4, com o aceite do upload ao zip), fase5/ (radar, comercial, financeiro,
+                  (Fases 4 e 6, com os aceites do upload ao zip), fase5/ (radar, comercial, financeiro,
                   gestão, telas e o aceite), aceite das Fases 1 e 3, autenticação, modelo;
                   fixtures/ com os documentos fictícios, as respostas fixas da IA e as respostas
                   gravadas do PNCP
@@ -276,6 +316,41 @@ Decisões técnicas que valem conhecer:
 
 ## Pendências e riscos conhecidos
 
+Da Fase 6 (detalhes e decisões de interpretação em `docs/PRODUCAO.md` e `docs/METODO.md`):
+
+- **O aceite da fase depende de duas pessoas, e o código não as substitui.** O roteiro pede "base
+  curada conferida" e "dossiês de exemplo de P3 e P4 aprovados pelo analista responsável". O que
+  está demonstrado (testes e roteiro manual) é o caminho inteiro com **jornada, prazos, alíquotas
+  e normas fictícios** e textos da IA simulada. Falta: (a) a equipe cadastrar e conferir, na fonte
+  oficial, o que a EC nº 141/2026 e a LC nº 214/2025 de fato dizem; (b) o analista responsável
+  aprovar os dois dossiês de exemplo com esses valores.
+- **Nenhum parâmetro legal foi verificado por quem escreveu o sistema.** Jornada máxima, dias de
+  trabalho, promulgação, carência, limite de horas extras, alíquotas de CBS/IBS e prazo de decisão
+  entram como dados. Os códigos de norma dos textos de demonstração (`EC-141-2026`,
+  `LC214-2025-ART-373-377` etc.) são rótulos de teste.
+- **"Novo BDI" (P4) não é recalculado.** O roteiro pede; não define a fórmula. O dossiê mostra a
+  parcela de tributos (carga efetiva antes → depois) e diz isso em nota. Se a LICITME quiser o
+  BDI recomposto, é preciso definir a fórmula com o responsável técnico.
+- **Sem retroativo em P3 e P4.** O pedido é o acréscimo mensal a partir da data de referência
+  (P3) ou do ano de referência (P4). Valores já vencidos não são calculados.
+- **Fórmula tributária simples** (a do roteiro): diferença de carga sobre o valor mensal, crédito
+  só de CBS e IBS sobre insumos tributados. Não modela tributo por dentro × por fora, créditos de
+  PIS/Cofins não cumulativos, Simples Nacional, regimes específicos nem alíquotas de transição
+  diferentes dentro do mesmo ano. A natureza de cada rubrica (folha, insumo, outro) é escolha do
+  analista; a proposta inicial segue os módulos da IN 05/2017. **Validar com o responsável
+  técnico antes do primeiro dossiê real.**
+- **P3: um grupo por posto da planilha.** Posto com turnos de cobertura diferentes precisa estar
+  separado em linhas na planilha da proposta. O custo do trabalhador a mais é o "valor mensal por
+  empregado" da planilha validada (não se recompõe a planilha com custos de admissão, uniforme
+  inicial etc.). O acréscimo pode ser fracionário (fração do folguista).
+- **P4 com redução ou resultado neutro** fica registrado no cálculo e não vira dossiê: o sistema
+  não redige pedido de acréscimo sem acréscimo, e não há modelo de "comunicado de redução".
+- **Cálculos de repactuação feitos antes desta versão precisam ser refeitos**: o motor passou a
+  0.4.0 e a auditoria reprova cálculo de outra versão (basta "Calcular de novo").
+- **P5 (reajuste) continua sem produção pelo painel**; casos P6 abertos antes desta fase continuam
+  no banco, mas não se abrem novos.
+- **Escala de trabalho** enviada ao caso fica guardada e cifrada, sem extração e fora dos anexos.
+
 Da Fase 5 (detalhes e decisões de interpretação em `docs/CARTEIRA.md`):
 
 - **O aceite foi demonstrado com respostas gravadas do PNCP** (dados fictícios no formato real da
@@ -295,8 +370,6 @@ Da Fase 5 (detalhes e decisões de interpretação em `docs/CARTEIRA.md`):
 - **WhatsApp é um adaptador genérico** (POST JSON com token), sem provedor homologado; e-mail e
   WhatsApp foram testados com servidor simulado.
 - **O aditivo é registrado à mão**; não há leitura automática de termos aditivos no PNCP.
-- **"Caso de carteira" P6 da Fase 1 continua existindo** ao lado do cadastro de Gestão Contínua.
-- **Tela de alíquotas** da base curada fica para a Fase 6, com o módulo tributário.
 - Sem emissão de boleto ou nota fiscal, e sem tabela de feriados nos vencimentos.
 
 Da Fase 4 (detalhes e decisões de interpretação em `docs/PRODUCAO.md`):
@@ -309,8 +382,8 @@ Da Fase 4 (detalhes e decisões de interpretação em `docs/PRODUCAO.md`):
 - **O que a checagem determinística não pega:** número escrito por extenso e norma citada sem
   algarismo. Dependem do auditor de IA e da revisão humana.
 - **Dias úteis sem feriados.** O alerta de "menos de 5 dias úteis" conta só fins de semana.
-- **Só o P2 (repactuação)** tem cálculo ligado às telas e entregáveis. Revisão, reajuste, 6x1 e
-  tributário têm motor, mas ainda não têm produção.
+- **P2, P3 e P4** têm cálculo ligado às telas e entregáveis (P3 e P4 desde a Fase 6). O reajuste
+  (P5) tem motor, mas ainda não tem produção.
 - **Planilha em Excel:** as fórmulas reproduzem o motor e o teste confere o total recalculado pelo
   LibreOffice, mas Excel e LibreOffice calculam em binário; uma planilha muito diferente da de
   exemplo pode divergir em centavo do motor (que usa `Decimal`). O número que vale é o do motor.
@@ -358,14 +431,15 @@ Das fases anteriores:
 - **Tributário (2.4) usa a fórmula simples do roteiro** — diferença de carga aplicada sobre o valor
   mensal. Não modela a diferença entre tributo por dentro (ISS/PIS/Cofins) e por fora (CBS/IBS),
   créditos de PIS/Cofins não cumulativos nem regimes específicos. O responsável técnico precisa
-  validar a fórmula antes da Fase 6. Detalhes em `docs/METODO.md`.
+  validar a fórmula antes do primeiro dossiê real. Detalhes em `docs/METODO.md`.
 - **Carência dos terceirizados (2.3)** foi implementada como "a regra só vale a partir de
   promulgação + N meses". É interpretação; confirmar com o texto da norma.
 - **Os números dos testes são fictícios.** Os testes provam a aritmética, não os parâmetros. Os
   percentuais reais vêm da planilha do cliente e da base curada, que ainda está vazia.
 - **Postos × trabalhadores:** o motor 6x1 precisa de "quantidade de postos" e "trabalhadores por
-  posto" separados; a tabela `postos` só tem `quantidade`. Fica para quando o 6x1 for ligado às
-  telas (Fase 6); na repactuação a unidade é o empregado e a questão não aparece.
+  posto" separados; a tabela `postos` só tem `quantidade`. Na Fase 6 os dois números são
+  informados pelo analista na tela de cálculo, com a fonte, e o motor confere que o produto é a
+  quantidade de empregados da planilha.
 - **Log de eventos** é imutável na aplicação (ORM); em produção convém também revogar
   `UPDATE`/`DELETE` da tabela `eventos` para o usuário do banco.
 - **Login** ainda não limita tentativas nem tem segundo fator.

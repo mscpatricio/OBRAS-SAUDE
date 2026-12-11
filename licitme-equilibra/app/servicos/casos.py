@@ -112,6 +112,12 @@ def abrir_caso(
 ) -> Caso:
     """Abre um caso em RASCUNHO. Recusa — e registra a recusa — se houver impedimento ativo
     de qualquer membro da equipe com o órgão contratante."""
+    if produto is Produto.P6:
+        # Fase 6: a Gestão Contínua é um contrato de serviço, cadastrado na página do cliente
+        # (Fase 5). Os casos P6 abertos antes continuam no histórico; não se abrem novos.
+        raise ErroDeCaso(
+            f"A {produto.rotulo} (P6) não é aberta como caso: contrate-a na página do cliente, em “Gestão contínua”."
+        )
     if contrato is None and not produto.de_carteira:
         raise ErroDeCaso(f"O produto {produto.value} ({produto.rotulo}) exige um contrato.")
     if contrato is not None and produto.de_carteira:

@@ -11,9 +11,9 @@ from sqlalchemy.orm import Session
 
 from app.config import Config
 from app.db.models import Aprovacao, Caso, Entrega, Usuario
-from app.dominio.enums import Perfil, StatusCaso, TipoAuditoria, TipoTexto
+from app.dominio.enums import Escala, Perfil, StatusCaso, TipoAuditoria, TipoTexto
 from app.entregaveis import pacote
-from app.entregaveis.pdf import markdown_para_html
+from app.entregaveis.pdf import ROTULOS_MOTIVO, markdown_para_html
 from app.entregaveis.xlsx import ROTULOS_CLASSIFICACAO
 from app.ingestao.fila import ErroDeFila, enfileirar_producao
 from app.motor.incidencia import FIXO, FIXO_MAIS_PERCENTUAL, PERCENTUAL
@@ -31,6 +31,7 @@ from app.redator import marcadores as mk
 from app.redator import redator
 from app.servicos import calculo as servico_calculo
 from app.servicos import producao as servico
+from app.servicos.calculo_tributario import ROTULOS_NATUREZA
 from app.servicos.casos import ErroDeCaso, impedimentos_do_caso
 from app.servicos.cofre import Cofre, ErroDeCofre
 
@@ -68,10 +69,54 @@ def _agendar(request: Request, db: Session, caso: Caso, tarefa: str, tarefas: Ba
 # ------------------------------------------------------------------ cálculo
 
 
+TELAS_DE_CALCULO = {
+    "repactuacao": "producao/calculo.html",
+    "dimensionamento_6x1": "producao/calculo_6x1.html",
+    "tributario": "producao/calculo_tributario.html",
+}
+
+
+def _reaproveitar(parametros: dict, anteriores: dict) -> None:
+    """Põe sobre a proposta da tela o que o analista já tinha informado no último cálculo.
+    Nas listas por rubrica ou por posto, só o que ainda existe nos documentos."""
+    for chave, valor in anteriores.items():
+        atual = parametros.get(chave)
+        if isinstance(atual, dict) and isinstance(valor, dict):
+            for item, informado in valor.items():
+                if item not in atual:
+                    continue
+                if isinstance(atual[item], dict) and isinstance(informado, dict):
+                    atual[item].update(informado)
+                else:
+                    atual[item] = informado
+        else:
+            parametros[chave] = valor
+
+
+def _contexto_do_modulo(nome: str) -> dict:
+    """O que a tela de cada produto usa além da leitura dos documentos: rótulos e opções."""
+    if nome == "dimensionamento_6x1":
+        return {
+            "escalas": [(e.value, e.rotulo) for e in Escala],
+            "motivos": {str(k.value): v for k, v in ROTULOS_MOTIVO.items()},
+            "cenarios": {str(k.value): v for k, v in mk.ROTULOS_CENARIO.items()},
+            "escolhas": {str(k.value): v for k, v in mk.ROTULOS_ESCOLHA.items()},
+        }
+    if nome == "tributario":
+        return {"naturezas": [(n.value, rotulo) for n, rotulo in ROTULOS_NATUREZA.items()]}
+    return {
+        "formas": ((FIXO, "Valor fixo"), (PERCENTUAL, "Percentual sobre a base"), (FIXO_MAIS_PERCENTUAL, "Fixo + percentual")),
+        "rotulos_forma": servico_calculo.ROTULOS_FORMA,
+        "situacoes": {str(c.value): rotulo for c, rotulo in ROTULOS_CLASSIFICACAO.items()},
+    }
+
+
 def _tela_do_calculo(request, db, config, caso, parametros=None, erro=None, status_code=200):
     hoje = config.hoje()
     leitura = falta = None
+    nome = "repactuacao"  # produto sem módulo: a tela só diz o que falta
     try:
+        nome = servico_calculo.modulo_do_produto(caso.produto).nome
         leitura = servico_calculo.ler_documentos(caso)
     except ErroDeCaso as problema:
         falta = str(problema)
@@ -79,14 +124,10 @@ def _tela_do_calculo(request, db, config, caso, parametros=None, erro=None, stat
     if parametros is None and leitura is not None:
         parametros = servico_calculo.parametros_propostos(leitura)
         if calculo is not None:  # reaproveita o que o analista já informou
-            anteriores = calculo.entrada_json.get("parametros") or {}
-            for chave, item in (anteriores.get("itens") or {}).items():
-                if chave in parametros["itens"]:
-                    parametros["itens"][chave].update(item)
-            parametros.update({k: v for k, v in anteriores.items() if k != "itens"})
+            _reaproveitar(parametros, calculo.entrada_json.get("parametros") or {})
     return render(
         request,
-        "producao/calculo.html",
+        TELAS_DE_CALCULO[nome],
         status_code=status_code,
         caso=caso,
         suspensao=impedimentos_do_caso(db, caso, hoje),
@@ -97,9 +138,7 @@ def _tela_do_calculo(request, db, config, caso, parametros=None, erro=None, stat
         calculo=calculo,
         pendencias=servico_calculo.pendencias_do_calculo(calculo, leitura) if calculo else [],
         editavel=caso.status is S.CALCULANDO,
-        formas=((FIXO, "Valor fixo"), (PERCENTUAL, "Percentual sobre a base"), (FIXO_MAIS_PERCENTUAL, "Fixo + percentual")),
-        rotulos_forma=servico_calculo.ROTULOS_FORMA,
-        situacoes={str(c.value): rotulo for c, rotulo in ROTULOS_CLASSIFICACAO.items()},
+        **_contexto_do_modulo(nome),
     )
 
 
@@ -189,8 +228,14 @@ def _contexto_do_dossie(db: Session, caso: Caso, usuario: Usuario, config: Confi
     da_ia = auditorias.get(TipoAuditoria.IA)
     deterministica = auditorias.get(TipoAuditoria.DETERMINISTICA)
     aprovacoes = db.scalars(select(Aprovacao).where(Aprovacao.caso_id == caso.id).order_by(Aprovacao.id.desc())).all()
+    try:
+        titulo = servico_calculo.modulo_do_produto(caso.produto).titulo
+    except ErroDeCaso:
+        titulo = "Dossiê"
     return {
         "caso": caso,
+        "titulo_do_dossie": titulo,
+        "destaques": mk.DESTAQUES[base.modulo.nome] if base is not None else (),
         "suspensao": impedimentos_do_caso(db, caso, hoje),
         "base": base,
         "erro_da_base": erro_da_base,

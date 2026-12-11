@@ -163,7 +163,7 @@
 {# Abas da base curada (M8): normas, índices e convenções coletivas #}
 {% macro abas_base_curada(ativa) %}
 <nav class="mb-6 flex flex-wrap gap-2 text-sm" aria-label="Base curada">
-  {% for chave, href, rotulo in (("normas", "/normas", "Normas"), ("indices", "/indices", "Índices de reajuste"), ("ccts", "/ccts", "Convenções coletivas")) %}
+  {% for chave, href, rotulo in (("normas", "/normas", "Normas"), ("indices", "/indices", "Índices de reajuste"), ("ccts", "/ccts", "Convenções coletivas"), ("aliquotas", "/aliquotas", "Alíquotas tributárias"), ("jornada", "/jornada", "Jornada e parâmetros legais")) %}
   <a href="{{ href }}" {% if ativa == chave %}aria-current="page"{% endif %} class="rounded-md px-3 py-1.5 font-medium {{ 'bg-teal-700 text-white' if ativa == chave else 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50' }}">{{ rotulo }}</a>
   {% endfor %}
 </nav>

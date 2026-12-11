@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block titulo %}Cálculo · Caso nº {{ caso.id }}{% endblock %}
+{% set campo_pequeno = "w-full rounded-md border border-slate-300 bg-white px-2 py-1 text-sm" %}
+{% block conteudo %}
+<p class="mb-2 text-sm"><a href="/casos/{{ caso.id }}" class="text-teal-800 hover:underline">← Caso nº {{ caso.id }}</a></p>
+{% call m.cabecalho("Dimensionamento dos postos (6x1)", caso.cliente.razao_social ~ (" · Contrato nº " ~ caso.contrato.numero if caso.contrato else "")) %}{{ m.selo_status(caso.status) }}{% if suspensao %}{{ m.selo_suspenso() }}{% endif %}{% endcall %}
+{% include "producao/_trilha.html" %}
+
+<p class="mb-6 max-w-4xl text-sm text-slate-600">Aqui o analista informa <strong>como cada posto é coberto hoje</strong>: escala, postos de trabalho, trabalhadores por posto e a cobertura semanal. O motor de cálculo compara com a jornada da base curada e diz quantos trabalhadores faltam e quanto isso custa — nenhum número desta tela vem da IA.</p>
+
+{% if erro %}<div role="alert" class="mb-6 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-900">{{ erro }}</div>{% endif %}
+
+{% if falta %}
+<div role="alert" class="rounded-lg border border-amber-300 bg-amber-50 px-5 py-4 text-sm text-amber-950">
+  <p class="font-semibold">O cálculo ainda não pode ser montado.</p>
+  <p class="mt-1">{{ falta }}</p>
+  <p class="mt-2"><a href="/casos/{{ caso.id }}#documentos" class="font-medium text-teal-800 hover:underline">Ver os documentos do caso</a> · <a href="/jornada" class="font-medium text-teal-800 hover:underline">Base curada → Jornada e parâmetros legais</a></p>
+</div>
+{% else %}
+<section class="mb-8 rounded-lg border border-slate-200 bg-white p-5 text-sm">
+  <h2 class="font-semibold text-slate-900">Jornada na base curada <span class="font-normal text-slate-500">(só o que está conferido)</span></h2>
+  <div class="relative mt-3 overflow-x-auto">
+    <table class="min-w-full text-sm">
+      <thead class="text-left text-xs font-medium text-slate-600"><tr><th class="py-1 pr-4">Vigente desde</th><th class="py-1 pr-4 text-right">Jornada máxima (h/semana)</th><th class="py-1 pr-4 text-right">Dias de trabalho por semana</th><th class="py-1">Fonte</th></tr></thead>
+      <tbody class="divide-y divide-slate-100">
+        {% for f in leitura.faixas %}
+        <tr><td class="py-1 pr-4 tabular-nums">{{ f.vigente_desde | data_br }}</td><td class="py-1 pr-4 text-right tabular-nums">{{ f.jornada_maxima_semanal | numero_br }}</td><td class="py-1 pr-4 text-right tabular-nums">{{ f.dias_trabalho_semana | numero_br }}</td><td class="py-1 text-slate-600">{{ f.fonte }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="mt-3 text-slate-600">
+    {% if leitura.promulgacao %}Promulgação: <span class="tabular-nums">{{ leitura.promulgacao.valor_data | data_br }}</span> · prazo de adaptação dos terceirizados: <span class="tabular-nums">{{ leitura.carencia.valor_numero | numero_br }}</span> meses.{% else %}Sem prazo de adaptação cadastrado: vale a faixa de jornada da data de referência.{% endif %}
+    {% if leitura.limite_horas_extras %}Limite de horas extras: <span class="tabular-nums">{{ leitura.limite_horas_extras.valor_numero | numero_br }}</span> h por semana, por trabalhador.{% else %}Limite de horas extras não cadastrado (só é exigido para comparar o cenário de horas extras).{% endif %}
+  </p>
+</section>
+
+<form method="post" action="/casos/{{ caso.id }}/calculo">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <fieldset class="min-w-0" {% if not editavel or suspensao %}disabled{% endif %}>
+  <section class="mb-6">
+    <h2 class="mb-1 text-lg font-semibold text-slate-900">Postos da planilha da proposta</h2>
+    <p class="mb-3 text-sm text-slate-600">Fonte: {{ leitura.planilha.nome_arquivo }}. Cada linha é um posto da planilha. Postos × trabalhadores por posto deve dar a quantidade de empregados da planilha; quem confere é o motor.</p>
+    <div class="relative overflow-x-auto rounded-lg border border-slate-200 bg-white">
+      <table class="min-w-full text-sm">
+        <thead class="bg-slate-50 text-left text-xs font-medium text-slate-600">
+          <tr>
+            <th class="px-3 py-2">Posto</th>
+            <th class="px-3 py-2 text-right">Empregados</th>
+            <th class="px-3 py-2 text-right">Custo por empregado</th>
+            <th class="px-3 py-2">Escala atual</th>
+            <th class="px-3 py-2">Postos de trabalho</th>
+            <th class="px-3 py-2">Trabalhadores por posto</th>
+            <th class="px-3 py-2">Cobertura (h/semana)</th>
+            <th class="px-3 py-2">Cobertura (dias/semana)</th>
+            <th class="px-3 py-2">Hora normal (R$)</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          {% for g in leitura.grupos %}
+          {% set k = g.chave %}{% set item = p["grupos"][k] %}
+          <tr class="align-top">
+            <td class="px-3 py-2"><span class="text-xs text-slate-500">{{ g.identificador }}</span> {{ g.funcao }}</td>
+            <td class="px-3 py-2 text-right tabular-nums">{{ g.quantidade.valor }}<span class="block text-xs text-slate-400">p. {{ g.quantidade.pagina or "—" }}</span></td>
+            <td class="px-3 py-2 text-right tabular-nums">{{ g.valor_por_empregado.valor | replace(".", ",") }}<span class="block text-xs text-slate-400">p. {{ g.valor_por_empregado.pagina or "—" }}</span></td>
+            <td class="px-3 py-2">
+              <label class="sr-only" for="escala_{{ k }}">Escala atual de {{ g.funcao }}</label>
+              <select id="escala_{{ k }}" name="escala_{{ k }}" class="{{ campo_pequeno }} min-w-24" required>
+                <option value="">—</option>
+                {% for valor, rotulo in escalas %}<option value="{{ valor }}" {% if item.escala == valor %}selected{% endif %}>{{ rotulo }}</option>{% endfor %}
+              </select>
+            </td>
+            {% for campo, rotulo, largura in (("postos", "Postos de trabalho", "w-20"), ("trabalhadores", "Trabalhadores por posto", "w-20"), ("horas", "Horas de cobertura por semana", "w-20"), ("dias", "Dias de cobertura por semana", "w-20"), ("hora_normal", "Valor da hora normal", "w-24")) %}
+            <td class="px-3 py-2">
+              <label class="sr-only" for="{{ campo }}_{{ k }}">{{ rotulo }} de {{ g.funcao }}</label>
+              <input id="{{ campo }}_{{ k }}" name="{{ campo }}_{{ k }}" inputmode="decimal" value="{{ (item[campo] | replace('.', ',')) if item[campo] else '' }}" class="{{ campo_pequeno }} {{ largura }}" {% if campo != "hora_normal" %}required{% else %}placeholder="—"{% endif %}>
+            </td>
+            {% endfor %}
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="mt-2 text-xs text-slate-500">Cobertura é o que o contrato exige do posto, não a jornada de cada pessoa: um posto de 44 h em 6 dias por semana tem cobertura 44 e 6. Escalas 12x36 e “outra” não são alcançadas pela mudança e ficam sem impacto. Um posto da planilha com turnos de cobertura diferentes precisa estar separado em linhas na planilha da proposta.</p>
+  </section>
+
+  <section class="mb-8 grid gap-6 rounded-lg border border-slate-200 bg-white p-5 text-sm lg:grid-cols-2">
+    <div>
+      <h2 class="font-semibold text-slate-900">Premissas</h2>
+      <label for="fonte_cobertura" class="mt-3 block text-xs font-medium text-slate-700">De onde vêm os dados de cobertura dos postos</label>
+      <input id="fonte_cobertura" name="fonte_cobertura" value="{{ p.fonte_cobertura or '' }}" maxlength="200" required class="{{ campo_pequeno }} mt-1" placeholder="Ex.: Termo de referência, item 5.2, e escala de trabalho de 10/2026">
+      <label for="data_referencia" class="mt-3 block text-xs font-medium text-slate-700">Data de referência do dimensionamento</label>
+      <input id="data_referencia" name="data_referencia" type="date" required value="{{ p.data_referencia or '' }}" class="{{ campo_pequeno }} mt-1 w-44">
+      <p class="mt-1 text-xs text-slate-500">Define qual faixa de jornada vale. Se for anterior à data em que a jornada passa a valer para terceirizados, nenhum posto tem impacto.</p>
+    </div>
+    <div>
+      <h2 class="font-semibold text-slate-900">Cenário de horas extras <span class="font-normal text-slate-500">(opcional)</span></h2>
+      <label class="mt-3 flex items-start gap-2"><input type="checkbox" name="comparar_he" {% if p.comparar_he %}checked{% endif %}>
+        <span>Comparar a contratação com a cobertura por horas extras. O motor só adota as horas extras se respeitarem a nova jornada e o limite da base curada, e se custarem menos.</span></label>
+      <div class="mt-3 grid gap-2 sm:grid-cols-3">
+        <div><label for="he_adicional" class="block text-xs font-medium text-slate-700">Adicional (%)</label>
+          <input id="he_adicional" name="he_adicional" inputmode="decimal" value="{{ (p.he_adicional | replace('.', ',')) if p.he_adicional else '' }}" class="{{ campo_pequeno }} mt-1"></div>
+        <div><label for="he_semanas" class="block text-xs font-medium text-slate-700">Semanas por mês</label>
+          <input id="he_semanas" name="he_semanas" inputmode="decimal" value="{{ (p.he_semanas | replace('.', ',')) if p.he_semanas else '' }}" class="{{ campo_pequeno }} mt-1"></div>
+        <div><label for="he_fator" class="block text-xs font-medium text-slate-700">Fator de custo</label>
+          <input id="he_fator" name="he_fator" inputmode="decimal" value="{{ (p.he_fator | replace('.', ',')) if p.he_fator else '' }}" class="{{ campo_pequeno }} mt-1"></div>
+      </div>
+      <label for="he_fonte" class="mt-2 block text-xs font-medium text-slate-700">De onde vêm esses dados</label>
+      <input id="he_fonte" name="he_fonte" value="{{ p.he_fonte or '' }}" maxlength="200" class="{{ campo_pequeno }} mt-1" placeholder="Ex.: CCT 2026, cláusula 12; planilha da proposta, módulo 6">
+      <p class="mt-1 text-xs text-slate-500">O fator de custo leva a hora extra ao preço: reflexos, encargos, custos indiretos, lucro e tributos. A hora normal é informada por posto, na tabela acima.</p>
+    </div>
+  </section>
+  {% if editavel and not suspensao %}<p class="mb-10">{{ m.botao("Calcular" if not calculo else "Calcular de novo") }}</p>{% endif %}
+  </fieldset>
+</form>
+{% endif %}
+
+{% if calculo %}
+{% set s = calculo.saida_json %}
+<section id="resultado" class="scroll-mt-6">
+  {% include "producao/_topo_do_resultado.html" %}
+  <dl class="mb-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    {% for rotulo, valor in (("Acréscimo mensal", s.resumo.acrescimo_mensal), ("Acréscimo anual", s.resumo.acrescimo_anual), ("Novo custo mensal dos postos", s.resumo.custo_mensal_depois)) %}
+    <div class="rounded-lg border border-slate-200 bg-white p-4"><dt class="text-xs text-slate-500">{{ rotulo }}</dt><dd class="mt-1 text-xl font-semibold tabular-nums text-slate-900">{{ valor | decimal_texto | brl }}</dd></div>
+    {% endfor %}
+    <div class="rounded-lg border border-slate-200 bg-white p-4"><dt class="text-xs text-slate-500">Trabalhadores a acrescentar</dt><dd class="mt-1 text-xl font-semibold tabular-nums text-slate-900">{{ s.resumo.acrescimo_trabalhadores | decimal_texto | numero_br }}</dd></div>
+  </dl>
+  <p class="mb-4 text-sm text-slate-600">Custo mensal atual: <span class="tabular-nums">{{ s.resumo.custo_mensal_antes | decimal_texto | brl }}</span> · percentual: <span class="tabular-nums">{{ s.resumo.percentual | numero2 }}%</span> · trabalhadores: <span class="tabular-nums">{{ s.resumo.trabalhadores_antes | decimal_texto | numero_br }}</span> → <span class="tabular-nums">{{ s.resumo.trabalhadores_depois | decimal_texto | numero_br }}</span> · jornada em <span class="tabular-nums">{{ s.resumo.data_referencia | data_iso }}</span>: <span class="tabular-nums">{{ s.resumo.jornada_maxima_semanal | decimal_texto | numero_br }}</span> h e <span class="tabular-nums">{{ s.resumo.dias_trabalho_semana | decimal_texto | numero_br }}</span> dias por semana{% if s.resumo.exigivel_desde %} · exigível para o contrato desde <span class="tabular-nums">{{ s.resumo.exigivel_desde | data_iso }}</span>{% endif %}.</p>
+
+  {% if s.alertas %}
+  <div class="mb-4 rounded-lg border border-amber-300 bg-amber-50 px-5 py-4 text-sm text-amber-950">
+    <p class="font-semibold">Pontos de atenção</p>
+    <ul class="mt-1 list-disc pl-5">{% for a in s.alertas %}<li>{{ a }}</li>{% endfor %}</ul>
+  </div>
+  {% endif %}
+
+  <div class="relative overflow-x-auto rounded-lg border border-slate-200 bg-white">
+    <table class="min-w-full text-sm">
+      <thead class="bg-slate-50 text-left text-xs font-medium text-slate-600"><tr><th class="px-3 py-2">Posto</th><th class="px-3 py-2">Escala</th><th class="px-3 py-2 text-right">Necessários por posto</th><th class="px-3 py-2 text-right">Trabalhadores</th><th class="px-3 py-2 text-right">Custo atual</th><th class="px-3 py-2 text-right">Custo novo</th><th class="px-3 py-2 text-right">Acréscimo mensal</th><th class="px-3 py-2">Situação</th></tr></thead>
+      <tbody class="divide-y divide-slate-100">
+        {% for l in s.linhas %}
+        <tr class="align-top"><td class="px-3 py-1.5"><span class="text-xs text-slate-500">{{ l.identificador }}</span> {{ l.funcao }} <span class="text-xs text-slate-500">({{ l.quantidade_postos }} posto{{ "s" if l.quantidade_postos != 1 }})</span></td>
+          <td class="px-3 py-1.5 whitespace-nowrap">{{ l.escala_atual }}{% if l.escala_nova != l.escala_atual %} → {{ l.escala_nova }}{% endif %}</td>
+          <td class="px-3 py-1.5 text-right tabular-nums">{{ (l.necessarios_por_posto | decimal_texto | numero_br) if l.necessarios_por_posto else "—" }}</td>
+          <td class="px-3 py-1.5 text-right tabular-nums whitespace-nowrap">{{ l.trabalhadores_antes | decimal_texto | numero_br }} → {{ l.trabalhadores_depois | decimal_texto | numero_br }}</td>
+          <td class="px-3 py-1.5 text-right tabular-nums">{{ l.custo_antes | decimal_texto | brl }}</td><td class="px-3 py-1.5 text-right tabular-nums">{{ l.custo_depois | decimal_texto | brl }}</td>
+          <td class="px-3 py-1.5 text-right tabular-nums">{{ l.acrescimo_mensal | decimal_texto | brl }}</td>
+          <td class="px-3 py-1.5 text-xs text-slate-600">{% if l.motivo %}{{ motivos.get(l.motivo, l.motivo) }}{% else %}Com impacto: {{ cenarios.get(l.cenario_adotado, l.cenario_adotado) }}{% if l.cenario_horas_extras %} (contratação {{ l.custo_contratacao | decimal_texto | brl }} × horas extras {{ l.cenario_horas_extras.custo_mensal | decimal_texto | brl }}: {{ escolhas.get(l.motivo_da_escolha, l.motivo_da_escolha) }}){% endif %}{% endif %}</td></tr>
+        {% endfor %}
+        <tr class="bg-slate-50 font-semibold"><td class="px-3 py-2" colspan="3">Total do contrato</td><td class="px-3 py-2 text-right tabular-nums whitespace-nowrap">{{ s.resumo.trabalhadores_antes | decimal_texto | numero_br }} → {{ s.resumo.trabalhadores_depois | decimal_texto | numero_br }}</td><td class="px-3 py-2 text-right tabular-nums">{{ s.resumo.custo_mensal_antes | decimal_texto | brl }}</td><td class="px-3 py-2 text-right tabular-nums">{{ s.resumo.custo_mensal_depois | decimal_texto | brl }}</td><td class="px-3 py-2 text-right tabular-nums">{{ s.resumo.acrescimo_mensal | decimal_texto | brl }}</td><td></td></tr>
+      </tbody>
+    </table>
+  </div>
+  {% include "producao/_fim_do_resultado.html" %}
+</section>
+{% endif %}
+{% endblock %}

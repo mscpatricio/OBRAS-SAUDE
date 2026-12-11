@@ -9,12 +9,14 @@ from __future__ import annotations
 from datetime import date
 from decimal import Decimal
 
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, object_session
 
+from app.base_curada import parametros as base_curada
 from app.config import Config
 from app.db.models import Caso, Cobranca, Usuario
-from app.dominio.enums import Perfil, StatusCaso
+from app.dominio.enums import ParametroLegal, Perfil, Produto, StatusCaso
 from app.motor.base import ZERO
+from app.motor.prazos import prazo_decisao_tributaria
 from app.servicos import eventos, financeiro
 from app.servicos.casos import ErroDeCaso, mudar_status
 
@@ -25,6 +27,19 @@ DECISOES = (S.DEFERIDO, S.DEFERIDO_PARCIAL, S.INDEFERIDO)
 
 class ErroDeAcompanhamento(ErroDeCaso):
     pass
+
+
+def prazo_de_decisao(caso: Caso) -> dict | None:
+    """Revisão tributária (P4), protocolada e ainda sem decisão: até quando o órgão decide.
+    A conta é do motor; os dias vêm da base curada conferida — sem ela, não há data."""
+    if caso.produto is not Produto.P4 or caso.protocolado_em is None or caso.decidido_em is not None:
+        return None
+    db = object_session(caso)
+    parametro = base_curada.parametro_conferido(db, ParametroLegal.PRAZO_DECISAO_TRIBUTARIA_DIAS) if db is not None else None
+    if parametro is None or parametro.valor_numero is None:
+        return {"data": None}
+    dias = int(parametro.valor_numero)
+    return {"data": prazo_decisao_tributaria(caso.protocolado_em, dias), "dias": dias, "fonte": parametro.fonte}
 
 
 def _exigir(usuario: Usuario, caso: Caso, *esperados: StatusCaso) -> None:

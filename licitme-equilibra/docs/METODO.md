@@ -68,8 +68,8 @@ Princípios que valem para todo o motor:
 | — Peças comuns | `base.py` | **Implementado** (origem, memória de cálculo, arredondamento, períodos) |
 | 2.1 Planilha IN 05/2017 | `planilha_in05.py` | **Implementada** |
 | 2.2 Repactuação | `repactuacao.py` | **Implementada** |
-| 2.3 Dimensionamento 6x1 → 5x2 | `dimensionamento_6x1.py` | **Implementada** |
-| 2.4 Tributário IBS/CBS | `tributario.py` | **Implementada** |
+| 2.3 Dimensionamento 6x1 → 5x2 | `dimensionamento_6x1.py` | **Implementada**; em produção no P3 (Fase 6) |
+| 2.4 Tributário IBS/CBS | `tributario.py` | **Implementada**; em produção no P4 (Fase 6) |
 | 2.5 Reajuste por índice | `reajuste.py` | **Implementada** |
 | 2.6 Desconto do que já foi pago | `desconto.py` | **Implementada** |
 | 2.7 Prazos | `prazos.py` | **Implementada** (Fase 1) |
@@ -168,7 +168,9 @@ Peças acrescentadas na Fase 4 para ligar a planilha lida do documento ao motor:
    lê de volta sem perda. A auditoria usa isso para **refazer o cálculo com a entrada gravada** e
    conferir que o resultado guardado é o que o motor produz.
 5. O cálculo guarda a versão do motor (`VERSAO_MOTOR`). Mudou o motor, o cálculo antigo é
-   reprovado na auditoria até ser refeito.
+   reprovado na auditoria até ser refeito. **A Fase 6 levou o motor a 0.4.0** (`serial.py`
+   passou a gravar e ler também os resultados do 6x1 e do tributário): cálculos de P2 gravados
+   com a 0.3.0 precisam ser refeitos antes de nova auditoria.
 
 ### Decisões de interpretação — regra 2.2 (repactuação)
 
@@ -196,14 +198,17 @@ Peças acrescentadas na Fase 4 para ligar a planilha lida do documento ao motor:
 2. **Carência dos terceirizados:** se a base curada trouxer a data de promulgação e o prazo em
    meses, a nova jornada só é exigida a partir de promulgação + prazo. Antes disso, todos os postos
    ficam "sem impacto" com alerta. *É a minha leitura da "regra especial para terceirizados do
-   poder público (prazo de 12 meses após a promulgação)"; confirmar com o texto da norma na Fase 6.*
+   poder público (prazo de 12 meses após a promulgação)". **Continua por confirmar** com o texto
+   da norma: na Fase 6 a data e o prazo passaram a ser dados da base curada, cadastrados e
+   conferidos pela equipe, mas a leitura da regra não foi validada por ninguém.*
 3. O resultado é **fracionário** (0,2 trabalhador por posto), como no exemplo do roteiro. Não há
    arredondamento para cima.
 4. Dimensionam-se os postos 6x1 e 5x2 (um 5x2 de 44 h também é atingido pela redução de jornada).
    12x36 e "outra" ficam sem impacto. Posto cujo efetivo atual já atende também fica sem impacto.
 5. O motor recebe, por posto, a quantidade de postos e os **trabalhadores atuais por posto** como
-   dados separados — a tabela `postos` do banco tem só `quantidade`, e a ingestão (Fase 3) terá de
-   distinguir as duas coisas.
+   dados separados. Na Fase 6 os dois são informados pelo analista na tela de cálculo (com
+   sugestão a partir do cadastro de postos), e o produto é conferido com a quantidade de
+   empregados da planilha da proposta.
 6. **Cenário de horas extras** (comparação): horas excedentes por semana × semanas por mês × valor
    da hora × (1 + adicional) × fator de custo. Todos são dados de entrada com origem. Ele "respeita
    a nova jornada" só se (a) os dias de cobertura cabem nos dias de trabalho do efetivo atual —
@@ -223,8 +228,8 @@ Peças acrescentadas na Fase 4 para ligar a planilha lida do documento ao motor:
 4. Cada componente de custo é classificado como folha, insumo tributado ou outro. **Só insumo
    tributado gera crédito.**
 5. O ajuste sai com o sinal que tiver. Redução gera alerta e nunca é zerada.
-6. **Simplificação a decidir antes da Fase 6:** a regra manda aplicar a diferença de carga "sobre a
-   base", e é isso que o motor faz. Não foram modelados (a) o fato de ISS/PIS/Cofins serem
+6. **Simplificação ainda não decidida (o P4 da Fase 6 usa a fórmula como está):** a regra manda
+   aplicar a diferença de carga "sobre a base", e é isso que o motor faz. Não foram modelados (a) o fato de ISS/PIS/Cofins serem
    calculados por dentro e CBS/IBS por fora, o que muda a base de cada um; (b) créditos de
    PIS/Cofins no regime não cumulativo; (c) regimes específicos e reduções de alíquota. O
    responsável técnico precisa dizer se a simplificação serve ao dossiê P4 ou se a fórmula deve
@@ -304,3 +309,18 @@ interpretação, a confirmar com a direção:
 4. **Comissão** = percentual × valor recebido. Quem recebe e sobre o quê está em
    `docs/CARTEIRA.md`.
 5. A memória do êxito (`EX_*`) fica gravada com a cobrança e aparece na tela do caso.
+
+### Como as regras 2.3 e 2.4 entram em produção (Fase 6)
+
+1. **Custo do trabalhador adicional (P3)** = "valor mensal por empregado" da planilha da proposta
+   do posto. Um grupo de dimensionamento por posto da planilha.
+2. **Sem retroativo** no P3 e no P4: o resultado é o acréscimo (ou ajuste) mensal e anual a partir
+   da data de referência. O roteiro não define retroativo para esses produtos.
+3. **P4: base = valor mensal da planilha da proposta**; ISS, PIS e Cofins "antes" são os da própria
+   planilha. Tributos que a regra 2.4 não cita (ex.: CPRB) ficam fora do cálculo, com alerta.
+4. **Resultado sem pedido** (P3 sem impacto; P4 com redução ou neutro) é mostrado e gravado, mas
+   não vira dossiê.
+5. **Novo BDI (P4):** não é recalculado. O roteiro lista "novo BDI" entre os conteúdos do P4 sem
+   fórmula; o dossiê traz o novo valor mensal e uma nota dizendo que o BDI não foi recomposto.
+6. Os valores "esperados" que a planilha entregue compara com as fórmulas vêm da memória de
+   cálculo do motor, sem arredondamento intermediário: o motor arredonda só o resultado final.

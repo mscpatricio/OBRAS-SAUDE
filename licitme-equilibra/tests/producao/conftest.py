@@ -8,7 +8,7 @@ from __future__ import annotations
 import pytest
 
 from app.db.models import Caso, Usuario
-from app.dominio.enums import StatusCaso
+from app.dominio.enums import Produto, StatusCaso
 from app.servicos import calculo as servico_calculo
 from app.servicos import producao
 from app.servicos.cofre import Cofre
@@ -79,3 +79,48 @@ def caso_em_revisao(caso_redigido, analista, auditar) -> Caso:
     auditar(caso_redigido, analista)
     assert caso_redigido.status is StatusCaso.REVISAO_HUMANA, caso_redigido.tarefa_erro
     return caso_redigido
+
+
+# ------------------------------------------------------------------ Fase 6: 6x1 (P3) e tributário (P4)
+
+
+@pytest.fixture
+def caso_6x1_calculando(db, config, cliente, novo_orgao, analista) -> Caso:
+    """Caso de revisão 6x1 à espera do cálculo, com a jornada FICTÍCIA conferida na base curada."""
+    apoio.cadastrar_jornada(db, analista)
+    return apoio.caso_em_calculo(db, config, cliente, novo_orgao, analista, documentos=apoio.DOCUMENTOS_SEM_CCT, produto=Produto.P3)
+
+
+@pytest.fixture
+def caso_6x1_calculado(db, caso_6x1_calculando, analista) -> Caso:
+    apoio.calcular_6x1(db, caso_6x1_calculando, analista)
+    return caso_6x1_calculando
+
+
+@pytest.fixture
+def caso_tributario_calculando(db, config, cliente, novo_orgao, analista) -> Caso:
+    """Caso de revisão tributária à espera do cálculo, com alíquotas FICTÍCIAS conferidas."""
+    apoio.cadastrar_aliquotas(db, analista)
+    return apoio.caso_em_calculo(db, config, cliente, novo_orgao, analista, documentos=apoio.DOCUMENTOS_SEM_CCT, produto=Produto.P4)
+
+
+@pytest.fixture
+def caso_tributario_calculado(db, caso_tributario_calculando, analista) -> Caso:
+    apoio.calcular_tributario(db, caso_tributario_calculando, analista)
+    return caso_tributario_calculando
+
+
+@pytest.fixture
+def ate_a_revisao(db, analista, redigir, auditar):
+    """Leva um caso já calculado até a revisão humana: conclui o cálculo, redige e audita."""
+
+    def _levar(caso: Caso) -> Caso:
+        apoio.cadastrar_normas(db, normas=apoio.NORMAS_DE_TESTE + apoio.NORMAS_DA_FASE6)
+        servico_calculo.concluir_calculo(db, caso, analista, apoio.HOJE)
+        redigir(caso, analista)
+        assert caso.status is StatusCaso.REDIGINDO and caso.tarefa_erro is None, caso.tarefa_erro
+        auditar(caso, analista)
+        assert caso.status is StatusCaso.REVISAO_HUMANA, caso.tarefa_erro
+        return caso
+
+    return _levar

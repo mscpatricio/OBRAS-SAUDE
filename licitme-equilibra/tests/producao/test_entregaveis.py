@@ -22,6 +22,7 @@ from app.dominio.enums import StatusDocumento, TipoDocumento, TipoTexto
 from app.entregaveis import docx as gerador_docx
 from app.entregaveis import pacote, pdf, xlsx
 from app.entregaveis.dossie import Anexo, ErroDeEntregavel, anexos_do_caso, montar_dossie
+from app.servicos import calculo as servico_calculo
 from app.servicos import producao
 from tests.conftest import FIXTURES
 from tests.producao import apoio
@@ -79,7 +80,9 @@ def test_folha_de_pagamento_nunca_vira_anexo(db, caso_redigido, cofre, analista)
     db.commit()
     db.refresh(caso_redigido)
     assert len(caso_redigido.documentos) == 4
-    assert [a.nome_arquivo for a in anexos_do_caso(caso_redigido, cofre)] == ["contrato.pdf", "planilha_proposta.pdf", "cct.pdf"]
+    tipos = servico_calculo.REPACTUACAO.tipos_de_anexo
+    assert TipoDocumento.FOLHA not in tipos and TipoDocumento.ESCALA not in tipos
+    assert [a.nome_arquivo for a in anexos_do_caso(caso_redigido, cofre, tipos)] == ["contrato.pdf", "planilha_proposta.pdf", "cct.pdf"]
 
 
 def test_texto_com_marcador_invalido_ou_faltando_nao_vira_dossie(db, caso_redigido, analista, montar):
