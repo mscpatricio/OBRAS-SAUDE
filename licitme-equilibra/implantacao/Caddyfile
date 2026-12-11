@@ -1,0 +1,12 @@
+# Proxy com HTTPS automático. DOMINIO vem do .env.
+{$DOMINIO} {
+	encode gzip
+	# Teto do envio de documentos. O sistema aceita até (UPLOAD_MAX_MB x 4 + 1) MB por envio
+	# (101 MB com o padrão de 25 MB por arquivo); se aumentar UPLOAD_MAX_MB, aumente aqui também.
+	request_body {
+		max_size 120MB
+	}
+	# os demais cabeçalhos de segurança já saem do próprio sistema
+	header Strict-Transport-Security "max-age=31536000"
+	reverse_proxy web:8000
+}

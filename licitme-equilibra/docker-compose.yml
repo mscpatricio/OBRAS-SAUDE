@@ -1,0 +1,118 @@
+# EQUILIBRA·IA em produção, num servidor só. Passo a passo: docs/IMPLANTACAO.md
+#
+#   cp .env.example .env    # preencha: DOMINIO, POSTGRES_PASSWORD, SECRET_KEY, FERNET_KEY, ANTHROPIC_API_KEY
+#   docker compose up -d --build
+#   docker compose exec web python -m app.cli verificar --tudo
+#
+# O .env fica só no servidor (nunca no repositório). Os serviços "web", "worker" e
+# "agendador" usam a mesma imagem e o mesmo .env.
+
+x-equilibra: &equilibra
+  build: .
+  image: licitme-equilibra:local
+  restart: unless-stopped
+  env_file: .env
+  environment:
+    AMBIENTE: producao
+    DATABASE_URL: "postgresql+psycopg://equilibra:${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}@db:5432/equilibra"
+    REDIS_URL: redis://redis:6379/0
+    FILA_MODO: rq
+    IA_MODO: anthropic
+    PNCP_MODO: api
+  depends_on:
+    db:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: equilibra
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}"
+      POSTGRES_DB: equilibra
+    volumes:
+      - dados_db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U equilibra -d equilibra"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7
+    restart: unless-stopped
+    # a fila guarda só o número do documento ou do caso; nada de conteúdo
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - dados_redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # Aplica as migrações e termina. Os outros serviços esperam por ele.
+  migracao:
+    <<: *equilibra
+    restart: "no"
+    command: ["alembic", "upgrade", "head"]
+
+  web:
+    <<: *equilibra
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      migracao:
+        condition: service_completed_successfully
+    expose:
+      - "8000"
+
+  worker:
+    <<: *equilibra
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      migracao:
+        condition: service_completed_successfully
+    command: ["rq", "worker", "equilibra", "--url", "redis://redis:6379/0"]
+
+  # Rotinas diárias e mensais (LGPD, radar e Gestão Contínua), sem depender do cron do servidor
+  agendador:
+    <<: *equilibra
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      migracao:
+        condition: service_completed_successfully
+    command: ["python", "-m", "app.cli", "agendador"]
+
+  # HTTPS automático (Let's Encrypt). O domínio precisa apontar para este servidor.
+  proxy:
+    image: caddy:2
+    restart: unless-stopped
+    environment:
+      DOMINIO: "${DOMINIO:?defina DOMINIO no .env, por exemplo equilibra.licitme.com.br}"
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./implantacao/Caddyfile:/etc/caddy/Caddyfile:ro
+      - dados_caddy:/data
+      - config_caddy:/config
+    depends_on:
+      - web
+
+volumes:
+  dados_db:
+  dados_redis:
+  dados_caddy:
+  config_caddy:

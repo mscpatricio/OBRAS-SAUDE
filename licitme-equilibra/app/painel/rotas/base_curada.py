@@ -15,6 +15,9 @@ from fastapi.responses import RedirectResponse
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from starlette.datastructures import UploadFile
+
+from app.base_curada import importacao
 from app.base_curada import indices as servico
 from app.base_curada import parametros as servico_parametros
 from app.config import Config
@@ -54,6 +57,7 @@ def _tela_indices(request, db, usuario, v=None, erro=None, editando=None, status
         request, "base_curada/indices.html", status_code=status_code,
         indices=db.scalars(select(Indice).order_by(Indice.competencia.desc(), Indice.nome)).all(),
         nomes=list(NomeIndice), pode_curar=usuario.perfil in PODE_OPERAR_DOCUMENTOS, v=v or {}, erro=erro, editando=editando,
+        nomes_do_ibge=list(importacao.SERIES_DO_IBGE), meses_maximo=importacao.MESES_MAXIMO,
     )  # fmt: skip
 
 
@@ -101,6 +105,67 @@ def conferir_indice(
     indice = obter_ou_404(db, Indice, indice_id)
     servico.conferir_indice(db, indice, usuario, config.hoje(), ip_de(request))
     avisar(request, f"{indice.nome.value} de {indice.competencia:%m/%Y} conferido por {usuario.nome}.")
+    return RedirectResponse("/indices", 303)
+
+
+def _avisar_importacao(request: Request, origem: str, resultado: importacao.Resultado) -> None:
+    avisar(request, f"{origem}: {resultado.resumo()} Nenhum número é usado antes de ser conferido na fonte.")
+    if resultado.divergentes:
+        avisar(request, "Valor diferente do cadastrado — confira na fonte e corrija à mão: " + importacao.texto_das_divergencias(resultado), "erro")
+
+
+@rotas.post("/indices/importar-ibge")
+async def importar_do_ibge(
+    request: Request, db: Session = Depends(obter_db), config: Config = Depends(obter_config), usuario: Usuario = Depends(curador)
+):
+    form = await request.form()
+    v = {"ibge_nome": str(form.get("ibge_nome") or ""), "ibge_meses": str(form.get("ibge_meses") or "").strip()}
+    try:
+        try:
+            nome = NomeIndice(v["ibge_nome"])
+        except ValueError:
+            raise servico.ErroDeBaseCurada("Escolha o índice a importar do IBGE.") from None
+        if not v["ibge_meses"].isdigit():
+            raise servico.ErroDeBaseCurada("Informe quantos meses importar.")
+        transporte = getattr(request.app.state, "transporte_ibge", None)  # os testes colocam um transporte falso aqui
+        pontos = importacao.buscar_no_ibge(nome, int(v["ibge_meses"]), config.hoje(), transporte)
+        resultado = importacao.importar(db, pontos, usuario, ip_de(request))
+    except ErroDeCaso as erro:
+        db.rollback()
+        return _tela_indices(request, db, usuario, v, str(erro), None, 422)
+    _avisar_importacao(request, f"{nome.value} do IBGE", resultado)
+    return RedirectResponse("/indices", 303)
+
+
+@rotas.post("/indices/importar-csv")
+async def importar_de_csv(request: Request, db: Session = Depends(obter_db), usuario: Usuario = Depends(curador)):
+    form = await request.form()
+    arquivo = form.get("arquivo")
+    try:
+        if not isinstance(arquivo, UploadFile) or not arquivo.filename:
+            raise servico.ErroDeBaseCurada("Escolha o arquivo CSV.")
+        conteudo = await arquivo.read(importacao.CSV_MAXIMO_BYTES + 1)
+        resultado = importacao.importar(db, importacao.ler_csv(conteudo), usuario, ip_de(request))
+    except ErroDeCaso as erro:
+        db.rollback()
+        return _tela_indices(request, db, usuario, {}, str(erro), None, 422)
+    _avisar_importacao(request, "Arquivo CSV", resultado)
+    return RedirectResponse("/indices", 303)
+
+
+@rotas.post("/indices/conferir-selecionados")
+async def conferir_selecionados(
+    request: Request, db: Session = Depends(obter_db), config: Config = Depends(obter_config), usuario: Usuario = Depends(curador)
+):
+    form = await request.form()
+    ids = [int(i) for i in form.getlist("ids") if str(i).isdigit()]
+    pendentes = db.scalars(select(Indice).where(Indice.id.in_(ids), Indice.conferido_em.is_(None))).all() if ids else []
+    if not pendentes:
+        avisar(request, "Marque na tabela os índices que você conferiu na fonte.", "erro")
+        return RedirectResponse("/indices", 303)
+    for indice in pendentes:
+        servico.conferir_indice(db, indice, usuario, config.hoje(), ip_de(request))
+    avisar(request, f"{len(pendentes)} índice(s) conferido(s) por {usuario.nome}.")
     return RedirectResponse("/indices", 303)
 
 

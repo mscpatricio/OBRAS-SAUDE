@@ -21,7 +21,7 @@ comercial, financeiro e Gestão Contínua: [`docs/CARTEIRA.md`](docs/CARTEIRA.md
 6. **Prazo é o produto** — a data-limite de protocolo de cada contrato fica sempre em destaque.
 7. **LGPD** — criptografia em repouso, acesso por perfil, exclusão automática, IA sem retenção.
 
-## Situação: Fases 1 a 6 implementadas (Fundação, Motor, Ingestão, Produção do dossiê, Radar/Gestão/Financeiro, 6x1 e tributário)
+## Situação: Fases 1 a 6 implementadas, mais o pacote de operação (prontidão, carga de índices, agendador e implantação)
 
 | Fase | Conteúdo | Situação |
 |---|---|---|
@@ -31,6 +31,7 @@ comercial, financeiro e Gestão Contínua: [`docs/CARTEIRA.md`](docs/CARTEIRA.md
 | 4 | Redação, auditoria e entregáveis (P2 · repactuação) | **Feita** — com IA simulada; falta medir com a API real |
 | 5 | Radar, Gestão Contínua e financeiro | **Feita** — testes com respostas gravadas; a consulta real ao PNCP foi validada em 11/12/2026 (ver `docs/CARTEIRA.md`) |
 | 6 | Módulos 6x1 (P3) e tributário (P4) em produção | **Implementada** — demonstrada com base curada e normas fictícias e IA simulada; faltam os dois atos humanos do aceite: conferir a base curada na fonte oficial e o analista responsável aprovar os dossiês de exemplo |
+| 7 | Operação: P5 em produção, prontidão (`verificar`), carga de índices, agendador e pacote de implantação | **Feita** — pilha Docker construída e testada em 11/12/2026 (PostgreSQL, Redis, worker, agendador, HTTPS local, cópia e restauração); falta rodar `verificar --tudo` no servidor da LICITME com a chave da IA (ver `docs/IMPLANTACAO.md`) |
 
 O que já funciona:
 
@@ -148,15 +149,23 @@ Antes do primeiro dossiê, cadastre e confira as normas na tela **Normas** — a
 Para o 6x1 e o tributário, cadastre e confira também a jornada, os parâmetros legais e as
 alíquotas (menu **Base curada**): o sistema não traz nenhum desses valores preenchido.
 
-**Produção:** `AMBIENTE=producao`, `SECRET_KEY` obrigatória, PostgreSQL 16 em UTF-8
+**O que falta para o primeiro dossiê real?** `python -m app.cli verificar` (ou a tela
+**Prontidão**) confere o servidor, a base curada, a equipe e as rotinas e diz o que falta;
+`verificar --tudo` testa também a IA, o PNCP e o e-mail de verdade. Para carregar IPCA e INPC
+sem digitar: tela **Índices → Importar uma série** (os números entram aguardando conferência).
+
+**Produção com Docker:** `docs/IMPLANTACAO.md` — `docker compose up -d --build` sobe painel,
+worker, agendador, PostgreSQL, Redis e proxy com HTTPS; inclui cópia de segurança e restauração.
+
+**Produção (o que o sistema exige):** `AMBIENTE=producao`, `SECRET_KEY` obrigatória, PostgreSQL 16 em UTF-8
 (`DATABASE_URL=postgresql+psycopg://...`), atrás de HTTPS (o cookie de sessão passa a ser `Secure`).
 Além disso:
 
 - `FERNET_KEY` definida e com cópia segura fora do servidor — sem ela os documentos não abrem;
 - `ANTHROPIC_API_KEY` definida (a IA simulada é recusada em produção);
 - `FILA_MODO=rq`, Redis no ar e o worker rodando: `rq worker equilibra --url $REDIS_URL`;
-- a rotina da LGPD agendada para todo dia: `python -m app.cli lgpd-excluir` (exemplo de cron em
-  `app/cli.py`);
+- as rotinas agendadas: `python -m app.cli agendador` roda as três nas horas certas (ou use o
+  cron do servidor; exemplo em `app/cli.py`). A da LGPD é diária: `python -m app.cli lgpd-excluir`;
 - `PNCP_MODO=api` (as respostas gravadas são recusadas em produção) e as rotinas da carteira
   agendadas: `python -m app.cli gestao-diaria` todo dia e `python -m app.cli gestao-mensal` no
   dia 1º. A carga inicial do radar é melhor pela linha de comando
@@ -270,7 +279,7 @@ para 14,81%); conclua, audite e aprove. Em cada caso o zip sai com os quatro arq
 
 ```
 app/
-├── main.py, config.py, cli.py
+├── main.py, config.py, cli.py, agendador.py (rotinas diárias e mensais sem depender do cron)
 ├── dominio/      enumerações e validadores (CNPJ, valores em formato brasileiro, chave do órgão)
 ├── db/           modelos SQLAlchemy 2, tipo DecimalExato, migrações Alembic
 ├── servicos/     autenticação, eventos, conflito de interesse, impedimentos, casos (máquina de estados),
@@ -279,7 +288,7 @@ app/
 │                 producao (redação, auditoria, revisão, entrega),
 │                 comercial (funil, premissas, Raio-X), acompanhamento (protocolo → aditivo),
 │                 financeiro (cobranças, pagamentos, comissões), gestao (rotinas diária e mensal),
-│                 indicadores
+│                 indicadores, prontidao (o que falta para o primeiro dossiê real)
 ├── ia/           cliente da API da Anthropic e IA simulada (respostas fixas para testes)
 ├── ingestao/     M1 — ocr, classificador, extrator, schemas Pydantic, pipeline, fila (local ou RQ)
 ├── motor/        M2 — cálculo em Python puro, um módulo por regra (2.1 a 2.8) + honorarios.py + base.py
@@ -289,14 +298,17 @@ app/
 ├── entregaveis/  M5 — xlsx (fórmulas; xlsx_6x1 e xlsx_tributario), docx, pdf (WeasyPrint), pacote
 │                 (zip), carteira (one-pager do Raio-X e relatório mensal)
 ├── base_curada/  M8 — normas, índices, convenções coletivas, alíquotas, faixas de jornada e
-│                 parâmetros legais (cadastro e conferência)
+│                 parâmetros legais (cadastro e conferência); importacao (séries do IBGE e CSV,
+│                 sempre "aguardando conferência")
 ├── radar/        M6 — pncp (API de consulta e respostas gravadas), alertas (e-mail e WhatsApp)
 tests/            motor/ (casos da seção 7, com a conta à mão no comentário), ingestao/, producao/
                   (Fases 4 e 6, com os aceites do upload ao zip), fase5/ (radar, comercial, financeiro,
                   gestão, telas e o aceite), aceite das Fases 1 e 3, autenticação, modelo;
                   fixtures/ com os documentos fictícios, as respostas fixas da IA e as respostas
                   gravadas do PNCP
-docs/             ROTEIRO-MESTRE.md, METODO.md, INGESTAO.md, PRODUCAO.md, NORMAS.md, CARTEIRA.md
+docs/             ROTEIRO-MESTRE.md, METODO.md, INGESTAO.md, PRODUCAO.md, NORMAS.md, CARTEIRA.md,
+                  IMPLANTACAO.md
+Dockerfile, docker-compose.yml, implantacao/   produção num servidor só: proxy HTTPS, cópia e restauração
 ```
 
 Decisões técnicas que valem conhecer:
@@ -315,6 +327,25 @@ Decisões técnicas que valem conhecer:
   migração de tipo.
 
 ## Pendências e riscos conhecidos
+
+Do pacote de operação (detalhes em `docs/IMPLANTACAO.md`):
+
+- **A IA real ainda não foi exercitada por quem escreveu o sistema**: não havia chave da API no
+  ambiente de desenvolvimento. `python -m app.cli verificar --ia` faz a primeira chamada real a
+  cada modelo configurado; a qualidade da extração e dos textos só se mede com documentos reais.
+- **A pilha Docker foi testada com `localhost`**: a emissão do certificado público, o envio de
+  e-mail e o WhatsApp só se confirmam no servidor da LICITME (`verificar --smtp`).
+- **A importação de índices não confere nada.** Ela traz do IBGE (IPCA e INPC) ou de um CSV o
+  número e a fonte; quem confere é uma pessoa, mês a mês ou em lote. IGP-M, INCC e IST não têm
+  fonte automática: entram por CSV montado pela equipe.
+- **A tela Prontidão mede o mínimo, não a suficiência**: "P2 pode ser produzido" quer dizer que
+  há norma conferida, não que as normas certas para aquele caso estão lá.
+- **Regra 2.6 (desconto do que o índice já cobriu) não está ligada a P3 e P4**: o motor a calcula
+  e testa, mas decidir quando ela se aplica a um pedido de revisão é do responsável técnico.
+- **Convenção do mês do índice no P5** (mês anterior à data-base e doze meses depois) é proposta
+  da tela, ajustável caso a caso; confirmar com o responsável técnico qual regra a LICITME adota.
+- **Docker Hub**: as imagens oficiais (Python, PostgreSQL, Redis, Caddy) vêm de lá; servidores
+  sem conta podem bater no limite de downloads anônimos na primeira construção.
 
 Da Fase 6 (detalhes e decisões de interpretação em `docs/PRODUCAO.md` e `docs/METODO.md`):
 
@@ -442,8 +473,10 @@ Das fases anteriores:
   posto" separados; a tabela `postos` só tem `quantidade`. Na Fase 6 os dois números são
   informados pelo analista na tela de cálculo, com a fonte, e o motor confere que o produto é a
   quantidade de empregados da planilha.
-- **Log de eventos** é imutável na aplicação (ORM); em produção convém também revogar
-  `UPDATE`/`DELETE` da tabela `eventos` para o usuário do banco.
+- **Log de eventos** é imutável na aplicação (ORM) e no banco: a migração 0007 cria gatilhos
+  que recusam `UPDATE`, `DELETE` e `TRUNCATE` na tabela `eventos`. Um administrador do banco
+  ainda consegue desligar um gatilho. No `docker-compose.yml` deste repositório a aplicação
+  usa o usuário dono do banco; separar um usuário sem esse poder é um endurecimento possível.
 - **Login** ainda não limita tentativas nem tem segundo fator.
 - As **voltas** da máquina de estados (auditoria/revisão devolvendo o caso) são interpretação:
   ver `docs/PRODUCAO.md`.

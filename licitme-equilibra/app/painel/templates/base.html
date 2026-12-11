@@ -33,6 +33,7 @@
       {{ item("/impedimentos", "Impedimentos", caminho.startswith("/impedimentos")) }}
       {{ item("/normas", "Base curada", caminho.startswith("/normas") or caminho.startswith("/indices") or caminho.startswith("/ccts") or caminho.startswith("/aliquotas") or caminho.startswith("/jornada")) }}
       {% if usuario.perfil == Perfil.ADMIN %}{{ item("/usuarios", "Equipe", caminho.startswith("/usuarios")) }}{% endif %}
+      {{ item("/prontidao", "Prontidão", caminho.startswith("/prontidao")) }}
     </nav>
     <form method="post" action="/logout" class="ml-auto flex items-center gap-3 text-sm">
       <input type="hidden" name="csrf_token" value="{{ csrf_token }}">

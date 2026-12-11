@@ -80,6 +80,30 @@ def test_migracoes_produzem_exatamente_o_modelo(tmp_path):
     assert diferencas == []
 
 
+def test_migracao_0007_faz_o_banco_recusar_alterar_e_excluir_eventos(tmp_path):
+    """O log é somente inserção também para SQL direto, fora do ORM. A volta remove os gatilhos."""
+    url = f"sqlite:///{tmp_path}/log.db"
+    cfg = ConfigAlembic("alembic.ini")
+    cfg.set_main_option("sqlalchemy.url", url)
+    cfg.attributes["configurar_log"] = False
+    command.upgrade(cfg, "head")
+    motor = criar_motor(url)
+    with motor.begin() as c:
+        c.execute(text("insert into eventos (acao, criado_em) values ('TESTE', '2026-12-11')"))
+    for comando in ("update eventos set acao = 'OUTRA'", "delete from eventos"):
+        with pytest.raises(Exception, match="somente inserção"), motor.begin() as c:
+            c.execute(text(comando))
+    with motor.connect() as c:
+        assert c.execute(text("select acao from eventos")).scalars().all() == ["TESTE"]
+    motor.dispose()
+
+    command.downgrade(cfg, "0006")
+    motor = criar_motor(url)
+    with motor.begin() as c:
+        c.execute(text("update eventos set acao = 'OUTRA'"))
+    motor.dispose()
+
+
 def test_migracao_0002_converte_orgaos_digitados_em_cadastro(tmp_path):
     """Banco da Fase 1 com órgãos em texto → cada nome normalizado vira um órgão (CNPJ pendente),
     e contratos, impedimentos, postos e casos continuam ligados. A volta (downgrade) restaura o texto."""

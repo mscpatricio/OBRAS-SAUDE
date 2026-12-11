@@ -645,3 +645,15 @@ def test_minuta_de_apostilamento_nao_existe_nos_outros_produtos(navegador, db, c
     assert "Minuta do termo de apostilamento" not in tela and pacote.NOME_APOSTILAMENTO not in tela
     assert n.get(f"/casos/{caso_em_revisao.id}/minuta/{pacote.NOME_APOSTILAMENTO}").status_code == 409
     assert db.scalars(select(Norma)).first() is not None
+
+
+def test_numero_indice_sai_igual_qualquer_que_seja_o_banco():
+    """O PostgreSQL devolve o número com oito casas; o SQLite, como foi digitado. O dossiê
+    mostra o mesmo texto nos dois, e o valor da conta não muda."""
+    from decimal import Decimal
+
+    from app.servicos.calculo_reajuste import numero_canonico
+
+    for bruto, esperado in (("7000.00000000", "7000.00"), ("7000", "7000.00"), ("7734.33000000", "7734.33"), ("1234.56700000", "1234.567"), ("7350.5", "7350.50")):
+        canonico = numero_canonico(Decimal(bruto))
+        assert str(canonico) == esperado and canonico == Decimal(bruto)

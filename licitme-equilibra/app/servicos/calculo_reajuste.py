@@ -69,6 +69,18 @@ class LeituraReajuste:
         return self.indice_do_cadastro or nome_do_indice(self.indice_no_contrato.valor if self.indice_no_contrato else None)
 
 
+def numero_canonico(numero: Decimal) -> Decimal:
+    """O número-índice como foi publicado: sem os zeros que o banco acrescenta à direita
+    (o PostgreSQL devolve sempre oito casas), com pelo menos duas casas. O valor não muda."""
+    texto = format(numero, "f")
+    if "." in texto:
+        inteiro, casas = texto.split(".")
+        texto = f"{inteiro}.{casas.rstrip('0').ljust(2, '0')}"
+    else:
+        texto += ".00"
+    return Decimal(texto)
+
+
 def nome_do_indice(texto: str | None) -> NomeIndice | None:
     """Reconhece o índice no texto da cláusula ("IPCA, do IBGE"; "IGP-M/FGV"). Sem palpite:
     se o texto citar mais de um índice, não devolve nenhum."""
@@ -201,7 +213,7 @@ def _ponto(leitura: LeituraReajuste, nome: NomeIndice, competencia: str | None, 
             + (" Ele está cadastrado, aguardando conferência." if espera else "")
         )
     origem = Origem.de_base_curada("indices", f"{nome.value} de {mes:%m/%Y}", registro.fonte, registro.conferido_em)
-    return PontoIndice(nome, mes, Valor(registro.valor_numero_indice, origem))
+    return PontoIndice(nome, mes, Valor(numero_canonico(registro.valor_numero_indice), origem))
 
 
 def montar_entrada(leitura: LeituraReajuste, parametros: dict[str, Any], hoje: date) -> dict[str, Any]:

@@ -27,6 +27,7 @@ from app.painel.rotas import (
     normas,
     orgaos,
     producao,
+    prontidao,
     radar,
     usuarios,
 )
@@ -60,7 +61,7 @@ def criar_app(config: Config | None = None) -> FastAPI:
 
     for modulo in (
         auth, fila, clientes, contratos, orgaos, casos, documentos, producao, acompanhamento, financeiro, gestao,
-        radar, comercial, indicadores, normas, base_curada, impedimentos, usuarios,
+        radar, comercial, indicadores, normas, base_curada, impedimentos, usuarios, prontidao,
     ):  # fmt: skip
         app.include_router(modulo.rotas)
 

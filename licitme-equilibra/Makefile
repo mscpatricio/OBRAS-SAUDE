@@ -1,4 +1,4 @@
-.PHONY: instalar migrar rodar testar css worker lgpd radar gestao-diaria gestao-mensal
+.PHONY: instalar migrar rodar testar css worker lgpd radar gestao-diaria gestao-mensal verificar agendador
 
 instalar:
 	python -m venv .venv && .venv/bin/pip install -e ".[dev]"
@@ -35,3 +35,11 @@ gestao-diaria:
 # Rotina mensal da Gestão Contínua: mensalidade do mês e relatório do mês anterior
 gestao-mensal:
 	.venv/bin/python -m app.cli gestao-mensal
+
+# Prontidão: o que falta para o primeiro dossiê real (acrescente ARGS=--tudo para testar IA, PNCP e e-mail)
+verificar:
+	.venv/bin/python -m app.cli verificar $(ARGS)
+
+# Roda as rotinas diárias e mensais nas horas certas (alternativa ao cron)
+agendador:
+	.venv/bin/python -m app.cli agendador
