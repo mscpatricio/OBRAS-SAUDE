@@ -1,0 +1,137 @@
+from __future__ import annotations
+
+from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi.responses import RedirectResponse
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.config import Config
+from app.db.models import Caso, Cliente, Contrato, Evento, Usuario
+from app.dominio.enums import Perfil, Produto
+from app.painel.formularios import CasoForm, validar
+from app.painel.web import (
+    PODE_ABRIR_CASO,
+    avisar,
+    exigir_perfil,
+    ip_de,
+    obter_config,
+    obter_db,
+    obter_ou_404,
+    render,
+    usuario_atual,
+)
+from app.servicos.casos import (
+    TRANSICOES,
+    ConflitoDeInteresse,
+    ErroDeCaso,
+    abrir_caso,
+    contratos_do_caso,
+    data_limite_do_caso,
+)
+from app.servicos.conflito import impedimentos_ativos
+
+rotas = APIRouter()
+
+
+def _alvo(db: Session, contrato_id: int | None, cliente_id: int | None) -> tuple[Cliente, Contrato | None]:
+    """Um caso nasce de um contrato (P2 a P5) ou da carteira de um cliente (P1 e P6)."""
+    if contrato_id is not None:
+        contrato = obter_ou_404(db, Contrato, contrato_id)
+        return contrato.cliente, contrato
+    if cliente_id is not None:
+        return obter_ou_404(db, Cliente, cliente_id), None
+    raise HTTPException(400, "Abra o caso a partir de um contrato ou da carteira de um cliente.")
+
+
+def _form(request, db, config, cliente, contrato, valores, erros, status_code=200, bloqueio=None):
+    hoje = config.hoje()
+    alcancados = contratos_do_caso(cliente, contrato, hoje)
+    return render(
+        request,
+        "casos/form.html",
+        status_code=status_code,
+        cliente=cliente,
+        contrato=contrato,
+        alcancados=alcancados,
+        produtos=[p for p in Produto if p.de_carteira == (contrato is None)],
+        analistas=db.scalars(
+            select(Usuario).where(Usuario.perfil == Perfil.ANALISTA, Usuario.ativo).order_by(Usuario.nome)
+        ).all(),
+        # A checagem aparece já ao abrir o formulário; quem decide é sempre `abrir_caso`.
+        impedimentos=bloqueio or impedimentos_ativos(db, [c.orgao for c in alcancados], hoje),
+        data_limite=data_limite_do_caso(alcancados),
+        v=valores,
+        erros=erros,
+    )
+
+
+@rotas.get("/casos/novo")
+def novo(
+    request: Request,
+    contrato_id: int | None = None,
+    cliente_id: int | None = None,
+    db: Session = Depends(obter_db),
+    config: Config = Depends(obter_config),
+    usuario: Usuario = Depends(exigir_perfil(*PODE_ABRIR_CASO)),
+):
+    cliente, contrato = _alvo(db, contrato_id, cliente_id)
+    padrao = {"analista_id": usuario.id if usuario.perfil == Perfil.ANALISTA else None}
+    return _form(request, db, config, cliente, contrato, padrao, {})
+
+
+@rotas.post("/casos/novo")
+async def criar(
+    request: Request,
+    contrato_id: int | None = None,
+    cliente_id: int | None = None,
+    db: Session = Depends(obter_db),
+    config: Config = Depends(obter_config),
+    usuario: Usuario = Depends(exigir_perfil(*PODE_ABRIR_CASO)),
+):
+    cliente, contrato = _alvo(db, contrato_id, cliente_id)
+    dados = await request.form()
+    form, erros = validar(CasoForm, dados)
+    if erros or not form:
+        return _form(request, db, config, cliente, contrato, dados, erros, 422)
+    analista = db.get(Usuario, form.analista_id) if form.analista_id else None
+    if form.analista_id and analista is None:
+        return _form(request, db, config, cliente, contrato, dados, {"analista_id": "Analista não encontrado."}, 422)
+    try:
+        caso = abrir_caso(
+            db,
+            cliente=cliente,
+            contrato=contrato,
+            produto=form.produto,
+            analista=analista,
+            usuario=usuario,
+            hoje=config.hoje(),
+            ip=ip_de(request),
+        )
+    except ConflitoDeInteresse as conflito:
+        return _form(request, db, config, cliente, contrato, dados, {}, 409, bloqueio=conflito.impedimentos)
+    except ErroDeCaso as erro:
+        return _form(request, db, config, cliente, contrato, dados, {"__all__": str(erro)}, 422)
+    avisar(request, f"Caso nº {caso.id} aberto em rascunho.")
+    return RedirectResponse(f"/casos/{caso.id}", 303)
+
+
+@rotas.get("/casos/{caso_id}")
+def detalhe(
+    caso_id: int,
+    request: Request,
+    db: Session = Depends(obter_db),
+    config: Config = Depends(obter_config),
+    _: Usuario = Depends(usuario_atual),
+):
+    caso = obter_ou_404(db, Caso, caso_id)
+    historico = db.scalars(
+        select(Evento).where(Evento.entidade == "caso", Evento.entidade_id == caso.id).order_by(Evento.id)
+    ).all()
+    return render(
+        request,
+        "casos/detalhe.html",
+        caso=caso,
+        alcancados=contratos_do_caso(caso.cliente, caso.contrato, config.hoje()),
+        proximos=sorted(TRANSICOES[caso.status]),
+        historico=historico,
+    )

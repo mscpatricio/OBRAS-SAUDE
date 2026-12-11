@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block titulo %}Abrir caso{% endblock %}
+{% block conteudo %}
+{% call m.cabecalho("Abrir caso", cliente.razao_social ~ (" · " ~ contrato.orgao ~ " · contrato " ~ contrato.numero if contrato else " · carteira de contratos")) %}{% endcall %}
+
+{% if impedimentos %}
+<section role="alert" class="mb-6 max-w-3xl rounded-lg border border-red-300 bg-red-50 px-5 py-4 text-red-950">
+  <p class="font-semibold">Caso bloqueado por conflito de interesse.</p>
+  <p class="mt-1 text-sm">Há impedimento ativo de membro da equipe com o órgão contratante. O caso não pode ser aberto enquanto o impedimento estiver vigente.</p>
+  {{ m.lista_impedimentos(impedimentos) }}
+</section>
+{{ m.link_botao("/contratos/" ~ contrato.id if contrato else "/clientes/" ~ cliente.id, "Voltar") }}
+{% else %}
+<form method="post" class="max-w-3xl space-y-5 rounded-lg border border-slate-200 bg-white p-6" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  {% if erros.get("__all__") %}<p role="alert" class="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-900">{{ erros["__all__"] }}</p>{% endif %}
+
+  <div class="rounded-md border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-950">
+    <p><strong>Conflito de interesse:</strong> nenhum impedimento ativo para
+      {% if alcancados %}{{ alcancados | map(attribute="orgao") | unique | join("; ") }}{% else %}este cliente (sem contratos vigentes){% endif %}.</p>
+    <p class="mt-1.5 flex flex-wrap items-center gap-2"><strong>Data-limite de protocolo:</strong> {{ m.selo_prazo(data_limite, alerta(data_limite)) }}
+      {% if not contrato and alcancados | length > 1 %}<span class="text-xs">(a menor entre os {{ alcancados | length }} contratos vigentes)</span>{% endif %}</p>
+  </div>
+
+  <div class="grid gap-4 sm:grid-cols-2">
+    {% set opcoes_produto = [] %}{% for p in produtos %}{% set _ = opcoes_produto.append((p.value, p.value ~ " · " ~ p.rotulo)) %}{% endfor %}
+    {{ m.selecao("produto", "Produto", opcoes_produto, v, erros, obrigatorio=true, vazio="Selecione") }}
+    {% set opcoes_analista = [] %}{% for a in analistas %}{% set _ = opcoes_analista.append((a.id, a.nome)) %}{% endfor %}
+    {{ m.selecao("analista_id", "Analista responsável", opcoes_analista, v, erros, vazio="A definir") }}
+  </div>
+  <p class="text-xs text-slate-500">O caso é aberto em <strong>rascunho</strong>. A checagem de conflito é refeita no momento da abertura.</p>
+  <div class="flex gap-2">
+    {{ m.botao("Abrir caso") }}
+    {{ m.link_botao("/contratos/" ~ contrato.id if contrato else "/clientes/" ~ cliente.id, "Cancelar") }}
+  </div>
+</form>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,109 @@
+{# Componentes de formulário e selos. `v` = valores do formulário, `erros` = {campo: mensagem}. #}
+
+{% set _classe_campo = "mt-1 block w-full rounded-md border bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:outline-2 focus:outline-offset-1 focus:outline-teal-600" %}
+
+{% macro _valor(v, nome) -%}
+  {%- set x = v.get(nome) -%}
+  {%- if x is none or x == "" -%}
+  {%- elif x.isoformat is defined -%}{{ x.isoformat() }}
+  {%- elif x.value is defined -%}{{ x.value }}
+  {%- elif x.normalize is defined -%}{{ x | numero_br }}
+  {%- else -%}{{ x }}
+  {%- endif -%}
+{%- endmacro %}
+
+{% macro _erro(erros, nome) %}
+  {% if erros.get(nome) %}<p id="erro-{{ nome }}" class="mt-1 text-sm text-red-700">{{ erros[nome] }}</p>{% endif %}
+{% endmacro %}
+
+{% macro campo(nome, rotulo, v, erros, tipo="text", obrigatorio=false, ajuda="", lista="", extra="") %}
+<div class="{{ extra }}">
+  <label for="{{ nome }}" class="block text-sm font-medium text-slate-700">{{ rotulo }}{% if obrigatorio %} <span class="text-red-700" aria-hidden="true">*</span>{% endif %}</label>
+  <input id="{{ nome }}" name="{{ nome }}" type="{{ 'text' if tipo in ('dinheiro', 'decimal') else tipo }}" value="{{ _valor(v, nome) }}"
+         {% if obrigatorio %}required{% endif %} {% if lista %}list="{{ lista }}" autocomplete="off"{% endif %}
+         {% if tipo == "dinheiro" or tipo == "decimal" %}inputmode="decimal"{% endif %}
+         {% if erros.get(nome) %}aria-invalid="true" aria-describedby="erro-{{ nome }}"{% endif %}
+         class="{{ _classe_campo }} {{ 'border-red-500' if erros.get(nome) else 'border-slate-300' }}">
+  {% if ajuda %}<p class="mt-1 text-xs text-slate-500">{{ ajuda }}</p>{% endif %}
+  {{ _erro(erros, nome) }}
+</div>
+{% endmacro %}
+
+{% macro area(nome, rotulo, v, erros, obrigatorio=false, linhas=3, extra="") %}
+<div class="{{ extra }}">
+  <label for="{{ nome }}" class="block text-sm font-medium text-slate-700">{{ rotulo }}{% if obrigatorio %} <span class="text-red-700" aria-hidden="true">*</span>{% endif %}</label>
+  <textarea id="{{ nome }}" name="{{ nome }}" rows="{{ linhas }}" {% if obrigatorio %}required{% endif %}
+            class="{{ _classe_campo }} {{ 'border-red-500' if erros.get(nome) else 'border-slate-300' }}">{{ _valor(v, nome) }}</textarea>
+  {{ _erro(erros, nome) }}
+</div>
+{% endmacro %}
+
+{% macro selecao(nome, rotulo, opcoes, v, erros, obrigatorio=false, vazio="—", extra="") %}
+{# opcoes: lista de (valor, rótulo) #}
+<div class="{{ extra }}">
+  <label for="{{ nome }}" class="block text-sm font-medium text-slate-700">{{ rotulo }}{% if obrigatorio %} <span class="text-red-700" aria-hidden="true">*</span>{% endif %}</label>
+  <select id="{{ nome }}" name="{{ nome }}" {% if obrigatorio %}required{% endif %}
+          class="{{ _classe_campo }} {{ 'border-red-500' if erros.get(nome) else 'border-slate-300' }}">
+    {% if not obrigatorio or not _valor(v, nome) %}<option value="">{{ vazio }}</option>{% endif %}
+    {% for valor, texto in opcoes %}
+    <option value="{{ valor }}" {% if _valor(v, nome) == valor|string %}selected{% endif %}>{{ texto }}</option>
+    {% endfor %}
+  </select>
+  {{ _erro(erros, nome) }}
+</div>
+{% endmacro %}
+
+{% macro botao(texto, tipo="submit") %}
+<button type="{{ tipo }}" class="rounded-md bg-teal-700 px-4 py-2 text-sm font-semibold text-white shadow-xs hover:bg-teal-800 focus:outline-2 focus:outline-offset-2 focus:outline-teal-600">{{ texto }}</button>
+{% endmacro %}
+
+{% macro link_botao(href, texto, primario=false) %}
+<a href="{{ href }}" class="inline-block rounded-md px-4 py-2 text-sm font-semibold shadow-xs {{ 'bg-teal-700 text-white hover:bg-teal-800' if primario else 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50' }}">{{ texto }}</a>
+{% endmacro %}
+
+{% set _cores_prazo = {
+  "vencido": "bg-red-700 text-white",
+  "vermelho": "bg-red-100 text-red-900 ring-1 ring-red-300",
+  "laranja": "bg-orange-100 text-orange-900 ring-1 ring-orange-300",
+  "amarelo": "bg-amber-100 text-amber-900 ring-1 ring-amber-300",
+  "verde": "bg-emerald-50 text-emerald-900 ring-1 ring-emerald-200",
+} %}
+
+{% macro texto_dias(dias) -%}
+  {%- if dias < 0 -%}vencido há {{ -dias }} dia{{ "s" if dias != -1 }}
+  {%- elif dias == 0 -%}vence hoje
+  {%- else -%}faltam {{ dias }} dia{{ "s" if dias != 1 }}
+  {%- endif -%}
+{%- endmacro %}
+
+{# Selo da data-limite de protocolo. `a` vem de alerta(data_limite). #}
+{% macro selo_prazo(data_limite, a) %}
+  {% if a %}
+  <span class="inline-flex items-baseline gap-1.5 whitespace-nowrap rounded-md px-2 py-0.5 text-xs font-semibold {{ _cores_prazo[a.nivel] }}">
+    <span class="tabular-nums">{{ data_limite | data_br }}</span><span class="font-normal">{{ texto_dias(a.dias) }}</span>
+  </span>
+  {% else %}<span class="text-slate-400">—</span>{% endif %}
+{% endmacro %}
+
+{% macro selo_status(status) %}
+<span class="inline-block whitespace-nowrap rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700 ring-1 ring-slate-200">{{ status.rotulo }}</span>
+{% endmacro %}
+
+{% macro cabecalho(titulo, subtitulo="") %}
+<div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+  <div>
+    <h1 class="text-2xl font-semibold tracking-tight text-slate-900">{{ titulo }}</h1>
+    {% if subtitulo %}<p class="mt-1 text-sm text-slate-600">{{ subtitulo }}</p>{% endif %}
+  </div>
+  <div class="flex flex-wrap gap-2">{{ caller() if caller else "" }}</div>
+</div>
+{% endmacro %}
+
+{% macro lista_impedimentos(impedimentos) %}
+<ul class="mt-2 space-y-1 text-sm">
+  {% for i in impedimentos %}
+  <li><strong>{{ i.membro_equipe }}</strong> × {{ i.orgao }} — {{ i.motivo }}
+    <span class="text-red-800/80">(desde {{ i.inicio | data_br }}{% if i.fim %}, até {{ i.fim | data_br }}{% endif %})</span></li>
+  {% endfor %}
+</ul>
+{% endmacro %}

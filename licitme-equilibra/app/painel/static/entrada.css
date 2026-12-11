@@ -1,0 +1,3 @@
+/* Fonte do CSS do painel. Depois de alterar templates, rode `make css` e versione o app.css gerado. */
+@import "tailwindcss";
+@source "../templates";

@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block titulo %}Contrato {{ contrato.numero }}{% endblock %}
+{% block conteudo %}
+{% set pode_cadastrar = usuario.perfil != Perfil.FINANCEIRO %}
+{% set pode_abrir_caso = usuario.perfil in (Perfil.ADMIN, Perfil.ANALISTA) %}
+<p class="mb-2 text-sm"><a href="/clientes/{{ contrato.cliente.id }}" class="text-teal-800 hover:underline">← {{ contrato.cliente.razao_social }}</a></p>
+{% call m.cabecalho("Contrato " ~ contrato.numero, contrato.orgao ~ " · esfera " ~ contrato.esfera.rotulo | lower) %}
+  {% if pode_cadastrar %}{{ m.link_botao("/contratos/" ~ contrato.id ~ "/editar", "Editar") }}{% endif %}
+  {% if pode_abrir_caso %}{{ m.link_botao("/casos/novo?contrato_id=" ~ contrato.id, "Abrir caso", primario=true) }}{% endif %}
+{% endcall %}
+
+{% set cores = {"vencido": "border-red-700 bg-red-700 text-white", "vermelho": "border-red-300 bg-red-50 text-red-950",
+                "laranja": "border-orange-300 bg-orange-50 text-orange-950", "amarelo": "border-amber-300 bg-amber-50 text-amber-950",
+                "verde": "border-emerald-200 bg-emerald-50 text-emerald-950"} %}
+<section aria-label="Data-limite de protocolo" class="mb-6 rounded-lg border px-5 py-4 {{ cores[prazo.nivel.value] }}">
+  <p class="text-xs font-semibold uppercase tracking-wide opacity-80">Data-limite de protocolo</p>
+  <p class="mt-1 flex flex-wrap items-baseline gap-x-3">
+    <span class="text-3xl font-semibold tabular-nums">{{ prazo.data_limite | data_br }}</span>
+    <span class="text-base font-medium">{{ m.texto_dias(prazo.dias_restantes) }}</span>
+  </p>
+  <p class="mt-1 text-sm opacity-90">
+    {% if prazo.origem.value == "fim_vigencia" %}Véspera do fim da vigência ({{ contrato.fim_vigencia | data_br }}).
+    {% else %}Véspera da assinatura prevista da prorrogação ({{ contrato.data_prevista_prorrogacao | data_br }}).{% endif %}
+    O pedido deve ser protocolado durante a vigência e antes da prorrogação.
+  </p>
+</section>
+
+{% if impedimentos %}
+<section role="alert" class="mb-6 rounded-lg border border-red-300 bg-red-50 px-5 py-4 text-red-950">
+  <p class="font-semibold">Conflito de interesse: não é possível abrir caso para este órgão.</p>
+  {{ m.lista_impedimentos(impedimentos) }}
+</section>
+{% endif %}
+
+<dl class="mb-8 grid gap-x-8 gap-y-4 rounded-lg border border-slate-200 bg-white p-5 text-sm sm:grid-cols-2 lg:grid-cols-4">
+  <div class="sm:col-span-2 lg:col-span-4"><dt class="text-xs text-slate-500">Objeto</dt><dd>{{ contrato.objeto }}</dd></div>
+  <div><dt class="text-xs text-slate-500">Categoria</dt><dd>{{ contrato.categoria.rotulo }}</dd></div>
+  <div><dt class="text-xs text-slate-500">Processo</dt><dd>{{ contrato.processo or "—" }}</dd></div>
+  <div><dt class="text-xs text-slate-500">Valor mensal</dt><dd class="tabular-nums">{{ contrato.valor_mensal | brl }}</dd></div>
+  <div><dt class="text-xs text-slate-500">Valor global</dt><dd class="tabular-nums">{{ contrato.valor_global | brl }}</dd></div>
+  <div><dt class="text-xs text-slate-500">Vigência</dt><dd class="tabular-nums">{{ contrato.inicio_vigencia | data_br }} a {{ contrato.fim_vigencia | data_br }}</dd></div>
+  <div><dt class="text-xs text-slate-500">Prorrogável</dt><dd>{{ "Sim" if contrato.prorrogavel else "Não" }}{% if contrato.data_prevista_prorrogacao %} · prevista para {{ contrato.data_prevista_prorrogacao | data_br }}{% endif %}</dd></div>
+  <div><dt class="text-xs text-slate-500">Assinatura</dt><dd class="tabular-nums">{{ contrato.data_assinatura | data_br }}</dd></div>
+  <div><dt class="text-xs text-slate-500">Orçamento estimado</dt><dd class="tabular-nums">{{ contrato.data_orcamento | data_br }}</dd></div>
+  <div><dt class="text-xs text-slate-500">Índice de reajuste</dt><dd>{{ contrato.indice_reajuste.value if contrato.indice_reajuste else "—" }}</dd></div>
+  <div><dt class="text-xs text-slate-500">Data-base da CCT</dt><dd class="tabular-nums">{{ contrato.data_base_cct | data_br }}</dd></div>
+  <div class="sm:col-span-2"><dt class="text-xs text-slate-500">Sindicato laboral</dt><dd>{{ contrato.sindicato_laboral or "—" }}</dd></div>
+</dl>
+
+<h2 id="postos" class="mb-3 text-lg font-semibold text-slate-900">Postos</h2>
+{% if contrato.postos %}
+<div class="mb-6 overflow-x-auto rounded-lg border border-slate-200 bg-white">
+  <table class="w-full min-w-3xl text-left text-sm">
+    <thead class="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+      <tr><th class="px-4 py-2.5 font-medium">Função</th><th class="px-4 py-2.5 font-medium">CBO</th>
+          <th class="px-4 py-2.5 text-right font-medium">Qtd.</th><th class="px-4 py-2.5 font-medium">Escala</th>
+          <th class="px-4 py-2.5 text-right font-medium">Jornada (h/sem)</th><th class="px-4 py-2.5 text-right font-medium">Cobertura</th>
+          <th class="px-4 py-2.5 text-right font-medium">Salário-base</th><th class="px-4 py-2.5"><span class="sr-only">Ações</span></th></tr>
+    </thead>
+    <tbody class="divide-y divide-slate-100">
+      {% for p in contrato.postos %}
+      <tr>
+        <td class="px-4 py-2.5">{{ p.funcao }}</td>
+        <td class="px-4 py-2.5 tabular-nums">{{ p.cbo or "—" }}</td>
+        <td class="px-4 py-2.5 text-right tabular-nums">{{ p.quantidade }}</td>
+        <td class="px-4 py-2.5">{{ p.escala.rotulo }}</td>
+        <td class="px-4 py-2.5 text-right tabular-nums">{{ p.jornada_semanal | numero_br }}</td>
+        <td class="px-4 py-2.5 text-right tabular-nums whitespace-nowrap">{{ p.dias_cobertura_semana }} dias · {{ p.horas_cobertura_semana | numero_br }} h/sem</td>
+        <td class="px-4 py-2.5 text-right tabular-nums">{{ p.salario_base | brl }}</td>
+        <td class="px-4 py-2.5 text-right">
+          {% if pode_cadastrar %}
+          <form method="post" action="/postos/{{ p.id }}/excluir" onsubmit="return confirm('Excluir este posto?')">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button class="text-xs font-medium text-red-700 hover:underline">Excluir</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p class="mb-6 rounded-lg border border-dashed border-slate-300 bg-white px-6 py-8 text-center text-sm text-slate-600">Nenhum posto cadastrado neste contrato.</p>
+{% endif %}
+
+{% if pode_cadastrar %}
+<form method="post" action="/contratos/{{ contrato.id }}/postos" class="rounded-lg border border-slate-200 bg-white p-5" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <h3 class="mb-3 text-sm font-semibold text-slate-900">Incluir posto</h3>
+  <div class="grid gap-4 sm:grid-cols-4">
+    {{ m.campo("funcao", "Função", v, erros, obrigatorio=true, extra="sm:col-span-2") }}
+    {{ m.campo("cbo", "CBO", v, erros, ajuda="Ex.: 5143-20") }}
+    {{ m.campo("quantidade", "Quantidade de trabalhadores", v, erros, tipo="number", obrigatorio=true) }}
+    {{ m.selecao("escala", "Escala", opcoes(escalas), v, erros, obrigatorio=true) }}
+    {{ m.campo("jornada_semanal", "Jornada semanal (h)", v, erros, tipo="decimal", obrigatorio=true, ajuda="Por trabalhador. Ex.: 44") }}
+    {{ m.campo("dias_cobertura_semana", "Dias de cobertura/semana", v, erros, tipo="number", obrigatorio=true, ajuda="De 1 a 7") }}
+    {{ m.campo("horas_cobertura_semana", "Horas de cobertura/semana", v, erros, tipo="decimal", obrigatorio=true, ajuda="Do posto. Ex.: 44") }}
+    {{ m.campo("salario_base", "Salário-base (R$)", v, erros, tipo="dinheiro", obrigatorio=true) }}
+  </div>
+  <div class="mt-4">{{ m.botao("Incluir posto") }}</div>
+</form>
+{% endif %}
+
+{% if contrato.casos %}
+<h2 class="mb-3 mt-8 text-lg font-semibold text-slate-900">Casos deste contrato</h2>
+<ul class="divide-y divide-slate-100 rounded-lg border border-slate-200 bg-white text-sm">
+  {% for caso in contrato.casos %}
+  <li class="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2.5">
+    <a href="/casos/{{ caso.id }}" class="font-medium text-teal-800 hover:underline">nº {{ caso.id }} · {{ caso.produto.value }} {{ caso.produto.rotulo }}</a>
+    {{ m.selo_status(caso.status) }}
+    <span class="ml-auto text-xs text-slate-500">aberto em {{ data_hora(caso.criado_em) }}</span>
+  </li>
+  {% endfor %}
+</ul>
+{% endif %}
+{% endblock %}

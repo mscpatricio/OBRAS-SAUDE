@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block titulo %}{{ "Editar contrato" if contrato else "Novo contrato" }}{% endblock %}
+{% block conteudo %}
+{% call m.cabecalho("Editar contrato" if contrato else "Novo contrato", cliente.razao_social) %}{% endcall %}
+<form method="post" class="max-w-4xl space-y-6 rounded-lg border border-slate-200 bg-white p-6" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <datalist id="orgaos">{% for o in orgaos %}<option value="{{ o }}">{% endfor %}</datalist>
+
+  <fieldset class="grid gap-4 sm:grid-cols-6">
+    <legend class="mb-3 text-sm font-semibold text-slate-900">Identificação</legend>
+    {{ m.campo("orgao", "Órgão contratante", v, erros, obrigatorio=true, lista="orgaos", extra="sm:col-span-4",
+               ajuda="Use o nome completo, igual ao já cadastrado: a checagem de conflito de interesse compara este nome.") }}
+    {{ m.selecao("esfera", "Esfera", opcoes(esferas), v, erros, obrigatorio=true, extra="sm:col-span-2") }}
+    {{ m.campo("numero", "Número do contrato", v, erros, obrigatorio=true, extra="sm:col-span-2") }}
+    {{ m.campo("processo", "Processo administrativo", v, erros, extra="sm:col-span-2") }}
+    {{ m.selecao("categoria", "Categoria", opcoes(categorias), v, erros, obrigatorio=true, extra="sm:col-span-2") }}
+    {{ m.area("objeto", "Objeto", v, erros, obrigatorio=true, extra="sm:col-span-6") }}
+  </fieldset>
+
+  <fieldset class="grid gap-4 sm:grid-cols-6">
+    <legend class="mb-3 text-sm font-semibold text-slate-900">Valores e datas</legend>
+    {{ m.campo("valor_mensal", "Valor mensal (R$)", v, erros, tipo="dinheiro", extra="sm:col-span-3", ajuda="Ex.: 85.000,00") }}
+    {{ m.campo("valor_global", "Valor global (R$)", v, erros, tipo="dinheiro", extra="sm:col-span-3") }}
+    {{ m.campo("data_assinatura", "Assinatura", v, erros, tipo="date", extra="sm:col-span-2") }}
+    {{ m.campo("data_orcamento", "Orçamento estimado", v, erros, tipo="date", extra="sm:col-span-2", ajuda="Data-base do reajuste por índice.") }}
+    <div class="hidden sm:col-span-2 sm:block"></div>
+    {{ m.campo("inicio_vigencia", "Início da vigência", v, erros, tipo="date", obrigatorio=true, extra="sm:col-span-2") }}
+    {{ m.campo("fim_vigencia", "Fim da vigência", v, erros, tipo="date", obrigatorio=true, extra="sm:col-span-2") }}
+  </fieldset>
+
+  <fieldset class="grid gap-4 sm:grid-cols-6">
+    <legend class="mb-3 text-sm font-semibold text-slate-900">Prorrogação</legend>
+    <p class="-mt-2 text-xs text-slate-500 sm:col-span-6">O pedido de reequilíbrio deve ser protocolado antes da prorrogação. Se a assinatura do termo estiver prevista para antes do fim da vigência, a data-limite passa a ser a véspera dela.</p>
+    <label class="flex items-center gap-2 text-sm sm:col-span-2 sm:mt-7">
+      <input type="checkbox" name="prorrogavel" class="size-4 rounded border-slate-300 accent-teal-700"
+             {% if v.get("prorrogavel") in (true, "on", "true") %}checked{% endif %}> Contrato prorrogável
+    </label>
+    {{ m.campo("data_prevista_prorrogacao", "Assinatura prevista da prorrogação", v, erros, tipo="date", extra="sm:col-span-2") }}
+  </fieldset>
+
+  <fieldset class="grid gap-4 sm:grid-cols-6">
+    <legend class="mb-3 text-sm font-semibold text-slate-900">Reajuste e repactuação</legend>
+    {{ m.selecao("indice_reajuste", "Índice de reajuste", opcoes(indices), v, erros, extra="sm:col-span-2") }}
+    {{ m.campo("data_base_cct", "Data-base da CCT", v, erros, tipo="date", extra="sm:col-span-2") }}
+    {{ m.campo("sindicato_laboral", "Sindicato laboral", v, erros, extra="sm:col-span-6") }}
+  </fieldset>
+
+  <div class="flex gap-2">
+    {{ m.botao("Salvar") }}
+    {{ m.link_botao("/contratos/" ~ contrato.id if contrato else "/clientes/" ~ cliente.id, "Cancelar") }}
+  </div>
+</form>
+{% endblock %}

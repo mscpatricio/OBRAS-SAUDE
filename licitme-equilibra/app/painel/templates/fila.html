@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block titulo %}Fila de produção{% endblock %}
+{% block conteudo %}
+{% call m.cabecalho("Fila de produção", "Casos ordenados pela menor data-limite de protocolo.") %}{% endcall %}
+
+<form method="get" action="/" class="mb-4 flex flex-wrap items-end gap-4"
+      hx-get="/" hx-trigger="change" hx-target="#fila" hx-select="#fila" hx-swap="outerHTML" hx-push-url="true">
+  <div>
+    <label for="status" class="block text-xs font-medium text-slate-600">Status</label>
+    <select id="status" name="status" class="mt-1 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm">
+      <option value="" {% if not filtro_status %}selected{% endif %}>Em andamento</option>
+      <option value="todos" {% if filtro_status == "todos" %}selected{% endif %}>Todos</option>
+      {% for s in StatusCaso %}<option value="{{ s.name }}" {% if filtro_status == s.name %}selected{% endif %}>{{ s.rotulo }}</option>{% endfor %}
+    </select>
+  </div>
+  <div>
+    <label for="analista" class="block text-xs font-medium text-slate-600">Analista</label>
+    <select id="analista" name="analista" class="mt-1 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm">
+      <option value="">Todos</option>
+      <option value="sem" {% if filtro_analista == "sem" %}selected{% endif %}>Sem analista</option>
+      {% for a in analistas %}<option value="{{ a.id }}" {% if filtro_analista == a.id|string %}selected{% endif %}>{{ a.nome }}</option>{% endfor %}
+    </select>
+  </div>
+  <noscript><button class="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm">Filtrar</button></noscript>
+</form>
+
+<div id="fila">
+  {% if por_status %}
+  <ul class="mb-4 flex flex-wrap gap-2 text-xs" aria-label="Casos por status">
+    {% for s, n in por_status %}
+    <li><a href="/?status={{ s.name }}" class="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1 text-slate-700 hover:border-teal-600">
+      {{ s.rotulo }} <span class="font-semibold tabular-nums text-slate-900">{{ n }}</span></a></li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+
+  {% if casos %}
+  <div class="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+    <table class="w-full min-w-3xl text-left text-sm">
+      <thead class="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+        <tr>
+          <th class="px-4 py-2.5 font-medium">Data-limite de protocolo</th>
+          <th class="px-4 py-2.5 font-medium">Caso</th>
+          <th class="px-4 py-2.5 font-medium">Cliente</th>
+          <th class="px-4 py-2.5 font-medium">Órgão / contrato</th>
+          <th class="px-4 py-2.5 font-medium">Status</th>
+          <th class="px-4 py-2.5 font-medium">Analista</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100">
+        {% for caso in casos %}
+        <tr class="hover:bg-slate-50">
+          <td class="px-4 py-2.5">{{ m.selo_prazo(caso.data_limite_protocolo, alerta(caso.data_limite_protocolo)) }}</td>
+          <td class="px-4 py-2.5"><a href="/casos/{{ caso.id }}" class="font-medium text-teal-800 hover:underline">nº {{ caso.id }} · {{ caso.produto.value }}</a>
+            <div class="text-xs text-slate-500">{{ caso.produto.rotulo }}</div></td>
+          <td class="px-4 py-2.5">{{ caso.cliente.razao_social }}</td>
+          <td class="px-4 py-2.5">{% if caso.contrato %}{{ caso.contrato.orgao }}<div class="text-xs text-slate-500">Contrato {{ caso.contrato.numero }}</div>{% else %}<span class="text-slate-500">Carteira do cliente</span>{% endif %}</td>
+          <td class="px-4 py-2.5">{{ m.selo_status(caso.status) }}</td>
+          <td class="px-4 py-2.5">{{ caso.analista.nome if caso.analista else "—" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="rounded-lg border border-dashed border-slate-300 bg-white px-6 py-12 text-center">
+    <p class="font-medium text-slate-900">Nenhum caso nesta visão.</p>
+    <p class="mt-1 text-sm text-slate-600">Um caso é aberto a partir de um contrato ou da carteira de um cliente.</p>
+    <p class="mt-4">{{ m.link_botao("/clientes", "Ir para clientes") }}</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

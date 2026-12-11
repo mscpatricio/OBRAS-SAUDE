@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block titulo %}{{ "Editar cliente" if cliente else "Novo cliente" }}{% endblock %}
+{% block conteudo %}
+{% call m.cabecalho("Editar cliente" if cliente else "Novo cliente") %}{% endcall %}
+<form method="post" class="max-w-3xl rounded-lg border border-slate-200 bg-white p-6" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <div class="grid gap-4 sm:grid-cols-2">
+    {{ m.campo("razao_social", "Razão social", v, erros, obrigatorio=true, extra="sm:col-span-2") }}
+    {{ m.campo("cnpj", "CNPJ", v, erros, obrigatorio=true, ajuda="Com ou sem máscara. Aceita o CNPJ alfanumérico.") }}
+    {{ m.selecao("porte", "Porte", opcoes(portes), v, erros) }}
+    {{ m.selecao("regime_tributario", "Regime tributário", opcoes(regimes), v, erros) }}
+    {{ m.campo("contato", "Pessoa de contato", v, erros) }}
+    {{ m.campo("whatsapp", "WhatsApp", v, erros, tipo="tel") }}
+    {{ m.campo("email", "E-mail", v, erros, tipo="email") }}
+  </div>
+  <div class="mt-6 flex gap-2">
+    {{ m.botao("Salvar") }}
+    {{ m.link_botao("/clientes/" ~ cliente.id if cliente else "/clientes", "Cancelar") }}
+  </div>
+</form>
+{% endblock %}

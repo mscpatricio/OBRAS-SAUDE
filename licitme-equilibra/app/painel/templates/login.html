@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block titulo %}Entrar{% endblock %}
+{% block conteudo %}
+<div class="mx-auto mt-16 max-w-sm">
+  <p class="text-center text-2xl font-semibold tracking-tight text-teal-800">EQUILIBRA<span class="text-slate-400">·</span>IA</p>
+  <p class="mt-1 text-center text-sm text-slate-600">Dossiês de reequilíbrio econômico-financeiro</p>
+  <form method="post" action="/login" class="mt-8 space-y-4 rounded-lg border border-slate-200 bg-white p-6 shadow-xs">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    {% if erro %}<p role="alert" class="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-900">{{ erro }}</p>{% endif %}
+    <div>
+      <label for="email" class="block text-sm font-medium text-slate-700">E-mail</label>
+      <input id="email" name="email" type="email" value="{{ email or '' }}" required autofocus autocomplete="username"
+             class="mt-1 block w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:outline-2 focus:outline-offset-1 focus:outline-teal-600">
+    </div>
+    <div>
+      <label for="senha" class="block text-sm font-medium text-slate-700">Senha</label>
+      <input id="senha" name="senha" type="password" required autocomplete="current-password"
+             class="mt-1 block w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:outline-2 focus:outline-offset-1 focus:outline-teal-600">
+    </div>
+    <button class="w-full rounded-md bg-teal-700 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-800 focus:outline-2 focus:outline-offset-2 focus:outline-teal-600">Entrar</button>
+  </form>
+</div>
+{% endblock %}

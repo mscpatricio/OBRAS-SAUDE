@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block titulo %}Impedimentos{% endblock %}
+{% block conteudo %}
+{% call m.cabecalho("Impedimentos", "Vínculos da equipe com órgãos públicos. Um impedimento ativo bloqueia a abertura de casos com o órgão.") %}{% endcall %}
+
+{% if impedimentos %}
+<div class="mb-8 overflow-x-auto rounded-lg border border-slate-200 bg-white">
+  <table class="w-full min-w-3xl text-left text-sm">
+    <thead class="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+      <tr><th class="px-4 py-2.5 font-medium">Situação</th><th class="px-4 py-2.5 font-medium">Membro da equipe</th><th class="px-4 py-2.5 font-medium">Órgão</th>
+          <th class="px-4 py-2.5 font-medium">Motivo</th><th class="px-4 py-2.5 font-medium">Período</th>
+          {% if usuario.perfil == Perfil.ADMIN %}<th class="px-4 py-2.5 font-medium">Encerrar em</th>{% endif %}</tr>
+    </thead>
+    <tbody class="divide-y divide-slate-100">
+      {% for i in impedimentos %}
+      {% set ativo = i.ativo_em(hoje) %}
+      <tr class="{{ '' if ativo else 'text-slate-500' }}">
+        <td class="px-4 py-2.5">
+          {% if ativo %}<span class="rounded-md bg-red-100 px-2 py-0.5 text-xs font-semibold text-red-900 ring-1 ring-red-300">Ativo</span>
+          {% elif i.inicio > hoje %}<span class="rounded-md bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-900 ring-1 ring-amber-300">Futuro</span>
+          {% else %}<span class="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600 ring-1 ring-slate-200">Encerrado</span>{% endif %}
+        </td>
+        <td class="px-4 py-2.5">{{ i.membro_equipe }}</td>
+        <td class="px-4 py-2.5">{{ i.orgao }}</td>
+        <td class="px-4 py-2.5">{{ i.motivo }}</td>
+        <td class="px-4 py-2.5 whitespace-nowrap tabular-nums">{% if i.fim %}{{ i.inicio | data_br }} a {{ i.fim | data_br }}{% else %}desde {{ i.inicio | data_br }}, sem prazo{% endif %}</td>
+        {% if usuario.perfil == Perfil.ADMIN %}
+        <td class="px-4 py-2.5">
+          {% if i.fim is none or i.fim >= hoje %}
+          <form method="post" action="/impedimentos/{{ i.id }}/encerrar" class="flex items-center gap-2">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <input type="date" name="fim" value="{{ hoje.isoformat() }}" required aria-label="Último dia de vigência do impedimento de {{ i.membro_equipe }}"
+                   class="rounded-md border border-slate-300 px-2 py-1 text-xs">
+            <button class="text-xs font-medium text-teal-800 hover:underline">Encerrar</button>
+          </form>
+          {% endif %}
+        </td>
+        {% endif %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p class="mb-8 rounded-lg border border-dashed border-slate-300 bg-white px-6 py-8 text-center text-sm text-slate-600">Nenhum impedimento cadastrado.</p>
+{% endif %}
+
+{% if usuario.perfil == Perfil.ADMIN %}
+<form method="post" action="/impedimentos" class="max-w-4xl rounded-lg border border-slate-200 bg-white p-5" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <datalist id="orgaos">{% for o in orgaos %}<option value="{{ o }}">{% endfor %}</datalist>
+  <datalist id="membros">{% for n in membros %}<option value="{{ n }}">{% endfor %}</datalist>
+  <h2 class="mb-3 text-sm font-semibold text-slate-900">Registrar impedimento</h2>
+  <div class="grid gap-4 sm:grid-cols-4">
+    {{ m.campo("membro_equipe", "Membro da equipe", v, erros, obrigatorio=true, lista="membros", extra="sm:col-span-2", ajuda="Inclui parceiros externos, como o advogado.") }}
+    {{ m.campo("orgao", "Órgão", v, erros, obrigatorio=true, lista="orgaos", extra="sm:col-span-2", ajuda="Nome completo, igual ao usado nos contratos.") }}
+    {{ m.area("motivo", "Motivo do vínculo", v, erros, obrigatorio=true, linhas=2, extra="sm:col-span-4") }}
+    {{ m.campo("inicio", "Início", v, erros, tipo="date", obrigatorio=true) }}
+    {{ m.campo("fim", "Fim", v, erros, tipo="date", ajuda="Em branco = prazo indeterminado.") }}
+  </div>
+  <div class="mt-4">{{ m.botao("Registrar impedimento") }}</div>
+</form>
+{% else %}
+<p class="text-sm text-slate-600">O cadastro de impedimentos é feito pelo administrador.</p>
+{% endif %}
+{% endblock %}

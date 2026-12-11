@@ -1,0 +1,12 @@
+{
+  "name": "licitme-equilibra-css",
+  "private": true,
+  "description": "Só para gerar o CSS do painel (Tailwind). O sistema roda sem Node.",
+  "scripts": {
+    "css": "tailwindcss -i app/painel/static/entrada.css -o app/painel/static/app.css --minify"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5",
+    "tailwindcss": "^4.3.5"
+  }
+}

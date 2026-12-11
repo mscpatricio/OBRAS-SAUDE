@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block titulo %}Clientes{% endblock %}
+{% block conteudo %}
+{% call m.cabecalho("Clientes", "Empresas contratadas pelo poder público atendidas pela LICITME.") %}
+  {% if usuario.perfil != Perfil.FINANCEIRO %}{{ m.link_botao("/clientes/novo", "Novo cliente", primario=true) }}{% endif %}
+{% endcall %}
+{% if linhas %}
+<div class="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+  <table class="w-full min-w-3xl text-left text-sm">
+    <thead class="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+      <tr><th class="px-4 py-2.5 font-medium">Razão social</th><th class="px-4 py-2.5 font-medium">CNPJ</th>
+          <th class="px-4 py-2.5 text-right font-medium">Contratos</th><th class="px-4 py-2.5 font-medium">Próximo fim de vigência</th></tr>
+    </thead>
+    <tbody class="divide-y divide-slate-100">
+      {% for cliente, n_contratos, proximo_fim in linhas %}
+      <tr class="hover:bg-slate-50">
+        <td class="px-4 py-2.5"><a href="/clientes/{{ cliente.id }}" class="font-medium text-teal-800 hover:underline">{{ cliente.razao_social }}</a></td>
+        <td class="px-4 py-2.5 tabular-nums">{{ cliente.cnpj | cnpj }}</td>
+        <td class="px-4 py-2.5 text-right tabular-nums">{{ n_contratos }}</td>
+        <td class="px-4 py-2.5 tabular-nums">{{ proximo_fim | data_br }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="rounded-lg border border-dashed border-slate-300 bg-white px-6 py-12 text-center">
+  <p class="font-medium text-slate-900">Nenhum cliente cadastrado.</p>
+  <p class="mt-1 text-sm text-slate-600">Cadastre o cliente, depois os contratos e os postos de cada contrato.</p>
+</div>
+{% endif %}
+{% endblock %}

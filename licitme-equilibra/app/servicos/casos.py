@@ -1,0 +1,174 @@
+"""Abertura de casos e máquina de estados."""
+
+from __future__ import annotations
+
+from datetime import date
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.db.models import Aprovacao, Caso, Cliente, Contrato, Impedimento, Usuario
+from app.dominio.enums import DecisaoAprovacao, Perfil, Produto, StatusCaso
+from app.motor import prazos
+from app.servicos import eventos
+from app.servicos.conflito import impedimentos_ativos
+
+S = StatusCaso
+
+# Fluxo da seção 4 do roteiro. As voltas (auditoria ou revisão humana que devolvem o caso
+# para etapas anteriores; diligência que volta a "protocolado") não estão escritas lá:
+# são a leitura mínima para o fluxo funcionar e devem ser confirmadas na Fase 4.
+TRANSICOES: dict[StatusCaso, frozenset[StatusCaso]] = {
+    S.RASCUNHO: frozenset({S.AGUARDANDO_DOCUMENTOS}),
+    S.AGUARDANDO_DOCUMENTOS: frozenset({S.EXTRAINDO}),
+    S.EXTRAINDO: frozenset({S.VALIDACAO_CAMPOS}),
+    S.VALIDACAO_CAMPOS: frozenset({S.CALCULANDO}),
+    S.CALCULANDO: frozenset({S.REDIGINDO}),
+    S.REDIGINDO: frozenset({S.AUDITANDO}),
+    S.AUDITANDO: frozenset({S.REVISAO_HUMANA, S.REDIGINDO}),
+    S.REVISAO_HUMANA: frozenset({S.ENTREGUE, S.REDIGINDO, S.CALCULANDO, S.VALIDACAO_CAMPOS}),
+    S.ENTREGUE: frozenset({S.PROTOCOLADO}),
+    S.PROTOCOLADO: frozenset({S.EM_DILIGENCIA, S.DEFERIDO, S.DEFERIDO_PARCIAL, S.INDEFERIDO}),
+    S.EM_DILIGENCIA: frozenset({S.PROTOCOLADO, S.DEFERIDO, S.DEFERIDO_PARCIAL, S.INDEFERIDO}),
+    S.DEFERIDO: frozenset({S.ADITIVO_PUBLICADO}),
+    S.DEFERIDO_PARCIAL: frozenset({S.ADITIVO_PUBLICADO}),
+    S.INDEFERIDO: frozenset(),
+    S.ADITIVO_PUBLICADO: frozenset({S.EXITO_COBRADO}),
+    S.EXITO_COBRADO: frozenset(),
+}
+
+
+_DEPOIS_DO_PROTOCOLO = frozenset(
+    {
+        S.PROTOCOLADO,
+        S.EM_DILIGENCIA,
+        S.DEFERIDO,
+        S.DEFERIDO_PARCIAL,
+        S.INDEFERIDO,
+        S.ADITIVO_PUBLICADO,
+        S.EXITO_COBRADO,
+    }
+)
+
+
+class ErroDeCaso(Exception):
+    """Operação recusada por regra de negócio; a mensagem pode ser mostrada ao usuário."""
+
+
+class ConflitoDeInteresse(ErroDeCaso):
+    def __init__(self, impedimentos: list[Impedimento]):
+        self.impedimentos = impedimentos
+        orgaos = sorted({i.orgao for i in impedimentos})
+        super().__init__(f"Impedimento de conflito de interesse ativo: {', '.join(orgaos)}.")
+
+
+def contratos_do_caso(cliente: Cliente, contrato: Contrato | None, hoje: date) -> list[Contrato]:
+    """Contratos alcançados pelo caso: o próprio, ou a carteira vigente do cliente (P1/P6)."""
+    if contrato is not None:
+        return [contrato]
+    return [c for c in cliente.contratos if c.fim_vigencia >= hoje]
+
+
+def data_limite_do_caso(contratos: list[Contrato]) -> date | None:
+    """Menor data-limite de protocolo entre os contratos do caso (regra 2.7)."""
+    limites = [prazos.data_limite_protocolo(c.fim_vigencia, c.data_prevista_prorrogacao)[0] for c in contratos]
+    return min(limites, default=None)
+
+
+def abrir_caso(
+    db: Session,
+    *,
+    cliente: Cliente,
+    contrato: Contrato | None,
+    produto: Produto,
+    analista: Usuario | None,
+    usuario: Usuario,
+    hoje: date,
+    ip: str | None = None,
+) -> Caso:
+    """Abre um caso em RASCUNHO. Recusa — e registra a recusa — se houver impedimento ativo
+    de qualquer membro da equipe com o órgão contratante."""
+    if contrato is None and not produto.de_carteira:
+        raise ErroDeCaso(f"O produto {produto.value} ({produto.rotulo}) exige um contrato.")
+    if contrato is not None and produto.de_carteira:
+        raise ErroDeCaso(f"O produto {produto.value} ({produto.rotulo}) é aberto pela carteira do cliente.")
+    if contrato is not None and contrato.cliente_id != cliente.id:
+        raise ErroDeCaso("O contrato não pertence ao cliente informado.")
+    if analista is not None and (analista.perfil != Perfil.ANALISTA or not analista.ativo):
+        raise ErroDeCaso("O responsável pelo caso deve ser um analista ativo.")
+
+    alcancados = contratos_do_caso(cliente, contrato, hoje)
+    ativos = impedimentos_ativos(db, [c.orgao for c in alcancados], hoje)
+    if ativos:
+        eventos.registrar(
+            db,
+            "CASO_BLOQUEADO_IMPEDIMENTO",
+            usuario=usuario,
+            entidade="cliente",
+            entidade_id=cliente.id,
+            detalhes={
+                "contrato_id": contrato.id if contrato else None,
+                "produto": produto.value,
+                "impedimentos": [{"id": i.id, "membro": i.membro_equipe, "orgao": i.orgao} for i in ativos],
+            },
+            ip=ip,
+        )
+        db.commit()
+        raise ConflitoDeInteresse(ativos)
+
+    caso = Caso(
+        cliente_id=cliente.id,
+        contrato_id=contrato.id if contrato else None,
+        produto=produto,
+        status=S.RASCUNHO,
+        analista_id=analista.id if analista else None,
+        data_limite_protocolo=data_limite_do_caso(alcancados),
+    )
+    db.add(caso)
+    db.flush()
+    eventos.registrar(
+        db,
+        "CASO_ABERTO",
+        usuario=usuario,
+        entidade="caso",
+        entidade_id=caso.id,
+        detalhes={"produto": produto.value, "contrato_id": caso.contrato_id},
+        ip=ip,
+    )
+    db.commit()
+    return caso
+
+
+def recalcular_prazos(db: Session, cliente: Cliente, hoje: date) -> None:
+    """Atualiza a data-limite dos casos ainda não protocolados depois de mudança em contrato."""
+    antes_do_protocolo = [s for s in S if s not in _DEPOIS_DO_PROTOCOLO]
+    casos = db.scalars(select(Caso).where(Caso.cliente_id == cliente.id, Caso.status.in_(antes_do_protocolo)))
+    for caso in casos:
+        caso.data_limite_protocolo = data_limite_do_caso(contratos_do_caso(cliente, caso.contrato, hoje))
+
+
+def mudar_status(db: Session, caso: Caso, novo: StatusCaso, usuario: Usuario, ip: str | None = None) -> None:
+    """Aplica uma transição válida. Regra inegociável 3: nenhum caso vai a ENTREGUE sem
+    aprovação registrada de um analista."""
+    if novo not in TRANSICOES[caso.status]:
+        raise ErroDeCaso(f"Transição inválida: {caso.status.value} → {novo.value}.")
+    if novo is S.ENTREGUE:
+        aprovado = db.scalar(
+            select(Aprovacao.id).where(
+                Aprovacao.caso_id == caso.id, Aprovacao.decisao == DecisaoAprovacao.APROVADO
+            )
+        )
+        if aprovado is None:
+            raise ErroDeCaso("O dossiê só pode ser entregue depois da aprovação registrada de um analista.")
+    anterior = caso.status
+    caso.status = novo
+    eventos.registrar(
+        db,
+        "CASO_STATUS_ALTERADO",
+        usuario=usuario,
+        entidade="caso",
+        entidade_id=caso.id,
+        detalhes={"de": anterior.value, "para": novo.value},
+        ip=ip,
+    )
+    db.commit()
