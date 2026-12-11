@@ -16,16 +16,17 @@ from app.servicos.conflito import impedimentos_ativos, orgaos_impedidos
 
 S = StatusCaso
 
-# Fluxo da seção 4 do roteiro. As voltas (auditoria ou revisão humana que devolvem o caso
-# para etapas anteriores; diligência que volta a "protocolado") não estão escritas lá:
-# são a leitura mínima para o fluxo funcionar e devem ser confirmadas na Fase 4.
+# Fluxo da seção 4 do roteiro. As voltas não estão escritas lá; são a leitura mínima para o
+# fluxo funcionar: a auditoria reprovada e a revisão humana devolvem o caso; da redação e do
+# cálculo o analista pode voltar à etapa anterior (o cálculo depende dos campos validados, e
+# os textos dependem do cálculo); a diligência volta a "protocolado".
 TRANSICOES: dict[StatusCaso, frozenset[StatusCaso]] = {
     S.RASCUNHO: frozenset({S.AGUARDANDO_DOCUMENTOS}),
     S.AGUARDANDO_DOCUMENTOS: frozenset({S.EXTRAINDO}),
     S.EXTRAINDO: frozenset({S.VALIDACAO_CAMPOS}),
     S.VALIDACAO_CAMPOS: frozenset({S.CALCULANDO}),
-    S.CALCULANDO: frozenset({S.REDIGINDO}),
-    S.REDIGINDO: frozenset({S.AUDITANDO}),
+    S.CALCULANDO: frozenset({S.REDIGINDO, S.VALIDACAO_CAMPOS}),
+    S.REDIGINDO: frozenset({S.AUDITANDO, S.CALCULANDO, S.VALIDACAO_CAMPOS}),
     S.AUDITANDO: frozenset({S.REVISAO_HUMANA, S.REDIGINDO}),
     S.REVISAO_HUMANA: frozenset({S.ENTREGUE, S.REDIGINDO, S.CALCULANDO, S.VALIDACAO_CAMPOS}),
     S.ENTREGUE: frozenset({S.PROTOCOLADO}),
@@ -217,12 +218,11 @@ def mudar_status(
     if suspensivos:
         raise CasoSuspenso(suspensivos)
     if novo is S.ENTREGUE:
-        aprovado = db.scalar(
-            select(Aprovacao.id).where(
-                Aprovacao.caso_id == caso.id, Aprovacao.decisao == DecisaoAprovacao.APROVADO
-            )
+        # Vale a ÚLTIMA decisão: uma aprovação antiga não cobre um dossiê que foi devolvido.
+        ultima = db.scalar(
+            select(Aprovacao.decisao).where(Aprovacao.caso_id == caso.id).order_by(Aprovacao.id.desc()).limit(1)
         )
-        if aprovado is None:
+        if ultima is not DecisaoAprovacao.APROVADO:
             raise ErroDeCaso("O dossiê só pode ser entregue depois da aprovação registrada de um analista.")
     anterior = caso.status
     caso.status = novo

@@ -65,3 +65,24 @@ def enfileirar(estado, documento_id: int, tarefas) -> None:
             raise ErroDeFila("A fila de processamento (Redis) está indisponível.") from erro
         return
     tarefas.add_task(executar, estado.fabrica, config, documento_id, getattr(estado, "cliente_ia", None))
+
+
+def enfileirar_producao(estado, tarefa: str, caso_id: int, tarefas, *argumentos) -> None:
+    """Agenda uma tarefa da produção do dossiê: "redacao" ou "auditoria" (Fase 4)."""
+    from app.servicos import producao
+
+    config: Config = estado.config
+    if config.fila_modo.lower() == "rq":
+        try:
+            from redis import Redis
+            from rq import Queue
+
+            Queue(NOME_DA_FILA, connection=Redis.from_url(config.redis_url)).enqueue(
+                f"app.ingestao.tarefas.{tarefa}", caso_id, *argumentos, job_timeout=TEMPO_LIMITE_SEGUNDOS
+            )
+        except Exception as erro:  # Redis fora do ar, URL errada...
+            registro.exception("Não foi possível enfileirar a %s do caso %s", tarefa, caso_id)
+            raise ErroDeFila("A fila de processamento (Redis) está indisponível.") from erro
+        return
+    executar_tarefa = {"redacao": producao.executar_redacao, "auditoria": producao.executar_auditoria}[tarefa]
+    tarefas.add_task(executar_tarefa, estado.fabrica, config, caso_id, *argumentos, ia=getattr(estado, "cliente_ia", None))

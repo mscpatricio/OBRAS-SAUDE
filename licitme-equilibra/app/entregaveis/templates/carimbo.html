@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<style>
+  @page { size: A4; margin: 0; }
+  @page deitada { size: A4 landscape; margin: 0; }
+  html { font-family: "DejaVu Sans", "Liberation Sans", Arial, sans-serif; font-size: 8pt; color: #333; }
+  body { margin: 0; }
+  section { position: relative; width: 210mm; height: 296mm; overflow: hidden; }
+  section.deitada { page: deitada; width: 297mm; height: 209mm; }
+  section + section { page-break-before: always; }
+  .topo { position: absolute; top: 7mm; left: 12mm; right: 12mm; border-bottom: 0.4pt solid #999; padding-bottom: 2pt; }
+  .pe { position: absolute; bottom: 9mm; left: 0; right: 0; text-align: center; }
+  .marca { position: absolute; top: 42%; left: 0; right: 0; text-align: center; font-size: 96pt; font-weight: bold; color: #c00; opacity: 0.10; transform: rotate(-35deg); }
+</style>
+</head>
+<body>
+{% for p in paginas %}
+<section{% if p.deitada %} class="deitada"{% endif %}>
+  {% if p.topo %}<div class="topo">{{ p.topo }}</div>{% endif %}
+  {% if minuta %}<div class="marca">MINUTA</div>{% endif %}
+  <div class="pe">Página {{ loop.index }} de {{ paginas|length }}</div>
+</section>
+{% endfor %}
+</body>
+</html>

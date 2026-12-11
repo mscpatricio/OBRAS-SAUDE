@@ -25,6 +25,21 @@
 
 {% include "documentos/_secao.html" %}
 
+{% if producao %}
+<section id="producao" class="mb-8 scroll-mt-6">
+  <h2 class="mb-3 text-lg font-semibold text-slate-900">Produção do dossiê</h2>
+  <div class="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-slate-200 bg-white p-5 text-sm">
+    <p class="text-slate-600">{{ producao.texto }}{% if caso.valor_pedido_mensal %} Acréscimo mensal calculado: <strong class="tabular-nums text-slate-900">{{ caso.valor_pedido_mensal | brl }}</strong>.{% endif %}</p>
+    {% if producao.pode_abrir %}
+    <div class="flex flex-wrap gap-2">
+      {{ m.link_botao("/casos/" ~ caso.id ~ "/calculo", "Cálculo", primario=producao.etapa == "calculo") }}
+      {% if producao.tem_dossie %}{{ m.link_botao("/casos/" ~ caso.id ~ "/dossie", "Dossiê", primario=producao.etapa == "dossie") }}{% endif %}
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endif %}
+
 <div class="grid gap-8 lg:grid-cols-2">
   <section>
     <h2 class="mb-3 text-lg font-semibold text-slate-900">Etapas</h2>

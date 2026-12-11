@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>{{ d.titulo }} — {{ d.contrato_rotulo }}</title>
+<style>
+  @page { size: A4; margin: 24mm 20mm 24mm 25mm; @top-left { content: element(cabecalho); } }
+  @page :first { @top-left { content: none; } }
+  html { font-family: "DejaVu Serif", "Liberation Serif", "Times New Roman", serif; font-size: 10.5pt; line-height: 1.45; color: #111; }
+  .cabecalho { position: running(cabecalho); font-family: "DejaVu Sans", sans-serif; font-size: 7.5pt; color: #555; border-bottom: 0.4pt solid #999; padding-bottom: 2pt; }
+  h1, h2, h3, h4, th, .capa, .sumario, .rotulo { font-family: "DejaVu Sans", "Liberation Sans", Arial, sans-serif; }
+  h1 { font-size: 15pt; margin: 0 0 10pt; page-break-before: always; }
+  h2 { font-size: 12pt; margin: 14pt 0 6pt; page-break-after: avoid; }
+  h3 { font-size: 10.5pt; margin: 12pt 0 4pt; page-break-after: avoid; }
+  p { margin: 0 0 8pt; text-align: justify; hyphens: auto; }
+  ul, ol { margin: 0 0 8pt 16pt; padding: 0; }
+  .capa { page-break-after: always; text-align: center; padding-top: 55mm; }
+  .capa .tipo { font-size: 22pt; font-weight: bold; letter-spacing: 0.5pt; }
+  .capa .contrato { font-size: 14pt; margin-top: 10mm; }
+  .capa .partes { margin-top: 22mm; font-size: 11pt; line-height: 1.7; }
+  .capa .elaborado { margin-top: 38mm; font-size: 9.5pt; line-height: 1.6; color: #222; }
+  .capa .minuta { margin-top: 10mm; font-size: 11pt; font-weight: bold; color: #a00; border: 1pt solid #a00; display: inline-block; padding: 3pt 10pt; }
+  .sumario h1 { page-break-before: avoid; }
+  .sumario table { width: 100%; border-collapse: collapse; font-size: 10.5pt; }
+  .sumario td { padding: 4pt 0; border-bottom: 0.3pt dotted #999; }
+  .sumario td.pag { text-align: right; width: 16mm; }
+  table.dados { width: 100%; border-collapse: collapse; font-family: "DejaVu Sans", sans-serif; font-size: 8pt; margin: 4pt 0 10pt; }
+  table.dados th, table.dados td { border: 0.4pt solid #888; padding: 2.5pt 4pt; vertical-align: top; }
+  table.dados th { background: #e8ecf3; text-align: left; }
+  table.dados thead { display: table-header-group; }
+  table.dados tr { page-break-inside: avoid; }
+  td.n { text-align: right; white-space: nowrap; }
+  th.n { text-align: right; }
+  tr.total td { font-weight: bold; background: #f3f3f3; }
+  tr.destaque td { font-weight: bold; background: #fff4cf; }
+  table.memoria { font-size: 6.8pt; }
+  table.memoria td.cod { font-family: "DejaVu Sans Mono", monospace; white-space: nowrap; }
+  .nota { font-family: "DejaVu Sans", sans-serif; font-size: 8pt; color: #444; }
+  .assinatura { margin-top: 18mm; text-align: center; font-family: "DejaVu Sans", sans-serif; font-size: 9.5pt; page-break-inside: avoid; }
+  .assinatura .linha { margin: 0 auto 3pt; width: 85mm; border-top: 0.6pt solid #000; }
+</style>
+</head>
+<body>
+<div class="cabecalho">{{ d.titulo }} · {{ d.contrato_rotulo }} · {{ d.caso.cliente.razao_social }}{% if d.minuta %} · MINUTA{% endif %}</div>
+
+<section class="capa">
+  <div class="tipo">{{ d.titulo|upper }}</div>
+  <div class="contrato">{{ d.contrato_rotulo }}</div>
+  <div class="partes">
+    <strong>Contratada:</strong> {{ d.caso.cliente.razao_social }} — CNPJ {{ cnpj }}<br>
+    {% if d.caso.contrato %}<strong>Contratante:</strong> {{ d.caso.contrato.orgao.nome }}<br>{% endif %}
+    <strong>Fundamento:</strong> convenção coletiva de trabalho com data-base em {{ d.resultado.data_base_cct|data }}
+  </div>
+  {% if d.minuta %}<div class="minuta">MINUTA — sem aprovação do analista responsável</div>{% endif %}
+  <div class="elaborado">
+    Elaborado por <strong>{{ identidade }}</strong><br>
+    {{ identidade_descricao }}<br>
+    {{ identidade_endereco }}<br>
+    {% if d.aprovacao %}
+      Responsável técnico: {{ d.aprovacao.analista.nome }} — {{ d.aprovacao.registro_profissional }}<br>
+      Aprovado em {{ aprovado_em }}
+    {% elif d.caso.analista %}
+      Analista: {{ d.caso.analista.nome }}{% if d.caso.analista.registro_profissional %} — {{ d.caso.analista.registro_profissional }}{% endif %}<br>
+    {% endif %}
+    <br>{{ d.hoje|data }}
+  </div>
+</section>
+
+<section class="sumario">
+  <h1>Sumário</h1>
+  <table>
+    {% for titulo, pagina in sumario %}
+    <tr><td>{{ titulo }}</td><td class="pag">{{ pagina }}</td></tr>
+    {% endfor %}
+  </table>
+</section>
+
+<section>
+  <h1 id="sec-requerimento">Requerimento</h1>
+  {{ requerimento }}
+  <div class="assinatura">
+    <p style="text-align:center">______________________, ____ de ________________ de ________.</p>
+    <br><br>
+    <div class="linha"></div>
+    {{ d.caso.cliente.razao_social }}<br>CNPJ {{ cnpj }}<br>Representante legal
+  </div>
+</section>
+
+<section>
+  <h1 id="sec-nota">Nota técnica</h1>
+  {{ nota_tecnica }}
+  <div class="assinatura">
+    <div class="linha"></div>
+    {% if d.aprovacao %}{{ d.aprovacao.analista.nome }}<br>{{ d.aprovacao.registro_profissional }}<br>{% else %}Analista responsável<br>{% endif %}
+    {{ identidade }}
+  </div>
+</section>
+
+<section>
+  <h1 id="sec-resumo">Quadro-resumo do pedido</h1>
+  <table class="dados">
+    <tbody>
+      <tr><td>Valor mensal vigente</td><td class="n">{{ r.planilha_antes.total_mensal|brl }}</td></tr>
+      <tr><td>Valor mensal repactuado</td><td class="n">{{ r.planilha_depois.total_mensal|brl }}</td></tr>
+      <tr class="destaque"><td>Acréscimo mensal pedido</td><td class="n">{{ r.acrescimo_mensal|brl }}</td></tr>
+      <tr><td>Acréscimo anual</td><td class="n">{{ r.acrescimo_anual|brl }}</td></tr>
+      <tr><td>Percentual sobre o valor mensal vigente</td><td class="n">{{ d.marcadores["percentual_repactuacao"].valor }}</td></tr>
+      <tr><td>Data-base da convenção nova (início dos efeitos)</td><td class="n">{{ r.data_base_cct|data }}</td></tr>
+      <tr><td>Data provável do aditivo (premissa)</td><td class="n">{{ r.data_provavel_aditivo|data }}</td></tr>
+      <tr><td>Meses retroativos</td><td class="n">{{ d.marcadores["meses_retroativos"].valor }}</td></tr>
+      <tr class="destaque"><td>Retroativo</td><td class="n">{{ r.retroativo|brl }}</td></tr>
+      <tr><td>Interregno de um ano completo em</td><td class="n">{{ r.data_minima_interregno|data }}</td></tr>
+      {% if d.caso.data_limite_protocolo %}<tr><td>Data-limite para o protocolo (vigência e prorrogação)</td><td class="n">{{ d.caso.data_limite_protocolo|data }}</td></tr>{% endif %}
+    </tbody>
+  </table>
+
+  <h2>Postos</h2>
+  <table class="dados">
+    <thead><tr><th>Posto</th><th>Função</th><th class="n">Qtd</th><th class="n">Por empregado (vigente)</th><th class="n">Por empregado (repactuado)</th><th class="n">Acréscimo por empregado</th><th class="n">Acréscimo mensal</th></tr></thead>
+    <tbody>
+      {% for p in r.postos %}
+      <tr><td>{{ p.identificador }}</td><td>{{ p.funcao }}</td><td class="n">{{ p.quantidade }}</td><td class="n">{{ p.custo_por_empregado_antes|brl }}</td><td class="n">{{ p.custo_por_empregado_depois|brl }}</td><td class="n">{{ p.acrescimo_por_empregado|brl }}</td><td class="n">{{ p.acrescimo_mensal|brl }}</td></tr>
+      {% endfor %}
+      <tr class="total"><td colspan="6">Total do contrato</td><td class="n">{{ r.acrescimo_mensal|brl }}</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h1 id="sec-planilhas">Planilha de custos — proposta × repactuada</h1>
+  <p class="nota">Módulos da IN SEGES/MP nº 5/2017. Valores por empregado. As rubricas aparecem com duas casas; as somas são feitas com os valores exatos e arredondadas só no custo por empregado (ver a memória de cálculo). A planilha editável, com fórmulas, acompanha o dossiê.</p>
+  {% for antes, depois, comparado in postos %}
+  <h2>{{ comparado.identificador }} — {{ comparado.funcao }} ({{ comparado.quantidade }} empregado{{ "s" if comparado.quantidade != 1 }})</h2>
+  <table class="dados">
+    <thead><tr><th>Item</th><th>Rubrica</th><th class="n">Proposta</th><th class="n">Repactuado</th><th class="n">Diferença</th><th>Situação</th></tr></thead>
+    <tbody>
+      {% for item in comparado.itens if not item.codigo.startswith('T.') %}
+      <tr><td>{{ item.codigo }}</td><td>{{ item.descricao }}</td><td class="n">{{ item.antes|brl }}</td><td class="n">{{ item.depois|brl }}</td><td class="n">{{ item.diferenca|brl }}</td><td>{{ situacoes[item.classificacao] }}</td></tr>
+      {% endfor %}
+      <tr class="total"><td colspan="2">Custo antes dos tributos</td><td class="n">{{ antes.custo_sem_tributos|brl }}</td><td class="n">{{ depois.custo_sem_tributos|brl }}</td><td class="n">{{ (depois.custo_sem_tributos - antes.custo_sem_tributos)|brl }}</td><td></td></tr>
+      {% for ta in antes.tributos %}{% set td = depois.tributos[loop.index0] %}
+      <tr><td>Tributo</td><td>{{ ta.nome }} ({{ ta.aliquota|pct }})</td><td class="n">{{ ta.valor|brl }}</td><td class="n">{{ td.valor|brl }}</td><td class="n">{{ (td.valor - ta.valor)|brl }}</td><td>Reflexo</td></tr>
+      {% endfor %}
+      <tr class="destaque"><td colspan="2">Custo mensal por empregado</td><td class="n">{{ antes.custo_por_empregado|brl }}</td><td class="n">{{ depois.custo_por_empregado|brl }}</td><td class="n">{{ comparado.acrescimo_por_empregado|brl }}</td><td></td></tr>
+      <tr class="destaque"><td colspan="2">Custo mensal do posto (× {{ comparado.quantidade }})</td><td class="n">{{ antes.custo_mensal|brl }}</td><td class="n">{{ depois.custo_mensal|brl }}</td><td class="n">{{ comparado.acrescimo_mensal|brl }}</td><td></td></tr>
+    </tbody>
+  </table>
+  {% endfor %}
+</section>
+
+<section>
+  <h1 id="sec-memoria">Memória de cálculo</h1>
+  <p class="nota">Cada número do dossiê está aqui, com a sua origem: documento, página e campo; premissa do analista; ou fórmula sobre linhas anteriores. Motor de cálculo versão {{ d.calculo.versao_motor }}; cálculo nº {{ d.calculo.id }}.</p>
+  <table class="dados memoria">
+    <thead><tr><th>Código</th><th>Descrição</th><th class="n">Valor</th><th>Origem</th></tr></thead>
+    <tbody>
+      {% for linha in r.memoria %}
+      <tr><td class="cod">{{ linha.codigo }}</td><td>{{ linha.descricao }}</td><td class="n">{{ linha|numero }}</td><td>{{ linha.origem.descrever() }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h1 id="sec-normas">Normas citadas</h1>
+  <table class="dados">
+    <thead><tr><th>Dispositivo</th><th>Fonte oficial</th><th>Conferida em</th></tr></thead>
+    <tbody>
+      {% for n in d.normas_citadas %}
+      <tr><td>{{ n.dispositivo }}</td><td>{{ n.url_oficial }}</td><td>{{ n.conferido_em|data }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% if d.anexos %}
+  <h2>Anexos</h2>
+  <table class="dados">
+    <thead><tr><th>Anexo</th><th>Arquivo</th><th class="n">Página</th></tr></thead>
+    <tbody>
+      {% for titulo, arquivo, pagina in anexos %}
+      <tr><td>{{ titulo }}</td><td>{{ arquivo }}</td><td class="n">{{ pagina }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+</section>
+</body>
+</html>

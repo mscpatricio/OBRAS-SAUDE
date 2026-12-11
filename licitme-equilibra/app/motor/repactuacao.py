@@ -55,12 +55,16 @@ class Alteracao:
     valor: Valor | None = None
     percentual: Valor | None = None
     funcoes: tuple[str, ...] = ()  # vazio = todos os postos que tenham o item
+    # Quando a CCT fixa o valor por unidade (ex.: por dia): novo valor = valor × quantidade
+    quantidade: Valor | None = None
 
     def __post_init__(self) -> None:
         if not self.chave:
             raise ErroDeCalculo("Alteração sem a chave do item.")
         if self.valor is None and self.percentual is None:
             raise ErroDeCalculo(f"Alteração de {self.chave}: informe o novo valor ou percentual.")
+        if self.quantidade is not None and self.valor is None:
+            raise ErroDeCalculo(f"Alteração de {self.chave}: quantidade por mês sem o valor unitário.")
         object.__setattr__(self, "funcoes", tuple(self.funcoes))
 
 
@@ -174,6 +178,9 @@ def aplicar_cct(
                     valor=alteracao.valor if alteracao.valor is not None else item.valor,
                     percentual=(
                         alteracao.percentual if alteracao.percentual is not None else item.percentual
+                    ),
+                    multiplicador=(
+                        alteracao.quantidade if alteracao.valor is not None else item.multiplicador
                     ),
                 )
                 marcas[item.codigo] = Classificacao.ALTERADO_CCT

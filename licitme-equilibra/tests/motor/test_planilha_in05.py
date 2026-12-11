@@ -230,3 +230,53 @@ def test_planilha_sem_tributos_e_item_com_uma_unica_base():
     # 1.000 + 10% = 1.100,00 por empregado; 2 empregados = 2.200,00
     assert r.total_mensal == D("2200.00")
     conferir_memoria(r.memoria)
+
+
+def test_valor_unitario_vezes_quantidade_por_mes():
+    # Vale-alimentação de R$ 22,00 por dia × 20 dias = R$ 440,00: mesmo resultado do valor
+    # mensal fixo de R$ 440,00, mas com as duas entradas e a multiplicação na memória.
+    def com_va(item):
+        base = posto_servente()
+        return replace(base, itens=tuple(item if i.codigo == "2.3.A" else i for i in base.itens))
+
+    por_dia = Item("2.3.A", "2.3", "Vale-alimentação", valor=doc("22", "VA por dia", 2, "cct.pdf"), multiplicador=doc(20, "dias de VA"))
+    mensal = Item("2.3.A", "2.3", "Vale-alimentação", valor=doc("440", "VA"))
+    r = calcular_planilha([com_va(por_dia)])
+    assert r.posto("P01").modulos["M2.3"] == D("564")  # 440 + 124
+    assert r.total_mensal == calcular_planilha([com_va(mensal)]).total_mensal
+
+    conferir_memoria(r.memoria)
+    linhas = {linha.codigo: linha for linha in r.memoria}
+    assert linhas["P01/2.3.A.unit"].valor == D("22") and linhas["P01/2.3.A.unit"].origem.documento == "cct.pdf"
+    assert linhas["P01/2.3.A.qtd"].valor == D("20")
+    assert linhas["P01/2.3.A"].valor == D("440")
+    assert linhas["P01/2.3.A"].origem.operandos == ("P01/2.3.A.unit", "P01/2.3.A.qtd")
+
+
+def test_valor_unitario_vezes_quantidade_tambem_na_parcela_fixa_com_percentual():
+    # Vale-transporte: 2 passagens de R$ 5,50 × 20 dias = 220,00, menos 6% do salário.
+    base = posto_servente()
+    vt = Item(
+        "2.3.B", "2.3", "Vale-transporte", valor=doc("11", "VT por dia"), multiplicador=doc(20, "dias de VT"),
+        percentual=doc("-6", "desconto do VT"), base=("1.A",), piso_zero=True,
+    )  # fmt: skip
+    r = calcular_planilha([replace(base, itens=tuple(vt if i.codigo == "2.3.B" else i for i in base.itens))])
+    linhas = {linha.codigo: linha for linha in r.memoria}
+    assert linhas["P01/2.3.B.fixo"].valor == D("220")
+    assert linhas["P01/2.3.B.fixo"].origem.operandos == ("P01/2.3.B.unit", "P01/2.3.B.qtd")
+    assert linhas["P01/2.3.B"].valor == D("124")
+    assert r.total_mensal == D("42715.00")
+
+
+@pytest.mark.parametrize(
+    ("montar", "mensagem"),
+    [
+        (lambda: Item("5.A", "5", "x", percentual=doc(1, "p"), base=("M1",), multiplicador=doc(2, "q")), "sem valor unitário"),
+        (lambda: Item("5.A", "5", "x", valor=doc(1, "v"), multiplicador=doc(0, "q")), "maior que zero"),
+        (lambda: Item("5.A.unit", "5", "x", valor=doc(1, "v")), "reservado"),
+        (lambda: Item("5.A.qtd", "5", "x", valor=doc(1, "v")), "reservado"),
+    ],
+)
+def test_quantidade_por_mes_invalida_e_recusada(montar, mensagem):
+    with pytest.raises(ErroDeCalculo, match=mensagem):
+        montar()

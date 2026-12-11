@@ -10,6 +10,9 @@ onde as bases são itens ou módulos já calculados. Isso cobre o que as planilh
 valor fixo (salário, vale-alimentação), percentual sobre base (13º sobre o módulo 1, encargos
 sobre módulo 1 + submódulo 2.1) e os dois juntos (vale-transporte = custo − 6% do salário).
 
+A parcela fixa pode ser um valor unitário vezes uma quantidade por mês (`multiplicador`) —
+é como as convenções fixam o vale-alimentação: tantos reais por dia trabalhado.
+
 Tributos incidem sobre o faturamento ("por dentro"):
 
     preço por empregado = custo sem tributos ÷ (1 − soma das alíquotas)
@@ -89,13 +92,15 @@ class Item:
     base: tuple[str, ...] = ()
     chave: str | None = None
     piso_zero: bool = False
+    # Quantidade por mês que multiplica `valor` (ex.: dias de vale-alimentação)
+    multiplicador: Valor | None = None
 
     def __post_init__(self) -> None:
         if self.grupo not in GRUPOS:
             raise ErroDeCalculo(f"Item {self.codigo}: grupo desconhecido ({self.grupo}).")
         if not self.codigo or "/" in self.codigo or self.codigo in RESERVADOS:
             raise ErroDeCalculo(f"Código de item inválido ou reservado: {self.codigo!r}.")
-        if self.codigo.startswith("T.") or self.codigo.endswith(("%", ".fixo")):
+        if self.codigo.startswith("T.") or self.codigo.endswith(("%", ".fixo", ".unit", ".qtd")):
             raise ErroDeCalculo(f"Código de item reservado: {self.codigo!r}.")
         if self.valor is None and self.percentual is None:
             raise ErroDeCalculo(f"Item {self.codigo}: informe valor fixo, percentual ou ambos.")
@@ -103,6 +108,11 @@ class Item:
             raise ErroDeCalculo(f"Item {self.codigo}: percentual sem base de incidência.")
         if self.percentual is None and self.base:
             raise ErroDeCalculo(f"Item {self.codigo}: base de incidência sem percentual.")
+        if self.multiplicador is not None:
+            if self.valor is None:
+                raise ErroDeCalculo(f"Item {self.codigo}: quantidade por mês sem valor unitário.")
+            if self.multiplicador.valor <= ZERO:
+                raise ErroDeCalculo(f"Item {self.codigo}: a quantidade por mês deve ser maior que zero.")
         object.__setattr__(self, "base", tuple(self.base))
 
 
@@ -236,23 +246,35 @@ def _calcular_posto(
             if item.valor is not None:
                 # Item só de valor fixo: a própria linha do item é a entrada, com a origem
                 # do documento. Com percentual junto, a parcela fixa ganha linha própria.
-                if item.percentual is None:
-                    valores[item.codigo] = item.valor.valor
-                    memoria.entrada(f"{p}{item.codigo}", item.descricao, item.valor, Unidade.REAIS)
-                    calculados.append(
-                        ItemCalculado(item.codigo, grupo, item.descricao, item.chave, item.valor.valor)
+                # Valor unitário × quantidade: as duas entradas e a multiplicação ficam à vista.
+                so_fixo = item.percentual is None
+                cod_fixo = f"{p}{item.codigo}" if so_fixo else f"{p}{item.codigo}.fixo"
+                nome_fixo = item.descricao if so_fixo else f"{item.descricao} — parcela fixa"
+                if item.multiplicador is None:
+                    fixo = item.valor.valor
+                    memoria.entrada(cod_fixo, nome_fixo, item.valor, Unidade.REAIS)
+                else:
+                    cod_unit = memoria.entrada(
+                        f"{p}{item.codigo}.unit", f"{item.descricao} — valor unitário", item.valor, Unidade.REAIS
                     )
+                    cod_qtd = memoria.entrada(
+                        f"{p}{item.codigo}.qtd",
+                        f"{item.descricao} — quantidade por mês",
+                        item.multiplicador,
+                        Unidade.QUANTIDADE,
+                    )
+                    fixo = item.valor.valor * item.multiplicador.valor
+                    memoria.calculo(
+                        cod_fixo, nome_fixo, fixo, Unidade.REAIS, f"{cod_unit} × {cod_qtd}", cod_unit, cod_qtd
+                    )
+                if so_fixo:
+                    valores[item.codigo] = fixo
+                    calculados.append(ItemCalculado(item.codigo, grupo, item.descricao, item.chave, fixo))
                     codigos_do_grupo[grupo].append(item.codigo)
                     continue
-                cod_fixo = memoria.entrada(
-                    f"{p}{item.codigo}.fixo",
-                    f"{item.descricao} — parcela fixa",
-                    item.valor,
-                    Unidade.REAIS,
-                )
                 operandos.append(cod_fixo)
                 termos.append(cod_fixo)
-                total += item.valor.valor
+                total += fixo
             assert item.percentual is not None
             faltando = [b for b in item.base if b not in valores]
             if faltando:

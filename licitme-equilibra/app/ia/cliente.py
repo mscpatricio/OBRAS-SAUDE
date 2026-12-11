@@ -115,6 +115,10 @@ class ClienteSimulado:
     `<nome>.classificacao.json` e `<nome>.extracao.json`. Documento fora do índice recebe
     a resposta honesta de quem não leu nada: tipo "outro" com confiança zero e todos os
     campos ausentes — o analista preenche à mão.
+
+    Para o redator e o auditor há um arquivo por papel: `redator.nota_tecnica.json`,
+    `redator.requerimento.json`, `redator.resumo.json` e `auditor.json`. São textos de
+    demonstração escritos à mão, só com marcadores — não medem a redação de um modelo real.
     """
 
     simulado = True
@@ -136,6 +140,13 @@ class ClienteSimulado:
         max_tokens: int = MAX_TOKENS_EXTRACAO,
     ) -> str:
         from app.ingestao.classificador import Classificacao
+
+        # Redator e auditor (Fase 4): a referência diz o papel, não um documento.
+        if referencia == "auditor" or referencia.startswith("redator:"):
+            arquivo = self._pasta / (referencia.replace(":", ".") + ".json")
+            if not arquivo.exists():
+                raise ErroIA(f"A IA simulada não tem resposta gravada para “{referencia}” ({arquivo.name}).")
+            return arquivo.read_text("utf-8")
 
         papel = "classificacao" if formato is Classificacao else "extracao"
         nome = self._indice.get(referencia)

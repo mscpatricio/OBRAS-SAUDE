@@ -5,6 +5,7 @@ from __future__ import annotations
 import secrets
 from collections.abc import Iterator
 from datetime import UTC, date, datetime
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 from typing import Any
 from zoneinfo import ZoneInfo
@@ -47,6 +48,33 @@ templates.env.filters["brl"] = formatar_brl
 templates.env.filters["cnpj"] = formatar_cnpj
 templates.env.filters["data_br"] = _data_br
 templates.env.filters["numero_br"] = _numero_br
+
+
+# Só formatação de números que o motor já calculou e gravou como texto (JSON).
+def _decimal_texto(valor) -> Decimal | None:
+    try:
+        return Decimal(str(valor)) if valor is not None else None
+    except ArithmeticError:
+        return None
+
+
+def _numero2(valor) -> str:
+    valor = _decimal_texto(valor)
+    if valor is None:
+        return "—"
+    return format(valor.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP).normalize(), "f").replace(".", ",")
+
+
+def _data_iso(valor) -> str:
+    try:
+        return date.fromisoformat(str(valor)).strftime("%d/%m/%Y")
+    except ValueError:
+        return "—"
+
+
+templates.env.filters["decimal_texto"] = _decimal_texto
+templates.env.filters["numero2"] = _numero2
+templates.env.filters["data_iso"] = _data_iso
 
 
 # ------------------------------------------------------------------ dependências

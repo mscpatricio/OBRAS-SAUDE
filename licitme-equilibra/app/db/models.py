@@ -13,6 +13,9 @@ Diferenças deliberadas em relação à lista do roteiro, todas aditivas:
   (cifrado) e data do mascaramento dos dados pessoais.
 - `campos_extraidos`: rótulo, grupo, formato do valor, valor original da IA (preservado quando
   o analista corrige), conferência do trecho de origem e marca de dado pessoal.
+- Fase 4: `casos.chance_estimada` e `casos.tarefa*` (trabalho de IA em segundo plano);
+  `calculos.autor_id` e `textos.autor_id`; `auditorias.referencia_json` (o que foi auditado);
+  `entregas.pacote_cifrado`, `aprovacao_id` e `criado_em`; `normas.conferido_por_id`.
 """
 
 from __future__ import annotations
@@ -268,6 +271,12 @@ class Caso(Base):
     termo_registrado_por_id: Mapped[int | None] = mapped_column(ForeignKey("usuarios.id"))
     # Preenchido ao chegar a um status final; 12 meses depois os documentos brutos são excluídos
     encerrado_em: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), index=True)
+    # Chance estimada de deferimento, informada pelo analista na aprovação: alta | media | baixa
+    chance_estimada: Mapped[str | None] = mapped_column(String(10))
+    # Trabalho de IA em segundo plano (Fase 4): "redacao" ou "auditoria"; nulo = nada rodando
+    tarefa: Mapped[str | None] = mapped_column(String(20))
+    tarefa_iniciada_em: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    tarefa_erro: Mapped[str | None] = mapped_column(Text)
 
     cliente: Mapped[Cliente] = relationship(back_populates="casos")
     contrato: Mapped[Contrato | None] = relationship(back_populates="casos")
@@ -374,7 +383,10 @@ class Calculo(Base):
     entrada_json: Mapped[dict[str, Any]] = mapped_column(JSON)
     saida_json: Mapped[dict[str, Any]] = mapped_column(JSON)
     versao_motor: Mapped[str] = mapped_column(String(20))
+    autor_id: Mapped[int | None] = mapped_column(ForeignKey("usuarios.id"))
     criado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=agora_utc)
+
+    autor: Mapped[Usuario | None] = relationship()
 
 
 class Texto(Base):
@@ -387,7 +399,11 @@ class Texto(Base):
     modelo_ia: Mapped[str | None] = mapped_column(String(60))
     prompt_hash: Mapped[str | None] = mapped_column(String(64))
     versao: Mapped[int] = mapped_column(Integer, default=1)
+    # Quem escreveu esta versão; nulo = a IA (ver `modelo_ia`)
+    autor_id: Mapped[int | None] = mapped_column(ForeignKey("usuarios.id"))
     criado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=agora_utc)
+
+    autor: Mapped[Usuario | None] = relationship()
 
 
 class Auditoria(Base):
@@ -398,6 +414,8 @@ class Auditoria(Base):
     tipo: Mapped[e.TipoAuditoria] = mapped_column(_enum(e.TipoAuditoria))
     resultado: Mapped[e.ResultadoAuditoria] = mapped_column(_enum(e.ResultadoAuditoria))
     achados_json: Mapped[list[Any] | None] = mapped_column(JSON)
+    # O que foi auditado: {"calculo_id": n, "textos": {"nota_tecnica": id, ...}, "modelo_ia": ...}
+    referencia_json: Mapped[dict[str, Any] | None] = mapped_column(JSON)
     criado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=agora_utc)
 
 
@@ -426,6 +444,13 @@ class Entrega(Base):
     arquivos_json: Mapped[list[Any]] = mapped_column(JSON)
     enviado_em: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     canal: Mapped[str | None] = mapped_column(String(40))
+    # O pacote final (zip), cifrado com Fernet. Não é apagado pela rotina LGPD: o dossiê fica.
+    pacote_cifrado: Mapped[bytes | None] = deferred(mapped_column(LargeBinary))
+    aprovacao_id: Mapped[int | None] = mapped_column(ForeignKey("aprovacoes.id"))
+    criado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=agora_utc)
+
+    caso: Mapped[Caso] = relationship()
+    aprovacao: Mapped[Aprovacao | None] = relationship()
 
 
 class Cobranca(Base):
@@ -459,6 +484,16 @@ class Norma(Base):
     tags: Mapped[list[Any] | None] = mapped_column(JSON)
     fonte: Mapped[str] = mapped_column(String(500))
     conferido_em: Mapped[date | None] = mapped_column(Date)  # nulo = ainda não pode ser usada
+    conferido_por_id: Mapped[int | None] = mapped_column(ForeignKey("usuarios.id"))
+
+    conferido_por: Mapped[Usuario | None] = relationship()
+
+    def vigente_em(self, dia: date) -> bool:
+        return self.vigente_desde <= dia and (self.vigente_ate is None or self.vigente_ate >= dia)
+
+    def utilizavel_em(self, dia: date) -> bool:
+        """Só entra na lista do redator a norma conferida por uma pessoa e em vigor."""
+        return self.conferido_em is not None and self.vigente_em(dia)
 
 
 class Indice(Base):

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Resumo para a diretoria — {{ d.contrato_rotulo }}</title>
+<style>
+  @page { size: A4; margin: 20mm 20mm 18mm 20mm; }
+  html { font-family: "DejaVu Sans", "Liberation Sans", Arial, sans-serif; font-size: 10.5pt; line-height: 1.5; color: #111; }
+  h1 { font-size: 16pt; margin: 0 0 2pt; }
+  .sub { color: #444; font-size: 9.5pt; margin-bottom: 10mm; }
+  .quadro { display: flex; gap: 4mm; margin-bottom: 8mm; }
+  .caixa { flex: 1; border: 0.6pt solid #888; padding: 6pt 8pt; }
+  .caixa .rotulo { font-size: 7.5pt; text-transform: uppercase; color: #555; letter-spacing: 0.3pt; }
+  .caixa .valor { font-size: 14pt; font-weight: bold; margin-top: 2pt; }
+  .caixa.principal { background: #fff4cf; }
+  .caixa.prazo { background: #fde8e8; }
+  p { margin: 0 0 8pt; text-align: justify; }
+  .rodape { position: absolute; bottom: 0; left: 0; right: 0; font-size: 8pt; color: #444; border-top: 0.4pt solid #999; padding-top: 4pt; }
+  .marca { position: fixed; top: 105mm; left: -10mm; width: 190mm; text-align: center; font-size: 90pt; font-weight: bold; color: #c00; opacity: 0.10; transform: rotate(-35deg); }
+</style>
+</head>
+<body>
+{% if d.minuta %}<div class="marca">MINUTA</div>{% endif %}
+<h1>Resumo para a diretoria</h1>
+<div class="sub">{{ d.titulo }} · {{ d.contrato_rotulo }}{% if d.caso.contrato %} · {{ d.caso.contrato.orgao.nome }}{% endif %}<br>{{ d.caso.cliente.razao_social }} — CNPJ {{ cnpj }}</div>
+
+<div class="quadro">
+  <div class="caixa principal"><div class="rotulo">Acréscimo mensal pedido</div><div class="valor">{{ r.acrescimo_mensal|brl }}</div></div>
+  <div class="caixa"><div class="rotulo">Acréscimo anual</div><div class="valor">{{ r.acrescimo_anual|brl }}</div></div>
+  <div class="caixa"><div class="rotulo">Retroativo</div><div class="valor">{{ r.retroativo|brl }}</div></div>
+</div>
+<div class="quadro">
+  <div class="caixa prazo"><div class="rotulo">Protocolar até</div><div class="valor">{{ d.caso.data_limite_protocolo|data }}</div></div>
+  <div class="caixa"><div class="rotulo">Novo valor mensal do contrato</div><div class="valor">{{ r.planilha_depois.total_mensal|brl }}</div></div>
+  <div class="caixa"><div class="rotulo">Chance estimada pelo analista</div><div class="valor">{{ d.chance_rotulo }}</div></div>
+</div>
+
+{{ resumo }}
+
+<div class="rodape">
+  Elaborado por {{ identidade }} — {{ identidade_descricao }}.
+  {% if d.aprovacao %}Responsável técnico: {{ d.aprovacao.analista.nome }} — {{ d.aprovacao.registro_profissional }}. Aprovado em {{ aprovado_em }}.{% else %}MINUTA, sem aprovação do analista responsável.{% endif %}
+  A chance é uma estimativa profissional, não uma garantia de resultado.
+</div>
+</body>
+</html>

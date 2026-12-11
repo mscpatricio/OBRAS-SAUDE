@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block titulo %}{{ "Alterar norma" if norma else "Nova norma" }}{% endblock %}
+{% block conteudo %}
+<p class="mb-2 text-sm"><a href="/normas" class="text-teal-800 hover:underline">← Normas</a></p>
+{% call m.cabecalho("Alterar " ~ norma.codigo if norma else "Nova norma") %}{% endcall %}
+{% if erro %}<div role="alert" class="mb-6 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-900">{{ erro }}</div>{% endif %}
+{% if norma and norma.conferido_em %}<p class="mb-6 rounded-md border border-amber-300 bg-amber-50 px-4 py-2.5 text-sm text-amber-950">Esta norma está conferida. Ao salvar uma alteração, a conferência é desfeita e ela sai da lista do redator até ser conferida de novo.</p>{% endif %}
+<form method="post" class="max-w-3xl space-y-5 rounded-lg border border-slate-200 bg-white p-6">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <div class="grid gap-5 sm:grid-cols-2">
+    {{ m.campo("codigo", "Código (é o que entra no marcador)", v, {}, obrigatorio=true, ajuda="Maiúsculas, números e hífens. Ex.: L14133-ART-135") }}
+    {{ m.campo("dispositivo", "Dispositivo, como deve aparecer no texto", v, {}, obrigatorio=true, ajuda="Ex.: Lei nº 14.133/2021, art. 135") }}
+  </div>
+  {{ m.area("texto_resumo", "Resumo do teor (com as suas palavras, lido na fonte)", v, {}, obrigatorio=true, linhas=4) }}
+  {{ m.campo("url_oficial", "Endereço oficial (https)", v, {}, tipo="url", obrigatorio=true, ajuda="Planalto, Diário Oficial, portal do TCU ou do órgão que editou a norma.") }}
+  <div class="grid gap-5 sm:grid-cols-2">
+    {{ m.campo("vigente_desde", "Em vigor desde", v, {}, tipo="date", obrigatorio=true) }}
+    {{ m.campo("vigente_ate", "Em vigor até (se revogada ou com prazo)", v, {}, tipo="date") }}
+  </div>
+  <div class="flex gap-2">{{ m.botao("Salvar") }}{{ m.link_botao("/normas", "Cancelar") }}</div>
+</form>
+{% endblock %}

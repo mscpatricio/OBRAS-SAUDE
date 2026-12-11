@@ -16,3 +16,15 @@ def _fabrica():
 
 def processar_documento(documento_id: int) -> None:
     executar(_fabrica(), obter_config(), documento_id)
+
+
+def redacao(caso_id: int, tipos: list[str] | None = None) -> None:
+    from app.servicos.producao import executar_redacao
+
+    executar_redacao(_fabrica(), obter_config(), caso_id, tipos)
+
+
+def auditoria(caso_id: int) -> None:
+    from app.servicos.producao import executar_auditoria
+
+    executar_auditoria(_fabrica(), obter_config(), caso_id)

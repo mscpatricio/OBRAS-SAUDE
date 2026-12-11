@@ -1,0 +1,323 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block titulo %}Dossiê · Caso nº {{ caso.id }}{% endblock %}
+{% set cartao = "rounded-lg border border-slate-200 bg-white p-5" %}
+{% set em_redacao = caso.status == StatusCaso.REDIGINDO and not suspensao and not tarefa %}
+{% block conteudo %}
+<p class="mb-2 text-sm"><a href="/casos/{{ caso.id }}" class="text-teal-800 hover:underline">← Caso nº {{ caso.id }}</a></p>
+{% call m.cabecalho("Dossiê de repactuação", caso.cliente.razao_social ~ (" · Contrato nº " ~ caso.contrato.numero if caso.contrato else "")) %}{{ m.selo_prazo(caso.data_limite_protocolo, alerta(caso.data_limite_protocolo)) }}{{ m.selo_status(caso.status) }}{% if suspensao %}{{ m.selo_suspenso() }}{% endif %}{% endcall %}
+{% include "producao/_trilha.html" %}
+
+{% if suspensao %}
+<section role="alert" class="mb-6 rounded-lg border border-red-300 bg-red-50 px-5 py-4 text-sm text-red-950">
+  <p class="font-semibold">Caso suspenso por conflito de interesse.</p>
+  <p class="mt-1">Enquanto o impedimento estiver vigente, o dossiê não é redigido, auditado, aprovado nem entregue.</p>
+</section>
+{% endif %}
+{% if ia_simulada %}<p class="mb-6 rounded-md border border-amber-300 bg-amber-50 px-4 py-2.5 text-sm text-amber-950"><strong>IA simulada.</strong> Sem chave da API, o redator e o auditor devolvem textos fixos de demonstração, escritos para o caso de exemplo. Não use com casos reais.</p>{% endif %}
+{% if tarefa %}{% include "producao/_andamento.html" %}{% endif %}
+{% if caso.tarefa_erro and not tarefa %}
+<div role="alert" class="mb-6 rounded-lg border border-red-300 bg-red-50 px-5 py-4 text-sm text-red-950"><p class="font-semibold">A última tarefa em segundo plano falhou.</p><p class="mt-1">{{ caso.tarefa_erro }}</p></div>
+{% endif %}
+{% if erro_da_base %}
+<div role="alert" class="mb-6 rounded-lg border border-red-300 bg-red-50 px-5 py-4 text-sm text-red-950"><p class="font-semibold">O dossiê depende do cálculo.</p><p class="mt-1">{{ erro_da_base }}</p><p class="mt-2"><a href="/casos/{{ caso.id }}/calculo" class="font-medium underline">Ir para o cálculo</a></p></div>
+{% endif %}
+
+{% if base %}
+<dl class="mb-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+  {% for nome, rotulo in (("acrescimo_mensal", "Acréscimo mensal pedido"), ("acrescimo_anual", "Acréscimo anual"), ("retroativo", "Retroativo"), ("valor_mensal_novo", "Novo valor mensal")) %}
+  <div class="{{ cartao }} !p-4"><dt class="text-xs text-slate-500">{{ rotulo }}</dt><dd class="mt-1 text-xl font-semibold tabular-nums text-slate-900">{{ base.marcadores[nome].valor }}</dd></div>
+  {% endfor %}
+</dl>
+{% endif %}
+
+{# ---------------------------------------------------------------- textos #}
+<section id="textos" class="mb-10 scroll-mt-6">
+  <div class="mb-3 flex flex-wrap items-end justify-between gap-3">
+    <h2 class="text-lg font-semibold text-slate-900">Textos</h2>
+    {% if em_redacao %}
+    <form method="post" action="/casos/{{ caso.id }}/textos/redigir" {% if textos %}onsubmit="return confirm('Redigir de novo os três textos com a IA? As versões atuais ficam no histórico.')"{% endif %}>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      {{ m.botao_pequeno("Redigir os três textos com a IA" if not textos else "Redigir tudo de novo com a IA") }}
+    </form>
+    {% endif %}
+  </div>
+  <p class="mb-4 max-w-4xl text-sm text-slate-600">Os textos são modelos com <strong>marcadores</strong>: o redator escreve <code class="rounded bg-slate-100 px-1">{{ "{{acrescimo_mensal}}" }}</code> e o sistema põe o número que o motor calculou. Norma só entra pelo marcador de uma norma conferida da base. Algarismo escrito à mão no texto é reprovado na auditoria.</p>
+  {% if sem_normas %}
+  <div role="alert" class="mb-4 rounded-lg border border-amber-300 bg-amber-50 px-5 py-4 text-sm text-amber-950">Não há norma conferida e em vigor na base curada: o redator não escreve sem ela. <a href="/normas" class="font-medium underline">Cadastrar e conferir normas</a>.</div>
+  {% endif %}
+
+  <div class="space-y-4">
+    {% for tipo in tipos %}
+    {% set texto = textos.get(tipo) %}
+    <article id="texto-{{ tipo.value }}" class="{{ cartao }} scroll-mt-6">
+      <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <h3 class="font-semibold text-slate-900">{{ rotulos[tipo] }}</h3>
+        {% if texto %}<p class="text-xs text-slate-500">versão {{ texto.versao }} · {{ ("editada por " ~ texto.autor.nome) if texto.autor else ("redigida pela IA (" ~ texto.modelo_ia ~ ")") }} · {{ data_hora(texto.criado_em) }}</p>{% endif %}
+      </div>
+      {% if not texto %}
+      <p class="mt-2 text-sm text-slate-500">Ainda não redigido.</p>
+      {% else %}
+        {% if problemas.get(tipo) %}
+        <div role="alert" class="mt-3 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-900">
+          <p class="font-semibold">Este texto será reprovado na auditoria:</p>
+          <ul class="mt-1 list-disc pl-5">{% for prob in problemas[tipo] %}<li>{{ prob }}</li>{% endfor %}</ul>
+        </div>
+        {% endif %}
+        {% if previas.get(tipo) %}
+        <div class="texto-final mt-3 max-h-96 overflow-y-auto rounded-md border border-slate-100 bg-slate-50 px-5 py-4 text-sm leading-relaxed text-slate-800">{{ previas[tipo] }}</div>
+        {% else %}
+        <p class="mt-3 text-sm text-red-800">A prévia não pôde ser montada: há marcador sem valor ou desconhecido.</p>
+        {% endif %}
+      {% endif %}
+      {% if em_redacao %}
+      <details class="mt-3 text-sm" {% if texto and problemas.get(tipo) %}open{% endif %}>
+        <summary class="cursor-pointer font-medium text-teal-800">{{ "Editar o modelo" if texto else "Escrever à mão" }}</summary>
+        <form method="post" action="/casos/{{ caso.id }}/textos/{{ tipo.value }}" class="mt-2">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <label for="conteudo-{{ tipo.value }}" class="sr-only">Modelo de {{ rotulos[tipo] }}, em Markdown com marcadores</label>
+          <textarea id="conteudo-{{ tipo.value }}" name="conteudo" rows="14" required spellcheck="true" class="w-full rounded-md border border-slate-300 px-3 py-2 font-mono text-xs leading-relaxed">{{ texto.conteudo_md if texto else "" }}</textarea>
+          <div class="mt-2 flex flex-wrap gap-2">{{ m.botao_pequeno("Salvar nova versão") }}</div>
+        </form>
+        {% if texto %}
+        <form method="post" action="/casos/{{ caso.id }}/textos/redigir" class="mt-2" onsubmit="return confirm('Redigir de novo este texto com a IA?')">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="tipo" value="{{ tipo.value }}">
+          {{ m.botao_pequeno("Redigir de novo com a IA") }}
+        </form>
+        {% endif %}
+      </details>
+      {% endif %}
+    </article>
+    {% endfor %}
+  </div>
+
+  {% if base %}
+  <details class="mt-4 {{ cartao }} text-sm">
+    <summary class="cursor-pointer font-medium text-slate-900">Marcadores disponíveis ({{ base.marcadores | length }}) e normas permitidas ({{ base.normas | length }})</summary>
+    <div class="mt-3 overflow-x-auto">
+      <table class="min-w-full text-xs">
+        <thead class="text-left font-medium text-slate-600"><tr><th class="py-1 pr-3">Marcador</th><th class="py-1 pr-3">O que é</th><th class="py-1 pr-3">Valor hoje</th><th class="py-1">Origem</th></tr></thead>
+        <tbody class="divide-y divide-slate-100">
+          {% for mc in base.marcadores.values() %}
+          <tr class="align-top"><td class="py-1 pr-3 font-mono">{{ "{{" ~ mc.nome ~ "}}" }}</td><td class="py-1 pr-3">{{ mc.descricao }}</td><td class="py-1 pr-3 tabular-nums">{{ mc.valor if mc.valor is not none else "— sem valor —" }}</td><td class="py-1 text-slate-600">{{ mc.origem }}</td></tr>
+          {% endfor %}
+          {% for n in base.normas.values() %}
+          <tr class="align-top"><td class="py-1 pr-3 font-mono">{{ "{{norma:" ~ n.codigo ~ "}}" }}</td><td class="py-1 pr-3">{{ n.texto_resumo }}</td><td class="py-1 pr-3">{{ n.dispositivo }}</td><td class="py-1 text-slate-600">base curada · conferida em {{ n.conferido_em | data_br }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </details>
+  {% endif %}
+
+  {% if em_redacao %}
+  <div class="mt-5 flex flex-wrap items-center gap-3">
+    <form method="post" action="/casos/{{ caso.id }}/auditoria">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      {{ m.botao("Enviar para a auditoria") }}
+    </form>
+    {% for destino in voltas %}
+    <form method="post" action="/casos/{{ caso.id }}/voltar" onsubmit="return confirm('Voltar o caso para “{{ destino.rotulo }}”?')">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="destino" value="{{ destino.value }}">
+      {{ m.botao_pequeno("Voltar para " ~ destino.rotulo | lower) }}
+    </form>
+    {% endfor %}
+  </div>
+  {% endif %}
+</section>
+
+{# ---------------------------------------------------------------- auditoria #}
+<section id="auditoria" class="mb-10 scroll-mt-6">
+  <h2 class="mb-3 text-lg font-semibold text-slate-900">Auditoria</h2>
+  {% if not deterministica %}
+  <p class="{{ cartao }} text-sm text-slate-500">O dossiê ainda não foi auditado.</p>
+  {% else %}
+  <div class="grid gap-4 lg:grid-cols-2">
+    <article class="{{ cartao }} text-sm">
+      <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <h3 class="font-semibold text-slate-900">Checagens determinísticas</h3>
+        <span class="rounded-md px-2 py-0.5 text-xs font-semibold {{ 'bg-emerald-50 text-emerald-900 ring-1 ring-emerald-200' if deterministica.resultado.value == 'aprovado' else 'bg-red-700 text-white' }}">{{ "Aprovado" if deterministica.resultado.value == "aprovado" else "Reprovado" }}</span>
+      </div>
+      <p class="mt-1 text-xs text-slate-500">{{ data_hora(deterministica.criado_em) }}{% if not deterministica_atual %} · <strong class="text-amber-800">os textos ou o cálculo mudaram depois desta auditoria</strong>{% endif %}</p>
+      {% if deterministica.achados_json %}
+      <ul class="mt-3 space-y-2">
+        {% for a in deterministica.achados_json %}
+        <li class="rounded-md border px-3 py-2 {{ 'border-red-200 bg-red-50 text-red-950' if a.gravidade == 'bloqueante' else 'border-amber-200 bg-amber-50 text-amber-950' }}">
+          <span class="text-xs font-semibold uppercase tracking-wide">{{ a.gravidade }}</span>
+          <span class="block">{{ a.titulo }}</span>
+          {% if a.detalhe %}<span class="block text-xs opacity-80">{{ a.detalhe }}</span>{% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="mt-3 text-slate-600">Nenhum achado: normas na base e em vigor, números iguais aos do motor, somas fechadas, anexos presentes e prazo em dia.</p>
+      {% endif %}
+      <p class="mt-3 text-xs text-slate-500">Achado destas checagens não se dispensa: corrige-se a causa e audita-se de novo.</p>
+    </article>
+
+    <article class="{{ cartao }} text-sm">
+      <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <h3 class="font-semibold text-slate-900">Auditor de IA</h3>
+        {% if da_ia and ia_atual %}<span class="rounded-md px-2 py-0.5 text-xs font-semibold {{ 'bg-emerald-50 text-emerald-900 ring-1 ring-emerald-200' if not pendencias_da_ia else 'bg-red-700 text-white' }}">{{ "Sem bloqueio" if not pendencias_da_ia else pendencias_da_ia | length ~ " bloqueante(s) a tratar" }}</span>{% endif %}
+      </div>
+      {% if not da_ia or not ia_atual %}
+      <p class="mt-2 text-slate-500">{{ "Não foi chamado: as checagens determinísticas reprovaram antes." if deterministica.resultado.value == "reprovado" else "Ainda não há parecer sobre os textos atuais." }}</p>
+      {% else %}
+      <p class="mt-1 text-xs text-slate-500">{{ data_hora(da_ia.criado_em) }} · modelo {{ da_ia.referencia_json.get("modelo_ia", "—") }}</p>
+      {% if da_ia.achados_json %}
+      <ul class="mt-3 space-y-2">
+        {% for a in da_ia.achados_json %}
+        <li class="rounded-md border px-3 py-2 {{ 'border-red-200 bg-red-50 text-red-950' if a.gravidade == 'bloqueante' and not a.get('dispensa') else 'border-slate-200 bg-slate-50 text-slate-800' }}">
+          <span class="text-xs font-semibold uppercase tracking-wide">{{ a.gravidade | replace("sugestao", "sugestão") }}</span>
+          <span class="block">{{ a.problema }}</span>
+          <span class="mt-1 block text-xs"><strong>Trecho:</strong> “{{ a.trecho }}”{% if not a.localizado %} <strong class="text-amber-800">(trecho não localizado no texto — confira se o achado procede)</strong>{% endif %}</span>
+          <span class="block text-xs"><strong>Evidência:</strong> {{ a.evidencia }}</span>
+          {% if a.get("dispensa") %}
+          <span class="mt-1 block text-xs text-slate-600">Dispensado por {{ a.dispensa.nome }}: {{ a.dispensa.justificativa }}</span>
+          {% elif a.gravidade == "bloqueante" and caso.status == StatusCaso.AUDITANDO and not suspensao %}
+          <form method="post" action="/casos/{{ caso.id }}/auditoria/dispensar" class="mt-2">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="achado" value="{{ loop.index0 }}">
+            <label for="just-{{ loop.index0 }}" class="block text-xs font-medium">Se o achado não procede, justifique a dispensa</label>
+            <textarea id="just-{{ loop.index0 }}" name="justificativa" rows="2" required minlength="20" maxlength="1000" class="mt-1 w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-sm"></textarea>
+            <p class="mt-1">{{ m.botao_pequeno("Dispensar este achado") }}</p>
+          </form>
+          {% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="mt-3 text-slate-600">O auditor não apontou nada.</p>
+      {% endif %}
+      <p class="mt-3 text-xs text-slate-500">O auditor de IA não refaz contas: confronta o texto com os dados extraídos, os números do motor e a lista de normas. Ele pode errar — por isso um bloqueante pode ser dispensado com justificativa, que fica no histórico.</p>
+      {% endif %}
+    </article>
+  </div>
+  {% endif %}
+
+  {% if caso.status == StatusCaso.AUDITANDO and not suspensao and not tarefa %}
+  <div class="mt-5 flex flex-wrap items-center gap-3">
+    {% if pode_seguir %}
+    <form method="post" action="/casos/{{ caso.id }}/auditoria/seguir"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">{{ m.botao("Seguir para a revisão humana") }}</form>
+    {% endif %}
+    <form method="post" action="/casos/{{ caso.id }}/auditoria"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">{{ m.botao_pequeno("Auditar de novo") }}</form>
+    {% for destino in voltas %}
+    <form method="post" action="/casos/{{ caso.id }}/voltar">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="destino" value="{{ destino.value }}">
+      {{ m.botao_pequeno("Voltar para " ~ destino.rotulo | lower ~ " e corrigir os textos") }}
+    </form>
+    {% endfor %}
+  </div>
+  {% endif %}
+</section>
+
+{# ---------------------------------------------------------------- minuta #}
+{% if tem_minuta %}
+<section id="minuta" class="mb-10 scroll-mt-6">
+  <h2 class="mb-3 text-lg font-semibold text-slate-900">Minuta dos arquivos</h2>
+  <div class="{{ cartao }} text-sm">
+    <p class="text-slate-600">Gerados na hora, com a marca “MINUTA”. Servem para conferir antes de aprovar — não vão ao cliente.</p>
+    <ul class="mt-3 flex flex-wrap gap-2">
+      {% for nome, rotulo in arquivos.items() %}
+      <li><a href="/casos/{{ caso.id }}/minuta/{{ nome }}" class="inline-block rounded-md border border-slate-300 bg-white px-3 py-1.5 font-medium text-slate-700 hover:bg-slate-50">{{ rotulo }}</a></li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+{% endif %}
+
+{# ---------------------------------------------------------------- revisão humana #}
+<section id="revisao" class="mb-10 scroll-mt-6">
+  <h2 class="mb-3 text-lg font-semibold text-slate-900">Revisão humana</h2>
+  {% if caso.status == StatusCaso.REVISAO_HUMANA and not suspensao %}
+  <div class="grid gap-4 lg:grid-cols-2">
+    <article class="{{ cartao }} text-sm">
+      <h3 class="font-semibold text-slate-900">Aprovar o dossiê</h3>
+      {% if impedimentos_da_aprovacao %}
+      <div role="alert" class="mt-3 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-red-900">
+        <p class="font-semibold">Não pode ser aprovado agora:</p>
+        <ul class="mt-1 list-disc pl-5">{% for f in impedimentos_da_aprovacao %}<li>{{ f }}</li>{% endfor %}</ul>
+        <p class="mt-2">Devolva o caso para a etapa em que isso se corrige.</p>
+      </div>
+      {% elif not pode_revisar %}
+      <p class="mt-2 text-slate-600">A aprovação é de um <strong>analista com registro profissional</strong> (CRC ou Corecon) no cadastro. {{ "Seu perfil não aprova." if usuario.perfil != Perfil.ANALISTA else "Seu cadastro está sem o registro: peça ao admin para incluir." }}</p>
+      {% else %}
+      <p class="mt-2 text-slate-600">Ao aprovar, você declara que conferiu o cálculo, os textos e os anexos. Ficam registrados seu nome, o registro <strong>{{ usuario.registro_profissional }}</strong>, a data e a hora. Os quatro arquivos finais são gerados e o caso passa a “Entregue”.</p>
+      <form method="post" action="/casos/{{ caso.id }}/aprovar" class="mt-3 space-y-3">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <fieldset>
+          <legend class="text-xs font-medium text-slate-700">Chance estimada do pedido (vai para o resumo da diretoria)</legend>
+          <div class="mt-1 flex flex-wrap gap-4">
+            {% for valor, rotulo in chances.items() %}<label class="flex items-center gap-1.5"><input type="radio" name="chance" value="{{ valor }}" required> {{ rotulo }}</label>{% endfor %}
+          </div>
+        </fieldset>
+        <div><label for="observacao-aprovacao" class="block text-xs font-medium text-slate-700">Observação (opcional)</label>
+          <textarea id="observacao-aprovacao" name="observacao" rows="2" maxlength="2000" class="mt-1 w-full rounded-md border border-slate-300 px-2.5 py-1.5 text-sm"></textarea></div>
+        <div><label for="senha-aprovacao" class="block text-xs font-medium text-slate-700">Confirme com a sua senha</label>
+          <input id="senha-aprovacao" name="senha" type="password" required autocomplete="current-password" class="mt-1 w-64 rounded-md border border-slate-300 px-2.5 py-1.5 text-sm"></div>
+        {{ m.botao("Aprovar e gerar os arquivos finais") }}
+      </form>
+      {% endif %}
+    </article>
+    <article class="{{ cartao }} text-sm">
+      <h3 class="font-semibold text-slate-900">Devolver para correção</h3>
+      {% if pode_revisar %}
+      <form method="post" action="/casos/{{ caso.id }}/devolver" class="mt-3 space-y-3">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <div><label for="destino-devolucao" class="block text-xs font-medium text-slate-700">Devolver para</label>
+          <select id="destino-devolucao" name="destino" class="mt-1 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-sm">
+            {% for destino in destinos_da_devolucao %}<option value="{{ destino.value }}">{{ destino.rotulo }}</option>{% endfor %}
+          </select></div>
+        <div><label for="observacao-devolucao" class="block text-xs font-medium text-slate-700">O que precisa ser corrigido</label>
+          <textarea id="observacao-devolucao" name="observacao" rows="3" required minlength="10" maxlength="2000" class="mt-1 w-full rounded-md border border-slate-300 px-2.5 py-1.5 text-sm"></textarea></div>
+        {{ m.botao_pequeno("Devolver") }}
+      </form>
+      {% else %}<p class="mt-2 text-slate-600">Só um analista com registro profissional devolve o dossiê nesta etapa.</p>{% endif %}
+    </article>
+  </div>
+  {% elif not aprovacoes %}
+  <p class="{{ cartao }} text-sm text-slate-500">O dossiê chega aqui depois de passar pelas duas auditorias. Nenhum dossiê é entregue sem a aprovação registrada de um analista.</p>
+  {% endif %}
+  {% if aprovacoes %}
+  <ol class="mt-4 divide-y divide-slate-100 rounded-lg border border-slate-200 bg-white text-sm">
+    {% for a in aprovacoes %}
+    <li class="px-4 py-2.5">
+      <span class="font-medium {{ 'text-emerald-800' if a.decisao.value == 'aprovado' else 'text-red-800' }}">{{ "Aprovado" if a.decisao.value == "aprovado" else "Devolvido" }}</span>
+      por {{ a.analista.nome }} · {{ a.registro_profissional }} · <span class="tabular-nums">{{ data_hora(a.data_hora) }}</span>
+      {% if a.observacao %}<span class="block text-xs text-slate-600">{{ a.observacao }}</span>{% endif %}
+    </li>
+    {% endfor %}
+  </ol>
+  {% endif %}
+</section>
+
+{# ---------------------------------------------------------------- entrega #}
+{% if entregas %}
+<section id="entrega" class="mb-10 scroll-mt-6">
+  <h2 class="mb-3 text-lg font-semibold text-slate-900">Entrega</h2>
+  {% for e in entregas %}
+  <article class="{{ cartao }} mb-4 text-sm">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <p>Pacote gerado em <span class="tabular-nums">{{ data_hora(e.criado_em) }}</span>{% if e.aprovacao %} · aprovado por {{ e.aprovacao.analista.nome }} ({{ e.aprovacao.registro_profissional }}){% endif %}{% if caso.chance_estimada %} · chance estimada: {{ chances.get(caso.chance_estimada, caso.chance_estimada) | lower }}{% endif %}</p>
+      <a href="/entregas/{{ e.id }}/pacote.zip" class="inline-block rounded-md bg-teal-700 px-4 py-2 font-semibold text-white hover:bg-teal-800">Baixar o pacote (.zip)</a>
+    </div>
+    <ul class="mt-3 divide-y divide-slate-100 border-t border-slate-100">
+      {% for arq in e.arquivos_json %}
+      <li class="flex flex-wrap justify-between gap-x-4 py-1.5"><span>{{ arq.nome }}</span><span class="text-xs tabular-nums text-slate-500">{{ (arq.tamanho / 1024) | round(0) | int }} KB · sha256 {{ arq.sha256[:16] }}…</span></li>
+      {% endfor %}
+    </ul>
+    {% if e.enviado_em %}
+    <p class="mt-3 text-slate-600">Enviado ao cliente em <span class="tabular-nums">{{ data_hora(e.enviado_em) }}</span> por {{ e.canal }}.</p>
+    {% else %}
+    <form method="post" action="/entregas/{{ e.id }}/envio" class="mt-3 flex flex-wrap items-end gap-2">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <div><label for="canal-{{ e.id }}" class="block text-xs font-medium text-slate-700">Registrar o envio ao cliente — canal</label>
+        <input id="canal-{{ e.id }}" name="canal" required maxlength="40" placeholder="e-mail, WhatsApp, em mãos" class="mt-1 w-64 rounded-md border border-slate-300 px-2.5 py-1.5 text-sm"></div>
+      {{ m.botao_pequeno("Registrar envio") }}
+    </form>
+    <p class="mt-1 text-xs text-slate-500">O sistema não envia nada ao cliente: só anota quando e por onde o pacote foi mandado.</p>
+    {% endif %}
+  </article>
+  {% endfor %}
+</section>
+{% endif %}
+{% endblock %}

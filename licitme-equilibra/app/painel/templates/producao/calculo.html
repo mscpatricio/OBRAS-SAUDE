@@ -1,0 +1,198 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block titulo %}Cálculo · Caso nº {{ caso.id }}{% endblock %}
+{% set campo_pequeno = "w-full rounded-md border border-slate-300 bg-white px-2 py-1 text-sm" %}
+{% block conteudo %}
+<p class="mb-2 text-sm"><a href="/casos/{{ caso.id }}" class="text-teal-800 hover:underline">← Caso nº {{ caso.id }}</a></p>
+{% call m.cabecalho("Cálculo da repactuação", caso.cliente.razao_social ~ (" · Contrato nº " ~ caso.contrato.numero if caso.contrato else "")) %}{{ m.selo_status(caso.status) }}{% if suspensao %}{{ m.selo_suspenso() }}{% endif %}{% endcall %}
+{% include "producao/_trilha.html" %}
+
+<p class="mb-6 max-w-4xl text-sm text-slate-600">Aqui o analista diz <strong>como</strong> a planilha da proposta é calculada e <strong>o que</strong> a convenção nova altera. Quem faz a conta é o motor de cálculo — nenhum número desta tela vem da IA. Cada valor usado aponta para o documento, a página e o campo de onde saiu.</p>
+
+{% if erro %}<div role="alert" class="mb-6 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-900">{{ erro }}</div>{% endif %}
+
+{% if falta %}
+<div role="alert" class="rounded-lg border border-amber-300 bg-amber-50 px-5 py-4 text-sm text-amber-950">
+  <p class="font-semibold">O cálculo ainda não pode ser montado.</p>
+  <p class="mt-1">{{ falta }}</p>
+  <p class="mt-2"><a href="/casos/{{ caso.id }}#documentos" class="font-medium text-teal-800 hover:underline">Ver os documentos do caso</a></p>
+</div>
+{% else %}
+<form method="post" action="/casos/{{ caso.id }}/calculo">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <fieldset {% if not editavel or suspensao %}disabled{% endif %}>
+  {% for posto in leitura.postos %}
+  <section class="mb-8">
+    <h2 class="mb-1 text-lg font-semibold text-slate-900">{{ posto.identificador }} · {{ posto.funcao }}</h2>
+    <p class="mb-3 text-sm text-slate-600">{{ posto.quantidade.valor }} empregado(s){% if posto.valor_por_empregado %} · valor por empregado na proposta: <span class="tabular-nums">{{ posto.valor_por_empregado.valor | replace(".", ",") }}</span>{% endif %} · fonte: {{ leitura.planilha.nome_arquivo }}</p>
+    <div class="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+      <table class="min-w-full text-sm">
+        <thead class="bg-slate-50 text-left text-xs font-medium text-slate-600">
+          <tr>
+            <th class="px-3 py-2">Rubrica</th>
+            <th class="px-3 py-2 text-right">Valor</th>
+            <th class="px-3 py-2 text-right">%</th>
+            <th class="px-3 py-2">Como é calculada</th>
+            <th class="px-3 py-2">Base do percentual</th>
+            <th class="px-3 py-2">Parcela fixa</th>
+            <th class="px-3 py-2">O que a CCT nova traz</th>
+            <th class="px-3 py-2">Qtd/mês</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          {% for r in posto.rubricas %}
+          {% set k = r.chave %}{% set item = p["itens"][k] %}{% set inc = leitura.incidencias[k] %}
+          <tr class="align-top">
+            <td class="px-3 py-2"><span class="text-xs text-slate-500">{{ r.codigo }}</span> {{ r.descricao }}
+              {% if inc.observacao %}<span class="mt-1 block text-xs {{ 'text-slate-500' if inc.resolvida else 'font-medium text-amber-800' }}">{{ inc.observacao }}</span>{% endif %}</td>
+            <td class="px-3 py-2 text-right tabular-nums">{{ r.valor.valor | replace(".", ",") }}<span class="block text-xs text-slate-400">p. {{ r.valor.pagina or "—" }}</span></td>
+            <td class="px-3 py-2 text-right tabular-nums">{{ (r.percentual.valor | replace(".", ",")) if r.percentual else "—" }}</td>
+            <td class="px-3 py-2">
+              <label class="sr-only" for="forma_{{ k }}">Forma de cálculo de {{ r.descricao }}</label>
+              <select id="forma_{{ k }}" name="forma_{{ k }}" class="{{ campo_pequeno }}">
+                {% for valor, rotulo in formas %}{% if valor == "fixo" or r.percentual %}<option value="{{ valor }}" {% if item.forma == valor %}selected{% endif %}>{{ rotulo }}</option>{% endif %}{% endfor %}
+              </select>
+            </td>
+            <td class="px-3 py-2">
+              {% if r.percentual %}
+              <label class="sr-only" for="base_{{ k }}">Base de {{ r.descricao }}</label>
+              <select id="base_{{ k }}" name="base_{{ k }}" class="{{ campo_pequeno }}">
+                <option value="">—</option>
+                {% for base in inc.candidatas %}{% set b = base | join("+") %}
+                <option value="{{ b }}" {% if (item.base | join("+")) == b %}selected{% endif %}>{{ base | join(" + ") }}{{ " ✓" if base in inc.conferem }}</option>
+                {% endfor %}
+              </select>
+              {% else %}<span class="text-slate-400">—</span>{% endif %}
+            </td>
+            <td class="px-3 py-2">
+              {% if r.percentual %}
+              <label class="sr-only" for="fixa_{{ k }}">Parcela fixa de {{ r.descricao }}</label>
+              <input id="fixa_{{ k }}" name="fixa_{{ k }}" inputmode="decimal" value="{{ (item.parcela_fixa | replace('.', ',')) if item.parcela_fixa else '' }}" class="{{ campo_pequeno }} w-24" placeholder="0,00">
+              <label class="mt-1 flex items-center gap-1 text-xs text-slate-600"><input type="checkbox" name="piso_{{ k }}" {% if item.piso_zero %}checked{% endif %}> não fica negativa</label>
+              {% else %}<span class="text-slate-400">—</span>{% endif %}
+            </td>
+            <td class="px-3 py-2">
+              <label class="sr-only" for="cct_{{ k }}">Valor da CCT para {{ r.descricao }}</label>
+              <select id="cct_{{ k }}" name="cct_{{ k }}" class="{{ campo_pequeno }} max-w-64">
+                <option value="">Não muda</option>
+                {% for c in leitura.opcoes_cct %}
+                <option value="{{ c.id }}" {% if item.cct_campo == c.id %}selected{% endif %}>{{ c.rotulo }}: {{ c.valor | replace(".", ",") }}{{ "%" if c.tipo_dado.value == "percentual" }} (p. {{ c.pagina or "—" }})</option>
+                {% endfor %}
+              </select>
+            </td>
+            <td class="px-3 py-2">
+              <label class="sr-only" for="qtd_{{ k }}">Quantidade por mês de {{ r.descricao }}</label>
+              <input id="qtd_{{ k }}" name="qtd_{{ k }}" inputmode="decimal" value="{{ (item.cct_quantidade | replace('.', ',')) if item.cct_quantidade else '' }}" class="{{ campo_pequeno }} w-16" placeholder="—">
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="mt-2 text-xs text-slate-500">✓ = base que reproduz, ao centavo, o valor impresso na planilha. “Qtd/mês” serve para valor por dia ou por unidade na CCT (ex.: vale-alimentação por dia × dias no mês); é premissa do analista e aparece assim na memória de cálculo. Tributos: {% for nome, aliquota in posto.tributos %}{{ nome }} {{ aliquota.valor | replace(".", ",") }}%{{ ", " if not loop.last }}{% endfor %} (por dentro, sobre o preço).</p>
+  </section>
+  {% endfor %}
+
+  <section class="mb-8 grid gap-6 rounded-lg border border-slate-200 bg-white p-5 text-sm lg:grid-cols-2">
+    <div>
+      <h2 class="font-semibold text-slate-900">Retroativo</h2>
+      <p class="mt-1 text-slate-600">Data-base da CCT nova: <strong class="tabular-nums">{{ leitura.data_base_cct.valor | data_iso }}</strong> ({{ leitura.cct.nome_arquivo }}, p. {{ leitura.data_base_cct.pagina or "—" }}).</p>
+      <label for="data_provavel_aditivo" class="mt-3 block text-xs font-medium text-slate-700">Data provável do aditivo (premissa)</label>
+      <input id="data_provavel_aditivo" name="data_provavel_aditivo" type="date" required value="{{ p.data_provavel_aditivo or '' }}" class="{{ campo_pequeno }} mt-1 w-44">
+      <p class="mt-1 text-xs text-slate-500">O retroativo vai da data-base até esta data.</p>
+    </div>
+    <div>
+      <h2 class="font-semibold text-slate-900">Interregno de um ano</h2>
+      <label class="mt-2 flex items-start gap-2"><input type="radio" name="interregno_fonte" value="contrato" {% if p.interregno_fonte == "contrato" %}checked{% endif %} {% if not leitura.data_orcamento %}disabled{% endif %}>
+        <span>Data do orçamento estimado no contrato{% if leitura.data_orcamento %}: <strong class="tabular-nums">{{ leitura.data_orcamento.valor | data_iso }}</strong> ({{ leitura.contrato.nome_arquivo }}, p. {{ leitura.data_orcamento.pagina or "—" }}){% else %} <span class="text-slate-500">(não consta nos documentos)</span>{% endif %}</span></label>
+      <label class="mt-2 flex items-start gap-2"><input type="radio" name="interregno_fonte" value="premissa" {% if p.interregno_fonte != "contrato" %}checked{% endif %}>
+        <span>Outro marco (ex.: data-base da CCT da proposta, última repactuação)</span></label>
+      <div class="mt-2 grid gap-2 sm:grid-cols-[11rem_1fr]">
+        <div><label for="interregno_data" class="block text-xs font-medium text-slate-700">Data do marco</label>
+          <input id="interregno_data" name="interregno_data" type="date" value="{{ p.interregno_data or '' }}" class="{{ campo_pequeno }} mt-1"></div>
+        <div><label for="interregno_descricao" class="block text-xs font-medium text-slate-700">De onde vem essa data</label>
+          <input id="interregno_descricao" name="interregno_descricao" value="{{ p.interregno_descricao or '' }}" maxlength="200" class="{{ campo_pequeno }} mt-1"></div>
+      </div>
+    </div>
+  </section>
+  {% if editavel and not suspensao %}<p class="mb-10">{{ m.botao("Calcular" if not calculo else "Calcular de novo") }}</p>{% endif %}
+  </fieldset>
+</form>
+{% endif %}
+
+{% if calculo %}
+{% set s = calculo.saida_json %}
+<section id="resultado" class="scroll-mt-6">
+  <h2 class="mb-3 text-lg font-semibold text-slate-900">Resultado do motor <span class="text-sm font-normal text-slate-500">· cálculo nº {{ calculo.id }}, motor {{ calculo.versao_motor }}, {{ data_hora(calculo.criado_em) }}{% if calculo.autor %}, por {{ calculo.autor.nome }}{% endif %}</span></h2>
+  {% if pendencias %}
+  <div role="alert" class="mb-4 rounded-lg border border-red-300 bg-red-50 px-5 py-4 text-sm text-red-950">
+    <p class="font-semibold">O cálculo não pode ser concluído:</p>
+    <ul class="mt-1 list-disc pl-5">{% for f in pendencias %}<li>{{ f }}</li>{% endfor %}</ul>
+  </div>
+  {% endif %}
+  <dl class="mb-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    {% for rotulo, valor in (("Acréscimo mensal", s.resumo.acrescimo_mensal), ("Acréscimo anual", s.resumo.acrescimo_anual), ("Retroativo", s.resumo.retroativo), ("Novo valor mensal", s.resumo.total_mensal_depois)) %}
+    <div class="rounded-lg border border-slate-200 bg-white p-4"><dt class="text-xs text-slate-500">{{ rotulo }}</dt><dd class="mt-1 text-xl font-semibold tabular-nums text-slate-900">{{ valor | decimal_texto | brl }}</dd></div>
+    {% endfor %}
+  </dl>
+  <p class="mb-4 text-sm text-slate-600">Valor mensal vigente: <span class="tabular-nums">{{ s.resumo.total_mensal_antes | decimal_texto | brl }}</span> · percentual: <span class="tabular-nums">{{ s.resumo.percentual | numero2 }}%</span> · meses retroativos: <span class="tabular-nums">{{ s.resumo.meses_retroativos | numero2 }}</span> · interregno completo em <span class="tabular-nums">{{ s.resumo.data_minima_interregno | data_iso }}</span> ({{ "cumprido" if s.resumo.interregno_cumprido else "NÃO cumprido" }}).</p>
+
+  {% if s.alertas or s.conferencia %}
+  <div class="mb-4 rounded-lg border border-amber-300 bg-amber-50 px-5 py-4 text-sm text-amber-950">
+    <p class="font-semibold">Pontos de atenção</p>
+    <ul class="mt-1 list-disc pl-5">
+      {% for a in s.alertas %}<li>{{ a }}</li>{% endfor %}
+      {% for c in s.conferencia %}<li>{{ c.posto }} · {{ c.codigo }} {{ c.descricao }}: a planilha traz {{ c.planilha | replace(".", ",") }} e o recálculo dá {{ c.recalculado | replace(".", ",") }}.</li>{% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+
+  {% for posto in s.postos %}
+  <h3 class="mb-2 mt-6 font-semibold text-slate-900">{{ posto.identificador }} · {{ posto.funcao }} <span class="text-sm font-normal text-slate-500">({{ posto.quantidade }} empregado(s))</span></h3>
+  <div class="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+    <table class="min-w-full text-sm">
+      <thead class="bg-slate-50 text-left text-xs font-medium text-slate-600"><tr><th class="px-3 py-2">Rubrica</th><th class="px-3 py-2 text-right">Proposta</th><th class="px-3 py-2 text-right">Repactuado</th><th class="px-3 py-2 text-right">Diferença</th><th class="px-3 py-2">Situação</th></tr></thead>
+      <tbody class="divide-y divide-slate-100">
+        {% for item in posto.itens %}
+        <tr><td class="px-3 py-1.5"><span class="text-xs text-slate-500">{{ item.codigo }}</span> {{ item.descricao }}</td>
+          <td class="px-3 py-1.5 text-right tabular-nums">{{ item.antes | decimal_texto | brl }}</td><td class="px-3 py-1.5 text-right tabular-nums">{{ item.depois | decimal_texto | brl }}</td>
+          <td class="px-3 py-1.5 text-right tabular-nums">{{ item.diferenca | decimal_texto | brl }}</td><td class="px-3 py-1.5 text-xs text-slate-600">{{ situacoes.get(item.classificacao, item.classificacao) }}</td></tr>
+        {% endfor %}
+        <tr class="bg-slate-50 font-semibold"><td class="px-3 py-2">Custo mensal por empregado</td><td class="px-3 py-2 text-right tabular-nums">{{ posto.custo_por_empregado_antes | decimal_texto | brl }}</td><td class="px-3 py-2 text-right tabular-nums">{{ posto.custo_por_empregado_depois | decimal_texto | brl }}</td><td class="px-3 py-2 text-right tabular-nums">{{ posto.acrescimo_por_empregado | decimal_texto | brl }}</td><td></td></tr>
+        <tr class="bg-slate-50 font-semibold"><td class="px-3 py-2">Custo mensal do posto</td><td class="px-3 py-2 text-right tabular-nums">{{ posto.custo_mensal_antes | decimal_texto | brl }}</td><td class="px-3 py-2 text-right tabular-nums">{{ posto.custo_mensal_depois | decimal_texto | brl }}</td><td class="px-3 py-2 text-right tabular-nums">{{ posto.acrescimo_mensal | decimal_texto | brl }}</td><td></td></tr>
+      </tbody>
+    </table>
+  </div>
+  {% endfor %}
+
+  <details class="mt-6 rounded-lg border border-slate-200 bg-white p-5 text-sm">
+    <summary class="cursor-pointer font-medium text-slate-900">Memória de cálculo ({{ s.memoria | length }} linhas) — a origem de cada número</summary>
+    <div class="mt-3 overflow-x-auto">
+      <table class="min-w-full text-xs">
+        <thead class="text-left font-medium text-slate-600"><tr><th class="py-1 pr-3">Código</th><th class="py-1 pr-3">Descrição</th><th class="py-1 pr-3 text-right">Valor</th><th class="py-1">Origem</th></tr></thead>
+        <tbody class="divide-y divide-slate-100">
+          {% for linha in s.memoria %}
+          <tr class="align-top"><td class="py-1 pr-3 font-mono">{{ linha.codigo }}</td><td class="py-1 pr-3">{{ linha.descricao }}</td><td class="py-1 pr-3 text-right tabular-nums whitespace-nowrap">{{ linha.exibido }}</td><td class="py-1 text-slate-600">{{ linha.origem.texto }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </details>
+
+  {% if editavel and not suspensao %}
+  <div class="mt-6 flex flex-wrap items-center gap-3">
+    {% if not pendencias %}
+    <form method="post" action="/casos/{{ caso.id }}/calculo/concluir">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      {{ m.botao("Concluir o cálculo e ir para a redação") }}
+    </form>
+    {% endif %}
+    <form method="post" action="/casos/{{ caso.id }}/voltar" onsubmit="return confirm('Voltar o caso para a validação dos campos?')">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="destino" value="validacao_campos">
+      {{ m.botao_pequeno("Voltar para a validação dos campos") }}
+    </form>
+  </div>
+  {% endif %}
+</section>
+{% endif %}
+{% endblock %}

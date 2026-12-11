@@ -4,17 +4,33 @@
 aparece num dossiê vem das tabelas `normas`, `indices`, `ccts` e `aliquotas_tributarias`. O redator
 recebe a lista permitida; o auditor reprova qualquer citação fora dela.
 
-## Como um item entra na base
+## Como um item entra na base (tela **Normas**, desde a Fase 4)
 
-1. Uma pessoa da equipe localiza o texto na **fonte oficial** (Planalto, DOU, portal do TCU, IBGE,
-   FGV, Mediador/MTE, legislação municipal).
-2. Cadastra o item com `fonte` (URL oficial) e `conferido_em` (data da conferência).
-3. Item sem `conferido_em` **não pode ser usado** pelo redator nem pelo motor.
+1. Uma pessoa da equipe (admin ou analista) localiza o texto na **fonte oficial** (Planalto, DOU,
+   portal do TCU, IBGE, FGV, Mediador/MTE, legislação municipal).
+2. Cadastra a norma: código (ex.: `L14133-ART-135`), dispositivo como deve aparecer no dossiê,
+   resumo do teor, início de vigência (e fim, se houver) e o endereço oficial.
+3. Depois de ler o dispositivo na fonte, clica em **Conferir**: ficam gravados quem conferiu e
+   quando. Norma sem conferência **não pode ser usada** pelo redator.
+4. **Qualquer alteração desfaz a conferência** — é preciso conferir de novo. Também dá para
+   retirar a conferência à mão.
+
+O sistema **não traz nenhuma norma pronta**. A tela lista as sugestões do roteiro só pelo nome
+do dispositivo, com um atalho para cadastrar; teor, vigência e endereço são de quem cadastra.
+
+No dossiê, a norma entra pelo marcador `{{norma:CODIGO}}`, que vira o texto do campo
+"dispositivo". A auditoria reprova norma fora da base, não conferida ou fora de vigência na data
+da auditoria. O PDF traz a seção "Normas citadas" com o endereço oficial e a data de conferência.
+
+Para a demonstração com a **IA simulada**, os textos fixos citam seis códigos, que precisam
+estar cadastrados e conferidos: `CF-ART-37-XXI`, `L14133-ART-6-LIX`, `L14133-ART-92-V`,
+`L14133-ART-131-PU`, `L14133-ART-135` e `IN05-2017`.
 
 ## Seeds iniciais a conferir
 
 Lista da seção 5 (M8) do roteiro. **Nenhum item abaixo foi conferido ainda** — nem a existência, nem
-a numeração, nem o teor dos dispositivos. A conferência é humana e acontece antes do uso (Fase 6).
+a numeração, nem o teor dos dispositivos. A conferência é humana e acontece antes do uso: sem ela,
+nenhum dossiê real passa da redação.
 
 | Item | Fonte oficial (URL) | Conferido em | Por |
 |---|---|---|---|

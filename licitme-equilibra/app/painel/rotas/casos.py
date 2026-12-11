@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.config import Config
 from app.db.models import Caso, Cliente, Contrato, Evento, Usuario
-from app.dominio.enums import Perfil, Produto
+from app.dominio.enums import Perfil, Produto, StatusCaso
 from app.painel.formularios import CasoForm, validar
 from app.painel.web import (
     PODE_ABRIR_CASO,
@@ -144,7 +144,30 @@ def detalhe(
         proximos=sorted(TRANSICOES[caso.status]),
         historico=historico,
         pode_encerrar=caso.status in ENCERRAVEIS_SEM_PROTOCOLO and usuario.perfil in PODE_ABRIR_CASO,
+        producao=_producao(caso, usuario),
     )
+
+
+_TEXTOS_DA_PRODUCAO = {
+    StatusCaso.CALCULANDO: "Os campos estão validados. Parametrize a planilha e rode o motor de cálculo.",
+    StatusCaso.REDIGINDO: "Cálculo concluído. Os textos estão em redação.",
+    StatusCaso.AUDITANDO: "O dossiê está em auditoria.",
+    StatusCaso.REVISAO_HUMANA: "O dossiê passou pelas auditorias e aguarda a aprovação de um analista.",
+    StatusCaso.ENTREGUE: "Dossiê aprovado e entregue. O pacote final está guardado.",
+}
+
+
+def _producao(caso: Caso, usuario: Usuario) -> dict | None:
+    """Atalho, na tela do caso, para as telas de cálculo e de dossiê."""
+    depois_da_entrega = caso.valor_pedido_mensal is not None and caso.status not in _TEXTOS_DA_PRODUCAO
+    if caso.status not in _TEXTOS_DA_PRODUCAO and not depois_da_entrega:
+        return None
+    return {
+        "texto": _TEXTOS_DA_PRODUCAO.get(caso.status, "O cálculo e o dossiê deste caso ficam guardados."),
+        "pode_abrir": usuario.perfil in PODE_ABRIR_CASO,
+        "etapa": "calculo" if caso.status is StatusCaso.CALCULANDO else "dossie",
+        "tem_dossie": caso.status is not StatusCaso.CALCULANDO,
+    }
 
 
 @rotas.post("/casos/{caso_id}/encerrar")

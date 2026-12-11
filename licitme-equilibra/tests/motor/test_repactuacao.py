@@ -236,3 +236,35 @@ def test_alteracao_sem_chave_ou_sem_valor_e_recusada():
         Alteracao("", valor=cct(1, "x"))
     with pytest.raises(ErroDeCalculo, match="informe o novo valor ou percentual"):
         Alteracao("salario_base")
+
+
+def test_cct_que_fixa_o_valor_por_dia():
+    # A CCT fixa o vale-alimentação em R$ 22,00 por dia; a proposta trazia R$ 400,00 por mês.
+    # Com 20 dias por mês (premissa do analista): 22 × 20 = 440,00 — o mesmo caso de
+    # test_repactuacao_simples_10_serventes, agora com a multiplicação na memória.
+    por_dia = (
+        ALTERACOES[0],
+        Alteracao("vale_alimentacao", valor=cct("22", "vale-alimentação por dia, cláusula 12ª", 7), quantidade=doc(20, "dias de vale-alimentação por mês")),
+    )
+    r = repactuar(alteracoes=por_dia)
+    assert r.acrescimo_mensal == repactuar().acrescimo_mensal
+    linhas = {linha.codigo: linha for linha in r.memoria}
+    assert linhas["ANTES:P01/2.3.A"].origem.tipo is TipoOrigem.DOCUMENTO  # proposta: valor mensal
+    assert linhas["DEPOIS:P01/2.3.A"].origem.operandos == ("DEPOIS:P01/2.3.A.unit", "DEPOIS:P01/2.3.A.qtd")
+    assert linhas["DEPOIS:P01/2.3.A.unit"].origem.documento == CCT
+    folhas = {linha.codigo for linha in origens_primarias(r.memoria, "ACRESCIMO_MENSAL")}
+    assert {"DEPOIS:P01/2.3.A.unit", "DEPOIS:P01/2.3.A.qtd"} <= folhas
+
+
+def test_alteracao_de_percentual_preserva_a_quantidade_do_item_e_quantidade_exige_valor():
+    base = posto_servente()
+    vt = Item(
+        "2.3.B", "2.3", "Vale-transporte", valor=doc("11", "VT por dia"), multiplicador=doc(20, "dias de VT"),
+        percentual=doc("-6", "desconto do VT"), base=("1.A",), chave="vale_transporte", piso_zero=True,
+    )  # fmt: skip
+    posto = replace(base, itens=tuple(vt if i.codigo == "2.3.B" else i for i in base.itens))
+    novos, _ = aplicar_cct([posto], [Alteracao("vale_transporte", percentual=cct("-5", "desconto do VT"))])
+    alterado = next(i for i in novos[0].itens if i.codigo == "2.3.B")
+    assert alterado.multiplicador == vt.multiplicador and alterado.percentual.valor == D("-5")
+    with pytest.raises(ErroDeCalculo, match="quantidade por mês sem o valor unitário"):
+        Alteracao("vale_transporte", percentual=cct("-5", "x"), quantidade=doc(20, "dias"))

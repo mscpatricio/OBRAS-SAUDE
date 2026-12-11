@@ -20,6 +20,13 @@ dependencies = [
     "pytesseract>=0.3.13",
     "rq>=2.0",
     "redis>=5.0",
+    # Fase 4 — entregáveis
+    "openpyxl>=3.1",
+    "python-docx>=1.1",
+    "weasyprint>=68",
+    "pypdf>=7.0",
+    "markdown-it-py>=4.0",
+    "pillow>=11",
 ]
 
 [project.optional-dependencies]

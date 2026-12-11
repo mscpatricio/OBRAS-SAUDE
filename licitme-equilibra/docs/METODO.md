@@ -148,6 +148,27 @@ Os valores reais entram pela planilha do cliente e pela base curada conferida.
 6. Se o valor por empregado do contrato for informado, o motor compara com o recálculo e alerta
    quando não coincidem — sinal de parâmetro lido errado ou de planilha com regra não modelada.
 
+### Base de incidência e regravação do cálculo (`incidencia.py`, `serial.py` — motor 0.3.0)
+
+Peças acrescentadas na Fase 4 para ligar a planilha lida do documento ao motor:
+
+1. **A planilha do cliente não diz sobre o que cada percentual incide.** `incidencia.py` testa as
+   bases acumuladas usuais da IN 05/2017 (módulo 1; módulo 1 + submódulo 2.1; e assim por diante,
+   na ordem em que os módulos se formam) e propõe a primeira que reproduz o valor impresso, ao
+   centavo. É conferência aritmética, não regra legal: a proposta sempre passa pela tela do
+   analista.
+2. Cada rubrica tem uma **forma**: valor fixo, percentual sobre a base, ou fixo + percentual.
+   Rubrica cujo valor nenhuma base reproduz (ex.: vale-transporte líquido do desconto) fica sem
+   proposta e o analista informa como ela se calcula.
+3. **A planilha recalculada tem de fechar com o valor contratado.** Se a planilha "antes"
+   reconstruída não bate com o documento, o cálculo não é concluído — é sinal de base errada
+   ou de regra não modelada.
+4. `serial.py` grava a entrada e o resultado do cálculo em JSON, com `Decimal` como texto, e os
+   lê de volta sem perda. A auditoria usa isso para **refazer o cálculo com a entrada gravada** e
+   conferir que o resultado guardado é o que o motor produz.
+5. O cálculo guarda a versão do motor (`VERSAO_MOTOR`). Mudou o motor, o cálculo antigo é
+   reprovado na auditoria até ser refeito.
+
 ### Decisões de interpretação — regra 2.2 (repactuação)
 
 1. A CCT entra como lista de **alterações** (novo valor ou percentual de um item, identificado

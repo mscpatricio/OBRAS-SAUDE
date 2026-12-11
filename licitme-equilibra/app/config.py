@@ -31,6 +31,9 @@ class Config(BaseSettings):
     ia_simulada_dir: str = "tests/fixtures/respostas_ia"
     ia_modelo_classificacao: str = "claude-haiku-5-5"
     ia_modelo_extracao: str = "claude-sonnet-5-5"
+    # --- Redação e auditoria (Fase 4)
+    ia_modelo_redacao: str = "claude-opus-5-5"
+    ia_modelo_auditoria: str = "claude-sonnet-5-5"
     upload_max_mb: int = 25
 
     @property

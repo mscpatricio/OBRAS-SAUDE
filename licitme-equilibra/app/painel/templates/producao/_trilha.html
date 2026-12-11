@@ -1,0 +1,18 @@
+{# Trilha das etapas da produção. `aqui` = "calculo" ou "dossie". #}
+{% set etapas = [
+  (StatusCaso.CALCULANDO, "Cálculo", "/casos/" ~ caso.id ~ "/calculo"),
+  (StatusCaso.REDIGINDO, "Redação", "/casos/" ~ caso.id ~ "/dossie#textos"),
+  (StatusCaso.AUDITANDO, "Auditoria", "/casos/" ~ caso.id ~ "/dossie#auditoria"),
+  (StatusCaso.REVISAO_HUMANA, "Revisão humana", "/casos/" ~ caso.id ~ "/dossie#revisao"),
+  (StatusCaso.ENTREGUE, "Entrega", "/casos/" ~ caso.id ~ "/dossie#entrega"),
+] %}
+<nav aria-label="Etapas da produção" class="mb-6">
+  <ol class="flex flex-wrap gap-2 text-sm">
+    {% for status, rotulo, href in etapas %}
+    <li>
+      <a href="{{ href }}" {% if caso.status == status %}aria-current="step"{% endif %}
+         class="inline-block rounded-md px-3 py-1.5 font-medium ring-1 {{ 'bg-teal-700 text-white ring-teal-700' if caso.status == status else 'bg-white text-slate-700 ring-slate-200 hover:bg-slate-50' }}">{{ loop.index }}. {{ rotulo }}</a>
+    </li>
+    {% endfor %}
+  </ol>
+</nav>

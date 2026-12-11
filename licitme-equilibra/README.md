@@ -6,7 +6,8 @@ Não é SaaS: quem opera são os analistas; o cliente envia documentos e recebe 
 
 Especificação completa: [`docs/ROTEIRO-MESTRE.md`](docs/ROTEIRO-MESTRE.md).
 Regras do motor de cálculo: [`docs/METODO.md`](docs/METODO.md). Ingestão de documentos e LGPD:
-[`docs/INGESTAO.md`](docs/INGESTAO.md). Base curada: [`docs/NORMAS.md`](docs/NORMAS.md).
+[`docs/INGESTAO.md`](docs/INGESTAO.md). Do cálculo ao pacote de entrega:
+[`docs/PRODUCAO.md`](docs/PRODUCAO.md). Base curada: [`docs/NORMAS.md`](docs/NORMAS.md).
 
 ## Regras que nenhum módulo pode quebrar
 
@@ -19,14 +20,14 @@ Regras do motor de cálculo: [`docs/METODO.md`](docs/METODO.md). Ingestão de do
 6. **Prazo é o produto** — a data-limite de protocolo de cada contrato fica sempre em destaque.
 7. **LGPD** — criptografia em repouso, acesso por perfil, exclusão automática, IA sem retenção.
 
-## Situação: Fases 1 (Fundação), 2 (Motor de cálculo) e 3 (Ingestão) concluídas
+## Situação: Fases 1 a 4 concluídas (Fundação, Motor, Ingestão, Redação/Auditoria/Entregáveis)
 
 | Fase | Conteúdo | Situação |
 |---|---|---|
 | 1 | Projeto, banco, migrações, autenticação por perfil, cadastros, fila de produção | **Feita** |
 | 2 | Motor de cálculo (2.1 a 2.7) | **Feita** |
 | 3 | Ingestão (upload, OCR, classificador, extrator, validação de campos) | **Feita** — com IA simulada; falta medir com a API real |
-| 4 | Redação, auditoria e entregáveis | — |
+| 4 | Redação, auditoria e entregáveis (P2 · repactuação) | **Feita** — com IA simulada; falta medir com a API real |
 | 5 | Radar, Gestão Contínua e financeiro | — |
 | 6 | Módulos 6x1 e tributário em produção | — |
 
@@ -48,8 +49,7 @@ O que já funciona:
 - Todas as tabelas da seção 4 do roteiro criadas por migração Alembic.
 - **Motor de cálculo** (`app/motor/`): planilha IN 05/2017, repactuação, dimensionamento 6x1 → 5x2,
   tributário IBS/CBS, reajuste por índice, desconto do que já foi pago e prazos. Cada cálculo
-  devolve a memória de cálculo com a origem de cada número. O motor ainda não está ligado às telas:
-  a Fase 4 liga os campos validados da ingestão ao motor e transforma os resultados em arquivos.
+  devolve a memória de cálculo com a origem de cada número.
 - **Ingestão de documentos** (`app/ingestao/`, detalhes em `docs/INGESTAO.md`):
   - o caso só recebe documentos depois de registrado o **termo de confidencialidade** do cliente;
   - upload de PDF, PNG e JPEG, **cifrado (Fernet) antes de ser gravado**; sem `FERNET_KEY` o
@@ -64,6 +64,22 @@ O que já funciona:
     empregado → posto; quem viu e quem baixou cada documento fica no log;
   - rotina diária que **exclui os arquivos brutos 12 meses depois do encerramento** do caso;
   - fila de processamento no próprio servidor (desenvolvimento) ou no Redis com worker RQ.
+- **Produção do dossiê de repactuação** (detalhes em `docs/PRODUCAO.md`):
+  - tela **Cálculo**: o Python propõe a base de incidência de cada rubrica, o analista confere, e
+    o motor só segue se a planilha recalculada **fechar com o valor contratado**;
+  - **redator** (IA) escreve nota técnica, requerimento e resumo como **modelos com marcadores**
+    (`{{acrescimo_mensal}}`, `{{norma:L14133-ART-135}}`): os números são postos pelo sistema a
+    partir do cálculo, e algarismo escrito à mão no texto é reprovado;
+  - tela **Normas**: base curada com cadastro, conferência na fonte oficial e vigência; o redator
+    só cita norma conferida e em vigor;
+  - **auditoria determinística** (marcadores, números iguais aos do motor, normas, prazo, somas,
+    anexos, impedimento) — ninguém dispensa — e **auditor de IA**, cujos bloqueantes só passam
+    com correção ou dispensa justificada;
+  - **revisão humana**: só analista com registro profissional aprova, com a senha de novo; ficam
+    gravados nome, registro, data e hora;
+  - **entregáveis**: PDF do dossiê com paginação contínua e anexos, XLSX com fórmulas, DOCX do
+    requerimento, PDF do resumo para a diretoria e um zip com LEIA-ME — minuta com marca d'água
+    antes da aprovação, pacote final cifrado depois.
 
 ## Como rodar
 
@@ -85,7 +101,12 @@ Analistas precisam de registro profissional (CRC/Corecon). Para trocar uma senha
 Para ler documentos digitalizados o servidor precisa do Tesseract com o idioma português
 (`apt-get install tesseract-ocr tesseract-ocr-por`). Sem `ANTHROPIC_API_KEY`, o desenvolvimento usa
 a **IA simulada**: respostas fixas, que só existem para os documentos fictícios de `tests/fixtures/`
-(a tela avisa). Com a chave no `.env`, classificação e extração passam a usar a API.
+(a tela avisa). Com a chave no `.env`, classificação, extração, redação e auditoria passam a usar
+a API.
+
+Para gerar os PDFs o servidor precisa das bibliotecas do WeasyPrint
+(`apt-get install libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0 fonts-dejavu`).
+Antes do primeiro dossiê, cadastre e confira as normas na tela **Normas** — a base começa vazia.
 
 **Produção:** `AMBIENTE=producao`, `SECRET_KEY` obrigatória, PostgreSQL 16 em UTF-8
 (`DATABASE_URL=postgresql+psycopg://...`), atrás de HTTPS (o cookie de sessão passa a ser `Secure`).
@@ -105,6 +126,7 @@ Além disso:
 .venv/bin/python -m app.motor.demonstracao                   # memória de cálculo de um caso fictício
 .venv/bin/pytest tests/test_aceite_fase1.py                  # critério de aceite da Fase 1
 .venv/bin/pytest tests/test_aceite_fase3.py                  # critério de aceite da Fase 3 (IA simulada)
+.venv/bin/pytest tests/producao/test_aceite_fase4.py         # critério de aceite da Fase 4 (IA simulada)
 .venv/bin/python tests/fixtures/gerar_documentos.py          # regera os documentos fictícios e as respostas fixas
 
 # a mesma suíte contra o PostgreSQL (use um banco descartável: as tabelas são recriadas a cada teste)
@@ -126,6 +148,19 @@ pendência, clique em "ver na p. N" para ver o trecho destacado na página e con
 marque "Não consta"; (5) na folha, conclua o vínculo e mascare os dados pessoais; (6) de volta ao
 caso, "Concluir validação" leva o caso a "Calculando".
 
+Roteiro manual do aceite da Fase 4 (IA simulada): (1) em **Normas**, cadastre e confira os seis
+códigos que os textos de demonstração citam (lista em `docs/NORMAS.md`); (2) abra um caso de
+repactuação, registre o termo e envie `contrato.pdf`, `planilha_proposta.pdf` e `cct.pdf` de
+`tests/fixtures/`; valide os campos pendentes e conclua a validação; (3) em **Cálculo**, confira
+as bases propostas; no vale-transporte escolha "Fixo + percentual" (R$ 220,00 fixos, percentual
+sobre o módulo 1, sem ficar negativo); ligue o salário-base ao piso da CCT e o vale-alimentação
+ao valor diário da CCT × 20 dias; informe a data provável do aditivo (01/02/2027), calcule e
+conclua — acréscimo mensal de R$ 3.043,20; (4) a redação começa
+sozinha; em **Dossiê**, baixe as minutas e envie para a auditoria; (5) na revisão humana, informe
+a chance, a senha e aprove — o zip com os quatro arquivos fica disponível; (6) para ver a
+auditoria reprovar, antes de auditar edite o requerimento e troque `{{retroativo}}` por
+`R$ 3.403,20`: o caso volta para "Redigindo" com o achado apontando o trecho.
+
 ## Quem pode o quê
 
 | Operação | admin | analista | comercial | financeiro |
@@ -139,7 +174,10 @@ caso, "Concluir validação" leva o caso a "Calculando".
 | Baixar o original de folha já mascarada | ✓ | | | |
 | Cadastrar e encerrar impedimentos | ✓ | | | |
 | Gerenciar a equipe | ✓ | | | |
-| Aprovar dossiê (Fase 4) | | ✓ | | |
+| Cadastrar e conferir normas da base curada | ✓ | ✓ | | |
+| Calcular, redigir, editar textos, auditar, dispensar achado da IA | ✓ | ✓ | | |
+| Baixar minutas e o pacote final | ✓ | ✓ | | |
+| Aprovar ou devolver o dossiê (exige registro profissional) | | ✓ | | |
 
 ## Conflito de interesse
 
@@ -165,15 +203,21 @@ app/
 ├── dominio/      enumerações e validadores (CNPJ, valores em formato brasileiro, chave do órgão)
 ├── db/           modelos SQLAlchemy 2, tipo DecimalExato, migrações Alembic
 ├── servicos/     autenticação, eventos, conflito de interesse, impedimentos, casos (máquina de estados),
-│                 documentos (termo, upload, validação, mascaramento), cofre (Fernet), lgpd (exclusão)
+│                 documentos (termo, upload, validação, mascaramento), cofre (Fernet), lgpd (exclusão),
+│                 calculo (documentos → motor), producao (redação, auditoria, revisão, entrega)
 ├── ia/           cliente da API da Anthropic e IA simulada (respostas fixas para testes)
 ├── ingestao/     M1 — ocr, classificador, extrator, schemas Pydantic, pipeline, fila (local ou RQ)
 ├── motor/        M2 — cálculo em Python puro, um módulo por regra (2.1 a 2.7) + base.py
 ├── painel/       M7 — rotas, formulários, templates Jinja2 + HTMX, CSS (Tailwind)
-├── redator/, auditor/, entregaveis/, radar/, base_curada/   fases 4 a 6
-tests/            motor/ (casos da seção 7, com a conta à mão no comentário), ingestao/, aceite das
-                  Fases 1 e 3, autenticação, modelo; fixtures/ com os documentos fictícios
-docs/             ROTEIRO-MESTRE.md, METODO.md, INGESTAO.md, NORMAS.md
+├── redator/      M3 — marcadores, prompts e redator (modelos com marcadores, validados em Python)
+├── auditor/      M4 — checagens determinísticas e auditor de IA
+├── entregaveis/  M5 — xlsx (fórmulas), docx, pdf (WeasyPrint), pacote (zip)
+├── base_curada/  M8 — normas (cadastro e conferência)
+├── radar/        fase 5
+tests/            motor/ (casos da seção 7, com a conta à mão no comentário), ingestao/, producao/
+                  (Fase 4, com o aceite do upload ao zip), aceite das Fases 1 e 3, autenticação,
+                  modelo; fixtures/ com os documentos fictícios e as respostas fixas da IA
+docs/             ROTEIRO-MESTRE.md, METODO.md, INGESTAO.md, PRODUCAO.md, NORMAS.md
 ```
 
 Decisões técnicas que valem conhecer:
@@ -192,6 +236,30 @@ Decisões técnicas que valem conhecer:
   migração de tipo.
 
 ## Pendências e riscos conhecidos
+
+Da Fase 4 (detalhes e decisões de interpretação em `docs/PRODUCAO.md`):
+
+- **O aceite foi demonstrado com IA simulada.** Redator e auditor devolvem textos fixos, escritos
+  para o caso de exemplo. Provam o caminho e as travas, não a qualidade de redação de um modelo
+  real. Falta rodar com `ANTHROPIC_API_KEY` e avaliar os textos com o responsável técnico.
+- **A base de normas começa vazia e nenhuma norma foi conferida.** Sem cadastro e conferência
+  humana, nenhum dossiê real passa da redação. Os resumos usados nos testes são fictícios.
+- **O que a checagem determinística não pega:** número escrito por extenso e norma citada sem
+  algarismo. Dependem do auditor de IA e da revisão humana.
+- **Dias úteis sem feriados.** O alerta de "menos de 5 dias úteis" conta só fins de semana.
+- **Só o P2 (repactuação)** tem cálculo ligado às telas e entregáveis. Revisão, reajuste, 6x1 e
+  tributário têm motor, mas ainda não têm produção.
+- **Planilha em Excel:** as fórmulas reproduzem o motor e o teste confere o total recalculado pelo
+  LibreOffice, mas Excel e LibreOffice calculam em binário; uma planilha muito diferente da de
+  exemplo pode divergir em centavo do motor (que usa `Decimal`). O número que vale é o do motor.
+- **Anexos no PDF:** as páginas dos originais são reduzidas para caber na folha com o rodapé do
+  dossiê; a numeração própria do original continua visível.
+- **Sem fluxo de correção depois de `ENTREGUE`**, sem logotipo do cliente e sem modelo de
+  requerimento próprio do órgão.
+- **Recusa da IA** na redação ou na auditoria aparece como erro da tarefa; o reenvio automático a
+  outro modelo não foi ligado.
+- O WeasyPrint avisa que versões futuras exigirão a biblioteca HarfBuzz-Subset
+  (`libharfbuzz-subset0`): já está na lista de instalação.
 
 Da Fase 3 (detalhes em `docs/INGESTAO.md`):
 
@@ -234,11 +302,10 @@ Das fases anteriores:
 - **Os números dos testes são fictícios.** Os testes provam a aritmética, não os parâmetros. Os
   percentuais reais vêm da planilha do cliente e da base curada, que ainda está vazia.
 - **Postos × trabalhadores:** o motor 6x1 precisa de "quantidade de postos" e "trabalhadores por
-  posto" separados; a tabela `postos` só tem `quantidade`. A ligação ingestão → motor (Fase 4)
-  terá de resolver.
+  posto" separados; a tabela `postos` só tem `quantidade`. Fica para quando o 6x1 for ligado às
+  telas (Fase 6); na repactuação a unidade é o empregado e a questão não aparece.
 - **Log de eventos** é imutável na aplicação (ORM); em produção convém também revogar
   `UPDATE`/`DELETE` da tabela `eventos` para o usuário do banco.
 - **Login** ainda não limita tentativas nem tem segundo fator.
-- As **voltas** da máquina de estados (auditoria/revisão devolvendo o caso) são interpretação,
-  marcada no código, a confirmar na Fase 4.
-- Nenhuma norma da base curada foi conferida — ver `docs/NORMAS.md`.
+- As **voltas** da máquina de estados (auditoria/revisão devolvendo o caso) são interpretação:
+  ver `docs/PRODUCAO.md`.

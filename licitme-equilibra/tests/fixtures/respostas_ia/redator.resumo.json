@@ -1,0 +1,3 @@
+{
+  "markdown": "Estamos pedindo a {{orgao_nome}} a atualização do valor do Contrato nº {{contrato_numero}}, porque a convenção coletiva nova, com efeitos desde {{data_base_cct}}, aumentou o custo da mão de obra dedicada ao contrato.\n\nO pedido é de {{acrescimo_mensal}} a mais por mês, o que dá {{acrescimo_anual}} por ano. O valor mensal do contrato passa de {{valor_mensal_atual}} para {{valor_mensal_novo}}. Também pedimos o pagamento do retroativo, de {{retroativo}}, contado desde a data-base da convenção.\n\nO pedido precisa ser protocolado até {{data_limite_protocolo}}, durante a vigência do contrato e antes da prorrogação. Por isso o protocolo não pode ficar para depois da assinatura da prorrogação."
+}

@@ -16,4 +16,4 @@ A versão abaixo é gravada com cada cálculo (`calculos.versao_motor`): mude-a 
 regra de cálculo mudar, para que um dossiê antigo possa ser reproduzido.
 """
 
-VERSAO_MOTOR = "0.2.0"
+VERSAO_MOTOR = "0.3.0"
