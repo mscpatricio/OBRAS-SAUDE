@@ -1,4 +1,4 @@
-.PHONY: instalar migrar rodar testar css worker lgpd radar gestao-diaria gestao-mensal verificar agendador
+.PHONY: instalar migrar rodar testar css worker lgpd radar gestao-diaria gestao-mensal verificar agendador manual
 
 instalar:
 	python -m venv .venv && .venv/bin/pip install -e ".[dev]"
@@ -43,3 +43,7 @@ verificar:
 # Roda as rotinas diárias e mensais nas horas certas (alternativa ao cron)
 agendador:
 	.venv/bin/python -m app.cli agendador
+
+# Gera docs/MANUAL.pdf a partir de docs/MANUAL.md
+manual:
+	.venv/bin/python docs/manual/gerar_pdf.py

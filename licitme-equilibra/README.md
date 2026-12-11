@@ -4,6 +4,10 @@ Sistema **interno** da LICITME ADMTEC (Macapá-AP) para produzir dossiês de ree
 econômico-financeiro prontos para protocolo (repactuação, revisão, reajuste).
 Não é SaaS: quem opera são os analistas; o cliente envia documentos e recebe arquivos finais.
 
+**Manual de uso, passo a passo e com as telas:** [`docs/MANUAL.md`](docs/MANUAL.md)
+(o mesmo conteúdo em PDF, para imprimir ou enviar à equipe: [`docs/MANUAL.pdf`](docs/MANUAL.pdf);
+`make manual` gera o PDF de novo depois de alterar o texto).
+
 Especificação completa: [`docs/ROTEIRO-MESTRE.md`](docs/ROTEIRO-MESTRE.md).
 Regras do motor de cálculo: [`docs/METODO.md`](docs/METODO.md). Ingestão de documentos e LGPD:
 [`docs/INGESTAO.md`](docs/INGESTAO.md). Do cálculo ao pacote de entrega:
@@ -306,7 +310,8 @@ tests/            motor/ (casos da seção 7, com a conta à mão no comentário
                   gestão, telas e o aceite), aceite das Fases 1 e 3, autenticação, modelo;
                   fixtures/ com os documentos fictícios, as respostas fixas da IA e as respostas
                   gravadas do PNCP
-docs/             ROTEIRO-MESTRE.md, METODO.md, INGESTAO.md, PRODUCAO.md, NORMAS.md, CARTEIRA.md,
+docs/             MANUAL.md e MANUAL.pdf (manual de uso; telas e gerador do PDF em docs/manual/),
+                  ROTEIRO-MESTRE.md, METODO.md, INGESTAO.md, PRODUCAO.md, NORMAS.md, CARTEIRA.md,
                   IMPLANTACAO.md
 Dockerfile, docker-compose.yml, implantacao/   produção num servidor só: proxy HTTPS, cópia e restauração
 ```
