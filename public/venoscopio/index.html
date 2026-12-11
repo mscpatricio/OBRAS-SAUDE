@@ -42,6 +42,9 @@
   .dot.off { background: #556; box-shadow: none; }
   .chip { margin-left: auto; font-size: 12px; color: var(--dim); background: #0009; border: 1px solid var(--line);
     padding: 4px 9px; border-radius: 99px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .regchip { position: fixed; left: 12px; top: calc(var(--sat) + 58px); z-index: 5; max-width: calc(100% - 24px); font: inherit; font-size: 12px;
+    color: #dcffe8; background: #000a; border: 1px solid rgba(43,255,122,.5); border-radius: 99px; padding: 5px 11px; cursor: pointer;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .icon-btn { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line); background: #0009;
     display: grid; place-items: center; cursor: pointer; flex: none; }
   .icon-btn svg, .dock button svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8;
@@ -122,6 +125,7 @@
 <video id="cam" class="feed" playsinline muted autoplay></video>
 <input id="file" type="file" accept="image/*,video/*" hidden>
 
+<button class="regchip" id="regChip" hidden></button>
 <div class="top">
   <div class="brand"><span class="dot off" id="dot"></span>Venoscópio</div>
   <div class="chip" id="chip">parado</div>
@@ -167,15 +171,16 @@
     <label class="switch"><input id="showAnat" type="checkbox"><span class="track"></span><span class="lbl">marcos da mão vistos pela IA</span></label>
   </div>
   <div class="row two">
-    <label for="ident">Identificar vasos</label>
-    <select id="ident">
-      <option value="auto">Automático (com a mão)</option>
-      <option value="l">Polegar à esquerda</option>
-      <option value="r">Polegar à direita</option>
-      <option value="u">Polegar em cima</option>
-      <option value="d">Polegar embaixo</option>
-      <option value="off">Desligado</option>
-    </select>
+    <label for="region">Região do corpo</label>
+    <select id="region"></select>
+  </div>
+  <div class="row two" id="ladoRow" hidden>
+    <label for="lado">Lado do corpo</label>
+    <select id="lado"><option value="D">Direito</option><option value="E">Esquerdo</option></select>
+  </div>
+  <div class="row two" id="orientRow" hidden>
+    <label for="orient" id="lOrient">Orientação</label>
+    <select id="orient"><option value="u">cima da tela</option><option value="d">baixo da tela</option><option value="l">esquerda da tela</option><option value="r">direita da tela</option></select>
   </div>
   <div class="row"><label for="sens">Sensibilidade</label><input id="sens" type="range" min="0" max="100" step="1"><output id="oSens"></output></div>
   <div class="row"><label for="cal">Calibre do vaso</label><input id="cal" type="range" min="0.6" max="2.2" step="0.05"><output id="oCal"></output></div>
@@ -234,19 +239,24 @@
     <p>Para conferir se a IA está agindo: o indicador no topo mostra <strong>IA</strong> (modelo carregado), <strong>IA: dorso</strong> ou <strong>IA: palma</strong> (mão reconhecida), e os 21 marcos aparecem como pontos brancos sobre a mão. <strong>IA falhou</strong> indica que o modelo não pôde ser baixado; em Ajustes, toque no aviso para tentar de novo.</p>
     <p>O modelo de IA roda no aparelho (é baixado na primeira vez; as imagens continuam sem sair do celular) e reconhece mãos — no antebraço e na fossa cubital valem as três primeiras regras. Ele reconhece a anatomia da <strong>mão</strong>, não as veias: não é uma rede treinada para segmentar vasos.</p>
     <h2>Identificação dos vasos</h2>
-    <p>Os vasos marcados recebem o <strong>nome anatômico provável</strong>, em tempo real, pela posição em relação ao membro:</p>
+    <p>Cada vaso marcado recebe o <strong>nome anatômico provável</strong>, em tempo real. O nome vem do atlas da <strong>região do corpo escolhida</strong> — toque no indicador de região (abaixo do título) ou em Ajustes › Região do corpo. Nomes de uma região nunca são usados em outra.</p>
     <ul>
-      <li><strong>Com a mão no quadro</strong> (automático): a IA dá o eixo do membro e o lado do polegar. No dorso: veias digitais dorsais, metacarpais dorsais, rede venosa dorsal e as origens da <strong>cefálica</strong> (lado do polegar) e da <strong>basílica</strong> (lado do dedo mínimo). No antebraço: cefálica, basílica e, na face anterior, mediana do antebraço / mediana do cotovelo.</li>
-      <li><strong>Sem a mão no quadro</strong> (fossa cubital, antebraço de perto): em Ajustes › <strong>Identificar vasos</strong>, informe de que lado da tela está o polegar. Lado do polegar = cefálica; lado oposto = basílica; no meio, a mediana (oblíqua = mediana do cotovelo).</li>
+      <li><strong>Automático — mão (IA):</strong> só nomeia quando a rede neural reconhece uma mão de verdade (pés e outras partes são rejeitados). Dorso: veias digitais dorsais, metacarpais dorsais, rede venosa dorsal, origem da cefálica (lado do polegar) e da basílica (lado do mínimo).</li>
+      <li><strong>Membro superior:</strong> antebraço anterior e posterior, fossa cubital, braço — cefálica, basílica, mediana do antebraço, mediana do cotovelo.</li>
+      <li><strong>Membro inferior:</strong> dorso do pé (arco venoso dorsal, metatarsais dorsais, marginais medial e lateral), tornozelo/perna medial e coxa (safena magna), tornozelo lateral e panturrilha (safena parva).</li>
+      <li><strong>Pescoço:</strong> jugular externa, jugular anterior, arco venoso jugular. A jugular interna é profunda e não é nomeada.</li>
+      <li><strong>Cabeça:</strong> fronte (supratroclear, supraorbital, ramo frontal da temporal superficial) e têmpora (temporal superficial, auricular posterior).</li>
+      <li><strong>Tórax:</strong> rede superficial, toracoepigástrica e cefálica no sulco deltopeitoral.</li>
     </ul>
-    <p>O nome é dado por <strong>posição</strong>, não por reconhecimento do vaso em si: variações anatômicas são comuns (padrões em M, N e H na fossa cubital, cefálica acessória, ausência da mediana) e o app não as distingue. Confira sempre pela palpação e pelo trajeto.</p>
+    <p>Fora do modo automático, informe o <strong>lado do corpo</strong> e a <strong>orientação</strong> (para onde ficam a mão, o pé ou a cabeça na tela). As etiquetas nas bordas da imagem mostram o que o app está assumindo (ex.: “lateral · polegar”, “medial · mínimo”): se não baterem com o que você vê, corrija lado/orientação.</p>
+    <p>O nome é dado por <strong>região e posição</strong>, não por reconhecimento do vaso em si. Variações anatômicas são comuns e o app não as distingue; tributárias sem nome próprio ficam sem etiqueta. Confira sempre pela palpação e pelo trajeto.</p>
     <h2>Sobre o infravermelho</h2>
     <p>A câmera traseira da maioria dos celulares tem um filtro que bloqueia o infravermelho próximo. Por isso o modo padrão trabalha com luz visível: usa a diferença de absorção da hemoglobina e um detector de estruturas tubulares para marcar os vasos.</p>
     <p>Para infravermelho <strong>real</strong> é preciso um iluminador LED de 850 nm e uma câmera que enxergue IV (algumas câmeras frontais, lentes mono/profundidade ou webcam NIR via cabo OTG). <strong>Teste:</strong> aponte um controle remoto para a câmera e aperte um botão — se aparecer uma luz piscando, aquela lente enxerga IV. Toque em <strong>Câmera</strong> para percorrer todas as lentes e selecione “Infravermelho (câmera NIR)”.</p>
     <h2>Limitações</h2>
     <p>Pregas, sombras, tatuagens e pelos muito densos podem ser marcados como vaso. Veias profundas, pele espessa e tecido adiposo reduzem o contraste. O app não distingue veia de artéria e não mede profundidade.</p>
     <button class="btn primary" id="bHelpClose">Entendi</button>
-    <p style="text-align:center;font-size:11px;margin:12px 0 0">Venoscópio v1.5</p>
+    <p style="text-align:center;font-size:11px;margin:12px 0 0">Venoscópio v1.6</p>
   </div>
 </div>
 
@@ -260,7 +270,7 @@ const canvas = $('view'), video = $('cam');
 
 /* ---------- estado ---------- */
 const CFG_KEY = 'venoscopio.cfg.v2';   // muda quando os padrões são recalibrados, para valerem a todos
-const DEFAULTS = { mode: 0, view: 0, mark: 1, anat: true, showAnat: true, ident: 'auto', sens: 60, cal: 1, hair: 2, opac: 0.85, smooth: 0.6, contrast: 14 };
+const DEFAULTS = { mode: 0, view: 0, mark: 1, anat: true, showAnat: true, region: 'auto', lado: 'D', orient: 'u', sens: 60, cal: 1, hair: 2, opac: 0.85, smooth: 0.6, contrast: 14 };
 const S = Object.assign({}, DEFAULTS);
 try { Object.assign(S, JSON.parse(localStorage.getItem(CFG_KEY) || '{}')); } catch (e) {}
 const save = () => { try { localStorage.setItem(CFG_KEY, JSON.stringify(S)); } catch (e) {} };
@@ -705,7 +715,7 @@ function render() {
   gl.uniform2f(P.track.u.uTexel, 1 / R.w, 1 / R.h);
   gl.uniform1f(P.track.u.uThrK, 6.0 * Math.pow(0.1, t));          // limiar = 6x a resposta média (baixa) … 0,6x (alta)
   gl.uniform1f(P.track.u.uFloor, 0.012 * Math.pow(0.02, t));      // piso de contraste: 1,2 % … 0,024 %
-  gl.uniform1f(P.track.u.uOn, anatOn ? 1 : 0); gl.uniform1f(P.track.u.uHand, handSeen ? 1 : 0);
+  gl.uniform1f(P.track.u.uOn, anatOn ? 1 : 0); gl.uniform1f(P.track.u.uHand, handSeen || (REG[S.region] && REG[S.region].tr) ? 1 : 0);
   gl.uniform1f(P.track.u.uStep, 2 * q); gl.uniform1f(P.track.u.uLen, 9 * q); tri();
   [R.trA, R.trB] = [R.trB, R.trA];
 
@@ -733,6 +743,7 @@ function loop() {
     frames++;
     const now = performance.now();
     tickAI(now); identify(now); drawOverlay(); syncAI();
+    if ($('regChip').hidden) $('regChip').hidden = false;
     if (now - lastFps > 1000) {
       fps = Math.round(frames * 1000 / (now - lastFps)); frames = 0; lastFps = now;
       // aparelho lento: reduz a resolução de análise (a imagem exibida continua nítida)
@@ -759,7 +770,7 @@ function drawOverlay() {
     av.stroke();
     av.fillStyle = 'rgba(255,255,255,.85)';
     for (const q of h.pts) { av.beginPath(); av.arc(X(q[0]), Y(q[1]), 2.4 * k, 0, 6.2832); av.fill(); }
-    const txt = h.palm ? 'IA · PALMA — sem veia visível' : S.ident === 'off' ? 'IA · DORSO — rede venosa dorsal' : 'IA · DORSO';
+    const txt = h.palm ? 'IA · PALMA — sem veia visível' : S.region === 'off' ? 'IA · DORSO — rede venosa dorsal' : 'IA · DORSO';
     av.font = '600 ' + Math.round(11 * k) + 'px system-ui, -apple-system, sans-serif';
     const tw = av.measureText(txt).width, cx = X(h.pts[0][0]), cy = Y(h.pts[0][1]) + 16 * k;
     av.fillStyle = 'rgba(0,0,0,.62)';
@@ -767,14 +778,69 @@ function drawOverlay() {
     av.fillStyle = h.palm ? '#ffc857' : '#2bff7a'; av.textAlign = 'center'; av.textBaseline = 'middle';
     av.fillText(txt, cx, cy - 3 * k);
   }
+  drawGuide(k, W, H);
   drawLabels(X, Y, k, W, H);
 }
 
-/* ---------- identificação anatômica: nome provável de cada vaso, pela posição no membro ---------- */
-const DIG = 1, MET = 2, NET = 3, CEFO = 4, BASO = 5, CEF = 6, BAS = 7, MED = 8, DOR = 9;
-const NAMES = ['', 'Vv. digitais dorsais', 'Vv. metacarpais dorsais', 'Rede venosa dorsal', 'V. cefálica (origem)', 'V. basílica (origem)',
-               'V. cefálica', 'V. basílica', 'V. mediana do antebraço', 'Tributárias dorsais do antebraço'];
-const idn = { last: 0, n: 0, buf: null, cls: null, seen: null, q: null, sb: null, sv: null, labels: new Map(), ref: '', noRef: 0, hinted: false, bad: 0, badFor: '' };
+/* ---------- identificação anatômica: nome provável de cada vaso, pelo atlas da região escolhida ---------- */
+// Cada região tem o seu atlas; nomes de uma região nunca aparecem em outra.
+//   side: precisa do lado do corpo (D/E)      tip: pergunta de orientação (o que fica na direção informada)
+//   sg:   sinal que leva "direção informada" -> lado positivo, no lado DIREITO do corpo (inverte no esquerdo)
+//   pos/neg: nomes dos lados transversais (+/−)   far/near: extremos do eixo   cuts: limites das zonas em t (−1…+1)
+//   nm(z, o, main): nome do trecho na zona z (0 = mais negativa), com orientação o e main = maior trecho da imagem;
+//                   null = sem nome próprio (não rotula)      limb: eixo conferido pelo formato da pele
+//   tr: vasos transversais são normais aqui (não penalizar)   ms: membro superior (a IA da mão pode ajudar)
+const LONG = 0, OBL = 1, TRANS = 2;
+const UL = { g: 'Membro superior', side: 1, limb: 1, ms: 1, tip: 'Mão fica para', pos: 'lateral · polegar', neg: 'medial · mínimo', far: 'mão' };
+const REG = {
+  ante_a: { ...UL, n: 'Antebraço — face anterior', sg: 1, near: 'cotovelo', cuts: [-.25, .25],
+    nm: (z, o) => o === TRANS ? null : z === 2 ? 'V. cefálica' : z === 0 ? 'V. basílica' : 'V. mediana do antebraço' },
+  cubital: { ...UL, n: 'Fossa cubital', sg: 1, near: 'ombro', cuts: [-.3, .3], tr: 1,
+    nm: (z, o) => z === 2 ? (o === TRANS ? null : 'V. cefálica') : z === 0 ? (o === TRANS ? null : 'V. basílica') : o === LONG ? 'V. mediana do antebraço' : 'V. mediana do cotovelo' },
+  ante_p: { ...UL, n: 'Antebraço — face posterior', sg: -1, near: 'cotovelo', cuts: [-.3, .3],
+    nm: (z, o) => o === TRANS ? null : z === 2 ? 'V. cefálica' : z === 0 ? 'V. basílica' : null },
+  braco: { ...UL, n: 'Braço — face anterior', sg: 1, near: 'ombro', cuts: [-.25, .25],
+    nm: (z, o) => o === TRANS ? null : z === 2 ? 'V. cefálica' : z === 0 ? 'V. basílica' : null },
+
+  pe: { g: 'Membro inferior', n: 'Dorso do pé', side: 1, limb: 1, tr: 1, sg: 1, tip: 'Dedos do pé apontam para', pos: 'lateral · 5º dedo', neg: 'medial · hálux', far: 'dedos', near: 'tornozelo', cuts: [-.45, .45],
+    nm: (z, o) => z === 1 ? (o === LONG ? 'Vv. metatarsais dorsais' : 'Arco venoso dorsal do pé')
+                : o === TRANS ? 'Arco venoso dorsal do pé' : z === 0 ? 'V. marginal medial → safena magna' : 'V. marginal lateral → safena parva' },
+  torn_m: { g: 'Membro inferior', n: 'Tornozelo e perna — face medial', side: 1, limb: 1, sg: 1, tip: 'Pé fica para', pos: 'anterior', neg: 'posterior', far: 'pé', near: 'joelho', cuts: [],
+    nm: (z, o, main) => main && o !== TRANS ? 'V. safena magna' : null },
+  torn_l: { g: 'Membro inferior', n: 'Tornozelo — face lateral', side: 1, limb: 1, sg: -1, tip: 'Pé fica para', pos: 'anterior', neg: 'posterior', far: 'pé', near: 'joelho', cuts: [],
+    nm: (z, o, main) => main && o !== TRANS ? 'V. safena parva' : null },
+  perna_p: { g: 'Membro inferior', n: 'Panturrilha — face posterior', side: 1, limb: 1, sg: -1, tip: 'Pé fica para', pos: 'lateral', neg: 'medial', far: 'pé', near: 'joelho', cuts: [-.4, .4],
+    nm: (z, o) => z === 1 && o !== TRANS ? 'V. safena parva' : null },
+  coxa: { g: 'Membro inferior', n: 'Coxa e joelho — face medial', side: 1, limb: 1, sg: 1, tip: 'Pé fica para', pos: 'anterior', neg: 'posterior', far: 'pé', near: 'quadril', cuts: [],
+    nm: (z, o, main) => main && o !== TRANS ? 'V. safena magna' : null },
+
+  pesc_l: { g: 'Pescoço', n: 'Pescoço — de lado', side: 1, tr: 1, sg: 1, tip: 'Cabeça fica para', pos: 'anterior · face', neg: 'posterior · nuca', far: 'cabeça', near: 'clavícula', cuts: [.4],
+    nm: (z, o) => o === TRANS ? null : z === 1 ? 'V. jugular anterior' : 'V. jugular externa' },
+  pesc_a: { g: 'Pescoço', n: 'Pescoço — de frente', tr: 1, sg: 1, tip: 'Cabeça fica para', pos: 'esquerda do paciente', neg: 'direita do paciente', far: 'cabeça', near: 'esterno', cuts: [-.3, .3],
+    nm: (z, o) => z === 1 ? (o === TRANS ? 'Arco venoso jugular' : 'V. jugular anterior') : o === TRANS ? null : z === 0 ? 'V. jugular externa direita' : 'V. jugular externa esquerda' },
+
+  fronte: { g: 'Cabeça', n: 'Fronte — de frente', tr: 1, sg: 1, tip: 'Topo da cabeça fica para', pos: 'esquerda do paciente', neg: 'direita do paciente', far: 'topo da cabeça', near: 'olhos', cuts: [-.6, -.2, .2, .6],
+    nm: (z) => z === 2 ? 'V. supratroclear' : z === 1 || z === 3 ? 'V. supraorbital' : 'V. temporal superficial (ramo frontal)' },
+  tempora: { g: 'Cabeça', n: 'Têmpora — de lado', side: 1, tr: 1, sg: 1, tip: 'Topo da cabeça fica para', pos: 'anterior · face', neg: 'posterior · nuca', far: 'topo da cabeça', near: 'pescoço', cuts: [-.3, .35],
+    nm: (z) => z === 2 ? 'V. temporal superficial (ramo frontal)' : z === 1 ? 'V. temporal superficial' : 'V. auricular posterior' },
+
+  torax: { g: 'Tórax', n: 'Tórax — de frente', tr: 1, sg: 1, tip: 'Cabeça fica para', pos: 'esquerda do paciente', neg: 'direita do paciente', far: 'cabeça', near: 'abdome', cuts: [-.55, .55],
+    nm: (z, o) => z === 1 ? 'Rede venosa superficial do tórax' : o === TRANS ? null : z === 0 ? 'V. toracoepigástrica direita' : 'V. toracoepigástrica esquerda' },
+  ombro: { g: 'Tórax', n: 'Ombro — sulco deltopeitoral', side: 1, tr: 1, sg: -1, tip: 'Cabeça fica para', pos: 'lateral · braço', neg: 'medial · esterno', far: 'cabeça', near: 'braço', cuts: [],
+    nm: (z, o, main) => main ? 'V. cefálica (sulco deltopeitoral)' : null }
+};
+// modo automático (mão vista pela IA): zonas pelo referencial dos marcos
+const DIG = 1, MET = 2, NET = 3, CEFO = 4, BASO = 5, CEF = 6, BAS = 7, MED = 8;
+const NAMES = ['', 'Vv. digitais dorsais', 'Vv. metacarpais dorsais', 'Rede venosa dorsal da mão', 'V. cefálica (origem)', 'V. basílica (origem)',
+               'V. cefálica', 'V. basílica', 'V. mediana do antebraço'];
+const idn = { last: 0, n: 0, buf: null, cls: null, seen: null, q: null, sb: null, sv: null, labels: new Map(), ref: '', guide: null, noRef: 0, hinted: false, bad: 0, badFor: '' };
+
+// direção informada pelo usuário (mão / pé / cabeça), em coordenadas da imagem
+function tipDir() {
+  const d = S.orient === 'l' ? [-1, 0] : S.orient === 'r' ? [1, 0] : S.orient === 'd' ? [0, 1] : [0, -1];
+  return [mirror ? -d[0] : d[0], d[1]];
+}
+const regSign = rg => rg.sg * (rg.side && S.lado === 'E' ? -1 : 1);
 
 // referencial da mão (marcos da IA): origem no punho, eixo punho -> base do dedo médio, lado radial = do polegar
 function handFrame(hd) {
@@ -791,9 +857,9 @@ function handFrame(hd) {
   return { hand: true, palm: hd.palm, ox: o[0], oy: o[1], ax, ay, rx, ry, L, Wd, t0: (mx * rx + my * ry) / Wd,
            nb: 16, binW: .25, uMin: 0, hwMin: .3, hwMax: 1.1, minCnt: Math.max(6, .25 * .25 * L * Wd / 16) };
 }
-// sem mão no quadro: o usuário diz de que lado da tela está o polegar; o eixo do membro vem do formato da pele
-function manualFrame(w, h, buf) {
-  const hint = S.ident === 'l' ? [mirror ? 1 : -1, 0] : S.ident === 'r' ? [mirror ? -1 : 1, 0] : S.ident === 'u' ? [0, -1] : [0, 1];
+// referencial da região escolhida: eixo = direção informada (conferida pelo formato da pele nos membros)
+function regionFrame(rg, w, h, buf) {
+  let [ax, ay] = tipDir();
   const kx = R.w / w, ky = R.h / h;
   let c = 0, mx = 0, my = 0, xx = 0, yy = 0, xy = 0;
   for (let row = 0; row < h; row++) for (let ix = 0; ix < w; ix++) {
@@ -803,20 +869,17 @@ function manualFrame(w, h, buf) {
   }
   if (c < .03 * w * h) return null;
   mx /= c; my /= c; xx = xx / c - mx * mx; yy = yy / c - my * my; xy = xy / c - mx * my;
-  const tr = xx + yy, dt = Math.sqrt(Math.max(0, (xx - yy) * (xx - yy) / 4 + xy * xy)), l1 = tr / 2 + dt, l2 = Math.max(1e-6, tr / 2 - dt);
-  let ax = -hint[1], ay = hint[0], rx = hint[0], ry = hint[1];
-  const th = .5 * Math.atan2(2 * xy, xx - yy), ex = Math.cos(th), ey = Math.sin(th);   // eixo principal da pele
-  const al = Math.abs(ex * hint[0] + ey * hint[1]), part = c < .85 * w * h;   // pele ocupando o quadro todo: formato não informa o eixo
-  if (part && l1 / l2 > 2.2 && al > .85) return 'conflito';                  // polegar apontado ao longo do braço: impossível
-  if (part && l1 / l2 > 1.6 && al < .7) {
-    ax = ex; ay = ey; rx = -ey; ry = ex;
-    if (rx * hint[0] + ry * hint[1] < 0) { rx = -rx; ry = -ry; }
+  if (rg.limb && c < .85 * w * h) {   // pele ocupando o quadro todo: o formato não informa o eixo
+    const tr = xx + yy, dt = Math.sqrt(Math.max(0, (xx - yy) * (xx - yy) / 4 + xy * xy)), an = (tr / 2 + dt) / Math.max(1e-6, tr / 2 - dt);
+    const th = .5 * Math.atan2(2 * xy, xx - yy), ex = Math.cos(th), ey = Math.sin(th), al = ex * ax + ey * ay;
+    if (an > 2.2 && Math.abs(al) < .5) return 'conflito';                 // membro atravessado em relação à orientação informada
+    if (an > 1.6 && Math.abs(al) > .7) { ax = al < 0 ? -ex : ex; ay = al < 0 ? -ey : ey; }
   }
-  const D = Math.hypot(R.w, R.h);
-  return { hand: false, palm: true, ox: mx, oy: my, ax, ay, rx, ry, L: 1, Wd: 1, t0: 0,
+  const sg = regSign(rg), D = Math.hypot(R.w, R.h);
+  return { hand: false, rg, ox: mx, oy: my, ax, ay, rx: -ay * sg, ry: ax * sg, L: 1, Wd: 1, t0: 0,
            nb: 16, binW: D / 16, uMin: -D / 2, hwMin: .06 * Math.min(R.w, R.h), hwMax: 1e9, minCnt: 8 };
 }
-// centro e meia-largura do membro em cada fatia ao longo do eixo (pela pele), para normalizar a posição lateral
+// centro e meia-largura da pele em cada fatia ao longo do eixo, para normalizar a posição transversal
 function limbBins(f, w, h, buf) {
   const nb = f.nb, C = new Float32Array(nb), HW = new Float32Array(nb), sb = idn.sb, sv = idn.sv;
   const kx = R.w / w, ky = R.h / h;
@@ -841,7 +904,7 @@ function limbBins(f, w, h, buf) {
   }
   f.C = C; f.HW = HW;
 }
-// classe anatômica de um ponto (dx, dy em pixels de processamento a partir da origem do referencial)
+// zona de um ponto (dx, dy em pixels de processamento a partir da origem do referencial); 0 = fora
 function zone(f, dx, dy) {
   const u = (dx * f.ax + dy * f.ay) / f.L, v = (dx * f.rx + dy * f.ry) / f.Wd - f.t0;
   if (f.hand && u >= 0) {
@@ -854,10 +917,14 @@ function zone(f, dx, dy) {
   const tn = (v - f.C[b]) / f.HW[b];
   if (Math.abs(tn) > 1.25) return 0;
   zone.d = Math.abs(tn);
-  return tn > .3 ? CEF : tn < -.3 ? BAS : f.palm ? MED : DOR;
+  if (f.hand) return tn > .3 ? CEF : tn < -.3 ? BAS : f.palm ? MED : 0;   // dorso do antebraço: tributárias sem nome próprio
+  let z = 1;
+  for (const c of f.rg.cuts) if (tn > c) z++;
+  return z;
 }
 function identify(now) {
-  if (S.ident === 'off' || !R || !R.lab) { idn.labels.clear(); idn.ref = ''; return; }
+  const rg = REG[S.region];
+  if (S.region === 'off' || !R || !R.lab) { idn.labels.clear(); idn.ref = ''; idn.guide = null; return; }
   if (now - idn.last < 180) return;
   idn.last = now;
   const w = R.lab.w, h = R.lab.h, n = w * h;
@@ -868,21 +935,24 @@ function identify(now) {
   const buf = idn.buf, cls = idn.cls, seen = idn.seen, q = idn.q;
   gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, buf);   // linha 0 = base da imagem
 
-  // referenciais: mãos vistas pela IA; sem mão, o lado do polegar informado pelo usuário
+  // referencial: região escolhida pelo usuário; no automático, só mãos reconhecidas (e validadas) pela IA
   const frames = [];
-  if (S.anat && handSeen && ai.hands) for (const hd of ai.hands) { const f = handFrame(hd); if (f) frames.push(f); }
-  idn.ref = frames.length ? 'mão' : '';
-  if (!frames.length && S.ident !== 'auto') {
-    const f = manualFrame(w, h, buf);
+  idn.ref = ''; idn.guide = null;
+  if (rg) {
+    const f = regionFrame(rg, w, h, buf);
+    idn.guide = rg;
     if (f === 'conflito') {
       idn.ref = 'conflito'; idn.bad = idn.bad || now;
-      if (now - idn.bad > 2500 && idn.badFor !== S.ident) { idn.badFor = S.ident; toast('O braço está na direção em que você indicou o polegar — escolha o lado em que o polegar realmente fica', 5200); }
-    } else { idn.bad = 0; if (f) { frames.push(f); idn.ref = 'polegar'; } }
+      if (now - idn.bad > 2500 && idn.badFor !== S.region + S.orient) { idn.badFor = S.region + S.orient; toast('A orientação informada não bate com a posição do membro na imagem — confira em Ajustes › “' + rg.tip + '”', 5600); }
+    } else { idn.bad = 0; if (f) { frames.push(f); idn.ref = 'região'; } }
+  } else if (S.anat && handSeen && ai.hands) {
+    for (const hd of ai.hands) { const f = handFrame(hd); if (f) frames.push(f); }
+    frames.length = Math.min(frames.length, 4);
+    if (frames.length) idn.ref = 'mão';
   }
-  frames.length = Math.min(frames.length, 4);
   for (const f of frames) limbBins(f, w, h, buf);
 
-  // classe de cada ponto de vaso
+  // zona de cada ponto de vaso
   const kx = R.w / w, ky = R.h / h;
   let nv = 0;
   for (let row = 0, i = 0; row < h; row++) for (let ix = 0; ix < w; ix++, i++) {
@@ -896,10 +966,10 @@ function identify(now) {
       if (z && zone.d < best) { best = zone.d; cls[i] = k * 16 + z; }
     }
   }
-  if (!frames.length) {   // vasos na tela, mas sem referência para dar nome: avisa uma vez como resolver
+  if (!frames.length && !rg) {   // vasos na tela, mas sem mão reconhecida: avisa uma vez como resolver
     idn.noRef = nv > 30 && sourceKind !== 'none' ? (idn.noRef || now) : 0;
-    if (idn.noRef && now - idn.noRef > 4000 && !idn.hinted && S.ident === 'auto' && (ai.state !== 'loading')) {
-      idn.hinted = true; toast('Para nomear os vasos, enquadre também a mão — ou informe o lado do polegar em Ajustes › Identificar vasos', 6000);
+    if (idn.noRef && now - idn.noRef > 4000 && !idn.hinted && ai.state !== 'loading') {
+      idn.hinted = true; toast('Para nomear os vasos, escolha a região do corpo (toque em “Região”) — o automático só reconhece mãos', 6500);
     }
   } else idn.noRef = 0;
 
@@ -926,8 +996,9 @@ function identify(now) {
   }
   seen.fill(0);
 
-  // maior trecho contínuo de cada classe -> um rótulo, ancorado no ponto do vaso mais próximo do centro do trecho
-  const found = new Map();
+  // trechos contínuos de cada zona, com tamanho, ponto de ancoragem e orientação
+  const comps = [];
+  let big = 0;
   for (let i0 = 0; i0 < n; i0++) {
     const c = cls[i0];
     if (!c || seen[i0]) continue;
@@ -943,33 +1014,59 @@ function identify(now) {
         if (!seen[j] && cls[j] === c) { seen[j] = 1; q[tail++] = j; }
       }
     }
-    const prev = found.get(c);
-    if (tail < 7 || (prev && prev.n >= tail)) continue;
+    if (tail < 7) continue;
     sx /= tail; sy /= tail;
-    let bi = q[0], bd = 1e9;
+    let bi = q[0], bd = 1e9;   // âncora: ponto do próprio vaso mais próximo do centro do trecho
     for (let t = 0; t < tail; t++) { const i = q[t], d = (i % w - sx) ** 2 + (((i / w) | 0) - sy) ** 2; if (d < bd) { bd = d; bi = i; } }
-    found.set(c, { n: tail, ix: bi % w, row: (bi / w) | 0, c2, s2 });
+    comps.push({ c, n: tail, ix: bi % w, row: (bi / w) | 0, c2, s2 });
+    if (tail > big) big = tail;
   }
-  for (const [c, g] of found) {
-    const f = frames[c >> 4], z = c & 15;
-    const x = (g.ix + .5) / w, y = 1 - (g.row + .5) / h;
-    let obl = 0;
-    if (z === MED) {   // trecho oblíquo ao eixo do membro, na região do cotovelo: mediana do cotovelo
+  // nome de cada trecho pelo atlas; o maior trecho de cada nome/zona leva o rótulo
+  const found = new Map();
+  for (const g of comps) {
+    const f = frames[g.c >> 4], z = g.c & 15;
+    let text;
+    if (f.hand) text = NAMES[z];
+    else {
       const th = .5 * Math.atan2(g.s2, g.c2), cs = Math.abs(Math.cos(th) * f.ax - Math.sin(th) * f.ay);   // textura tem y para cima
-      const u = ((x * R.w - f.ox) * f.ax + (y * R.h - f.oy) * f.ay) / f.L;
-      obl = cs > .26 && cs < .87 && (!f.hand || (u < -2.0 && u > -3.5)) ? 1 : 0;
+      text = f.rg.nm(z - 1, cs > .82 ? LONG : cs < .42 ? TRANS : OBL, g.n === big);
     }
-    let lb = idn.labels.get(c);
-    if (!lb) idn.labels.set(c, lb = { x, y, hits: 0, obl, z });
+    if (!text) continue;
+    const key = g.c + ':' + text, p = found.get(key);
+    if (!p || p.n < g.n) found.set(key, { g, text });
+  }
+  for (const [key, { g, text }] of found) {
+    const x = (g.ix + .5) / w, y = 1 - (g.row + .5) / h;
+    let lb = idn.labels.get(key);
+    if (!lb) idn.labels.set(key, lb = { x, y, hits: 0, text });
     else if (Math.hypot(lb.x - x, lb.y - y) > .12) { lb.x = x; lb.y = y; }
     else { lb.x = .5 * lb.x + .5 * x; lb.y = .5 * lb.y + .5 * y; }
-    lb.obl = .6 * lb.obl + .4 * obl; lb.hits++; lb.t = now; lb.n = g.n;
-    lb.text = z === MED && lb.obl > .5 ? 'V. mediana do cotovelo' : NAMES[z];
+    lb.hits++; lb.t = now; lb.n = g.n;
   }
-  for (const [c, lb] of idn.labels) if (now - lb.t > 700 || (c >> 4) >= frames.length) idn.labels.delete(c);
+  for (const [key, lb] of idn.labels) if (now - lb.t > 700) idn.labels.delete(key);
+}
+// etiquetas nas bordas: o que o app está assumindo sobre a posição do corpo (para o usuário conferir)
+function drawGuide(k, W, H) {
+  const rg = idn.guide;
+  if (!rg || S.region === 'off') return;
+  const d = tipDir(), sg = regSign(rg), p = [-d[1] * sg, d[0] * sg];
+  const scr = v => [mirror ? -v[0] : v[0], v[1]];
+  const tags = [[scr(d), rg.far], [scr([-d[0], -d[1]]), rg.near], [scr(p), rg.pos], [scr([-p[0], -p[1]]), rg.neg]];
+  av.font = '600 ' + Math.round(10.5 * k) + 'px system-ui, -apple-system, sans-serif';
+  av.textBaseline = 'middle';
+  const top = 96 * k, bot = H - 132 * k, cy = (top + bot) / 2;
+  for (const [v, raw] of tags) {
+    const txt = raw.toUpperCase(), tw = av.measureText(txt).width, bw = tw + 12 * k, bh = 17 * k;
+    let x, y;
+    if (v[0] < -.5) { x = 6 * k; y = cy; } else if (v[0] > .5) { x = W - bw - 6 * k; y = cy; }
+    else { x = W / 2 - bw / 2; y = v[1] < 0 ? top : bot; }
+    av.fillStyle = 'rgba(0,0,0,.55)';
+    av.beginPath(); if (av.roundRect) av.roundRect(x, y - bh / 2, bw, bh, 4 * k); else av.rect(x, y - bh / 2, bw, bh); av.fill();
+    av.fillStyle = 'rgba(255,255,255,.88)'; av.textAlign = 'left'; av.fillText(txt, x + 6 * k, y + .5 * k);
+  }
 }
 function drawLabels(X, Y, k, W, H) {
-  if (S.ident === 'off' || !idn.labels.size) return;
+  if (S.region === 'off' || !idn.labels.size) return;
   const items = [...idn.labels.values()].filter(l => l.hits >= 2).sort((a, b) => a.y - b.y);
   av.font = '600 ' + Math.round(11.5 * k) + 'px system-ui, -apple-system, sans-serif';
   av.textAlign = 'left'; av.textBaseline = 'middle';
@@ -999,6 +1096,28 @@ function drawLabels(X, Y, k, W, H) {
     av.strokeStyle = 'rgba(43,255,122,.75)'; av.lineWidth = 1 * k; av.stroke();
     av.fillStyle = '#dcffe8'; av.fillText(lb.text, bx + 7 * k, by + bh / 2 + .5 * k);
   }
+}
+// seletor de região, linhas de lado/orientação e indicador no topo
+function buildRegions() {
+  const sel = $('region'), opt = (v, t, par) => { const o = document.createElement('option'); o.value = v; o.textContent = t; (par || sel).appendChild(o); };
+  opt('auto', 'Automático — mão (IA)');
+  let grp = null;
+  for (const [k, rg] of Object.entries(REG)) {
+    if (!grp || grp.label !== rg.g) { grp = document.createElement('optgroup'); grp.label = rg.g; sel.appendChild(grp); }
+    opt(k, rg.n, grp);
+  }
+  opt('off', 'Não nomear os vasos');
+}
+function syncRegion() {
+  if (!$('region').options.length) buildRegions();
+  if (S.region !== 'auto' && S.region !== 'off' && !REG[S.region]) S.region = 'auto';
+  const rg = REG[S.region];
+  $('region').value = S.region; $('lado').value = S.lado; $('orient').value = S.orient;
+  $('ladoRow').hidden = !(rg && rg.side); $('orientRow').hidden = !rg;
+  if (rg) $('lOrient').textContent = rg.tip;
+  const arrow = { u: '↑', d: '↓', l: '←', r: '→' }[S.orient];
+  $('regChip').textContent = rg ? rg.n + (rg.side ? ' · ' + (S.lado === 'E' ? 'esquerdo' : 'direito') : '') + ' · ' + rg.far + ' ' + arrow
+    : S.region === 'off' ? 'Região: nomes desligados' : 'Região: automática (só mão) — toque para escolher';
 }
 function fitCanvas() {
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -1034,6 +1153,7 @@ function aiText() {
   if (PREC <= 8) return 'regras ativas · modelo indisponível neste aparelho';
   if (ai.state === 'loading') return 'baixando o modelo de IA…';
   if (ai.state === 'failed') return 'modelo de IA não carregou — toque para tentar de novo';
+  if (!aiRegion()) return 'em pausa nesta região (o modelo só conhece mãos)';
   if (ai.state === 'ready') return handSeen ? 'IA ativa · ' + ai.side + ' da mão' : 'IA ativa · sem mão na imagem';
   return 'regras ativas';
 }
@@ -1045,6 +1165,7 @@ function clearAnat() {
   handSeen = false; ai.side = ''; ai.hands = null;
 }
 function tickAI(now) {
+  if (!aiRegion()) { if (handSeen) clearAnat(); return; }   // o modelo só conhece mãos: fora do membro superior ele fica parado
   if (ai.state !== 'ready' || !S.anat || frozen || !source) return;
   if (source.tagName === 'VIDEO' && source.readyState < 2) return;
   if (now - ai.last < Math.max(sourceKind === 'image' ? 600 : 130, ai.cost * 3)) return;   // no máx. ~1/3 do tempo de CPU
@@ -1054,10 +1175,24 @@ function tickAI(now) {
   try { res = ai.det.detectForVideo(source, ai.ts); ai.fails = 0; }
   catch (e) { if (++ai.fails > 4) { ai.state = 'failed'; ai.error = String((e && e.message) || e).slice(0, 140); clearAnat(); syncAI(); } return; }
   ai.cost = performance.now() - t0;
-  const hands = (res && res.landmarks) || [];
+  const all = (res && res.landmarks) || [], hd0 = (res && (res.handedness || res.handednesses)) || [];
+  const hands = [], handed = [];
+  all.forEach((lm, i) => { if (isHand(lm)) { hands.push(lm); handed.push(hd0[i]); } });
+  ai.rej = all.length - hands.length;
   if (!hands.length) { if (handSeen && now - ai.seen > 500) clearAnat(); return; }
-  drawAnatomy(hands, res.handedness || res.handednesses || []);
+  drawAnatomy(hands, handed);
   ai.seen = now;
+}
+const aiRegion = () => S.region === 'auto' || S.region === 'off' || !!(REG[S.region] && REG[S.region].ms);
+// O modelo às vezes "vê" uma mão num pé. Mão real: dedos com pelo menos metade do comprimento da palma
+// (medido: 0,65–1,25, aberta ou fechada); pé tomado por mão: ~0,4 (artelhos curtos). Abaixo de 0,5 é rejeitado.
+function isHand(lm) {
+  const [sw, sh] = srcSize();
+  const dd = (i, j) => Math.hypot((lm[i].x - lm[j].x) * sw, (lm[i].y - lm[j].y) * sh);
+  const palm = dd(0, 9);
+  if (palm < 1) return false;
+  const f = k => (dd(k, k + 1) + dd(k + 1, k + 2) + dd(k + 2, k + 3)) / palm;
+  return (f(5) + f(9) + f(13)) / 3 >= .5;
 }
 function drawAnatomy(hands, handed) {
   const [sw, sh] = srcSize();
@@ -1216,7 +1351,7 @@ const fmt = {
   opac: v => Math.round(v * 100) + '%', smooth: v => Math.round(v * 100) + '%', contrast: v => Math.round(v) + ''
 };
 function syncControls() {
-  $('mode').value = S.mode; $('viewMode').value = S.view; $('mark').value = S.mark; $('anat').checked = !!S.anat; $('showAnat').checked = !!S.showAnat; $('ident').value = S.ident; syncAI();
+  $('mode').value = S.mode; $('viewMode').value = S.view; $('mark').value = S.mark; $('anat').checked = !!S.anat; $('showAnat').checked = !!S.showAnat; syncRegion(); syncAI();
   for (const k of ['sens', 'cal', 'hair', 'opac', 'smooth', 'contrast']) {
     $(k).value = S[k]; $('o' + k[0].toUpperCase() + k.slice(1)).textContent = fmt[k](S[k]);
   }
@@ -1235,7 +1370,9 @@ $('oAnat').addEventListener('click', e => {   // tentar de novo quando o modelo 
   if (ai.state === 'failed' && S.anat) { e.preventDefault(); ai.state = 'off'; ai.fails = 0; loadAI(); }
 });
 $('showAnat').addEventListener('change', e => { S.showAnat = e.target.checked; save(); });
-$('ident').addEventListener('change', e => { S.ident = e.target.value; idn.labels.clear(); idn.last = 0; save(); });
+for (const k of ['region', 'lado', 'orient'])
+  $(k).addEventListener('change', e => { S[k] = e.target.value; idn.labels.clear(); idn.last = 0; idn.bad = 0; idn.badFor = ''; resetEma = 3; save(); syncRegion(); syncAI(); });
+$('regChip').addEventListener('click', () => { $('sheet').classList.add('open'); $('bSet').classList.add('on'); $('region').focus(); });
 $('zoom').addEventListener('input', e => {
   $('oZoom').textContent = (+e.target.value).toFixed(1) + '×';
   if (track) track.applyConstraints({ advanced: [{ zoom: +e.target.value }] }).catch(() => {});
@@ -1289,7 +1426,7 @@ if (!gl) {
   catch (e) { $('err').textContent = 'Falha ao iniciar o processamento gráfico:\n' + e.message; $('bStart').disabled = true; $('bStartFile').disabled = true; }
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); toast('Contexto gráfico perdido — recarregue a página', 6000); });
 }
-window.__veno = { S, setRes: v => { SHORT = v; }, state: () => ({ ai: ai.state, aiError: ai.error, aiText: aiText(), side: ai.side, aiMs: Math.round(ai.cost), sourceKind, fps, PREC, SHORT, frozen, size: R && [R.w, R.h], idRef: idn.ref, labels: [...idn.labels.values()].filter(l => l.hits >= 2).map(l => [l.text, +l.x.toFixed(3), +l.y.toFixed(3), l.n]) }) };
+window.__veno = { S, setRes: v => { SHORT = v; }, state: () => ({ ai: ai.state, aiError: ai.error, aiText: aiText(), side: ai.side, aiMs: Math.round(ai.cost), sourceKind, fps, PREC, SHORT, frozen, size: R && [R.w, R.h], idRef: idn.ref, rej: ai.rej || 0, labels: [...idn.labels.values()].filter(l => l.hits >= 2).map(l => [l.text, +l.x.toFixed(3), +l.y.toFixed(3), l.n]) }) };
 })();
 </script>
 </body>
