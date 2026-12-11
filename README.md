@@ -43,11 +43,14 @@ um modelo de marcos da mão (MediaPipe Hand Landmarker, executado no aparelho, c
 storage.googleapis.com) que distingue palma de dorso e exclui pregas palmares, articulações e unhas.
 O modelo reconhece a anatomia da mão, não as veias; sem rede ele não carrega e as demais regras seguem valendo.
 
-Identificação dos vasos (v1.5): os vasos marcados recebem, em tempo real, o nome anatômico provável pela
-posição no membro. Com a mão no quadro, os marcos da IA dão o eixo e o lado do polegar (digitais dorsais,
-metacarpais dorsais, rede venosa dorsal, origens da cefálica e da basílica; no antebraço, cefálica, basílica e
-mediana). Sem a mão (fossa cubital, antebraço de perto), informa-se em Ajustes de que lado da tela está o
-polegar. O nome é dado por posição, não por reconhecimento do vaso: não distingue variações anatômicas.
+Identificação dos vasos (v1.6): os vasos marcados recebem, em tempo real, o nome anatômico provável, tirado do
+atlas da região do corpo escolhida (Ajustes › Região do corpo). Regiões: automático — mão (marcos da IA, com
+rejeição de pés tomados por mão); membro superior (antebraço anterior/posterior, fossa cubital, braço); membro
+inferior (dorso do pé, tornozelo/perna medial, tornozelo lateral, panturrilha, coxa); pescoço (de lado, de
+frente); cabeça (fronte, têmpora); tórax (de frente, sulco deltopeitoral). Fora do automático informam-se o lado
+do corpo e a orientação na tela; etiquetas nas bordas mostram o que o app está assumindo. O nome é dado por
+região e posição, não por reconhecimento do vaso: não distingue variações anatômicas, e tributárias sem nome
+próprio ficam sem etiqueta.
 
 Limites: a câmera traseira dos celulares bloqueia o infravermelho próximo, então o modo padrão trabalha com luz
 visível. Infravermelho real exige iluminador de 850 nm e câmera sem filtro IV (modo "Infravermelho (câmera NIR)").
