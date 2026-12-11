@@ -56,12 +56,14 @@ ROTULOS_NATUREZA = {Natureza.FOLHA: "Folha", Natureza.INSUMO_TRIBUTADO: "Insumo 
 
 def secoes(dossie: Dossie) -> tuple[tuple[str, str], ...]:
     """Título e âncora de cada seção do corpo; só o demonstrativo muda de um produto para outro."""
+    apostilamento = (("Minuta do termo de apostilamento", "sec-apostilamento"),) if TipoTexto.APOSTILAMENTO in dossie.textos else ()
     return (
         ("Requerimento", "sec-requerimento"),
         ("Nota técnica", "sec-nota"),
         ("Quadro-resumo do pedido", "sec-resumo"),
         (dossie.modulo.secao_demonstrativo, "sec-planilhas"),
         ("Memória de cálculo", "sec-memoria"),
+        *apostilamento,
         ("Normas citadas e relação de anexos", "sec-normas"),
     )
 
@@ -136,6 +138,8 @@ def _contexto_do_demonstrativo(dossie: Dossie) -> dict:
             "escolhas": ROTULOS_ESCOLHA,
             "tem_horas_extras": any(linha.cenario_horas_extras for linha in r.linhas),
         }
+    if dossie.modulo.sufixo == "reajuste":
+        return {}
     if dossie.modulo.sufixo == "tributario":
         do_ano = {a.tributo: a.aliquota.valor for a in dossie.entrada["tabela"] if a.ano == r.ano_referencia}
         da_proposta = {a.tributo: a.aliquota.valor for a in dossie.entrada["aliquotas_da_planilha"]}
@@ -215,6 +219,7 @@ def _corpo(dossie: Dossie, ambiente: Environment, contexto: dict, sumario, anexo
         anexos=anexos,
         requerimento=markdown_para_html(dossie.textos[TipoTexto.REQUERIMENTO]),
         nota_tecnica=markdown_para_html(dossie.textos[TipoTexto.NOTA_TECNICA]),
+        apostilamento=markdown_para_html(dossie.textos[TipoTexto.APOSTILAMENTO]) if TipoTexto.APOSTILAMENTO in dossie.textos else None,
         demonstrativo=f"demonstrativo_{dossie.modulo.sufixo}.html",
     )
     return _para_pdf(html)

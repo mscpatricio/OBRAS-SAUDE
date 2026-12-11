@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block titulo %}Cálculo · Caso nº {{ caso.id }}{% endblock %}
+{% set campo_pequeno = "w-full rounded-md border border-slate-300 bg-white px-2 py-1 text-sm" %}
+{% block conteudo %}
+<p class="mb-2 text-sm"><a href="/casos/{{ caso.id }}" class="text-teal-800 hover:underline">← Caso nº {{ caso.id }}</a></p>
+{% call m.cabecalho("Cálculo do reajuste", caso.cliente.razao_social ~ (" · Contrato nº " ~ caso.contrato.numero if caso.contrato else "")) %}{{ m.selo_status(caso.status) }}{% if suspensao %}{{ m.selo_suspenso() }}{% endif %}{% endcall %}
+{% include "producao/_trilha.html" %}
+
+<p class="mb-6 max-w-4xl text-sm text-slate-600">Aqui o analista confirma <strong>o valor vigente, o índice, a data-base e os meses dos números-índice</strong>. Quem faz a conta é o motor de cálculo, com os números-índice conferidos da base curada — nenhum número desta tela vem da IA.</p>
+
+{% if erro %}<div role="alert" class="mb-6 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-900">{{ erro }}</div>{% endif %}
+
+{% if falta %}
+<div role="alert" class="rounded-lg border border-amber-300 bg-amber-50 px-5 py-4 text-sm text-amber-950">
+  <p class="font-semibold">O cálculo ainda não pode ser montado.</p>
+  <p class="mt-1">{{ falta }}</p>
+  <p class="mt-2"><a href="/casos/{{ caso.id }}#documentos" class="font-medium text-teal-800 hover:underline">Ver os documentos do caso</a></p>
+</div>
+{% else %}
+<form method="post" action="/casos/{{ caso.id }}/calculo">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <fieldset class="min-w-0" {% if not editavel or suspensao %}disabled{% endif %}>
+  <section class="mb-6 grid gap-6 rounded-lg border border-slate-200 bg-white p-5 text-sm lg:grid-cols-2">
+    <div>
+      <h2 class="font-semibold text-slate-900">Valor mensal vigente</h2>
+      <label class="mt-2 flex items-start gap-2"><input type="radio" name="valor_fonte" value="contrato" {% if p.valor_fonte == "contrato" %}checked{% endif %} {% if not leitura.valor_mensal %}disabled{% endif %}>
+        <span>O do contrato{% if leitura.valor_mensal %}: <strong class="tabular-nums">{{ leitura.valor_mensal.valor | decimal_texto | brl }}</strong> ({{ leitura.contrato.nome_arquivo }}, p. {{ leitura.valor_mensal.pagina or "—" }}){% else %} — o contrato validado não traz o valor mensal{% endif %}</span></label>
+      <label class="mt-2 flex items-start gap-2"><input type="radio" name="valor_fonte" value="premissa" {% if p.valor_fonte != "contrato" %}checked{% endif %}>
+        <span>Outro valor, já alterado por aditivo ou apostilamento que não está no caso</span></label>
+      <div class="mt-2 grid gap-3 pl-6 sm:grid-cols-3">
+        <div><label for="valor_informado" class="block text-xs font-medium text-slate-700">Valor mensal (R$)</label>
+          <input id="valor_informado" name="valor_informado" inputmode="decimal" value="{{ (p.valor_informado or '') | replace('.', ',') }}" class="{{ campo_pequeno }} mt-1"></div>
+        <div class="sm:col-span-2"><label for="valor_descricao" class="block text-xs font-medium text-slate-700">De onde vem (termo e data)</label>
+          <input id="valor_descricao" name="valor_descricao" maxlength="200" value="{{ p.valor_descricao or '' }}" class="{{ campo_pequeno }} mt-1"></div>
+      </div>
+    </div>
+    <div>
+      <h2 class="font-semibold text-slate-900">Data-base do reajuste</h2>
+      <label class="mt-2 flex items-start gap-2"><input type="radio" name="data_base_fonte" value="contrato" {% if p.data_base_fonte == "contrato" %}checked{% endif %} {% if not leitura.data_orcamento %}disabled{% endif %}>
+        <span>A data do orçamento estimado{% if leitura.data_orcamento %}: <strong>{{ leitura.data_orcamento.valor | data_iso }}</strong> ({{ leitura.contrato.nome_arquivo }}, p. {{ leitura.data_orcamento.pagina or "—" }}){% else %} — o contrato validado não traz essa data{% endif %}</span></label>
+      <label class="mt-2 flex items-start gap-2"><input type="radio" name="data_base_fonte" value="premissa" {% if p.data_base_fonte != "contrato" %}checked{% endif %}>
+        <span>Outra data (a que o contrato fixar, ou a data-base do último reajuste concedido)</span></label>
+      <div class="mt-2 grid gap-3 pl-6 sm:grid-cols-3">
+        <div><label for="data_base_data" class="block text-xs font-medium text-slate-700">Data-base</label>
+          <input id="data_base_data" name="data_base_data" type="date" value="{{ p.data_base_data or '' }}" class="{{ campo_pequeno }} mt-1"></div>
+        <div class="sm:col-span-2"><label for="data_base_descricao" class="block text-xs font-medium text-slate-700">De onde vem (cláusula ou termo)</label>
+          <input id="data_base_descricao" name="data_base_descricao" maxlength="200" value="{{ p.data_base_descricao or '' }}" class="{{ campo_pequeno }} mt-1"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="mb-6 grid gap-6 rounded-lg border border-slate-200 bg-white p-5 text-sm lg:grid-cols-2">
+    <div>
+      <h2 class="font-semibold text-slate-900">Índice</h2>
+      <p class="mt-1 text-slate-600">{% if leitura.indice_no_contrato %}O contrato diz: “{{ leitura.indice_no_contrato.valor }}” (p. {{ leitura.indice_no_contrato.pagina or "—" }}).{% else %}O contrato validado não traz o índice de reajuste.{% endif %}{% if leitura.indice_do_cadastro %} Cadastro do contrato: {{ leitura.indice_do_cadastro.value }}.{% endif %}</p>
+      <div class="mt-2 grid gap-3 sm:grid-cols-3">
+        <div><label for="indice" class="block text-xs font-medium text-slate-700">Índice do reajuste</label>
+          <select id="indice" name="indice" required class="{{ campo_pequeno }} mt-1">
+            <option value="">—</option>
+            {% for nome in nomes_de_indice %}<option value="{{ nome }}" {% if p.indice == nome %}selected{% endif %}>{{ nome }}</option>{% endfor %}
+          </select></div>
+        <div><label for="competencia_inicial" class="block text-xs font-medium text-slate-700">Mês do índice inicial</label>
+          <input id="competencia_inicial" name="competencia_inicial" type="month" required pattern="\d{4}-\d{2}" placeholder="aaaa-mm" value="{{ p.competencia_inicial or '' }}" class="{{ campo_pequeno }} mt-1"></div>
+        <div><label for="competencia_final" class="block text-xs font-medium text-slate-700">Mês do índice final</label>
+          <input id="competencia_final" name="competencia_final" type="month" required pattern="\d{4}-\d{2}" placeholder="aaaa-mm" value="{{ p.competencia_final or '' }}" class="{{ campo_pequeno }} mt-1"></div>
+      </div>
+      <p class="mt-2 text-xs text-slate-500">A tela propõe o mês anterior à data-base e o mesmo mês doze meses depois — a mesma convenção do aviso de aniversário da Gestão Contínua. Se o contrato fixar outra regra (o mês da própria data-base, por exemplo), ajuste os dois meses.</p>
+    </div>
+    <div>
+      <h2 class="font-semibold text-slate-900">Números-índice conferidos</h2>
+      {% if not leitura.tabela %}
+      <p class="mt-1 text-amber-800">Não há número-índice conferido na base curada{% if leitura.aguardando %} ({{ leitura.aguardando | length }} aguardando conferência){% endif %}. <a href="/indices" class="font-medium text-teal-800 hover:underline">Base curada → Índices de reajuste</a></p>
+      {% else %}
+      <ul class="mt-1 text-slate-600">
+        {% for nome in leitura.indices %}{% set meses = leitura.competencias(nome) %}
+        <li><strong>{{ nome.value }}</strong>: {{ meses | length }} {{ "mês" if meses | length == 1 else "meses" }}, de {{ meses[0].strftime("%m/%Y") }} a {{ meses[-1].strftime("%m/%Y") }}</li>
+        {% endfor %}
+      </ul>
+      <p class="mt-2 text-xs text-slate-500">Só entram números-índice conferidos{% if leitura.aguardando %} — há {{ leitura.aguardando | length }} aguardando conferência{% endif %}. <a href="/indices" class="text-teal-800 hover:underline">Ver a base curada</a></p>
+      {% endif %}
+    </div>
+  </section>
+
+  <section class="mb-6 rounded-lg border border-slate-200 bg-white p-5 text-sm">
+    <h2 class="font-semibold text-slate-900">Efeitos e retroativo</h2>
+    <div class="mt-2 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div><label for="inicio_dos_efeitos" class="block text-xs font-medium text-slate-700">Início dos efeitos do reajuste</label>
+        <input id="inicio_dos_efeitos" name="inicio_dos_efeitos" type="date" required value="{{ p.inicio_dos_efeitos or '' }}" class="{{ campo_pequeno }} mt-1"></div>
+      <div><label for="data_provavel_aditivo" class="block text-xs font-medium text-slate-700">Data provável do apostilamento (premissa)</label>
+        <input id="data_provavel_aditivo" name="data_provavel_aditivo" type="date" required value="{{ p.data_provavel_aditivo or '' }}" class="{{ campo_pequeno }} mt-1"></div>
+    </div>
+    <p class="mt-2 text-xs text-slate-500">Os efeitos não podem começar antes de completados doze meses da data-base. O retroativo vai do início dos efeitos até a data provável do apostilamento.</p>
+  </section>
+  {% if editavel and not suspensao %}<p class="mb-10">{{ m.botao("Calcular" if not calculo else "Calcular de novo") }}</p>{% endif %}
+  </fieldset>
+</form>
+{% endif %}
+
+{% if calculo %}
+{% set s = calculo.saida_json %}{% set r = s.resumo %}
+<section id="resultado" class="scroll-mt-6">
+  {% include "producao/_topo_do_resultado.html" %}
+  <dl class="mb-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    {% for rotulo, valor in (("Acréscimo mensal", r.acrescimo_mensal), ("Acréscimo anual", r.acrescimo_anual), ("Novo valor mensal", r.valor_novo), ("Retroativo", r.retroativo)) %}
+    <div class="rounded-lg border border-slate-200 bg-white p-4"><dt class="text-xs text-slate-500">{{ rotulo }}</dt><dd class="mt-1 text-xl font-semibold tabular-nums text-slate-900">{{ valor | decimal_texto | brl }}</dd></div>
+    {% endfor %}
+  </dl>
+
+  {% if s.alertas or s.conferencia %}
+  <div class="mb-4 rounded-lg border border-amber-300 bg-amber-50 px-5 py-4 text-sm text-amber-950">
+    <p class="font-semibold">Pontos de atenção</p>
+    <ul class="mt-1 list-disc pl-5">
+      {% for a in s.alertas %}<li>{{ a }}</li>{% endfor %}
+      {% for c in s.conferencia %}<li>{{ texto_da_conferencia(c) }}</li>{% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+
+  <div class="relative overflow-x-auto rounded-lg border border-slate-200 bg-white">
+    <table class="min-w-full text-sm">
+      <thead class="bg-slate-50 text-left text-xs font-medium text-slate-600"><tr><th class="px-3 py-2">Apuração</th><th class="px-3 py-2 text-right">Valor</th></tr></thead>
+      <tbody class="divide-y divide-slate-100">
+        <tr><td class="px-3 py-1.5">Valor mensal vigente</td><td class="px-3 py-1.5 text-right tabular-nums">{{ r.valor_atual | decimal_texto | brl }}</td></tr>
+        <tr><td class="px-3 py-1.5">{{ r.indice }} de {{ r.competencia_inicial[5:7] ~ "/" ~ r.competencia_inicial[:4] }} (inicial)</td><td class="px-3 py-1.5 text-right tabular-nums">{{ r.indice_inicial | decimal_texto | numero_br }}</td></tr>
+        <tr><td class="px-3 py-1.5">{{ r.indice }} de {{ r.competencia_final[5:7] ~ "/" ~ r.competencia_final[:4] }} (final)</td><td class="px-3 py-1.5 text-right tabular-nums">{{ r.indice_final | decimal_texto | numero_br }}</td></tr>
+        <tr><td class="px-3 py-1.5">Variação do índice em {{ r.meses_de_variacao }} meses</td><td class="px-3 py-1.5 text-right tabular-nums">{{ r.variacao_percentual | numero2 }}%</td></tr>
+        <tr class="bg-slate-50 font-semibold"><td class="px-3 py-2">Valor mensal reajustado</td><td class="px-3 py-2 text-right tabular-nums">{{ r.valor_novo | decimal_texto | brl }}</td></tr>
+        <tr><td class="px-3 py-1.5">Data-base · doze meses completos em</td><td class="px-3 py-1.5 text-right tabular-nums">{{ r.data_base | data_iso }} · {{ r.data_minima_dos_efeitos | data_iso }}</td></tr>
+        <tr><td class="px-3 py-1.5">Início dos efeitos · data provável do apostilamento</td><td class="px-3 py-1.5 text-right tabular-nums">{{ r.inicio_dos_efeitos | data_iso }} · {{ r.data_provavel_aditivo | data_iso }}</td></tr>
+        <tr><td class="px-3 py-1.5">Meses retroativos</td><td class="px-3 py-1.5 text-right tabular-nums">{{ r.meses_retroativos | numero2 }}</td></tr>
+      </tbody>
+    </table>
+  </div>
+  {% include "producao/_fim_do_resultado.html" %}
+</section>
+{% endif %}
+{% endblock %}

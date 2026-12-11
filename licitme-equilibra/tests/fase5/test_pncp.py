@@ -290,3 +290,63 @@ def test_importacao_recusa_orgao_homonimo_com_outro_cnpj(db, cliente, usuarios):
     dados = pncp.DadosDeImportacao(CategoriaContrato.MAO_OBRA_DEDICADA, Esfera.ESTADUAL, "012/2026", date(2026, 7, 1), date(2027, 6, 30))
     with pytest.raises(pncp.ErroPncp, match="Já existe um órgão chamado"):
         pncp.importar_contrato(db, publicado, cliente, dados, usuarios["admin"])
+
+
+# ---------------------------------------------------------------- janela que o PNCP não aguenta
+
+
+def _registro_real(n: int) -> dict:
+    """Registro no formato que a API devolveu em 11/12/2026 (campos usados pelo radar)."""
+    return {
+        "numeroControlePNCP": f"{CNPJ_ORGAO_A}-2-{n:06d}/2026",
+        "orgaoEntidade": {"cnpj": CNPJ_ORGAO_A, "razaoSocial": "Órgão de exemplo", "esferaId": "E"},
+        "unidadeOrgao": {"nomeUnidade": "Unidade", "ufSigla": "AP", "municipioNome": "Macapá"},
+        "niFornecedor": "11222333000181",
+        "nomeRazaoSocialFornecedor": "Fornecedor de exemplo",
+        "valorInicial": D("4700.0000"),
+        "dataAssinatura": "2026-08-31",
+        "dataPublicacaoPncp": "2026-09-01T00:30:09",
+    }
+
+
+def test_janela_que_nao_responde_e_dividida_ao_meio_sem_repetir_registro():
+    """Visto no PNCP real: a consulta por atualização devolve 500 quando a janela é longa.
+    A janela é dividida até responder, e cada contrato sai uma vez só."""
+    consultas = []
+
+    class Fonte:
+        def pagina(self, caminho, cnpj_orgao, inicio, fim, pagina):
+            consultas.append((inicio, fim, pagina))
+            dias = (fim - inicio).days + 1
+            if dias > 10:
+                # a primeira página até responde; a consulta cai na segunda
+                if pagina == 1:
+                    return {"data": [_registro_real(900 + dias)], "paginasRestantes": 1}
+                raise pncp.PncpIndisponivel("O PNCP não respondeu depois de 3 tentativas: HTTP 500.")
+            return {"data": [_registro_real(inicio.toordinal())], "paginasRestantes": 0}
+
+    de, ate = date(2026, 11, 1), date(2026, 11, 30)  # 30 dias → 15 + 15 → 8 + 7 + 8 + 7
+    lidos = list(pncp.contratos_do_orgao(Fonte(), CNPJ_ORGAO_A, de, ate, pncp.POR_ATUALIZACAO))
+    assert [m for _, m in lidos] == [None] * 4
+    controles = [c.numero_controle for c, _ in lidos]
+    assert len(set(controles)) == 4 and not any("-0009" in c for c in controles)  # nada da janela que falhou
+    janelas_boas = [(i, f) for i, f, _ in consultas if (f - i).days + 1 <= 10]
+    assert janelas_boas[0][0] == de and janelas_boas[-1][1] == ate
+    for (_, fim), (inicio, _) in zip(janelas_boas, janelas_boas[1:], strict=False):
+        assert inicio == fim + timedelta(days=1)  # as metades cobrem o período sem buraco nem sobreposição
+
+
+def test_janela_de_um_dia_que_nao_responde_propaga_o_erro():
+    class Fonte:
+        def pagina(self, *a):
+            raise pncp.PncpIndisponivel("O PNCP não respondeu depois de 3 tentativas: HTTP 500.")
+
+    with pytest.raises(pncp.PncpIndisponivel, match="HTTP 500"):
+        list(pncp.contratos_do_orgao(Fonte(), CNPJ_ORGAO_A, HOJE - timedelta(days=3), HOJE))
+
+
+def test_registro_no_formato_real_e_lido_com_data_e_hora_e_valor_decimal():
+    bruto = pncp.ler_json(_json(_registro_real(1)))
+    c = pncp.interpretar(bruto)
+    assert c.publicado_em == date(2026, 9, 1) and c.data_assinatura == date(2026, 8, 31)
+    assert c.valor_inicial == Decimal("4700.00") and isinstance(c.valor_inicial, Decimal)

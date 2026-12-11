@@ -40,6 +40,14 @@ página de até 500 registros, resposta 204 quando não há nada e respostas len
 O cliente tenta 3 vezes em erro de rede, 429 ou 5xx; se a consulta de um órgão falha, **nada daquele
 órgão é gravado** e a data da última sincronização não avança.
 
+**Validação com a API real (11/12/2026, dados públicos).** Sincronização completa de um órgão
+municipal pequeno: 22 contratos gravados na primeira rodada, nenhum repetido na segunda, busca por
+fornecedor com vigência e valor corretos. Leitura de 3.116 contratos de um órgão federal grande em
+100 dias: nenhum registro recusado, em cerca de 7 minutos. Nessa mesma janela, a consulta de
+*atualizações* devolveu **erro 500** depois de 50 s — com janelas de 10 dias, respondeu. Por isso,
+quando uma janela não responde depois das 3 tentativas, o radar **divide a janela ao meio** e tenta
+cada metade, até janelas de um dia; só então desiste do órgão. Nenhum registro é repetido na divisão.
+
 ### Respostas gravadas (`PNCP_MODO=gravado`)
 
 Para desenvolver e testar sem depender do PNCP, o radar lê arquivos
@@ -169,7 +177,8 @@ dia de vencimento (1 a 28) e, se houver, comercial e comissão. Uma gestão vige
    **repactuação (P2) em `RASCUNHO`** e avisa;
 5. **índice novo:** chegou o aniversário de 12 meses da data-base do reajuste (data do orçamento
    ou, na falta, da assinatura) e a base tem o índice do contrato **conferido** para o mês
-   anterior ao aniversário (ou mais recente) → abre caso de **reajuste (P5) em `RASCUNHO`**.
+   anterior ao aniversário (ou mais recente) → abre caso de **reajuste (P5) em `RASCUNHO`**, que
+   segue pela produção do Reajuste Expresso (`docs/PRODUCAO.md`, seção 10).
 
 Travas: se já existe caso não encerrado do mesmo produto para o contrato, só avisa; se há
 impedimento com o órgão ou o analista responsável está inativo, o caso **não abre** e sai um

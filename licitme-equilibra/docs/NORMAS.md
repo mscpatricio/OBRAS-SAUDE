@@ -26,8 +26,16 @@ da auditoria. O PDF traz a seção "Normas citadas" com o endereço oficial e a 
 Para a demonstração com a **IA simulada**, os textos fixos citam códigos que precisam estar
 cadastrados e conferidos. P2: `CF-ART-37-XXI`, `L14133-ART-6-LIX`, `L14133-ART-92-V`,
 `L14133-ART-131-PU`, `L14133-ART-135` e `IN05-2017`. P3 e P4 (Fase 6) usam também
-`L14133-ART-124-II-D`, `L14133-ART-134`, `EC-141-2026` e `LC214-2025-ART-373-377`. São só
-**códigos de demonstração**: o teor de cada dispositivo é de quem cadastra e confere.
+`L14133-ART-124-II-D`, `L14133-ART-134`, `EC-141-2026` e `LC214-2025-ART-373-377`. O P5 (reajuste)
+usa `CF-ART-37-XXI`, `L14133-ART-131-PU`, `L14133-ART-6-LVIII`, `L14133-ART-25-P7`,
+`L14133-ART-136-I` e `L10192-2001-ART-3`. São só **códigos de demonstração**: o teor de cada
+dispositivo é de quem cadastra e confere.
+
+**Atenção:** `L14133-ART-136-I` (registro do reajuste por apostila) e `L10192-2001-ART-3`
+(periodicidade anual do reajuste) **não constam da lista de seeds do roteiro**. Foram usados nos
+textos de demonstração do P5 porque a minuta de apostilamento precisa de fundamento; a decisão de
+cadastrá-los, e a conferência da existência e do teor na fonte oficial, são do responsável técnico.
+Se não forem cadastrados, a redação real simplesmente não os cita (a IA só recebe a lista permitida).
 
 ## Seeds iniciais a conferir
 

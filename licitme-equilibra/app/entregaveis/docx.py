@@ -1,7 +1,8 @@
-"""03_Requerimento.docx — o requerimento em formato editável, com o cabeçalho do cliente (M5).
+"""03_Requerimento.docx — o requerimento em formato editável, com o cabeçalho do cliente (M5) —
+e, no reajuste (P5), 05_Minuta_Apostilamento.docx, a minuta do termo que o órgão assina.
 
 O texto vem do Markdown já conferido (sem HTML, imagem ou link). O cliente completa local,
-data e o nome de quem assina.
+data e o nome de quem assina; a minuta do apostilamento é sugestão para o órgão adaptar.
 """
 
 from __future__ import annotations
@@ -65,8 +66,7 @@ def escrever_markdown(documento, texto: str) -> None:
             documento.add_paragraph(ficha.content.strip())
 
 
-def gerar(dossie: Dossie) -> bytes:
-    cliente = dossie.caso.cliente
+def _novo_documento():
     documento = Document()
     secao = documento.sections[0]
     secao.page_width, secao.page_height = Cm(21), Cm(29.7)
@@ -77,6 +77,25 @@ def gerar(dossie: Dossie) -> bytes:
     for nivel in (1, 2, 3):
         estilo = documento.styles[f"Heading {nivel}"]
         estilo.font.name, estilo.font.size, estilo.font.color.rgb = "Arial", Pt(13 - nivel), RGBColor(0, 0, 0)
+    return documento, secao
+
+
+def _salvar(documento, titulo: str) -> bytes:
+    documento.core_properties.title = titulo
+    documento.core_properties.author = IDENTIDADE
+    saida = io.BytesIO()
+    documento.save(saida)
+    return saida.getvalue()
+
+
+def _aviso_de_minuta(cabecalho) -> None:
+    aviso = cabecalho.add_run("\nMINUTA — sem aprovação do analista responsável")
+    aviso.bold, aviso.font.size, aviso.font.color.rgb = True, Pt(9), RGBColor(0xAA, 0, 0)
+
+
+def gerar(dossie: Dossie) -> bytes:
+    cliente = dossie.caso.cliente
+    documento, secao = _novo_documento()
 
     cabecalho = secao.header.paragraphs[0]
     cabecalho.alignment = WD_ALIGN_PARAGRAPH.CENTER
@@ -84,8 +103,7 @@ def gerar(dossie: Dossie) -> bytes:
     nome.bold, nome.font.size = True, Pt(12)
     cabecalho.add_run(f"\nCNPJ {formatar_cnpj(cliente.cnpj)}").font.size = Pt(9)
     if dossie.minuta:
-        aviso = cabecalho.add_run("\nMINUTA — sem aprovação do analista responsável")
-        aviso.bold, aviso.font.size, aviso.font.color.rgb = True, Pt(9), RGBColor(0xAA, 0, 0)
+        _aviso_de_minuta(cabecalho)
 
     titulo = documento.add_paragraph()
     titulo.alignment = WD_ALIGN_PARAGRAPH.CENTER
@@ -105,8 +123,39 @@ def gerar(dossie: Dossie) -> bytes:
     assinatura.add_run(cliente.razao_social).bold = True
     assinatura.add_run(f"\nCNPJ {formatar_cnpj(cliente.cnpj)}\nRepresentante legal")
 
-    documento.core_properties.title = f"{dossie.modulo.titulo_requerimento} — {dossie.contrato_rotulo}"
-    documento.core_properties.author = IDENTIDADE
-    saida = io.BytesIO()
-    documento.save(saida)
-    return saida.getvalue()
+    return _salvar(documento, f"{dossie.modulo.titulo_requerimento} — {dossie.contrato_rotulo}")
+
+
+def gerar_apostilamento(dossie: Dossie) -> bytes:
+    """A minuta do termo de apostilamento (só no reajuste). O ato é do órgão: o cabeçalho é o
+    dele, e número do termo, dotação, local, data e autoridade ficam em branco."""
+    contrato = dossie.caso.contrato
+    documento, secao = _novo_documento()
+
+    cabecalho = secao.header.paragraphs[0]
+    cabecalho.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    nome = cabecalho.add_run(contrato.orgao.nome if contrato else "Órgão contratante")
+    nome.bold, nome.font.size = True, Pt(12)
+    cabecalho.add_run("\nMinuta sugerida pela contratada, para adaptação pelo órgão").font.size = Pt(9)
+    if dossie.minuta:
+        _aviso_de_minuta(cabecalho)
+
+    titulo = documento.add_paragraph()
+    titulo.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    trecho = titulo.add_run(f"TERMO DE APOSTILAMENTO Nº ____/______\n{dossie.contrato_rotulo.upper()}")
+    trecho.bold, trecho.font.size = True, Pt(13)
+
+    escrever_markdown(documento, dossie.textos[TipoTexto.APOSTILAMENTO])
+
+    documento.add_paragraph()
+    documento.add_paragraph("Dotação orçamentária: ______________________________________________.")
+    local = documento.add_paragraph("______________________, ____ de ________________ de ________.")
+    local.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+    documento.add_paragraph()
+    documento.add_paragraph()
+    assinatura = documento.add_paragraph()
+    assinatura.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    assinatura.add_run("_____________________________________________\n")
+    assinatura.add_run("Autoridade competente").bold = True
+    assinatura.add_run("\nNome, cargo e matrícula")
+    return _salvar(documento, f"Minuta do termo de apostilamento — {dossie.contrato_rotulo}")

@@ -31,6 +31,7 @@ from app.dominio.enums import StatusDocumento, TipoDocumento, TipoTexto
 from app.motor import VERSAO_MOTOR
 from app.motor.base import DOZE, ZERO, ErroDeCalculo, conferir_memoria
 from app.motor.dimensionamento_6x1 import ResultadoDimensionamento
+from app.motor.reajuste import ResultadoReajuste
 from app.motor.tributario import ResultadoTributario
 from app.redator import marcadores as mk
 from app.redator.redator import ROTULOS, validar_texto
@@ -144,6 +145,8 @@ def _calculo(caso: Caso, calculo: Calculo | None) -> tuple[list[dict[str, str]],
         achados += _somas_do_dimensionamento(caso, resultado)
     elif isinstance(resultado, ResultadoTributario):
         achados += _somas_do_tributario(caso, calculo, resultado)
+    elif isinstance(resultado, ResultadoReajuste):
+        achados += _somas_do_reajuste(caso, calculo, resultado)
     else:
         achados += _somas_da_repactuacao(caso, calculo, resultado, achados)
     return achados, resultado
@@ -250,6 +253,26 @@ def _somas_do_tributario(caso: Caso, calculo: Calculo, r: ResultadoTributario) -
     return achados + _valor_do_cadastro(caso, r.base, "valor mensal total da planilha da proposta")
 
 
+def _somas_do_reajuste(caso: Caso, calculo: Calculo, r: ResultadoReajuste) -> list[dict[str, str]]:
+    """Somas: valor novo − valor vigente = acréscimo; anual = 12 × mensal; retroativo = mensal × meses."""
+    from app.servicos.calculo_reajuste import texto_da_conferencia
+
+    achados: list[dict[str, str]] = []
+    for nome, calculado, gravado in (
+        ("Valor reajustado − valor vigente difere do acréscimo mensal.", r.valor_novo - r.valor_atual, r.acrescimo_mensal),
+        ("O valor reajustado difere do valor vigente multiplicado pelo fator.", r.valor_atual * r.fator, r.valor_novo),
+        ("O acréscimo anual difere de doze vezes o acréscimo mensal.", r.acrescimo_mensal * DOZE, r.acrescimo_anual),
+        ("O retroativo difere do acréscimo mensal multiplicado pelos meses retroativos.", r.acrescimo_mensal * r.meses_retroativos, r.retroativo),
+    ):
+        if abs(calculado - gravado) > CENTAVO:
+            achados.append(_achado("somas", BLOQUEANTE, nome))
+    for ponto in calculo.saida_json.get("conferencia") or []:
+        achados.append(_achado("conferencia", ALERTA, texto_da_conferencia(ponto)))
+    # "Anualidade não cumprida" e "o índice caiu" já são pendências que bloqueiam o cálculo
+    achados += [_achado("calculo", ALERTA, alerta) for alerta in r.alertas if alerta.startswith("A variação do índice")]
+    return achados + _valor_do_cadastro(caso, r.valor_atual, "valor mensal vigente usado no cálculo")
+
+
 def _anexos(caso: Caso) -> list[dict[str, str]]:
     achados = []
     try:
@@ -296,7 +319,7 @@ def checar(
     achados += _prazo(caso, hoje)
     do_calculo, _ = _calculo(caso, calculo)
     achados += do_calculo
-    for tipo in TipoTexto:
+    for tipo in servico_calculo.tipos_de_texto(caso):
         texto = textos.get(tipo)
         if texto is None:
             achados.append(_achado("textos", BLOQUEANTE, f"Falta o texto: {ROTULOS[tipo]}."))

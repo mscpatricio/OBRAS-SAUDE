@@ -208,6 +208,7 @@ class TipoTexto(StrEnum):
     NOTA_TECNICA = "nota_tecnica"
     REQUERIMENTO = "requerimento"
     RESUMO = "resumo"
+    APOSTILAMENTO = "apostilamento"  # minuta do termo de apostilamento: só no reajuste (P5)
 
 
 class TipoAuditoria(StrEnum):

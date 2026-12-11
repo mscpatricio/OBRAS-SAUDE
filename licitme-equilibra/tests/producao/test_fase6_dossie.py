@@ -37,6 +37,7 @@ from app.servicos import producao
 from app.servicos.calculo_6x1 import DIMENSIONAMENTO
 from app.servicos.calculo_tributario import TRIBUTARIO
 from tests.conftest import FIXTURES, SENHA
+from app.servicos.calculo import TEXTOS_PADRAO
 from tests.producao import apoio
 
 D = Decimal
@@ -159,7 +160,7 @@ def test_marcadores_do_tributario_saem_do_motor_com_origem(base_do):
 
 
 @pytest.mark.parametrize("sufixo", PRODUTOS)
-@pytest.mark.parametrize("tipo", list(T))
+@pytest.mark.parametrize("tipo", list(TEXTOS_PADRAO))
 def test_textos_de_demonstracao_passam_na_conferencia(base_do, sufixo, tipo):
     base = base_do(sufixo)
     texto = _fixo(sufixo, tipo)
@@ -220,7 +221,7 @@ def test_referencias_e_instrucoes_por_modulo():
     assert redator.referencia_da_ia("redator", "repactuacao", T.RESUMO) == "redator:resumo"
     assert redator.referencia_da_ia("redator", "6x1", T.RESUMO) == "redator:6x1:resumo"
     assert redator.referencia_da_ia("auditor", "repactuacao") == "auditor" and redator.referencia_da_ia("auditor", "tributario") == "auditor:tributario"
-    textos = {(m, t): redator.instrucoes(t, m) for m in ("repactuacao", *PRODUTOS) for t in T}
+    textos = {(m, t): redator.instrucoes(t, m) for m in ("repactuacao", *PRODUTOS) for t in TEXTOS_PADRAO}
     assert len(set(textos.values())) == 9  # cada produto tem as suas três instruções
     for (modulo, tipo), instrucao in textos.items():
         assert "marcador" in instrucao.lower(), (modulo, tipo)
@@ -242,7 +243,7 @@ def test_caso_de_exemplo_passa_nas_duas_auditorias(db, caso_do, ate_a_revisao, s
     ia = auditorias[TipoAuditoria.IA]
     assert ia.resultado is ResultadoAuditoria.APROVADO and [a["gravidade"] for a in ia.achados_json] == ["sugestao"]
     textos = db.scalars(select(Texto).where(Texto.caso_id == caso.id)).all()
-    assert {t.tipo for t in textos} == set(T) and all(mk.algarismos_soltos(t.conteudo_md) == [] for t in textos)
+    assert {t.tipo for t in textos} == set(TEXTOS_PADRAO) and all(mk.algarismos_soltos(t.conteudo_md) == [] for t in textos)
 
 
 @pytest.mark.parametrize(("sufixo", "errado"), [("6x1", "R$ 8.345,00"), ("tributario", "R$ 2.623,40")])
@@ -574,7 +575,7 @@ def test_o_libreoffice_recalcula_a_planilha_antes_da_exigibilidade(db, caso_6x1_
     caso = caso_6x1_calculando
     parametros = apoio.parametros_6x1(servico_calculo.ler_documentos(caso)) | {"data_referencia": "2026-10-01"}
     calculo = servico_calculo.calcular(db, caso, parametros, analista, apoio.HOJE)
-    textos = {tipo: SimpleNamespace(conteudo_md="Texto de teste.", versao=1) for tipo in T}
+    textos = {tipo: SimpleNamespace(conteudo_md="Texto de teste.", versao=1) for tipo in TEXTOS_PADRAO}
     dossie = montar_dossie(caso, calculo, textos, {}, cofre, apoio.HOJE)
     _, esperados = xlsx.montar(dossie)
     wb = _recalcular(xlsx.gerar(dossie), tmp_path)

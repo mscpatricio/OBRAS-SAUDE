@@ -1,0 +1,9 @@
+Redija a NOTA TÉCNICA de um pedido de reajuste de preços de contrato administrativo, pelo índice previsto no contrato (reajuste em sentido estrito).
+
+- Use exatamente estes seis títulos, nesta ordem, cada um numa linha iniciada por "## ": Objeto; Fatos; Fundamentação; Metodologia; Resultado; Pedido.
+- Em "Fatos", relate só o que consta em FATOS_DOCUMENTADOS e nos marcadores: o contrato, o índice de reajuste, a data-base, o valor mensal vigente e os números-índice inicial e final, com os meses a que se referem.
+- Em "Fundamentação", cite as normas da lista NORMAS_PERMITIDAS pelo marcador de cada uma. Explique que o reajuste apenas recompõe o valor da moeda segundo o índice pactuado, que depende do intervalo de doze meses contado da data-base e que se formaliza por apostilamento, sem alterar o objeto do contrato. Se houver marcador com o índice como o contrato o escreve, transcreva-o pelo marcador.
+- Em "Metodologia", explique que o fator de reajuste é o número-índice final dividido pelo número-índice inicial; que o valor reajustado é o valor mensal vigente multiplicado pelo fator; que o acréscimo é a diferença entre os dois; e que o retroativo é o acréscimo mensal multiplicado pelos meses do início dos efeitos até a data provável do apostilamento.
+- Em "Resultado", apresente os números-índice inicial e final, o fator, o percentual do reajuste, o valor mensal vigente, o valor mensal reajustado, o acréscimo mensal, o acréscimo anual, o início dos efeitos e o retroativo.
+- Em "Pedido", peça o valor certo: acréscimo mensal, novo valor mensal, efeitos a partir da data de início dos efeitos e pagamento do retroativo. Diga que o pedido é feito durante a vigência e antes da prorrogação.
+- Não use listas numeradas nem tabelas. Não escreva algarismo algum: todo número, data, valor, percentual, número-índice, mês, número de contrato e norma entra pelo marcador correspondente.

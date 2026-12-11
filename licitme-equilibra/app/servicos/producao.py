@@ -118,7 +118,7 @@ def textos_atuais(db: Session, caso: Caso) -> dict[TipoTexto, Texto]:
     atuais: dict[TipoTexto, Texto] = {}
     for texto in db.scalars(select(Texto).where(Texto.caso_id == caso.id).order_by(Texto.versao, Texto.id)):
         atuais[texto.tipo] = texto
-    return {tipo: atuais[tipo] for tipo in TipoTexto if tipo in atuais}
+    return {tipo: atuais[tipo] for tipo in servico_calculo.tipos_de_texto(caso) if tipo in atuais}
 
 
 def versoes(db: Session, caso: Caso, tipo: TipoTexto) -> list[Texto]:
@@ -215,7 +215,10 @@ def iniciar_redacao(
             "Não há norma conferida e em vigor na base curada. O redator só cita normas da base: "
             "cadastre e confira as normas antes de redigir."
         )
-    tipos = list(tipos or TipoTexto)
+    do_produto = servico_calculo.tipos_de_texto(caso)
+    if tipos and any(t not in do_produto for t in tipos):
+        raise ErroDeProducao("Este produto não leva esse texto.")
+    tipos = list(tipos or do_produto)
     _marcar_tarefa(caso, TAREFA_REDACAO)
     eventos.registrar(
         db, "REDACAO_INICIADA", usuario=usuario, entidade="caso", entidade_id=caso.id,
@@ -253,7 +256,7 @@ def executar_redacao(
             contexto = redator.Contexto(
                 base.marcadores, base.normas, fatos_do_caso(caso, base.calculo), caso.produto.rotulo, base.modulo.sufixo
             )
-            for tipo in [TipoTexto(t) for t in tipos] if tipos else list(TipoTexto):
+            for tipo in [TipoTexto(t) for t in tipos] if tipos else list(base.modulo.tipos_de_texto):
                 markdown, prompt_hash = redator.redigir(ia, config.ia_modelo_redacao, tipo, contexto)
                 texto = _nova_versao(
                     db, caso, tipo, markdown, modelo_ia=_modelo(ia, config.ia_modelo_redacao), prompt_hash=prompt_hash
@@ -281,6 +284,8 @@ def salvar_texto(
         raise ErroDeProducao("Os textos só são editados na etapa de redação. Devolva o caso para a redação para alterar.")
     _exigir_livre(db, caso, hoje)
     _exigir_sem_tarefa(caso)
+    if tipo not in servico_calculo.tipos_de_texto(caso):
+        raise ErroDeProducao("Este produto não leva esse texto.")
     conteudo = (conteudo or "").replace("\r\n", "\n").replace("\r", "\n").strip()
     if not conteudo:
         raise ErroDeProducao("O texto não pode ficar vazio.")
@@ -674,7 +679,7 @@ def gerar_minuta(
 ) -> bytes:
     """Um dos arquivos, como MINUTA (marca-d'água), para o analista conferir antes de aprovar."""
     _exigir_operador(usuario)
-    if nome not in pacote.GERADORES:
+    if nome not in pacote.nomes_dos_tipos(servico_calculo.tipos_de_texto(caso)):
         raise ErroDeProducao("Arquivo desconhecido.")
     if caso.status not in ETAPAS_COM_MINUTA:
         raise ErroDeProducao("A minuta só existe entre a redação e a revisão humana.")

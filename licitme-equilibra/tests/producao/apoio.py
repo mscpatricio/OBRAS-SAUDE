@@ -261,3 +261,53 @@ def formulario_tributario(leitura, ano: int = ANO_TRIBUTARIO) -> dict[str, str]:
 def calcular_tributario(db, caso, analista, hoje: date = HOJE, ano: int = ANO_TRIBUTARIO):
     leitura = servico_calculo.ler_documentos(caso)
     return servico_calculo.calcular(db, caso, parametros_tributario(leitura, ano), analista, hoje)
+
+
+# ------------------------------------------------------------------ P5 · Reajuste Expresso
+
+APOSTILAMENTO = date(2027, 1, 10)
+INICIO_DOS_EFEITOS = date(2026, 11, 10)  # doze meses depois da data do orçamento do contrato fictício
+# Números-índice FICTÍCIOS: servem para exercitar o motor, não são a série do IBGE.
+INDICES_DE_TESTE = ((date(2025, 10, 1), "7000.00"), (date(2026, 10, 1), "7350.00"))
+# O que os textos de demonstração do reajuste citam a mais
+NORMAS_DO_REAJUSTE = (
+    ("L14133-ART-6-LVIII", "Lei nº 14.133/2021, art. 6º, LVIII"),
+    ("L14133-ART-25-P7", "Lei nº 14.133/2021, art. 25, § 7º"),
+    ("L14133-ART-136-I", "Lei nº 14.133/2021, art. 136, I"),
+    ("L10192-2001-ART-3", "Lei nº 10.192/2001, art. 3º"),
+)
+
+
+def cadastrar_indices(db, usuario, *, nome=None, indices=INDICES_DE_TESTE, conferir: bool = True, hoje: date = HOJE) -> list:
+    from app.base_curada import indices as base_indices
+    from app.dominio.enums import NomeIndice
+
+    criados = []
+    for competencia, numero in indices:
+        indice = base_indices.salvar_indice(
+            db, None, nome=nome or NomeIndice.IPCA, competencia=competencia, numero=Decimal(numero), fonte=FONTE_FICTICIA, usuario=usuario
+        )
+        if conferir:
+            base_indices.conferir_indice(db, indice, usuario, hoje)
+        criados.append(indice)
+    return criados
+
+
+def parametros_reajuste(leitura) -> dict:
+    """O que o analista informa para o caso fictício: a tela já propõe o valor do contrato, o
+    IPCA, a data do orçamento, os meses do índice e o início dos efeitos; falta a data
+    provável do apostilamento."""
+    p = servico_calculo.parametros_propostos(leitura)
+    p["data_provavel_aditivo"] = APOSTILAMENTO.isoformat()
+    return p
+
+
+def formulario_reajuste(leitura) -> dict[str, str]:
+    """Os mesmos parâmetros, como o navegador os envia pela tela de cálculo."""
+    p = parametros_reajuste(leitura)
+    return {chave: str(valor) for chave, valor in p.items() if valor not in (None, "")}
+
+
+def calcular_reajuste(db, caso, analista, hoje: date = HOJE):
+    leitura = servico_calculo.ler_documentos(caso)
+    return servico_calculo.calcular(db, caso, parametros_reajuste(leitura), analista, hoje)

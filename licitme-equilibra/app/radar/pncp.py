@@ -10,8 +10,10 @@ A API pública de consulta do PNCP (https://pncp.gov.br/api/consulta) lista cont
 
 O que o radar enxerga, portanto, são os contratos dos órgãos monitorados.
 
-Limites da API conferidos em 11/12/2026: janela de no máximo 365 dias por consulta, página de
-no máximo 500 registros, resposta 204 quando não há nada, e respostas lentas (10 s ou mais).
+Limites da API conferidos em 11/12/2026, em consultas reais: janela de no máximo 365 dias por
+consulta, página de no máximo 500 registros, resposta 204 quando não há nada, respostas lentas
+(10 s ou mais por página) e erro 500 em consultas pesadas — por isso a janela que não responde
+é dividida ao meio (`_da_janela`).
 
 Dinheiro nunca passa por `float`: o JSON é lido com `parse_float=Decimal`.
 """
@@ -55,6 +57,11 @@ ESFERAS = {"F": Esfera.FEDERAL, "E": Esfera.ESTADUAL, "M": Esfera.MUNICIPAL, "D"
 
 class ErroPncp(Exception):
     """Falha na consulta ao PNCP; a mensagem pode ser mostrada ao usuário."""
+
+
+class PncpIndisponivel(ErroPncp):
+    """O PNCP não respondeu mesmo depois das novas tentativas (rede, tempo esgotado, 5xx).
+    Numa janela longa, quem percorre as janelas divide o período e tenta de novo."""
 
 
 # ------------------------------------------------------------------ leitura do JSON
@@ -230,7 +237,7 @@ class ClientePncp:
                 ultimo_erro = f"HTTP {resposta.status_code}"
             if tentativa < TENTATIVAS:
                 self._esperar(2.0 * tentativa)
-        raise ErroPncp(f"O PNCP não respondeu depois de {TENTATIVAS} tentativas: {ultimo_erro}.")
+        raise PncpIndisponivel(f"O PNCP não respondeu depois de {TENTATIVAS} tentativas: {ultimo_erro}.")
 
     def fechar(self) -> None:
         self._http.close()
@@ -309,8 +316,22 @@ def contratos_do_orgao(
     fonte: FontePncp, cnpj_orgao: str, inicio: date, fim: date, caminho: str = POR_PUBLICACAO
 ) -> Iterator[tuple[ContratoPublicado | None, str | None]]:
     """Percorre todas as páginas de todas as janelas. Devolve (contrato, None) ou, para um
-    registro que não pôde ser lido, (None, motivo) — um registro ruim não derruba a consulta."""
+    registro que não pôde ser lido, (None, motivo) — um registro ruim não derruba a consulta.
+
+    O PNCP devolve erro 500 em consultas pesadas (órgão grande, janela longa; visto em
+    11/12/2026 na consulta por atualização). Quando uma janela não responde, ela é dividida
+    ao meio e cada metade é consultada de novo, até a janela de um dia."""
     for de, ate in janelas(inicio, fim):
+        yield from _da_janela(fonte, cnpj_orgao, de, ate, caminho)
+
+
+def _da_janela(
+    fonte: FontePncp, cnpj_orgao: str, de: date, ate: date, caminho: str
+) -> list[tuple[ContratoPublicado | None, str | None]]:
+    """Todos os registros de uma janela. A janela só é entregue inteira: se uma página falhar,
+    nada dela é aproveitado e as duas metades são consultadas — assim nenhum registro sai repetido."""
+    lidos: list[tuple[ContratoPublicado | None, str | None]] = []
+    try:
         pagina = 1
         while True:
             corpo = fonte.pagina(caminho, cnpj_orgao, de, ate, pagina)
@@ -318,15 +339,21 @@ def contratos_do_orgao(
                 break
             for registro in corpo["data"]:
                 try:
-                    yield interpretar(registro), None
+                    lidos.append((interpretar(registro), None))
                 except ErroPncp as erro:
-                    yield None, str(erro)
+                    lidos.append((None, str(erro)))
             restantes = corpo.get("paginasRestantes")
             if not isinstance(restantes, int) or restantes <= 0:
                 break
             pagina += 1
             if pagina > 10_000:  # trava contra uma resposta que nunca termina
                 raise ErroPncp("O PNCP devolveu páginas demais para uma consulta só.")
+    except PncpIndisponivel:
+        if de >= ate:
+            raise
+        meio = de + (ate - de) // 2
+        return _da_janela(fonte, cnpj_orgao, de, meio, caminho) + _da_janela(fonte, cnpj_orgao, meio + timedelta(days=1), ate, caminho)
+    return lidos
 
 
 # ------------------------------------------------------------------ sincronização

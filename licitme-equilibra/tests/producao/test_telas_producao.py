@@ -18,6 +18,7 @@ from app.ingestao.fila import ErroDeFila
 from app.servicos import calculo as servico_calculo
 from app.servicos import producao
 from tests.conftest import SENHA
+from app.servicos.calculo import TEXTOS_PADRAO
 from tests.producao import apoio
 
 S, T = StatusCaso, TipoTexto
@@ -317,7 +318,7 @@ def test_minuta_e_pacote_final_pela_tela(navegador, db, caso_em_revisao):
     tela = _aviso(n, f"/casos/{caso.id}/dossie")
     for trecho in (
         "Dossiê aprovado. Os arquivos finais foram gerados e o caso está entregue.", "Aprovado", "Órgão costuma glosar o retroativo.",
-        "chance estimada: baixa", f"/entregas/{entrega.id}/pacote.zip", *pacote.GERADORES, "Registrar envio",
+        "chance estimada: baixa", f"/entregas/{entrega.id}/pacote.zip", *pacote.nomes_dos_tipos(TEXTOS_PADRAO), "Registrar envio",
     ):  # fmt: skip
         assert trecho in tela, trecho
     assert f"/casos/{caso.id}/minuta/" not in tela and "<textarea id=\"conteudo-" not in tela
@@ -327,7 +328,7 @@ def test_minuta_e_pacote_final_pela_tela(navegador, db, caso_em_revisao):
     baixado = n.get(f"/entregas/{entrega.id}/pacote.zip")
     assert baixado.status_code == 200 and baixado.headers["content-type"] == "application/zip"
     with zipfile.ZipFile(io.BytesIO(baixado.content)) as z:
-        assert z.namelist() == [*pacote.GERADORES, pacote.NOME_LEIA_ME]
+        assert z.namelist() == [*pacote.nomes_dos_tipos(TEXTOS_PADRAO), pacote.NOME_LEIA_ME]
     assert navegador("admin").get(f"/entregas/{entrega.id}/pacote.zip").status_code == 200
     baixas = db.scalars(select(Evento).where(Evento.acao == "ENTREGA_BAIXADA")).all()
     assert len(baixas) == 2 and all(b.ip for b in baixas)

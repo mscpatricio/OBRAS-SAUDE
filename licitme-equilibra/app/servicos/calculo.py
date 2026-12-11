@@ -26,7 +26,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.db.models import Calculo, CampoExtraido, Caso, Documento, Usuario
-from app.dominio.enums import Perfil, Produto, StatusCaso, StatusDocumento, TipoDado, TipoDocumento
+from app.dominio.enums import Perfil, Produto, StatusCaso, StatusDocumento, TipoDado, TipoDocumento, TipoTexto
 from app.dominio.validadores import decimal_br
 from app.motor import VERSAO_MOTOR
 from app.motor.base import (
@@ -560,6 +560,8 @@ def _pendencias_repactuacao(saida: dict[str, Any]) -> list[str]:
 
 # ------------------------------------------------------------------ módulos por produto
 
+TEXTOS_PADRAO = (TipoTexto.NOTA_TECNICA, TipoTexto.REQUERIMENTO, TipoTexto.RESUMO)
+
 
 @dataclass(frozen=True)
 class Modulo:
@@ -587,6 +589,10 @@ class Modulo:
     conferir: Callable[[Any, Any], list[dict[str, str]]]
     pendencias: Callable[[dict[str, Any]], list[str]]
     pedido: Callable[[Any], tuple[Decimal, Decimal]]  # (mensal, anual) pedidos
+    tipos_de_texto: tuple[TipoTexto, ...] = TEXTOS_PADRAO  # os textos que o dossiê do produto leva
+    # Para módulos em que a impressão digital não cobre a base curada (a série de índices cresce
+    # todo mês): diz se os parâmetros usados neste cálculo mudaram desde então.
+    conferir_base: Callable[[Any, Calculo], list[str]] | None = None
 
 
 REPACTUACAO = Modulo(
@@ -616,9 +622,12 @@ REPACTUACAO = Modulo(
 
 @cache
 def _modulos() -> dict[str, Modulo]:
-    from app.servicos import calculo_6x1, calculo_tributario
+    from app.servicos import calculo_6x1, calculo_reajuste, calculo_tributario
 
-    return {m.nome: m for m in (REPACTUACAO, calculo_6x1.DIMENSIONAMENTO, calculo_tributario.TRIBUTARIO)}
+    return {
+        m.nome: m
+        for m in (REPACTUACAO, calculo_6x1.DIMENSIONAMENTO, calculo_tributario.TRIBUTARIO, calculo_reajuste.REAJUSTE)
+    }
 
 
 def modulo_do_produto(produto: Produto) -> Modulo:
@@ -754,6 +763,8 @@ def pendencias_do_calculo(calculo: Calculo | None, leitura: Any | None = None) -
             if modulo is REPACTUACAO
             else "Os documentos ou os parâmetros da base curada mudaram depois do cálculo: calcule de novo."
         )
+    if leitura is not None and modulo.conferir_base is not None:
+        faltas += modulo.conferir_base(leitura, calculo)
     return faltas + modulo.pendencias(calculo.saida_json)
 
 
@@ -769,3 +780,11 @@ def concluir_calculo(db: Session, caso: Caso, usuario: Usuario, hoje: date, ip: 
     assert calculo is not None
     mudar_status(db, caso, StatusCaso.REDIGINDO, usuario, hoje, ip)
     return calculo
+
+
+def tipos_de_texto(caso: Caso) -> tuple[TipoTexto, ...]:
+    """Os textos que o dossiê do produto do caso leva (os três de sempre, se o produto não tem módulo)."""
+    try:
+        return modulo_do_produto(caso.produto).tipos_de_texto
+    except ErroDeCalculoDoCaso:
+        return TEXTOS_PADRAO

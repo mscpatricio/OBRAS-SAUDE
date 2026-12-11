@@ -245,6 +245,10 @@ Peças acrescentadas na Fase 4 para ligar a planilha lida do documento ao motor:
    Descumprida, sai alerta. Variação do índice com menos de 12 meses também gera alerta.
 4. Índice em queda dá resultado negativo, com alerta.
 
+A regra 2.5 está em produção no P5 · Reajuste Expresso: `app/servicos/calculo_reajuste.py` monta a
+entrada (valor do contrato, números-índice conferidos da base curada, datas) e as telas impedem
+concluir o cálculo com anualidade descumprida ou sem acréscimo. Ver `docs/PRODUCAO.md`, seção 10.
+
 ### Decisões de interpretação — regra 2.6 (desconto)
 
 1. Entradas: custo mensal original e atual **dos itens atingidos** pelo fato extraordinário e as

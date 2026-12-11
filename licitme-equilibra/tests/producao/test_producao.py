@@ -22,6 +22,7 @@ from app.servicos import calculo as servico_calculo
 from app.servicos import producao
 from app.servicos.casos import CasoSuspenso, ErroDeCaso, mudar_status
 from tests.conftest import SENHA
+from app.servicos.calculo import TEXTOS_PADRAO
 from tests.producao import apoio
 
 S, T = StatusCaso, TipoTexto
@@ -58,7 +59,7 @@ def test_redacao_escreve_os_tres_textos_com_marcadores(db, caso_redigido):
     for texto in textos.values():
         assert texto.versao == 1 and texto.modelo_ia == "simulada" and len(texto.prompt_hash) == 64 and texto.autor_id is None
         assert "{{acrescimo_mensal}}" in texto.conteudo_md and "3.043" not in texto.conteudo_md
-    assert producao.problemas_dos_textos(db, caso_redigido, apoio.HOJE) == {t: [] for t in T}
+    assert producao.problemas_dos_textos(db, caso_redigido, apoio.HOJE) == {t: [] for t in TEXTOS_PADRAO}
     assert caso_redigido.tarefa is None and caso_redigido.tarefa_erro is None
     assert _acoes(db, "REDACAO", "TEXTO") == ["REDACAO_INICIADA", "TEXTO_REDIGIDO", "TEXTO_REDIGIDO", "TEXTO_REDIGIDO"]
 

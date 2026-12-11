@@ -111,6 +111,14 @@
   </table>
 </section>
 
+{% if apostilamento %}
+<section>
+  <h1 id="sec-apostilamento">Minuta do termo de apostilamento</h1>
+  <p class="nota">Sugestão de texto para o órgão contratante adaptar. O ato é da Administração: número do termo, dotação orçamentária, local, data e autoridade são preenchidos por ela. O arquivo editável acompanha o dossiê.</p>
+  {{ apostilamento }}
+</section>
+{% endif %}
+
 <section>
   <h1 id="sec-normas">Normas citadas</h1>
   <table class="dados">

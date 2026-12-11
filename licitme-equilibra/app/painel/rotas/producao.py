@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 
 from app.config import Config
 from app.db.models import Aprovacao, Caso, Entrega, Usuario
-from app.dominio.enums import Escala, Perfil, StatusCaso, TipoAuditoria, TipoTexto
+from app.dominio.enums import Escala, NomeIndice, Perfil, StatusCaso, TipoAuditoria, TipoTexto
 from app.entregaveis import pacote
 from app.entregaveis.pdf import ROTULOS_MOTIVO, markdown_para_html
 from app.entregaveis.xlsx import ROTULOS_CLASSIFICACAO
@@ -31,6 +31,7 @@ from app.redator import marcadores as mk
 from app.redator import redator
 from app.servicos import calculo as servico_calculo
 from app.servicos import producao as servico
+from app.servicos.calculo_reajuste import texto_da_conferencia
 from app.servicos.calculo_tributario import ROTULOS_NATUREZA
 from app.servicos.casos import ErroDeCaso, impedimentos_do_caso
 from app.servicos.cofre import Cofre, ErroDeCofre
@@ -44,6 +45,7 @@ ROTULOS_DE_ARQUIVO = {
     pacote.NOME_PLANILHA: "Planilha de custos (XLSX)",
     pacote.NOME_REQUERIMENTO: "Requerimento (DOCX)",
     pacote.NOME_RESUMO: "Resumo para a diretoria (PDF)",
+    pacote.NOME_APOSTILAMENTO: "Minuta do termo de apostilamento (DOCX)",
 }
 
 
@@ -73,6 +75,7 @@ TELAS_DE_CALCULO = {
     "repactuacao": "producao/calculo.html",
     "dimensionamento_6x1": "producao/calculo_6x1.html",
     "tributario": "producao/calculo_tributario.html",
+    "reajuste": "producao/calculo_reajuste.html",
 }
 
 
@@ -104,6 +107,8 @@ def _contexto_do_modulo(nome: str) -> dict:
         }
     if nome == "tributario":
         return {"naturezas": [(n.value, rotulo) for n, rotulo in ROTULOS_NATUREZA.items()]}
+    if nome == "reajuste":
+        return {"nomes_de_indice": [n.value for n in NomeIndice], "texto_da_conferencia": texto_da_conferencia}
     return {
         "formas": ((FIXO, "Valor fixo"), (PERCENTUAL, "Percentual sobre a base"), (FIXO_MAIS_PERCENTUAL, "Fixo + percentual")),
         "rotulos_forma": servico_calculo.ROTULOS_FORMA,
@@ -239,7 +244,7 @@ def _contexto_do_dossie(db: Session, caso: Caso, usuario: Usuario, config: Confi
         "suspensao": impedimentos_do_caso(db, caso, hoje),
         "base": base,
         "erro_da_base": erro_da_base,
-        "tipos": list(TipoTexto),
+        "tipos": list(servico_calculo.tipos_de_texto(caso)),
         "rotulos": redator.ROTULOS,
         "textos": textos,
         "previas": previas,
@@ -257,8 +262,8 @@ def _contexto_do_dossie(db: Session, caso: Caso, usuario: Usuario, config: Confi
         "chances": servico.CHANCES,
         "aprovacoes": aprovacoes,
         "entregas": servico.entregas_do_caso(db, caso),
-        "arquivos": ROTULOS_DE_ARQUIVO,
-        "tem_minuta": caso.status in servico.ETAPAS_COM_MINUTA and base is not None and len(textos) == len(TipoTexto),
+        "arquivos": {n: ROTULOS_DE_ARQUIVO[n] for n in pacote.nomes_dos_tipos(servico_calculo.tipos_de_texto(caso))},
+        "tem_minuta": caso.status in servico.ETAPAS_COM_MINUTA and base is not None and len(textos) == len(servico_calculo.tipos_de_texto(caso)),
         "voltas": servico.VOLTAS.get(caso.status, ()),
         "destinos_da_devolucao": servico.DESTINOS_DA_DEVOLUCAO,
         "ia_simulada": _ia_simulada(config),

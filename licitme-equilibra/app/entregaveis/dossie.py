@@ -36,7 +36,7 @@ class Dossie:
     caso: Caso
     calculo: Calculo
     modulo: Any  # app.servicos.calculo.Modulo: o que muda de um produto para outro
-    resultado: Any  # ResultadoRepactuacao, ResultadoDimensionamento ou ResultadoTributario
+    resultado: Any  # ResultadoRepactuacao, ResultadoDimensionamento, ResultadoTributario ou ResultadoReajuste
     entrada: dict[str, Any]  # argumentos do motor, com origem
     postos_depois: tuple[PostoPlanilha, ...]  # só na repactuação: a planilha com a CCT nova
     marcadores: dict[str, Marcador]
@@ -63,6 +63,11 @@ class Dossie:
             return f"nova jornada máxima de trabalho, com dimensionamento dos postos na data de {m['data_referencia'].valor}"
         if self.modulo.sufixo == "tributario":
             return f"mudança da carga tributária sobre o preço, com as alíquotas de {m['ano_referencia'].valor}"
+        if self.modulo.sufixo == "reajuste":
+            return (
+                f"variação do {m['indice_nome'].valor} de {m['indice_competencia_inicial'].valor} a "
+                f"{m['indice_competencia_final'].valor}, com data-base em {m['data_base'].valor}"
+            )
         return f"convenção coletiva de trabalho com data-base em {m['data_base_cct'].valor}"
 
     @property
@@ -134,7 +139,7 @@ def montar_dossie(
 
     finais: dict[TipoTexto, str] = {}
     citadas: list[str] = []
-    for tipo in TipoTexto:
+    for tipo in modulo.tipos_de_texto:
         texto = textos.get(tipo)
         if texto is None:
             raise ErroDeEntregavel(f"Falta o texto “{tipo.value}”.")
@@ -154,7 +159,7 @@ def montar_dossie(
         marcadores=marcadores,
         normas=normas,
         textos=finais,
-        versoes={tipo: textos[tipo].versao for tipo in TipoTexto},
+        versoes={tipo: textos[tipo].versao for tipo in modulo.tipos_de_texto},
         anexos=anexos_do_caso(caso, cofre, modulo.tipos_de_anexo),
         hoje=hoje,
         gerado_em=agora_utc(),

@@ -17,6 +17,7 @@ from app.db.models import Impedimento, Norma
 from app.dominio.enums import StatusDocumento, TipoDocumento, TipoTexto
 from app.servicos import calculo as servico_calculo
 from app.servicos import producao
+from app.servicos.calculo import TEXTOS_PADRAO
 from tests.producao import apoio
 
 T = TipoTexto
@@ -33,7 +34,7 @@ def test_caso_do_exemplo_passa_sem_achado(db, caso_redigido):
 # ------------------------------------------------------------------ textos e números
 
 
-@pytest.mark.parametrize("tipo", list(T))
+@pytest.mark.parametrize("tipo", list(TEXTOS_PADRAO))
 def test_numero_digitado_em_qualquer_texto_reprova(db, caso_redigido, analista, tipo):
     """O aceite da fase: adulterar um número no texto faz a auditoria reprovar."""
     original = producao.textos_atuais(db, caso_redigido)[tipo].conteudo_md

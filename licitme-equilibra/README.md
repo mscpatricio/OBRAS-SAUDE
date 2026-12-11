@@ -29,7 +29,7 @@ comercial, financeiro e Gestão Contínua: [`docs/CARTEIRA.md`](docs/CARTEIRA.md
 | 2 | Motor de cálculo (2.1 a 2.7) | **Feita** |
 | 3 | Ingestão (upload, OCR, classificador, extrator, validação de campos) | **Feita** — com IA simulada; falta medir com a API real |
 | 4 | Redação, auditoria e entregáveis (P2 · repactuação) | **Feita** — com IA simulada; falta medir com a API real |
-| 5 | Radar, Gestão Contínua e financeiro | **Feita** — com respostas gravadas do PNCP; falta validar a consulta real |
+| 5 | Radar, Gestão Contínua e financeiro | **Feita** — testes com respostas gravadas; a consulta real ao PNCP foi validada em 11/12/2026 (ver `docs/CARTEIRA.md`) |
 | 6 | Módulos 6x1 (P3) e tributário (P4) em produção | **Implementada** — demonstrada com base curada e normas fictícias e IA simulada; faltam os dois atos humanos do aceite: conferir a base curada na fonte oficial e o analista responsável aprovar os dossiês de exemplo |
 
 O que já funciona:
@@ -347,15 +347,16 @@ Da Fase 6 (detalhes e decisões de interpretação em `docs/PRODUCAO.md` e `docs
   não redige pedido de acréscimo sem acréscimo, e não há modelo de "comunicado de redução".
 - **Cálculos de repactuação feitos antes desta versão precisam ser refeitos**: o motor passou a
   0.4.0 e a auditoria reprova cálculo de outra versão (basta "Calcular de novo").
-- **P5 (reajuste) continua sem produção pelo painel**; casos P6 abertos antes desta fase continuam
-  no banco, mas não se abrem novos.
+- Casos P6 abertos antes desta fase continuam no banco, mas não se abrem novos.
 - **Escala de trabalho** enviada ao caso fica guardada e cifrada, sem extração e fora dos anexos.
 
 Da Fase 5 (detalhes e decisões de interpretação em `docs/CARTEIRA.md`):
 
-- **O aceite foi demonstrado com respostas gravadas do PNCP** (dados fictícios no formato real da
-  API). O formato foi conferido contra a API pública, mas a sincronização real de um órgão ainda
-  precisa ser validada no servidor da LICITME (`PNCP_MODO=api`).
+- **Os testes usam respostas gravadas do PNCP** (dados fictícios no formato real da API). A
+  consulta real foi validada em 11/12/2026 com dados públicos: sincronização completa de um órgão
+  municipal (22 contratos, segunda rodada sem duplicar) e leitura de 3.116 contratos de um órgão
+  federal, sem registro recusado. O PNCP devolve erro em consultas pesadas; o radar agora divide
+  a janela ao meio até a consulta passar. Falta repetir no servidor da LICITME, com os órgãos dela.
 - **A API do PNCP não consulta por fornecedor.** O radar só enxerga contratos de órgãos marcados
   como monitorados; a busca por CNPJ é feita na cópia local.
 - **"Sincronizar agora" roda dentro da requisição** e a primeira carga de um órgão grande pode
@@ -382,8 +383,9 @@ Da Fase 4 (detalhes e decisões de interpretação em `docs/PRODUCAO.md`):
 - **O que a checagem determinística não pega:** número escrito por extenso e norma citada sem
   algarismo. Dependem do auditor de IA e da revisão humana.
 - **Dias úteis sem feriados.** O alerta de "menos de 5 dias úteis" conta só fins de semana.
-- **P2, P3 e P4** têm cálculo ligado às telas e entregáveis (P3 e P4 desde a Fase 6). O reajuste
-  (P5) tem motor, mas ainda não tem produção.
+- **P2, P3, P4 e P5** têm cálculo ligado às telas e entregáveis (P3 e P4 desde a Fase 6; o
+  Reajuste Expresso, P5, depois dela — `docs/PRODUCAO.md`, seção 10). O Raio-X (P1) é o one-pager
+  do radar e não passa pela produção de dossiê.
 - **Planilha em Excel:** as fórmulas reproduzem o motor e o teste confere o total recalculado pelo
   LibreOffice, mas Excel e LibreOffice calculam em binário; uma planilha muito diferente da de
   exemplo pode divergir em centavo do motor (que usa `Decimal`). O número que vale é o do motor.

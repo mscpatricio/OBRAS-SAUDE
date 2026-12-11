@@ -407,6 +407,10 @@ def montar(dossie: Dossie) -> tuple[Workbook, Esperados]:
         from app.entregaveis import xlsx_tributario
 
         return xlsx_tributario.montar(dossie)
+    if dossie.modulo.sufixo == "reajuste":
+        from app.entregaveis import xlsx_reajuste
+
+        return xlsx_reajuste.montar(dossie)
     return _montar_repactuacao(dossie)
 
 

@@ -1,0 +1,64 @@
+{# Reajuste Expresso (P5): quadro-resumo e o cálculo pelo índice. #}
+<section>
+  <h1 id="sec-resumo">Quadro-resumo do pedido</h1>
+  <table class="dados">
+    <tbody>
+      <tr><td>Valor mensal vigente</td><td class="n">{{ r.valor_atual|brl }}</td></tr>
+      <tr><td>Valor mensal reajustado</td><td class="n">{{ r.valor_novo|brl }}</td></tr>
+      <tr class="destaque"><td>Acréscimo mensal pedido</td><td class="n">{{ r.acrescimo_mensal|brl }}</td></tr>
+      <tr><td>Acréscimo anual</td><td class="n">{{ r.acrescimo_anual|brl }}</td></tr>
+      <tr><td>Índice do reajuste</td><td class="n">{{ r.indice.value }}</td></tr>
+      <tr><td>Variação do índice no período (percentual do reajuste)</td><td class="n">{{ d.marcadores["percentual_reajuste"].valor }}</td></tr>
+      <tr><td>Início dos efeitos financeiros</td><td class="n">{{ r.inicio_dos_efeitos|data }}</td></tr>
+      <tr><td>Data provável do apostilamento</td><td class="n">{{ r.data_provavel_aditivo|data }}</td></tr>
+      <tr class="destaque"><td>Retroativo ({{ d.marcadores["meses_retroativos"].valor }} meses)</td><td class="n">{{ r.retroativo|brl }}</td></tr>
+      {% if d.caso.data_limite_protocolo %}<tr><td>Data-limite para o protocolo (vigência e prorrogação)</td><td class="n">{{ d.caso.data_limite_protocolo|data }}</td></tr>{% endif %}
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h1 id="sec-planilhas">Demonstrativo do reajuste</h1>
+  <p class="nota">Os números-índice vêm da base curada, com a fonte e a data de conferência na memória de cálculo. O fator é o número-índice final dividido pelo inicial; o valor reajustado é o valor mensal vigente multiplicado pelo fator, arredondado a centavos. A planilha editável, com fórmulas, acompanha o dossiê.</p>
+
+  <h2>Índice</h2>
+  <table class="dados">
+    <thead><tr><th>Item</th><th>Mês de referência</th><th class="n">Número-índice</th></tr></thead>
+    <tbody>
+      <tr><td>{{ r.indice.value }} inicial</td><td>{{ d.marcadores["indice_competencia_inicial"].valor }}</td><td class="n">{{ d.marcadores["indice_numero_inicial"].valor }}</td></tr>
+      <tr><td>{{ r.indice.value }} final</td><td>{{ d.marcadores["indice_competencia_final"].valor }}</td><td class="n">{{ d.marcadores["indice_numero_final"].valor }}</td></tr>
+      <tr><td>Fator de reajuste (final ÷ inicial), com seis casas</td><td>{{ r.meses_de_variacao }} meses</td><td class="n">{{ d.marcadores["fator_reajuste"].valor }}</td></tr>
+      <tr class="total"><td>Variação no período</td><td></td><td class="n">{{ d.marcadores["percentual_reajuste"].valor }}</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Apuração</h2>
+  <table class="dados">
+    <thead><tr><th>Item</th><th class="n">Valor</th></tr></thead>
+    <tbody>
+      <tr><td>Valor mensal vigente</td><td class="n">{{ r.valor_atual|brl }}</td></tr>
+      <tr><td>Valor mensal reajustado (vigente × fator)</td><td class="n">{{ r.valor_novo|brl }}</td></tr>
+      <tr class="destaque"><td>Acréscimo mensal (reajustado − vigente)</td><td class="n">{{ r.acrescimo_mensal|brl }}</td></tr>
+      <tr><td>Acréscimo anual (doze vezes o mensal)</td><td class="n">{{ r.acrescimo_anual|brl }}</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Anualidade e retroativo</h2>
+  <table class="dados">
+    <thead><tr><th>Item</th><th class="n">Valor</th></tr></thead>
+    <tbody>
+      <tr><td>Data-base do reajuste</td><td class="n">{{ r.data_base|data }}</td></tr>
+      <tr><td>Data em que se completam doze meses da data-base</td><td class="n">{{ r.data_minima_dos_efeitos|data }}</td></tr>
+      <tr><td>Início dos efeitos financeiros do reajuste</td><td class="n">{{ r.inicio_dos_efeitos|data }}</td></tr>
+      <tr><td>Data provável do apostilamento (premissa)</td><td class="n">{{ r.data_provavel_aditivo|data }}</td></tr>
+      <tr><td>Meses retroativos (meses completos + dias ÷ 30)</td><td class="n">{{ d.marcadores["meses_retroativos"].valor }}</td></tr>
+      <tr class="total"><td>Retroativo (acréscimo mensal × meses)</td><td class="n">{{ r.retroativo|brl }}</td></tr>
+    </tbody>
+  </table>
+  <p class="nota">O retroativo considera a data provável do apostilamento informada pelo analista. Se o termo for assinado em outra data, o valor das diferenças muda na mesma proporção.</p>
+
+  {% if r.alertas %}
+  <h2>Observações do cálculo</h2>
+  <ul>{% for alerta in r.alertas %}<li>{{ alerta }}</li>{% endfor %}</ul>
+  {% endif %}
+</section>

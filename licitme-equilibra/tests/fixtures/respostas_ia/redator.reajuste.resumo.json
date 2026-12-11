@@ -1,0 +1,3 @@
+{
+ "markdown": "O contrato nº {{contrato_numero}} com {{orgao_nome}} completou doze meses da data-base, e o {{indice_nome}}, índice de reajuste previsto nele, variou {{percentual_reajuste}} no período. Estamos pedindo ao órgão a aplicação desse reajuste.\n\nO pedido é de {{acrescimo_mensal}} a mais por mês, o que dá {{acrescimo_anual}} por ano. O valor mensal do contrato passa de {{valor_mensal_atual}} para {{valor_mensal_novo}}, com efeitos desde {{inicio_efeitos}}; as diferenças até a data provável do apostilamento somam {{retroativo}}.\n\nO pedido precisa ser protocolado até {{data_limite_protocolo}}, durante a vigência do contrato e antes da prorrogação. Depois de assinada a prorrogação sem ressalva, o direito pode ser considerado perdido."
+}

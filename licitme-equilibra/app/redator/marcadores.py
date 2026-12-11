@@ -12,13 +12,14 @@ import re
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import date
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 
 from app.db.models import Calculo, Caso, Norma
 from app.dominio.enums import TipoDocumento
 from app.dominio.validadores import formatar_brl, formatar_cnpj
 from app.motor.base import arredondar
 from app.motor.dimensionamento_6x1 import Cenario, MotivoDaEscolha, ResultadoDimensionamento, Situacao
+from app.motor.reajuste import ResultadoReajuste
 from app.motor.repactuacao import Classificacao, ResultadoRepactuacao
 from app.motor.tributario import ResultadoTributario
 
@@ -57,6 +58,17 @@ def _numero(valor: Decimal) -> str:
 
 def _percentual(valor: Decimal) -> str:
     return f"{arredondar(valor):.2f}".replace(".", ",") + "%"
+
+
+def _indice(valor: Decimal) -> str:
+    """Número-índice como está na base curada (sem arredondar), no formato brasileiro."""
+    inteiro, _, casas = f"{valor:f}".partition(".")
+    return f"{int(inteiro):,}".replace(",", ".") + (f",{casas}" if casas else "")
+
+
+def _fator(valor: Decimal) -> str:
+    """Fator de reajuste com seis casas — só para leitura; a conta usa o fator inteiro."""
+    return f"{valor.quantize(Decimal('0.000001'), rounding=ROUND_HALF_UP):f}".replace(".", ",")
 
 
 def _data(valor: date | None) -> str | None:
@@ -101,6 +113,12 @@ DESTAQUES = {
         ("acrescimo_mensal", "Acréscimo mensal pedido"),
         ("acrescimo_anual", "Acréscimo anual"),
         ("carga_efetiva_depois", "Carga tributária efetiva depois"),
+        ("valor_mensal_novo", "Novo valor mensal"),
+    ),
+    "reajuste": (
+        ("acrescimo_mensal", "Acréscimo mensal pedido"),
+        ("acrescimo_anual", "Acréscimo anual"),
+        ("retroativo", "Retroativo"),
         ("valor_mensal_novo", "Novo valor mensal"),
     ),
 }
@@ -279,15 +297,50 @@ def _do_tributario(a: _Montagem, caso: Caso, calculo: Calculo, r: ResultadoTribu
     _dos_documentos(a, caso, calculo, (("contrato_matriz_riscos", TipoDocumento.CONTRATO, "matriz_riscos", "Matriz de riscos do contrato (cláusula ou anexo)", False),))
 
 
+def _do_reajuste(a: _Montagem, caso: Caso, calculo: Calculo, r: ResultadoReajuste) -> None:
+    motor = a.motor
+    memoria = {linha.codigo: linha.valor for linha in r.memoria}
+    motor("acrescimo_mensal", _dinheiro(r.acrescimo_mensal), "Acréscimo mensal pedido", "ACRESCIMO_MENSAL")
+    motor("acrescimo_anual", _dinheiro(r.acrescimo_anual), "Acréscimo anual pedido", "ACRESCIMO_ANUAL")
+    motor("percentual_reajuste", _percentual(r.variacao_percentual), "Variação do índice no período (percentual do reajuste)", "VARIACAO")
+    motor("fator_reajuste", _fator(r.fator), "Fator de reajuste, com seis casas (índice final dividido pelo inicial)", "FATOR")
+    motor("valor_mensal_atual", _dinheiro(r.valor_atual), "Valor mensal vigente do contrato", "VALOR_ATUAL")
+    motor("valor_mensal_novo", _dinheiro(r.valor_novo), "Valor mensal reajustado", "VALOR_NOVO")
+    motor("valor_anual_atual", _dinheiro(r.valor_atual * 12), "Valor anual vigente do contrato (doze vezes o mensal)", "VALOR_ATUAL × 12")
+    motor("valor_anual_novo", _dinheiro(r.valor_novo * 12), "Valor anual reajustado (doze vezes o mensal)", "VALOR_NOVO × 12")
+    motor("indice_nome", r.indice.value, "Índice do reajuste", "INDICE_INICIAL")
+    motor("indice_competencia_inicial", f"{r.competencia_inicial:%m/%Y}", "Mês do índice inicial", "INDICE_INICIAL")
+    motor("indice_competencia_final", f"{r.competencia_final:%m/%Y}", "Mês do índice final", "INDICE_FINAL")
+    motor("indice_numero_inicial", _indice(memoria["INDICE_INICIAL"]), "Número-índice inicial (base curada)", "INDICE_INICIAL")  # type: ignore[arg-type]
+    motor("indice_numero_final", _indice(memoria["INDICE_FINAL"]), "Número-índice final (base curada)", "INDICE_FINAL")  # type: ignore[arg-type]
+    motor("meses_de_variacao", str(r.meses_de_variacao), "Meses entre o índice inicial e o final", "competências dos índices")
+    motor("data_base", _data(r.data_base) or "", "Data-base do reajuste", "DATA_BASE")
+    motor("data_minima_efeitos", _data(r.data_minima_dos_efeitos) or "", "Data em que se completam doze meses da data-base", "ANUALIDADE_DATA_MINIMA")
+    motor("inicio_efeitos", _data(r.inicio_dos_efeitos) or "", "Início dos efeitos financeiros do reajuste", "RETRO_INICIO")
+    motor("data_provavel_apostilamento", _data(r.data_provavel_aditivo) or "", "Data provável do apostilamento (premissa)", "RETRO_FIM")
+    motor("meses_retroativos", _numero(r.meses_retroativos), "Meses retroativos", "RETRO_MESES")
+    motor("retroativo", _dinheiro(r.retroativo), "Valor retroativo, do início dos efeitos à data provável do apostilamento", "RETROATIVO")
+    _do_cadastro(a, caso)
+    _dos_documentos(
+        a, caso, calculo,
+        (
+            ("contrato_clausula_reajuste", TipoDocumento.CONTRATO, "reajuste_indice", "Índice de reajuste como o contrato o escreve", False),
+            ("contrato_data_orcamento", TipoDocumento.CONTRATO, "data_orcamento_estimado", "Data do orçamento estimado, lida do contrato", True),
+        ),
+    )  # fmt: skip
+
+
 def marcadores_do_caso(caso: Caso, calculo: Calculo, r) -> dict[str, Marcador]:
     """Todos os marcadores que os textos do caso podem usar. `r` é o resultado refeito pelo
     motor a partir da entrada gravada — nunca um número lido de outro lugar. O conjunto
-    depende do produto: repactuação, dimensionamento 6x1 ou tributário."""
+    depende do produto: repactuação, dimensionamento 6x1, tributário ou reajuste."""
     a = _Montagem()
     if isinstance(r, ResultadoDimensionamento):
         _do_dimensionamento(a, caso, calculo, r)
     elif isinstance(r, ResultadoTributario):
         _do_tributario(a, caso, calculo, r)
+    elif isinstance(r, ResultadoReajuste):
+        _do_reajuste(a, caso, calculo, r)
     else:
         _da_repactuacao(a, caso, calculo, r)
     return a.m

@@ -25,6 +25,7 @@ from app.entregaveis.dossie import Anexo, ErroDeEntregavel, anexos_do_caso, mont
 from app.servicos import calculo as servico_calculo
 from app.servicos import producao
 from tests.conftest import FIXTURES
+from app.servicos.calculo import TEXTOS_PADRAO
 from tests.producao import apoio
 
 T = TipoTexto
@@ -53,7 +54,7 @@ def _paginas(conteudo: bytes) -> list[str]:
 
 
 def test_dossie_tem_textos_finais_normas_citadas_e_anexos(dossie):
-    assert set(dossie.textos) == set(T) and dossie.versoes == {t: 1 for t in T}
+    assert set(dossie.textos) == set(TEXTOS_PADRAO) and dossie.versoes == {t: 1 for t in TEXTOS_PADRAO}
     for texto in dossie.textos.values():
         assert "{{" not in texto and "R$ 3.043,20" in texto
     assert "Lei nº 14.133/2021, art. 135" in dossie.textos[T.NOTA_TECNICA]

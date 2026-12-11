@@ -16,6 +16,7 @@ from app.redator import marcadores as mk
 from app.redator import redator
 from app.servicos import producao
 from tests.conftest import FIXTURES
+from app.servicos.calculo import TEXTOS_PADRAO
 from tests.producao import apoio
 
 T = TipoTexto
@@ -67,7 +68,7 @@ def test_valor_de_marcador_nao_vira_formatacao(base):
     assert final == r"Limpeza \*urgente\* \<b\>\#1\</b\> \[x\](y)"
 
 
-@pytest.mark.parametrize("tipo", list(T))
+@pytest.mark.parametrize("tipo", list(TEXTOS_PADRAO))
 def test_textos_fixos_da_ia_simulada_passam_na_conferencia(base, tipo):
     assert redator.validar_texto(tipo, _fixo(tipo), base.marcadores, base.normas) == []
 

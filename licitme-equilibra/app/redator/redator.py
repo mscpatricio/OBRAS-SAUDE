@@ -29,6 +29,7 @@ ROTULOS = {
     TipoTexto.NOTA_TECNICA: "Nota técnica",
     TipoTexto.REQUERIMENTO: "Requerimento",
     TipoTexto.RESUMO: "Resumo para a diretoria",
+    TipoTexto.APOSTILAMENTO: "Minuta do termo de apostilamento",
 }
 # O resumo tem de caber, com o quadro de números, em uma página
 LIMITE_DO_RESUMO = 1500
@@ -121,6 +122,12 @@ def validar_texto(tipo: TipoTexto, markdown: str, marcadores: dict[str, Marcador
             problemas.append("Pedido genérico: o texto não traz o acréscimo mensal pedido ({{acrescimo_mensal}}).")
         if "vigencia" not in minusculo or "prorrogacao" not in minusculo:
             problemas.append("O texto não diz que o pedido é feito durante a vigência e antes da prorrogação.")
+    if tipo is TipoTexto.APOSTILAMENTO:
+        for nome, o_que in (("valor_mensal_novo", "o novo valor mensal"), ("inicio_efeitos", "a data de início dos efeitos")):
+            if nome not in mk.usados(texto):
+                problemas.append(f"A minuta do apostilamento não traz {o_que} ({{{{{nome}}}}}).")
+        if not mk.normas_citadas(texto):
+            problemas.append("A minuta do apostilamento não cita nenhuma norma da base curada.")
     if tipo is TipoTexto.RESUMO and len(texto) > LIMITE_DO_RESUMO:
         problemas.append(f"O resumo passa de {LIMITE_DO_RESUMO} caracteres e não cabe em uma página.")
     return problemas

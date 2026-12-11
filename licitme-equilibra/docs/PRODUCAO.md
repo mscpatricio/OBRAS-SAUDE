@@ -1,8 +1,9 @@
 # PRODUÇÃO — do cálculo ao pacote de entrega (Fases 4 e 6 · M2 ligado às telas, M3, M4, M5)
 
-Três produtos passam por aqui: **P2 · Dossiê de Repactuação** (Fase 4), **P3 · Dossiê de Revisão
-6x1** e **P4 · Dossiê de Revisão Tributária** (Fase 6). As seções 1 a 8 descrevem o caminho com o
-P2; o que muda no P3 e no P4 está na **seção 9**. O caminho é sempre o mesmo:
+Quatro produtos passam por aqui: **P2 · Dossiê de Repactuação** (Fase 4), **P3 · Dossiê de Revisão
+6x1** e **P4 · Dossiê de Revisão Tributária** (Fase 6) e **P5 · Reajuste Expresso**. As seções 1 a
+8 descrevem o caminho com o P2; o que muda no P3 e no P4 está na **seção 9**, e no P5, na **seção
+10**. O caminho é sempre o mesmo:
 
 ```
 Validação de campos → CALCULANDO → REDIGINDO → AUDITANDO → REVISAO_HUMANA → ENTREGUE
@@ -146,8 +147,8 @@ há mais de 30 minutos é considerada perdida e pode ser refeita. Erro da tarefa
    conferência. Ver `docs/NORMAS.md`.
 6. **Comercial e financeiro não baixam** minuta nem pacote.
 7. **Sem volta depois de ENTREGUE** por esta tela: correção posterior ainda não tem fluxo.
-8. Não entram: logotipo do cliente, modelo de requerimento próprio do órgão, produção do P5
-   (reajuste por índice) e o reenvio automático a outro modelo quando a IA recusa a resposta.
+8. Não entram: logotipo do cliente, modelo de requerimento próprio do órgão e o reenvio
+   automático a outro modelo quando a IA recusa a resposta.
 
 ## 9. P3 · Revisão 6x1 e P4 · Revisão Tributária (Fase 6)
 
@@ -237,3 +238,78 @@ Antes do primeiro P3 ou P4 real:
 2. O responsável técnico confirma as decisões de interpretação das regras 2.3 e 2.4
    (`docs/METODO.md`), em especial a fórmula simplificada do tributário e o BDI.
 3. Um analista com registro produz e aprova um dossiê de exemplo de cada produto com a IA real.
+
+## 10. P5 · Reajuste Expresso
+
+O roteiro define o produto assim: "cálculo por índice, ofício de requerimento, minuta de
+apostilamento". O caminho é o mesmo dos outros dossiês; muda o que está abaixo.
+
+| | P5 · Reajuste Expresso |
+|---|---|
+| Módulo de cálculo | `app/servicos/calculo_reajuste.py` → `motor/reajuste.py` (regra 2.5) |
+| Documento obrigatório | Contrato (aditivos, se enviados, também viram anexo) |
+| Base curada usada | Tabela `indices` (tela **Base curada → Índices de reajuste**), só números-índice **conferidos** |
+| Textos | Nota técnica, requerimento, resumo para a diretoria **e minuta do termo de apostilamento** |
+| Pacote | Os quatro arquivos de sempre **e** `05_Minuta_Apostilamento.docx` |
+| Planilha | Aba **Reajuste**, com fórmulas: fator, variação, valor reajustado, acréscimo, retroativo |
+
+### 10.1 Cálculo (tela **Cálculo** do caso)
+
+O analista confirma, e o motor calcula:
+
+- **Valor mensal vigente** — o do contrato validado (documento, página e campo) ou, se o valor já
+  foi alterado por termo que não está no caso, um valor informado **com a fonte** (entra na memória
+  como premissa e vira ponto de atenção: "junte o termo que o comprova").
+- **Índice** — a tela sugere o do cadastro do contrato ou o que a cláusula de reajuste escreve
+  (reconhece IPCA, INPC, IGP-M, INCC e IST; se a cláusula citar mais de um, não sugere nenhum).
+  Índice diferente do contrato ou do cadastro é ponto de atenção, não bloqueio.
+- **Data-base** — a data do orçamento estimado lida do contrato, ou outra data informada com a
+  fonte (a que o contrato fixar; a data-base do último reajuste concedido).
+- **Meses dos números-índice** — a tela propõe o mês anterior à data-base e o mesmo mês doze meses
+  depois, a mesma convenção do aviso de aniversário da Gestão Contínua. O analista ajusta se o
+  contrato mandar usar outros meses.
+- **Início dos efeitos** (proposto: data-base + 12 meses) e **data provável do apostilamento**
+  (não pode estar no passado). O retroativo vai de uma à outra.
+
+Travas do cálculo:
+
+- número-índice que não está **conferido** na base curada não entra (a mensagem diz se ele está
+  cadastrado, aguardando conferência);
+- **anualidade não cumprida** (efeitos antes de data-base + 12 meses) impede concluir o cálculo;
+- **índice que não subiu** não gera pedido: o cálculo fica registrado e o caso não vira dossiê;
+- variação que cobre menos de 12 meses é alerta do motor e segue para a auditoria como alerta;
+- se um dos dois números-índice usados for **alterado ou desconferido** depois, o cálculo tem de
+  ser refeito. Um mês novo na série não invalida cálculo já feito.
+
+### 10.2 Minuta do termo de apostilamento
+
+É um quarto texto, com as mesmas regras dos outros (só marcadores, só normas da base curada). A
+conferência exige o novo valor mensal, a data de início dos efeitos e ao menos uma norma. Sai em
+dois lugares: como seção do PDF de protocolo ("Minuta do termo de apostilamento", com o aviso de
+que é sugestão para o órgão adaptar) e como arquivo editável, com o **cabeçalho do órgão** e número
+do termo, dotação orçamentária, local, data e autoridade em branco — o ato é da Administração.
+Os outros produtos não aceitam esse texto nem geram esse arquivo.
+
+### 10.3 Auditoria
+
+Somas conferidas em código: valor reajustado − vigente = acréscimo; valor reajustado = vigente ×
+fator; anual = 12 × mensal; retroativo = mensal × meses. Alertas: valor do cadastro do contrato
+diferente do valor usado, valor vigente sem documento, índice diferente do contrato e variação de
+menos de 12 meses. Sem a minuta de apostilamento, a auditoria reprova.
+
+### 10.4 Decisões de interpretação (a confirmar com o responsável técnico)
+
+1. **Meses do índice.** A proposta da tela (mês anterior à data-base → mesmo mês um ano depois) é
+   uma convenção; cada contrato pode fixar outra. O sistema não lê essa regra da cláusula.
+2. **Segundo reajuste em diante.** O valor vigente e a data-base passam a ser os do último
+   reajuste. Enquanto o termo anterior não estiver no caso, entram como premissa com a fonte.
+3. **Prazo.** O sistema aplica ao reajuste a mesma data-limite de protocolo dos outros pedidos
+   (durante a vigência e antes da prorrogação) e exige a frase no requerimento e na nota técnica.
+4. **Reajuste negativo** não gera dossiê; não há modelo de comunicado de redução.
+5. **Normas da demonstração.** Os textos fixos da IA simulada citam dois dispositivos que **não
+   estão na lista de seeds do roteiro** (apostilamento e anualidade — ver `docs/NORMAS.md`).
+   Cadastrá-los, e com que teor, é decisão de quem confere a base curada.
+
+Os testes (`tests/producao/test_reajuste.py`) usam **números-índice fictícios** (7.000,00 e
+7.350,00), normas de teste e IA simulada. Antes do primeiro P5 real: cadastrar e conferir a série
+do índice na fonte oficial e as normas, e um analista aprovar um dossiê de exemplo com a IA real.

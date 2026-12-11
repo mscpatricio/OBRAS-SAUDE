@@ -241,7 +241,7 @@
       {% elif not pode_revisar %}
       <p class="mt-2 text-slate-600">A aprovação é de um <strong>analista com registro profissional</strong> (CRC ou Corecon) no cadastro. {{ "Seu perfil não aprova." if usuario.perfil != Perfil.ANALISTA else "Seu cadastro está sem o registro: peça ao admin para incluir." }}</p>
       {% else %}
-      <p class="mt-2 text-slate-600">Ao aprovar, você declara que conferiu o cálculo, os textos e os anexos. Ficam registrados seu nome, o registro <strong>{{ usuario.registro_profissional }}</strong>, a data e a hora. Os quatro arquivos finais são gerados e o caso passa a “Entregue”.</p>
+      <p class="mt-2 text-slate-600">Ao aprovar, você declara que conferiu o cálculo, os textos e os anexos. Ficam registrados seu nome, o registro <strong>{{ usuario.registro_profissional }}</strong>, a data e a hora. Os arquivos finais são gerados e o caso passa a “Entregue”.</p>
       <form method="post" action="/casos/{{ caso.id }}/aprovar" class="mt-3 space-y-3">
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
         <fieldset>

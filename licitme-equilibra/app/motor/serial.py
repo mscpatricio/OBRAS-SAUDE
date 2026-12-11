@@ -1,5 +1,5 @@
 """Ida e volta das entradas do motor para JSON (`calculos.entrada_json`): repactuação,
-dimensionamento 6x1 e tributário.
+dimensionamento 6x1, tributário e reajuste por índice.
 
 Guardar a entrada inteira — cada número com a sua origem — permite refazer o cálculo depois,
 com o mesmo motor, e conferir que o resultado gravado não foi alterado. Também é dela que os
@@ -12,10 +12,11 @@ from datetime import date
 from decimal import Decimal
 from typing import Any
 
-from app.dominio.enums import Escala, Tributo
+from app.dominio.enums import Escala, NomeIndice, Tributo
 from app.motor.base import Data, ErroDeCalculo, Origem, TipoOrigem, Valor, para_json
 from app.motor.dimensionamento_6x1 import FaixaJornada, ParametrosHorasExtras, ParametrosJornada, PostoDimensionamento
 from app.motor.planilha_in05 import Item, PostoPlanilha, TributoPlanilha
+from app.motor.reajuste import PontoIndice
 from app.motor.repactuacao import Alteracao
 from app.motor.tributario import AliquotaAno, AliquotaPlanilha, Componente, Natureza
 
@@ -190,6 +191,29 @@ def tributario_de_json(d: dict[str, Any]) -> dict[str, Any]:
                 Componente(c["descricao"], _obrigatorio(c["valor"], "o valor do componente"), Natureza(c["natureza"]), _valor(c.get("quantidade")))
                 for c in d["componentes"]
             ],
+        }
+    except (KeyError, TypeError, ValueError, ArithmeticError) as erro:
+        raise ErroDeCalculo(f"Entrada de cálculo gravada em formato inválido: {erro!r}.") from erro
+
+
+def reajuste_para_json(**entrada: Any) -> dict[str, Any]:
+    """Os argumentos de `calcular_reajuste`, prontos para gravar."""
+    return para_json(entrada)
+
+
+def _ponto(d: dict[str, Any]) -> PontoIndice:
+    return PontoIndice(NomeIndice(d["nome"]), date.fromisoformat(d["competencia"]), _obrigatorio(d["numero"], "o número-índice"))
+
+
+def reajuste_de_json(d: dict[str, Any]) -> dict[str, Any]:
+    try:
+        return {
+            "valor_atual": _obrigatorio(d["valor_atual"], "o valor atual"),
+            "indice_inicial": _ponto(d["indice_inicial"]),
+            "indice_final": _ponto(d["indice_final"]),
+            "data_base": _data(d["data_base"]),
+            "inicio_dos_efeitos": _data(d["inicio_dos_efeitos"]),
+            "data_provavel_aditivo": _data(d["data_provavel_aditivo"]),
         }
     except (KeyError, TypeError, ValueError, ArithmeticError) as erro:
         raise ErroDeCalculo(f"Entrada de cálculo gravada em formato inválido: {erro!r}.") from erro

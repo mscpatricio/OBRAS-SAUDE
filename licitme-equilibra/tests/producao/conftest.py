@@ -111,11 +111,24 @@ def caso_tributario_calculado(db, caso_tributario_calculando, analista) -> Caso:
 
 
 @pytest.fixture
+def caso_reajuste_calculando(db, config, cliente, novo_orgao, analista) -> Caso:
+    """Caso de reajuste (P5) à espera do cálculo: só o contrato, e o índice FICTÍCIO conferido."""
+    apoio.cadastrar_indices(db, analista)
+    return apoio.caso_em_calculo(db, config, cliente, novo_orgao, analista, documentos=("contrato.pdf",), produto=Produto.P5)
+
+
+@pytest.fixture
+def caso_reajuste_calculado(db, caso_reajuste_calculando, analista) -> Caso:
+    apoio.calcular_reajuste(db, caso_reajuste_calculando, analista)
+    return caso_reajuste_calculando
+
+
+@pytest.fixture
 def ate_a_revisao(db, analista, redigir, auditar):
     """Leva um caso já calculado até a revisão humana: conclui o cálculo, redige e audita."""
 
     def _levar(caso: Caso) -> Caso:
-        apoio.cadastrar_normas(db, normas=apoio.NORMAS_DE_TESTE + apoio.NORMAS_DA_FASE6)
+        apoio.cadastrar_normas(db, normas=apoio.NORMAS_DE_TESTE + apoio.NORMAS_DA_FASE6 + apoio.NORMAS_DO_REAJUSTE)
         servico_calculo.concluir_calculo(db, caso, analista, apoio.HOJE)
         redigir(caso, analista)
         assert caso.status is StatusCaso.REDIGINDO and caso.tarefa_erro is None, caso.tarefa_erro

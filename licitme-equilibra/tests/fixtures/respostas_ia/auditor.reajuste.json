@@ -1,0 +1,10 @@
+{
+ "achados": [
+  {
+   "gravidade": "sugestao",
+   "trecho": "conforme a série oficial registrada na memória de cálculo",
+   "problema": "A frase poderia indicar a linha da memória de cálculo em que está cada número-índice.",
+   "evidencia": "Sugestão de redação; não há divergência com DADOS_EXTRAIDOS nem com CALCULOS."
+  }
+ ]
+}
