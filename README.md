@@ -43,14 +43,15 @@ um modelo de marcos da mão (MediaPipe Hand Landmarker, executado no aparelho, c
 storage.googleapis.com) que distingue palma de dorso e exclui pregas palmares, articulações e unhas.
 O modelo reconhece a anatomia da mão, não as veias; sem rede ele não carrega e as demais regras seguem valendo.
 
-Identificação dos vasos (v1.6): os vasos marcados recebem, em tempo real, o nome anatômico provável, tirado do
-atlas da região do corpo escolhida (Ajustes › Região do corpo). Regiões: automático — mão (marcos da IA, com
-rejeição de pés tomados por mão); membro superior (antebraço anterior/posterior, fossa cubital, braço); membro
-inferior (dorso do pé, tornozelo/perna medial, tornozelo lateral, panturrilha, coxa); pescoço (de lado, de
-frente); cabeça (fronte, têmpora); tórax (de frente, sulco deltopeitoral). Fora do automático informam-se o lado
-do corpo e a orientação na tela; etiquetas nas bordas mostram o que o app está assumindo. O nome é dado por
-região e posição, não por reconhecimento do vaso: não distingue variações anatômicas, e tributárias sem nome
-próprio ficam sem etiqueta.
+Identificação dos vasos (v1.7): os vasos marcados recebem, em tempo real, o nome anatômico provável, e a região
+do corpo é reconhecida pela própria imagem. Um classificador zero-shot (MobileCLIP-S0, codificador de imagem em
+ONNX via transformers.js, num Web Worker; vetores de texto das regiões pré-calculados e embutidos na página)
+distingue dorso da mão, palma, antebraço, fossa cubital, braço, dorso do pé, perna/tornozelo, coxa/joelho,
+pescoço, fronte, lateral da cabeça e tórax; abaixo de 60 % de confiança nada é nomeado. Com a mão no quadro, os
+marcos da mão dão lado e face e os nomes são individuais (cefálica, basílica, mediana). Sem a mão, a imagem não
+informa lado nem face, e o atlas automático é simétrico ("cefálica ou basílica", "safena magna ou parva").
+A escolha manual de região, lado e orientação continua disponível em Ajustes para o nome exato. O modelo
+(~23 MB) vem de huggingface.co e jsDelivr na primeira vez; as imagens não saem do aparelho.
 
 Limites: a câmera traseira dos celulares bloqueia o infravermelho próximo, então o modo padrão trabalha com luz
 visível. Infravermelho real exige iluminador de 850 nm e câmera sem filtro IV (modo "Infravermelho (câmera NIR)").
