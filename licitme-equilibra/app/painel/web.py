@@ -87,6 +87,8 @@ def exigir_perfil(*perfis: Perfil):
 # Quem pode o quê na Fase 1
 PODE_CADASTRAR = (Perfil.ADMIN, Perfil.ANALISTA, Perfil.COMERCIAL)
 PODE_ABRIR_CASO = (Perfil.ADMIN, Perfil.ANALISTA)
+# Documentos têm dados pessoais (folha): comercial e financeiro não os abrem
+PODE_OPERAR_DOCUMENTOS = (Perfil.ADMIN, Perfil.ANALISTA)
 SO_ADMIN = (Perfil.ADMIN,)
 
 
@@ -101,6 +103,10 @@ async def verificar_csrf(request: Request) -> None:
     """Todo POST precisa do token da sessão (campo `csrf_token` ou cabeçalho X-CSRF-Token)."""
     if request.method in ("GET", "HEAD", "OPTIONS"):
         return
+    # Recusa o envio grande demais antes de ler o corpo (o limite por arquivo é conferido depois)
+    limite = (request.app.state.config.upload_max_mb * 4 + 1) * 1024 * 1024
+    if int(request.headers.get("content-length") or 0) > limite:
+        raise HTTPException(413, "O envio passa do tamanho máximo aceito.")
     enviado = request.headers.get("X-CSRF-Token") or (await request.form()).get("csrf_token")
     esperado = request.session.get("csrf")
     if not esperado or not isinstance(enviado, str) or not secrets.compare_digest(enviado, esperado):

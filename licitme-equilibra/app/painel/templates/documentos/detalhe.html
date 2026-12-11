@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block titulo %}{{ doc.nome_arquivo }} · Caso nº {{ caso.id }}{% endblock %}
+{% block conteudo %}
+<p class="mb-2 text-sm"><a href="/casos/{{ caso.id }}#documentos" class="text-teal-800 hover:underline">← Caso nº {{ caso.id }} · {{ caso.cliente.razao_social }}</a></p>
+{% call m.cabecalho(doc.nome_arquivo, "Validação de campos") %}{{ m.selo_documento(doc.status) }}{% endcall %}
+
+{% if ia_simulada %}{{ m.aviso_ia_simulada() }}{% endif %}
+
+<dl class="mb-6 grid gap-x-8 gap-y-3 rounded-lg border border-slate-200 bg-white p-5 text-sm sm:grid-cols-2 lg:grid-cols-4">
+  <div><dt class="text-xs text-slate-500">Tipo</dt><dd>{{ doc.tipo.rotulo if doc.tipo else "A classificar" }}
+    {% if doc.tipo and doc.tipo_confianca is not none %}<span class="text-xs text-slate-500">· IA, confiança {{ (doc.tipo_confianca * 100) | round | int }}%</span>{% elif doc.tipo %}<span class="text-xs text-slate-500">· definido por pessoa</span>{% endif %}</dd></div>
+  <div><dt class="text-xs text-slate-500">Leitura</dt><dd>{{ doc.paginas or "—" }} página{{ "s" if doc.paginas != 1 }}{{ " · com OCR" if doc.ocr }}</dd></div>
+  <div><dt class="text-xs text-slate-500">Enviado</dt><dd>{{ doc.enviado_por.nome if doc.enviado_por else "—" }} · <span class="tabular-nums">{{ data_hora(doc.criado_em) }}</span></dd></div>
+  <div><dt class="text-xs text-slate-500">Integridade (SHA-256)</dt><dd class="font-mono text-xs" title="{{ doc.hash_sha256 }}">{{ doc.hash_sha256[:16] }}…</dd></div>
+</dl>
+
+{# ---- situações que pedem uma decisão ---- #}
+{% set em_etapa = caso.status in (StatusCaso.AGUARDANDO_DOCUMENTOS, StatusCaso.EXTRAINDO, StatusCaso.VALIDACAO_CAMPOS) %}
+{% if doc.status.em_andamento %}
+<p class="mb-6 rounded-md border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-sky-950" hx-get="/documentos/{{ doc.id }}/situacao" hx-trigger="every 2s" hx-swap="none">O documento está {{ "na fila" if doc.status.value == "na_fila" else "sendo processado" }}. Esta página se atualiza sozinha.
+  {% if pode_destravar %}Parece parado há mais de 10 minutos: {{ m.acao("/documentos/" ~ doc.id ~ "/reprocessar", "Reprocessar", csrf_token) }}{% endif %}</p>
+{% elif doc.status.value == "falhou" %}
+<section role="alert" class="mb-6 rounded-lg border border-red-300 bg-red-50 px-5 py-4 text-sm text-red-950">
+  <p class="font-semibold">O processamento falhou.</p>
+  <p class="mt-1">{{ doc.erro }}</p>
+  {% if em_etapa %}<p class="mt-3 flex flex-wrap gap-2">{{ m.acao("/documentos/" ~ doc.id ~ "/reprocessar", "Reprocessar", csrf_token) }}
+    {% if tem_schema %}{{ m.acao("/documentos/" ~ doc.id ~ "/preencher", "Preencher manualmente", csrf_token) }}{% endif %}</p>{% endif %}
+</section>
+{% elif doc.status.value == "aguardando_tipo" %}
+<section class="mb-6 rounded-lg border border-amber-300 bg-amber-50 px-5 py-4 text-sm text-amber-950">
+  <p class="font-semibold">Confirme o tipo do documento.</p>
+  <p class="mt-1">A IA sugeriu “{{ doc.tipo.rotulo }}” com confiança de {{ (doc.tipo_confianca * 100) | round | int }}% — abaixo de 85%. A extração só começa depois da sua confirmação.</p>
+</section>
+{% elif doc.status.value == "sem_extracao" %}
+<p class="mb-6 rounded-md border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700">Documentos do tipo “{{ doc.tipo.rotulo }}” ficam guardados e cifrados, mas ainda não têm extração de campos.</p>
+{% endif %}
+
+{% if doc.mascarado_em %}
+<p class="mb-6 rounded-md border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-950">Vínculo empregado → posto concluído em {{ data_hora(doc.mascarado_em) }}: os nomes foram mascarados e os campos não podem mais ser alterados. O dossiê usa só função, salário e quantidade.</p>
+{% elif doc.tipo and doc.tipo.value == "folha" and doc.status.value == "validado" and em_etapa %}
+<section class="mb-6 rounded-lg border border-amber-300 bg-amber-50 px-5 py-4 text-sm text-amber-950">
+  <p class="font-semibold">Falta concluir o vínculo empregado → posto.</p>
+  <p class="mt-1">Confira o posto de cada empregado. Ao concluir, os nomes são mascarados de forma definitiva (LGPD) e os campos desta folha deixam de ser editáveis.</p>
+  <p class="mt-3">{{ m.acao("/documentos/" ~ doc.id ~ "/mascarar", "Concluir vínculo e mascarar dados pessoais", csrf_token, confirmar="Os nomes serão mascarados de forma definitiva. Continuar?") }}</p>
+</section>
+{% endif %}
+
+<div class="grid gap-6 lg:grid-cols-2">
+  {# ---- esquerda: campos ---- #}
+  <div>
+    {% if grupos %}
+    {% include "documentos/_resumo.html" %}
+    {% for grupo, campos in grupos %}
+    <section class="mb-4 overflow-hidden rounded-lg border border-slate-200 bg-white">
+      {% if grupo %}<h2 class="border-b border-slate-200 bg-slate-50 px-4 py-2 text-sm font-semibold text-slate-800">{{ grupo }}</h2>{% endif %}
+      <ul class="divide-y divide-slate-100">
+        {% for c in campos %}{% include "documentos/_campo.html" %}{% endfor %}
+      </ul>
+    </section>
+    {% endfor %}
+    {% elif not doc.status.em_andamento %}
+    <p class="rounded-lg border border-slate-200 bg-white p-5 text-sm text-slate-600">Não há campos extraídos deste documento.</p>
+    {% endif %}
+
+    {% if em_etapa and not doc.status.em_andamento %}
+    <section class="mt-6 rounded-lg border border-slate-200 bg-white p-5 text-sm">
+      <h2 class="font-semibold text-slate-900">Ações do documento</h2>
+      <form method="post" action="/documentos/{{ doc.id }}/tipo" class="mt-3 flex flex-wrap items-end gap-3">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <div>
+          <label for="tipo" class="block text-xs font-medium text-slate-700">{{ "Tipo do documento" if doc.status.value == "aguardando_tipo" else "Trocar o tipo" }}</label>
+          <select id="tipo" name="tipo" required class="mt-1 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-sm">
+            {% for t in tipos %}<option value="{{ t.value }}" {% if doc.tipo == t %}selected{% endif %}>{{ t.rotulo }}</option>{% endfor %}
+          </select>
+        </div>
+        {{ m.botao_pequeno("Confirmar tipo e extrair" if doc.status.value == "aguardando_tipo" else "Definir tipo e refazer a extração") }}
+      </form>
+      <p class="mt-4 flex flex-wrap gap-2 border-t border-slate-100 pt-4">
+        {% if not doc.excluido_em %}<a href="/documentos/{{ doc.id }}/arquivo" class="rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50">Baixar o arquivo original</a>{% endif %}
+        {% if doc.status.value in ("extraido", "validado") and not doc.mascarado_em %}{{ m.acao("/documentos/" ~ doc.id ~ "/reprocessar", "Refazer a extração", csrf_token, confirmar="As validações já feitas neste documento serão apagadas. Continuar?") }}{% endif %}
+        {{ m.acao("/documentos/" ~ doc.id ~ "/remover", "Remover o documento", csrf_token, perigo=true, confirmar="O documento e os campos extraídos dele serão apagados. Continuar?") }}
+      </p>
+      <p class="mt-2 text-xs text-slate-500">Trocar o tipo ou refazer a extração apaga as validações já feitas neste documento. Baixar o arquivo fica registrado no histórico.</p>
+    </section>
+    {% endif %}
+
+    <section class="mt-6">
+      <h2 class="mb-2 text-sm font-semibold text-slate-900">Histórico do documento</h2>
+      <ol class="divide-y divide-slate-100 rounded-lg border border-slate-200 bg-white text-xs">
+        {% for ev in historico %}
+        <li class="flex flex-wrap justify-between gap-x-4 px-4 py-2">
+          <span>{{ ev.acao | replace("_", " ") | capitalize }}{% if ev.detalhes_json and ev.detalhes_json.get("rotulo") %}: {{ ev.detalhes_json.rotulo }}{% endif %}{% if ev.usuario %} <span class="text-slate-500">por {{ ev.usuario.nome }}</span>{% endif %}</span>
+          <span class="tabular-nums text-slate-500">{{ data_hora(ev.criado_em) }}</span>
+        </li>
+        {% endfor %}
+      </ol>
+    </section>
+  </div>
+
+  {# ---- direita: o documento ---- #}
+  <div class="lg:sticky lg:top-4 lg:self-start">
+    {% include "documentos/_visor.html" %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,241 @@
+{
+  "postos": [
+    {
+      "funcao": "Servente de limpeza",
+      "quantidade": {
+        "valor": "10",
+        "pagina": 1,
+        "trecho_origem": "Quantidade de empregados: 10",
+        "confianca": 0.99
+      },
+      "rubricas": [
+        {
+          "grupo": "1",
+          "descricao": "Salário-base",
+          "percentual": null,
+          "valor": {
+            "valor": "1600.00",
+            "pagina": 1,
+            "trecho_origem": "1.A Salário-base 1.600,00",
+            "confianca": 0.97
+          }
+        },
+        {
+          "grupo": "2.1",
+          "descricao": "13º salário",
+          "percentual": {
+            "valor": "8.33",
+            "pagina": 1,
+            "trecho_origem": "2.1.A 13º salário 8,33% 133,28",
+            "confianca": 0.96
+          },
+          "valor": {
+            "valor": "133.28",
+            "pagina": 1,
+            "trecho_origem": "2.1.A 13º salário 8,33% 133,28",
+            "confianca": 0.97
+          }
+        },
+        {
+          "grupo": "2.1",
+          "descricao": "Férias e adicional de férias",
+          "percentual": {
+            "valor": "11.11",
+            "pagina": 1,
+            "trecho_origem": "2.1.B Férias e adicional de férias 11,11% 177,76",
+            "confianca": 0.96
+          },
+          "valor": {
+            "valor": "177.76",
+            "pagina": 1,
+            "trecho_origem": "2.1.B Férias e adicional de férias 11,11% 177,76",
+            "confianca": 0.97
+          }
+        },
+        {
+          "grupo": "2.2",
+          "descricao": "GPS, FGTS e outras contribuições",
+          "percentual": {
+            "valor": "36.80",
+            "pagina": 1,
+            "trecho_origem": "2.2.A GPS, FGTS e outras contribuições 36,80% 703,26",
+            "confianca": 0.96
+          },
+          "valor": {
+            "valor": "703.26",
+            "pagina": 1,
+            "trecho_origem": "2.2.A GPS, FGTS e outras contribuições 36,80% 703,26",
+            "confianca": 0.97
+          }
+        },
+        {
+          "grupo": "2.3",
+          "descricao": "Vale-alimentação",
+          "percentual": null,
+          "valor": {
+            "valor": "400.00",
+            "pagina": 1,
+            "trecho_origem": "2.3.A Vale-alimentação 400,00",
+            "confianca": 0.97
+          }
+        },
+        {
+          "grupo": "2.3",
+          "descricao": "Vale-transporte (custo 220,00 menos 6% do salário)",
+          "percentual": {
+            "valor": "-6.00",
+            "pagina": 1,
+            "trecho_origem": "2.3.B Vale-transporte (custo 220,00 menos 6% do salário) -6,00% 124,00",
+            "confianca": 0.7
+          },
+          "valor": {
+            "valor": "124.00",
+            "pagina": 1,
+            "trecho_origem": "2.3.B Vale-transporte (custo 220,00 menos 6% do salário) -6,00% 124,00",
+            "confianca": 0.97
+          }
+        },
+        {
+          "grupo": "3",
+          "descricao": "Provisão para rescisão",
+          "percentual": {
+            "valor": "4.00",
+            "pagina": 1,
+            "trecho_origem": "3.A Provisão para rescisão 4,00% 64,00",
+            "confianca": 0.96
+          },
+          "valor": {
+            "valor": "64.00",
+            "pagina": 1,
+            "trecho_origem": "3.A Provisão para rescisão 4,00% 64,00",
+            "confianca": 0.97
+          }
+        },
+        {
+          "grupo": "4.1",
+          "descricao": "Substituto nas ausências legais",
+          "percentual": {
+            "valor": "3.00",
+            "pagina": 1,
+            "trecho_origem": "4.1.A Substituto nas ausências legais 3,00% 96,07",
+            "confianca": 0.96
+          },
+          "valor": {
+            "valor": "96.07",
+            "pagina": 1,
+            "trecho_origem": "4.1.A Substituto nas ausências legais 3,00% 96,07",
+            "confianca": 0.97
+          }
+        },
+        {
+          "grupo": "5",
+          "descricao": "Uniformes e materiais",
+          "percentual": null,
+          "valor": {
+            "valor": "80.00",
+            "pagina": 1,
+            "trecho_origem": "5.A Uniformes e materiais 80,00",
+            "confianca": 0.97
+          }
+        },
+        {
+          "grupo": "6",
+          "descricao": "Custos indiretos",
+          "percentual": {
+            "valor": "5.00",
+            "pagina": 1,
+            "trecho_origem": "6.A Custos indiretos 5,00% 168,92",
+            "confianca": 0.96
+          },
+          "valor": {
+            "valor": "168.92",
+            "pagina": 1,
+            "trecho_origem": "6.A Custos indiretos 5,00% 168,92",
+            "confianca": 0.97
+          }
+        },
+        {
+          "grupo": "6",
+          "descricao": "Lucro",
+          "percentual": {
+            "valor": "10.00",
+            "pagina": 1,
+            "trecho_origem": "6.B Lucro 10,00% 354,73",
+            "confianca": 0.96
+          },
+          "valor": {
+            "valor": "354.73",
+            "pagina": 1,
+            "trecho_origem": "6.B Lucro 10,00% 354,73",
+            "confianca": 0.97
+          }
+        }
+      ],
+      "tributos": [
+        {
+          "nome": "ISS",
+          "aliquota": {
+            "valor": "5.00",
+            "pagina": 1,
+            "trecho_origem": "6.C Tributo ISS 5,00% 213,58",
+            "confianca": 0.97
+          },
+          "valor": {
+            "valor": "213.58",
+            "pagina": 1,
+            "trecho_origem": "6.C Tributo ISS 5,00% 213,58",
+            "confianca": 0.97
+          }
+        },
+        {
+          "nome": "PIS",
+          "aliquota": {
+            "valor": "0.65",
+            "pagina": 1,
+            "trecho_origem": "6.C Tributo PIS 0,65% 27,76",
+            "confianca": 0.97
+          },
+          "valor": {
+            "valor": "27.76",
+            "pagina": 1,
+            "trecho_origem": "6.C Tributo PIS 0,65% 27,76",
+            "confianca": 0.97
+          }
+        },
+        {
+          "nome": "COFINS",
+          "aliquota": {
+            "valor": "3.00",
+            "pagina": 1,
+            "trecho_origem": "6.C Tributo COFINS 3,00% 128,15",
+            "confianca": 0.97
+          },
+          "valor": {
+            "valor": "128.15",
+            "pagina": 1,
+            "trecho_origem": "6.C Tributo COFINS 3,00% 128,15",
+            "confianca": 0.97
+          }
+        }
+      ],
+      "valor_por_empregado": {
+        "valor": "4271.50",
+        "pagina": 1,
+        "trecho_origem": "Valor mensal por empregado: R$ 4.271,50",
+        "confianca": 0.99
+      },
+      "valor_mensal_do_posto": {
+        "valor": "42715.00",
+        "pagina": 1,
+        "trecho_origem": "Valor mensal do posto (10 empregados): R$ 42.715,00",
+        "confianca": 0.99
+      }
+    }
+  ],
+  "valor_mensal_total": {
+    "valor": "42715.00",
+    "pagina": 1,
+    "trecho_origem": "VALOR MENSAL TOTAL DA PROPOSTA: R$ 42.715,00",
+    "confianca": 0.99
+  }
+}

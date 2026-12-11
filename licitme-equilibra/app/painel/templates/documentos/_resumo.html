@@ -1,0 +1,8 @@
+{# Contadores da validação do documento. Contexto: indicadores, doc #}
+<div id="resumo-validacao" {% if oob %}hx-swap-oob="true"{% endif %} class="mb-4 flex flex-wrap items-center gap-x-6 gap-y-2 rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm">
+  <span><span class="tabular-nums font-semibold text-slate-900">{{ indicadores.campos }}</span> <span class="text-slate-600">campos</span></span>
+  <span><span class="tabular-nums font-semibold text-slate-900">{{ indicadores.aceitos }}</span> <span class="text-slate-600">aceitos automaticamente</span></span>
+  <span><span class="tabular-nums font-semibold text-slate-900">{{ indicadores.validados }}</span> <span class="text-slate-600">validados por pessoa</span></span>
+  <span><span class="tabular-nums font-semibold {{ 'text-amber-800' if indicadores.pendentes else 'text-emerald-800' }}">{{ indicadores.pendentes }}</span> <span class="text-slate-600">pendentes</span></span>
+  {% if indicadores.campos and not indicadores.pendentes %}<span class="font-medium text-emerald-800">Documento validado</span>{% endif %}
+</div>

@@ -5,8 +5,10 @@ from __future__ import annotations
 import os
 import re
 from datetime import date, timedelta
+from pathlib import Path
 
 import pytest
+from cryptography.fernet import Fernet
 from fastapi.testclient import TestClient
 from sqlalchemy import func, select
 
@@ -17,6 +19,7 @@ from app.dominio.validadores import chave_orgao, digitos_verificadores_cnpj
 from app.main import criar_app
 from app.servicos.auth import gerar_hash
 
+FIXTURES = Path(__file__).parent / "fixtures"
 SENHA = "senha-de-teste-123"
 CNPJ_VALIDO = "11.222.333/0001-81"
 
@@ -26,7 +29,15 @@ def config(tmp_path) -> Config:
     """SQLite temporário por teste. Para rodar a suíte no PostgreSQL (banco descartável!):
     EQUILIBRA_TESTE_DATABASE_URL=postgresql+psycopg://usuario@host/banco_de_teste pytest"""
     url = os.environ.get("EQUILIBRA_TESTE_DATABASE_URL") or f"sqlite:///{tmp_path}/teste.db"
-    return Config(_env_file=None, database_url=url, secret_key="chave-de-teste")
+    return Config(
+        _env_file=None,
+        database_url=url,
+        secret_key="chave-de-teste",
+        fernet_key=Fernet.generate_key().decode(),
+        ia_modo="simulada",
+        ia_simulada_dir=str(FIXTURES / "respostas_ia"),
+        fila_modo="local",
+    )
 
 
 @pytest.fixture

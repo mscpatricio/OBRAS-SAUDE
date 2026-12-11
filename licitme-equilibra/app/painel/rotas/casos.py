@@ -27,8 +27,9 @@ from app.servicos.casos import (
     abrir_caso,
     contratos_do_caso,
     data_limite_do_caso,
-    impedimentos_do_caso,
 )
+from app.ingestao.pipeline import sincronizar_caso
+from app.painel.rotas.documentos import contexto_de_documentos
 from app.servicos.conflito import impedimentos_ativos
 
 rotas = APIRouter()
@@ -122,18 +123,21 @@ def detalhe(
     request: Request,
     db: Session = Depends(obter_db),
     config: Config = Depends(obter_config),
-    _: Usuario = Depends(usuario_atual),
+    usuario: Usuario = Depends(usuario_atual),
 ):
     caso = obter_ou_404(db, Caso, caso_id)
+    hoje = config.hoje()
+    try:
+        sincronizar_caso(db, caso, hoje)  # p.ex.: suspensão encerrada com a extração já terminada
+    except ErroDeCaso:
+        db.rollback()
     historico = db.scalars(
         select(Evento).where(Evento.entidade == "caso", Evento.entidade_id == caso.id).order_by(Evento.id)
     ).all()
-    hoje = config.hoje()
     return render(
         request,
         "casos/detalhe.html",
-        caso=caso,
-        suspensao=impedimentos_do_caso(db, caso, hoje),
+        **contexto_de_documentos(db, caso, usuario, config),
         alcancados=contratos_do_caso(caso.cliente, caso.contrato, hoje),
         proximos=sorted(TRANSICOES[caso.status]),
         historico=historico,

@@ -1,0 +1,3 @@
+{# Resposta HTMX à validação de um campo: a linha atualizada e, fora de banda, os contadores #}
+{% include "documentos/_campo.html" %}
+{% with oob = true %}{% include "documentos/_resumo.html" %}{% endwith %}

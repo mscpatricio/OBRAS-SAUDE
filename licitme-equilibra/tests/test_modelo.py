@@ -129,3 +129,43 @@ def test_migracao_0002_converte_orgaos_digitados_em_cadastro(tmp_path):
         assert c.execute(text("select orgao_chave from contratos where id = 3")).scalar() == "tribunal justica amapa"
         assert c.execute(text("select orgao from impedimentos")).scalar() == "Prefeitura de Santana"
     motor.dispose()
+
+
+def test_migracao_0003_data_o_encerramento_dos_casos_ja_finalizados(tmp_path):
+    """Banco da Fase 2 com casos já encerrados → a data de encerramento (de onde conta o prazo
+    de 12 meses da LGPD) vem do último evento de mudança de status; caso aberto fica sem data."""
+    url = f"sqlite:///{tmp_path}/fase2.db"
+    cfg = ConfigAlembic("alembic.ini")
+    cfg.set_main_option("sqlalchemy.url", url)
+    cfg.attributes["configurar_log"] = False
+    command.upgrade(cfg, "0002")
+    motor = criar_motor(url)
+    with motor.begin() as c:
+        c.execute(text("insert into clientes (id, razao_social, cnpj, criado_em) values (1, 'Cliente', '11222333000181', '2025-01-01')"))
+        for i, status in enumerate(["INDEFERIDO", "EXITO_COBRADO", "CALCULANDO"], start=1):
+            c.execute(text("insert into casos (id, cliente_id, produto, status, criado_em) values (:i, 1, 'P2', :s, '2025-01-10 08:00:00')"), {"i": i, "s": status})
+        for caso, quando in [(1, "2025-03-01 10:00:00"), (1, "2025-06-20 15:30:00"), (3, "2025-02-02 09:00:00")]:
+            c.execute(text("insert into eventos (acao, entidade, entidade_id, criado_em) values ('CASO_STATUS_ALTERADO', 'caso', :c, :q)"), {"c": caso, "q": quando})
+        c.execute(text("insert into eventos (acao, entidade, entidade_id, criado_em) values ('CASO_ABERTO', 'caso', 1, '2026-01-01 00:00:00')"))
+    motor.dispose()
+
+    command.upgrade(cfg, "head")
+    motor = criar_motor(url)
+    with motor.connect() as c:
+        encerrados = {i: str(quando)[:19] if quando else None for i, quando in c.execute(text("select id, encerrado_em from casos")).all()}
+        assert encerrados == {
+            1: "2025-06-20 15:30:00",  # a última mudança de status
+            2: "2025-01-10 08:00:00",  # sem evento: vale a criação do caso
+            3: None,  # caso em andamento
+        }
+        assert c.execute(text("select count(*) from casos where termo_registrado_em is not null")).scalar() == 0
+        assert compare_metadata(MigrationContext.configure(c), Base.metadata) == []
+    motor.dispose()
+
+    command.downgrade(cfg, "0002")
+    motor = criar_motor(url)
+    with motor.connect() as c:
+        colunas = {linha[1] for linha in c.execute(text("pragma table_info(casos)")).all()}
+        assert "encerrado_em" not in colunas and "termo_referencia" not in colunas
+        assert c.execute(text("select count(*) from casos")).scalar() == 3
+    motor.dispose()

@@ -140,6 +140,65 @@ class TipoDocumento(StrEnum):
     EDITAL = "edital"
     OUTRO = "outro"
 
+    @property
+    def rotulo(self) -> str:
+        return ROTULOS_TIPO_DOCUMENTO[self]
+
+
+ROTULOS_TIPO_DOCUMENTO = {
+    TipoDocumento.CONTRATO: "Contrato",
+    TipoDocumento.ADITIVO: "Termo aditivo",
+    TipoDocumento.PLANILHA_PROPOSTA: "Planilha da proposta",
+    TipoDocumento.CCT: "Convenção coletiva (CCT)",
+    TipoDocumento.FOLHA: "Folha de pagamento",
+    TipoDocumento.ESCALA: "Escala de trabalho",
+    TipoDocumento.NOTA_FISCAL: "Nota fiscal",
+    TipoDocumento.EDITAL: "Edital",
+    TipoDocumento.OUTRO: "Outro",
+}
+
+
+class StatusDocumento(StrEnum):
+    """Situação do documento na ingestão (Fase 3)."""
+
+    NA_FILA = "na_fila"
+    PROCESSANDO = "processando"
+    AGUARDANDO_TIPO = "aguardando_tipo"  # classificação com confiança baixa: o analista confirma
+    EXTRAIDO = "extraido"  # há campos aguardando validação humana
+    VALIDADO = "validado"  # nenhum campo pendente
+    SEM_EXTRACAO = "sem_extracao"  # tipo sem schema de extração: fica guardado
+    FALHOU = "falhou"
+
+    @property
+    def rotulo(self) -> str:
+        return ROTULOS_STATUS_DOCUMENTO[self]
+
+    @property
+    def em_andamento(self) -> bool:
+        return self in (StatusDocumento.NA_FILA, StatusDocumento.PROCESSANDO)
+
+
+ROTULOS_STATUS_DOCUMENTO = {
+    StatusDocumento.NA_FILA: "Na fila",
+    StatusDocumento.PROCESSANDO: "Processando",
+    StatusDocumento.AGUARDANDO_TIPO: "Confirmar tipo",
+    StatusDocumento.EXTRAIDO: "Validação pendente",
+    StatusDocumento.VALIDADO: "Validado",
+    StatusDocumento.SEM_EXTRACAO: "Guardado, sem extração",
+    StatusDocumento.FALHOU: "Falhou",
+}
+
+
+class TipoDado(StrEnum):
+    """Formato do valor de um campo extraído (sempre guardado como texto)."""
+
+    TEXTO = "texto"
+    DATA = "data"  # AAAA-MM-DD
+    DINHEIRO = "dinheiro"  # decimal com ponto: "12345.67"
+    PERCENTUAL = "percentual"  # decimal com ponto, sem o símbolo: "8.33"
+    INTEIRO = "inteiro"
+    DECIMAL = "decimal"
+
 
 class TipoTexto(StrEnum):
     NOTA_TECNICA = "nota_tecnica"

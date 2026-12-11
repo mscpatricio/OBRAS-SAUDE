@@ -7,6 +7,12 @@ Diferenças deliberadas em relação à lista do roteiro, todas aditivas:
   impedimentos apontam para ele (`orgao_id`), e é por esse vínculo que a checagem de conflito
   de interesse compara — não por texto digitado.
 - `contratos.unidade`: unidade do órgão (texto livre), para órgãos que dividem um CNPJ.
+- `casos.termo_*`: termo de confidencialidade do cliente, exigido antes do upload (LGPD).
+- `casos.encerrado_em`: marca o início dos 12 meses até a exclusão dos documentos brutos.
+- `documentos`: nome, formato, tamanho, situação do processamento, quem enviou, texto lido
+  (cifrado) e data do mascaramento dos dados pessoais.
+- `campos_extraidos`: rótulo, grupo, formato do valor, valor original da IA (preservado quando
+  o analista corrige), conferência do trecho de origem e marca de dado pessoal.
 """
 
 from __future__ import annotations
@@ -31,11 +37,15 @@ from sqlalchemy import (
     UniqueConstraint,
     event,
 )
-from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship, validates
+from sqlalchemy.orm import DeclarativeBase, Mapped, deferred, mapped_column, relationship, validates
 
 from app.db.tipos import DecimalExato
 from app.dominio import enums as e
 from app.dominio.validadores import chave_orgao, limpar_cnpj
+
+
+# Abaixo disto o campo extraído vai para a tela "Validação de campos" (roteiro, M1.5)
+LIMIAR_CONFIANCA = 0.85
 
 
 def agora_utc() -> datetime:
@@ -251,11 +261,24 @@ class Caso(Base):
     valor_concedido_mensal: Mapped[Decimal | None] = mapped_column(_dinheiro())
     data_aditivo: Mapped[date | None] = mapped_column(Date)
     criado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=agora_utc)
+    # Termo de confidencialidade do cliente: sem ele o caso não recebe documentos (LGPD)
+    termo_referencia: Mapped[str | None] = mapped_column(String(200))
+    termo_assinado_em: Mapped[date | None] = mapped_column(Date)
+    termo_registrado_em: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    termo_registrado_por_id: Mapped[int | None] = mapped_column(ForeignKey("usuarios.id"))
+    # Preenchido ao chegar a um status final; 12 meses depois os documentos brutos são excluídos
+    encerrado_em: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), index=True)
 
     cliente: Mapped[Cliente] = relationship(back_populates="casos")
     contrato: Mapped[Contrato | None] = relationship(back_populates="casos")
-    analista: Mapped[Usuario | None] = relationship()
+    analista: Mapped[Usuario | None] = relationship(foreign_keys=[analista_id])
+    termo_registrado_por: Mapped[Usuario | None] = relationship(foreign_keys=[termo_registrado_por_id])
     aprovacoes: Mapped[list[Aprovacao]] = relationship(back_populates="caso")
+    documentos: Mapped[list[Documento]] = relationship(back_populates="caso", order_by="Documento.id")
+
+    @property
+    def termo_registrado(self) -> bool:
+        return self.termo_registrado_em is not None
 
 
 class Documento(Base):
@@ -264,13 +287,39 @@ class Documento(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     caso_id: Mapped[int] = mapped_column(ForeignKey("casos.id"), index=True)
     tipo: Mapped[e.TipoDocumento | None] = mapped_column(_enum(e.TipoDocumento))
-    arquivo_cifrado: Mapped[bytes | None] = mapped_column(LargeBinary)  # Fernet; nulo após a exclusão LGPD
+    # Confiança da classificação pela IA; nula quando o tipo foi definido por uma pessoa
+    tipo_confianca: Mapped[float | None] = mapped_column(Float)
+    nome_arquivo: Mapped[str] = mapped_column(String(255))
+    formato: Mapped[str] = mapped_column(String(10))  # pdf | png | jpeg
+    tamanho_bytes: Mapped[int] = mapped_column(Integer)
+    # Fernet; nulo após a exclusão LGPD. `deferred`: só é lido do banco quando alguém pede.
+    arquivo_cifrado: Mapped[bytes | None] = deferred(mapped_column(LargeBinary))
+    # Texto lido de cada página (lista JSON, cifrada com Fernet), já sem CPF
+    texto_cifrado: Mapped[bytes | None] = deferred(mapped_column(LargeBinary))
     hash_sha256: Mapped[str] = mapped_column(String(64))
     paginas: Mapped[int | None] = mapped_column(Integer)
     ocr: Mapped[bool] = mapped_column(Boolean, default=False)
+    status: Mapped[e.StatusDocumento] = mapped_column(
+        _enum(e.StatusDocumento), default=e.StatusDocumento.NA_FILA, index=True
+    )
+    erro: Mapped[str | None] = mapped_column(Text)
     extraido_json: Mapped[dict[str, Any] | None] = mapped_column(JSON)
     confianca: Mapped[float | None] = mapped_column(Float)
+    modelo_ia: Mapped[str | None] = mapped_column(String(60))
+    enviado_por_id: Mapped[int | None] = mapped_column(ForeignKey("usuarios.id"))
+    processamento_iniciado_em: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Folha: quando nome e CPF foram mascarados (depois do vínculo empregado → posto)
+    mascarado_em: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    excluido_em: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))  # exclusão LGPD do bruto
     criado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=agora_utc)
+
+    caso: Mapped[Caso] = relationship(back_populates="documentos")
+    enviado_por: Mapped[Usuario | None] = relationship()
+    campos: Mapped[list[CampoExtraido]] = relationship(
+        back_populates="documento", order_by="CampoExtraido.ordem", cascade="all, delete-orphan"
+    )
+
+    __table_args__ = (UniqueConstraint("caso_id", "hash_sha256"),)
 
 
 class CampoExtraido(Base):
@@ -278,12 +327,42 @@ class CampoExtraido(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     documento_id: Mapped[int] = mapped_column(ForeignKey("documentos.id"), index=True)
-    campo: Mapped[str] = mapped_column(String(120))
-    valor: Mapped[str | None] = mapped_column(Text)
+    campo: Mapped[str] = mapped_column(String(120))  # caminho no schema: "postos[0].itens[2].valor"
+    grupo: Mapped[str] = mapped_column(String(160), default="")  # seção na tela: "Posto 1"
+    rotulo: Mapped[str] = mapped_column(String(200))
+    tipo_dado: Mapped[e.TipoDado] = mapped_column(_enum(e.TipoDado), default=e.TipoDado.TEXTO)
+    ordem: Mapped[int] = mapped_column(Integer, default=0)
+    valor: Mapped[str | None] = mapped_column(Text)  # valor vigente (o da IA ou o corrigido)
+    valor_original: Mapped[str | None] = mapped_column(Text)  # o que a IA extraiu
     pagina: Mapped[int | None] = mapped_column(Integer)
     trecho_origem: Mapped[str | None] = mapped_column(String(200))
+    # O trecho citado foi encontrado, pelo Python, na página citada do documento
+    trecho_conferido: Mapped[bool] = mapped_column(Boolean, default=False)
     confianca: Mapped[float] = mapped_column(Float, default=0.0)
+    pessoal: Mapped[bool] = mapped_column(Boolean, default=False)  # dado pessoal (LGPD)
     validado_por: Mapped[int | None] = mapped_column(ForeignKey("usuarios.id"))
+    validado_em: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+    documento: Mapped[Documento] = relationship(back_populates="campos")
+    validador: Mapped[Usuario | None] = relationship()
+
+    @property
+    def validado(self) -> bool:
+        return self.validado_por is not None
+
+    @property
+    def aceito_automaticamente(self) -> bool:
+        """Confiança ≥ 0,85, com valor e com o trecho de origem localizado no documento."""
+        return self.valor_original is not None and self.trecho_conferido and self.confianca >= LIMIAR_CONFIANCA
+
+    @property
+    def pendente(self) -> bool:
+        """Precisa de uma pessoa: não foi aceito automaticamente nem validado."""
+        return not self.validado and not self.aceito_automaticamente
+
+    @property
+    def corrigido(self) -> bool:
+        return self.validado and self.valor != self.valor_original
 
 
 class Calculo(Base):

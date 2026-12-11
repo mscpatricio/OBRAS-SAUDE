@@ -5,7 +5,8 @@ econômico-financeiro prontos para protocolo (repactuação, revisão, reajuste)
 Não é SaaS: quem opera são os analistas; o cliente envia documentos e recebe arquivos finais.
 
 Especificação completa: [`docs/ROTEIRO-MESTRE.md`](docs/ROTEIRO-MESTRE.md).
-Regras do motor de cálculo: [`docs/METODO.md`](docs/METODO.md). Base curada: [`docs/NORMAS.md`](docs/NORMAS.md).
+Regras do motor de cálculo: [`docs/METODO.md`](docs/METODO.md). Ingestão de documentos e LGPD:
+[`docs/INGESTAO.md`](docs/INGESTAO.md). Base curada: [`docs/NORMAS.md`](docs/NORMAS.md).
 
 ## Regras que nenhum módulo pode quebrar
 
@@ -18,13 +19,13 @@ Regras do motor de cálculo: [`docs/METODO.md`](docs/METODO.md). Base curada: [`
 6. **Prazo é o produto** — a data-limite de protocolo de cada contrato fica sempre em destaque.
 7. **LGPD** — criptografia em repouso, acesso por perfil, exclusão automática, IA sem retenção.
 
-## Situação: Fases 1 (Fundação) e 2 (Motor de cálculo) concluídas
+## Situação: Fases 1 (Fundação), 2 (Motor de cálculo) e 3 (Ingestão) concluídas
 
 | Fase | Conteúdo | Situação |
 |---|---|---|
 | 1 | Projeto, banco, migrações, autenticação por perfil, cadastros, fila de produção | **Feita** |
 | 2 | Motor de cálculo (2.1 a 2.7) | **Feita** |
-| 3 | Ingestão (upload, OCR, classificador, extrator, validação de campos) | — |
+| 3 | Ingestão (upload, OCR, classificador, extrator, validação de campos) | **Feita** — com IA simulada; falta medir com a API real |
 | 4 | Redação, auditoria e entregáveis | — |
 | 5 | Radar, Gestão Contínua e financeiro | — |
 | 6 | Módulos 6x1 e tributário em produção | — |
@@ -48,7 +49,21 @@ O que já funciona:
 - **Motor de cálculo** (`app/motor/`): planilha IN 05/2017, repactuação, dimensionamento 6x1 → 5x2,
   tributário IBS/CBS, reajuste por índice, desconto do que já foi pago e prazos. Cada cálculo
   devolve a memória de cálculo com a origem de cada número. O motor ainda não está ligado às telas:
-  os dados chegam a ele pela ingestão (Fase 3) e os resultados viram arquivos na Fase 4.
+  a Fase 4 liga os campos validados da ingestão ao motor e transforma os resultados em arquivos.
+- **Ingestão de documentos** (`app/ingestao/`, detalhes em `docs/INGESTAO.md`):
+  - o caso só recebe documentos depois de registrado o **termo de confidencialidade** do cliente;
+  - upload de PDF, PNG e JPEG, **cifrado (Fernet) antes de ser gravado**; sem `FERNET_KEY` o
+    sistema recusa o upload;
+  - leitura do texto por página, com **OCR** (Tesseract) quando o PDF não tem camada de texto;
+  - **classificador** (Haiku) e **extrator** (Sonnet) com saída validada por Pydantic, um retry
+    com a mensagem de erro e no máximo 2 tentativas; cada campo traz página, trecho e confiança;
+  - o Python **confere se o trecho citado existe na página citada**: campo só é aceito sozinho
+    com valor, confiança ≥ 0,85 e trecho localizado; o resto vai para a tela de validação;
+  - tela **Validação de campos** lado a lado com a página do documento, com o trecho destacado;
+  - **CPF nunca é guardado nem enviado à IA**; o nome do empregado é mascarado depois do vínculo
+    empregado → posto; quem viu e quem baixou cada documento fica no log;
+  - rotina diária que **exclui os arquivos brutos 12 meses depois do encerramento** do caso;
+  - fila de processamento no próprio servidor (desenvolvimento) ou no Redis com worker RQ.
 
 ## Como rodar
 
@@ -57,7 +72,7 @@ Requer Python 3.12 ou superior.
 ```bash
 cd licitme-equilibra
 python -m venv .venv && .venv/bin/pip install -e ".[dev]"
-cp .env.example .env                    # preencha SECRET_KEY
+cp .env.example .env                    # preencha SECRET_KEY e FERNET_KEY (o arquivo explica como gerar)
 .venv/bin/alembic upgrade head          # cria o banco (SQLite por padrão)
 .venv/bin/python -m app.cli criar-usuario --nome "Seu Nome" --email voce@licitme.com.br --perfil admin
 .venv/bin/uvicorn app.main:app --reload # http://127.0.0.1:8000
@@ -67,8 +82,20 @@ O primeiro usuário é criado pela linha de comando; os demais, pelo admin na te
 Analistas precisam de registro profissional (CRC/Corecon). Para trocar uma senha:
 `python -m app.cli redefinir-senha --email ...`.
 
+Para ler documentos digitalizados o servidor precisa do Tesseract com o idioma português
+(`apt-get install tesseract-ocr tesseract-ocr-por`). Sem `ANTHROPIC_API_KEY`, o desenvolvimento usa
+a **IA simulada**: respostas fixas, que só existem para os documentos fictícios de `tests/fixtures/`
+(a tela avisa). Com a chave no `.env`, classificação e extração passam a usar a API.
+
 **Produção:** `AMBIENTE=producao`, `SECRET_KEY` obrigatória, PostgreSQL 16 em UTF-8
 (`DATABASE_URL=postgresql+psycopg://...`), atrás de HTTPS (o cookie de sessão passa a ser `Secure`).
+Além disso:
+
+- `FERNET_KEY` definida e com cópia segura fora do servidor — sem ela os documentos não abrem;
+- `ANTHROPIC_API_KEY` definida (a IA simulada é recusada em produção);
+- `FILA_MODO=rq`, Redis no ar e o worker rodando: `rq worker equilibra --url $REDIS_URL`;
+- a rotina da LGPD agendada para todo dia: `python -m app.cli lgpd-excluir` (exemplo de cron em
+  `app/cli.py`).
 
 ## Como testar
 
@@ -77,6 +104,8 @@ Analistas precisam de registro profissional (CRC/Corecon). Para trocar uma senha
 .venv/bin/pytest tests/motor --cov=app.motor --cov-fail-under=95   # aceite da Fase 2: motor, cobertura mínima de 95%
 .venv/bin/python -m app.motor.demonstracao                   # memória de cálculo de um caso fictício
 .venv/bin/pytest tests/test_aceite_fase1.py                  # critério de aceite da Fase 1
+.venv/bin/pytest tests/test_aceite_fase3.py                  # critério de aceite da Fase 3 (IA simulada)
+.venv/bin/python tests/fixtures/gerar_documentos.py          # regera os documentos fictícios e as respostas fixas
 
 # a mesma suíte contra o PostgreSQL (use um banco descartável: as tabelas são recriadas a cada teste)
 EQUILIBRA_TESTE_DATABASE_URL=postgresql+psycopg://usuario@localhost/equilibra_teste .venv/bin/pytest
@@ -88,6 +117,15 @@ um vínculo com o órgão do contrato — o caso aberto passa a aparecer como "S
 interesse"; (3) tente abrir outro caso para esse contrato — a tela mostra "Caso bloqueado por
 conflito de interesse" e nada é criado.
 
+Roteiro manual do aceite da Fase 3 (sem chave da API, com a IA simulada): (1) entre como
+analista, abra um caso e registre o termo de confidencialidade; (2) envie de uma vez os cinco PDFs
+de `tests/fixtures/` — a lista se atualiza sozinha e o caso passa a "Validação de campos", com
+100 campos extraídos e 92% aceitos automaticamente; (3) abra a nota fiscal digitalizada, confirme
+o tipo sugerido pela IA (72%) e veja os 8 campos lidos por OCR; (4) abra cada documento com
+pendência, clique em "ver na p. N" para ver o trecho destacado na página e confirme, corrija ou
+marque "Não consta"; (5) na folha, conclua o vínculo e mascare os dados pessoais; (6) de volta ao
+caso, "Concluir validação" leva o caso a "Calculando".
+
 ## Quem pode o quê
 
 | Operação | admin | analista | comercial | financeiro |
@@ -97,6 +135,7 @@ conflito de interesse" e nada é criado.
 | Cadastrar órgão contratante | ✓ | ✓ | ✓ | |
 | Corrigir órgão já cadastrado (nome, sigla, CNPJ) | ✓ | | | |
 | Abrir caso | ✓ | ✓ | | |
+| Registrar termo, enviar, ver, baixar e validar documentos | ✓ | ✓ | | |
 | Cadastrar e encerrar impedimentos | ✓ | | | |
 | Gerenciar a equipe | ✓ | | | |
 | Aprovar dossiê (Fase 4) | | ✓ | | |
@@ -124,12 +163,16 @@ app/
 ├── main.py, config.py, cli.py
 ├── dominio/      enumerações e validadores (CNPJ, valores em formato brasileiro, chave do órgão)
 ├── db/           modelos SQLAlchemy 2, tipo DecimalExato, migrações Alembic
-├── servicos/     autenticação, eventos, conflito de interesse, impedimentos, casos (máquina de estados)
+├── servicos/     autenticação, eventos, conflito de interesse, impedimentos, casos (máquina de estados),
+│                 documentos (termo, upload, validação, mascaramento), cofre (Fernet), lgpd (exclusão)
+├── ia/           cliente da API da Anthropic e IA simulada (respostas fixas para testes)
+├── ingestao/     M1 — ocr, classificador, extrator, schemas Pydantic, pipeline, fila (local ou RQ)
 ├── motor/        M2 — cálculo em Python puro, um módulo por regra (2.1 a 2.7) + base.py
 ├── painel/       M7 — rotas, formulários, templates Jinja2 + HTMX, CSS (Tailwind)
-├── ingestao/, redator/, auditor/, entregaveis/, radar/, base_curada/   fases 3 a 6
-tests/            motor/ (casos da seção 7, com a conta à mão no comentário), aceite da Fase 1, autenticação, modelo
-docs/             ROTEIRO-MESTRE.md, METODO.md, NORMAS.md
+├── redator/, auditor/, entregaveis/, radar/, base_curada/   fases 4 a 6
+tests/            motor/ (casos da seção 7, com a conta à mão no comentário), ingestao/, aceite das
+                  Fases 1 e 3, autenticação, modelo; fixtures/ com os documentos fictícios
+docs/             ROTEIRO-MESTRE.md, METODO.md, INGESTAO.md, NORMAS.md
 ```
 
 Decisões técnicas que valem conhecer:
@@ -149,6 +192,29 @@ Decisões técnicas que valem conhecer:
 
 ## Pendências e riscos conhecidos
 
+Da Fase 3 (detalhes em `docs/INGESTAO.md`):
+
+- **O critério de aceite foi demonstrado com IA simulada.** Os 92% saem de respostas fixas, escritas
+  à mão para os documentos fictícios. Provam o caminho inteiro, não a qualidade do modelo. Falta
+  rodar com `ANTHROPIC_API_KEY` sobre documentos reais e medir.
+- **Retenção na API.** O sistema não envia CPF e usa a API comercial, que não treina modelos com os
+  dados. Retenção zero (ZDR) é um acordo da organização dona da chave com a Anthropic: confirmar
+  antes de enviar a primeira folha real.
+- **O arquivo bruto da folha guarda nomes e CPF até a exclusão automática.** O mascaramento alcança
+  tudo o que o sistema extraiu e exibe; o PDF original fica cifrado, e baixá-lo fica registrado.
+- **Caso abandonado não "encerra".** O prazo de 12 meses conta do encerramento (`INDEFERIDO` ou
+  `EXITO_COBRADO`). Um caso largado no meio não tem data de encerramento e seus documentos não
+  expiram. Falta decidir como encerrar caso sem protocolo.
+- **Sem extração ainda:** aditivo, escala e edital ficam guardados e cifrados, sem campos. Planilha
+  em XLSX e recebimento por e-mail não entram: só PDF e imagem, pelo painel.
+- **Posto da folha é texto**, ainda sem ligação com o cadastro de postos do contrato.
+- **Preenchimento manual** (quando a IA falha) abre os campos simples; linhas de lista (empregados,
+  postos, pisos) não podem ser acrescentadas à mão.
+- **Recusa da IA** (`stop_reason: refusal`) deixa o documento em falha, para preenchimento manual;
+  o reenvio automático a outro modelo não foi ligado.
+
+Das fases anteriores:
+
 - **Impedimento vale para o CNPJ inteiro.** Numa prefeitura, um impedimento com uma secretaria
   suspende os casos de todas as secretarias sob o mesmo CNPJ. É a leitura mais cautelosa; se a
   LICITME quiser impedimento por unidade, é preciso cadastrar as unidades.
@@ -164,7 +230,8 @@ Decisões técnicas que valem conhecer:
 - **Os números dos testes são fictícios.** Os testes provam a aritmética, não os parâmetros. Os
   percentuais reais vêm da planilha do cliente e da base curada, que ainda está vazia.
 - **Postos × trabalhadores:** o motor 6x1 precisa de "quantidade de postos" e "trabalhadores por
-  posto" separados; a tabela `postos` só tem `quantidade`. A ingestão (Fase 3) terá de resolver.
+  posto" separados; a tabela `postos` só tem `quantidade`. A ligação ingestão → motor (Fase 4)
+  terá de resolver.
 - **Log de eventos** é imutável na aplicação (ORM); em produção convém também revogar
   `UPDATE`/`DELETE` da tabela `eventos` para o usuário do banco.
 - **Login** ainda não limita tentativas nem tem segundo fator.

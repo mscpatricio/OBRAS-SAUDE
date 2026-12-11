@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block titulo %}Painel{% endblock %} · EQUILIBRA·IA</title>
   <link rel="stylesheet" href="/static/app.css">
+  {# 422 = valor recusado na validação: a resposta traz o campo com a mensagem de erro e deve ser exibida #}
+  <meta name="htmx-config" content='{"responseHandling":[{"code":"204","swap":false},{"code":"[23]..","swap":true},{"code":"422","swap":true},{"code":"[45]..","swap":false,"error":true}]}'>
   <script src="/static/htmx.min.js" defer></script>
 </head>
 <body class="min-h-screen bg-slate-50 text-slate-800 antialiased" hx-headers='{"X-CSRF-Token": "{{ csrf_token }}"}'>

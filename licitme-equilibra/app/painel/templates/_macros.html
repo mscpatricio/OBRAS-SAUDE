@@ -129,3 +129,33 @@
   {% endfor %}
 </ul>
 {% endmacro %}
+
+{% set _cores_documento = {
+  "na_fila": "bg-slate-100 text-slate-700 ring-slate-200",
+  "processando": "bg-sky-50 text-sky-900 ring-sky-200",
+  "aguardando_tipo": "bg-amber-100 text-amber-900 ring-amber-300",
+  "extraido": "bg-amber-100 text-amber-900 ring-amber-300",
+  "validado": "bg-emerald-50 text-emerald-900 ring-emerald-200",
+  "sem_extracao": "bg-slate-100 text-slate-700 ring-slate-200",
+  "falhou": "bg-red-100 text-red-900 ring-red-300",
+} %}
+
+{% macro selo_documento(status) %}
+<span class="inline-block whitespace-nowrap rounded-md px-2 py-0.5 text-xs font-medium ring-1 {{ _cores_documento[status.value] }}">{{ status.rotulo }}</span>
+{% endmacro %}
+
+{% macro aviso_ia_simulada() %}
+<p class="mb-4 rounded-md border border-amber-300 bg-amber-50 px-4 py-2.5 text-sm text-amber-950"><strong>IA simulada.</strong> Sem chave da API, a classificação e a extração devolvem respostas fixas de demonstração (só para os documentos de exemplo). Não use com documentos reais.</p>
+{% endmacro %}
+
+{% macro botao_pequeno(texto, perigo=false) %}
+<button class="rounded-md border px-2.5 py-1 text-xs font-medium {{ 'border-red-300 bg-white text-red-800 hover:bg-red-50' if perigo else 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50' }}">{{ texto }}</button>
+{% endmacro %}
+
+{# Formulário de um botão só (POST com CSRF) #}
+{% macro acao(url, texto, csrf_token, perigo=false, confirmar="") %}
+<form method="post" action="{{ url }}" class="inline" {% if confirmar %}onsubmit="return confirm('{{ confirmar }}')"{% endif %}>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  {{ botao_pequeno(texto, perigo) }}
+</form>
+{% endmacro %}

@@ -1,0 +1,260 @@
+{
+  "competencia": {
+    "valor": "11/2026",
+    "pagina": 1,
+    "trecho_origem": "Competência: 11/2026",
+    "confianca": 0.99
+  },
+  "empregados": [
+    {
+      "nome": {
+        "valor": "Ana Beatriz Monteiro Lima",
+        "pagina": 1,
+        "trecho_origem": "0101 Ana Beatriz Monteiro Lima [CPF] Servente de limpeza 1.600,00 0,00 0,00 44 6x1 Hospital de Emergências",
+        "confianca": 0.98
+      },
+      "funcao": {
+        "valor": "Servente de limpeza",
+        "pagina": 1,
+        "trecho_origem": "0101 Ana Beatriz Monteiro Lima [CPF] Servente de limpeza 1.600,00 0,00 0,00 44 6x1 Hospital de Emergências",
+        "confianca": 0.98
+      },
+      "salario_base": {
+        "valor": "1600.00",
+        "pagina": 1,
+        "trecho_origem": "0101 Ana Beatriz Monteiro Lima [CPF] Servente de limpeza 1.600,00 0,00 0,00 44 6x1 Hospital de Emergências",
+        "confianca": 0.98
+      },
+      "adicionais": {
+        "valor": "0.00",
+        "pagina": 1,
+        "trecho_origem": "0101 Ana Beatriz Monteiro Lima [CPF] Servente de limpeza 1.600,00 0,00 0,00 44 6x1 Hospital de Emergências",
+        "confianca": 0.95
+      },
+      "horas_extras": {
+        "valor": "0.00",
+        "pagina": 1,
+        "trecho_origem": "0101 Ana Beatriz Monteiro Lima [CPF] Servente de limpeza 1.600,00 0,00 0,00 44 6x1 Hospital de Emergências",
+        "confianca": 0.95
+      },
+      "jornada_semanal_horas": {
+        "valor": "44",
+        "pagina": 1,
+        "trecho_origem": "0101 Ana Beatriz Monteiro Lima [CPF] Servente de limpeza 1.600,00 0,00 0,00 44 6x1 Hospital de Emergências",
+        "confianca": 0.96
+      },
+      "escala": {
+        "valor": "6x1",
+        "pagina": 1,
+        "trecho_origem": "0101 Ana Beatriz Monteiro Lima [CPF] Servente de limpeza 1.600,00 0,00 0,00 44 6x1 Hospital de Emergências",
+        "confianca": 0.96
+      },
+      "posto": {
+        "valor": "Hospital de Emergências",
+        "pagina": 1,
+        "trecho_origem": "0101 Ana Beatriz Monteiro Lima [CPF] Servente de limpeza 1.600,00 0,00 0,00 44 6x1 Hospital de Emergências",
+        "confianca": 0.95
+      }
+    },
+    {
+      "nome": {
+        "valor": "Carlos Eduardo Pantoja",
+        "pagina": 1,
+        "trecho_origem": "0102 Carlos Eduardo Pantoja [CPF] Servente de limpeza 1.600,00 607,20 0,00 44 6x1 Hospital de Emergências",
+        "confianca": 0.98
+      },
+      "funcao": {
+        "valor": "Servente de limpeza",
+        "pagina": 1,
+        "trecho_origem": "0102 Carlos Eduardo Pantoja [CPF] Servente de limpeza 1.600,00 607,20 0,00 44 6x1 Hospital de Emergências",
+        "confianca": 0.98
+      },
+      "salario_base": {
+        "valor": "1600.00",
+        "pagina": 1,
+        "trecho_origem": "0102 Carlos Eduardo Pantoja [CPF] Servente de limpeza 1.600,00 607,20 0,00 44 6x1 Hospital de Emergências",
+        "confianca": 0.98
+      },
+      "adicionais": {
+        "valor": "607.20",
+        "pagina": 1,
+        "trecho_origem": "0102 Carlos Eduardo Pantoja [CPF] Servente de limpeza 1.600,00 607,20 0,00 44 6x1 Hospital de Emergências",
+        "confianca": 0.95
+      },
+      "horas_extras": {
+        "valor": "0.00",
+        "pagina": 1,
+        "trecho_origem": "0102 Carlos Eduardo Pantoja [CPF] Servente de limpeza 1.600,00 607,20 0,00 44 6x1 Hospital de Emergências",
+        "confianca": 0.95
+      },
+      "jornada_semanal_horas": {
+        "valor": "44",
+        "pagina": 1,
+        "trecho_origem": "0102 Carlos Eduardo Pantoja [CPF] Servente de limpeza 1.600,00 607,20 0,00 44 6x1 Hospital de Emergências",
+        "confianca": 0.96
+      },
+      "escala": {
+        "valor": "6x1",
+        "pagina": 1,
+        "trecho_origem": "0102 Carlos Eduardo Pantoja [CPF] Servente de limpeza 1.600,00 607,20 0,00 44 6x1 Hospital de Emergências",
+        "confianca": 0.96
+      },
+      "posto": {
+        "valor": "Hospital de Emergências",
+        "pagina": 1,
+        "trecho_origem": "0102 Carlos Eduardo Pantoja [CPF] Servente de limpeza 1.600,00 607,20 0,00 44 6x1 Hospital de Emergências",
+        "confianca": 0.95
+      }
+    },
+    {
+      "nome": {
+        "valor": "Deusa Maria dos Santos",
+        "pagina": 1,
+        "trecho_origem": "0103 Deusa Maria dos Santos [CPF] Servente de limpeza 1.600,00 0,00 130,00 44 6x1 Maternidade Mãe Luzia",
+        "confianca": 0.98
+      },
+      "funcao": {
+        "valor": "Servente de limpeza",
+        "pagina": 1,
+        "trecho_origem": "0103 Deusa Maria dos Santos [CPF] Servente de limpeza 1.600,00 0,00 130,00 44 6x1 Maternidade Mãe Luzia",
+        "confianca": 0.98
+      },
+      "salario_base": {
+        "valor": "1600.00",
+        "pagina": 1,
+        "trecho_origem": "0103 Deusa Maria dos Santos [CPF] Servente de limpeza 1.600,00 0,00 130,00 44 6x1 Maternidade Mãe Luzia",
+        "confianca": 0.98
+      },
+      "adicionais": {
+        "valor": "0.00",
+        "pagina": 1,
+        "trecho_origem": "0103 Deusa Maria dos Santos [CPF] Servente de limpeza 1.600,00 0,00 130,00 44 6x1 Maternidade Mãe Luzia",
+        "confianca": 0.95
+      },
+      "horas_extras": {
+        "valor": "180.00",
+        "pagina": 1,
+        "trecho_origem": "0103 Deusa Maria dos Santos [CPF] Servente de limpeza 1.600,00 0,00 130,00 44 6x1 Maternidade Mãe Luzia",
+        "confianca": 0.7
+      },
+      "jornada_semanal_horas": {
+        "valor": "44",
+        "pagina": 1,
+        "trecho_origem": "0103 Deusa Maria dos Santos [CPF] Servente de limpeza 1.600,00 0,00 130,00 44 6x1 Maternidade Mãe Luzia",
+        "confianca": 0.96
+      },
+      "escala": {
+        "valor": "6x1",
+        "pagina": 1,
+        "trecho_origem": "0103 Deusa Maria dos Santos [CPF] Servente de limpeza 1.600,00 0,00 130,00 44 6x1 Maternidade Mãe Luzia",
+        "confianca": 0.96
+      },
+      "posto": {
+        "valor": "Maternidade Mãe Luzia",
+        "pagina": 1,
+        "trecho_origem": "0103 Deusa Maria dos Santos [CPF] Servente de limpeza 1.600,00 0,00 130,00 44 6x1 Maternidade Mãe Luzia",
+        "confianca": 0.95
+      }
+    },
+    {
+      "nome": {
+        "valor": "Edmilson Farias Cordeiro",
+        "pagina": 1,
+        "trecho_origem": "0104 Edmilson Farias Cordeiro [CPF] Servente de limpeza 1.600,00 0,00 0,00 44 5x2 Sede adm. SESA",
+        "confianca": 0.98
+      },
+      "funcao": {
+        "valor": "Servente de limpeza",
+        "pagina": 1,
+        "trecho_origem": "0104 Edmilson Farias Cordeiro [CPF] Servente de limpeza 1.600,00 0,00 0,00 44 5x2 Sede adm. SESA",
+        "confianca": 0.98
+      },
+      "salario_base": {
+        "valor": "1600.00",
+        "pagina": 1,
+        "trecho_origem": "0104 Edmilson Farias Cordeiro [CPF] Servente de limpeza 1.600,00 0,00 0,00 44 5x2 Sede adm. SESA",
+        "confianca": 0.98
+      },
+      "adicionais": {
+        "valor": "0.00",
+        "pagina": 1,
+        "trecho_origem": "0104 Edmilson Farias Cordeiro [CPF] Servente de limpeza 1.600,00 0,00 0,00 44 5x2 Sede adm. SESA",
+        "confianca": 0.95
+      },
+      "horas_extras": {
+        "valor": "0.00",
+        "pagina": 1,
+        "trecho_origem": "0104 Edmilson Farias Cordeiro [CPF] Servente de limpeza 1.600,00 0,00 0,00 44 5x2 Sede adm. SESA",
+        "confianca": 0.95
+      },
+      "jornada_semanal_horas": {
+        "valor": "44",
+        "pagina": 1,
+        "trecho_origem": "0104 Edmilson Farias Cordeiro [CPF] Servente de limpeza 1.600,00 0,00 0,00 44 5x2 Sede adm. SESA",
+        "confianca": 0.96
+      },
+      "escala": {
+        "valor": "5x2",
+        "pagina": 1,
+        "trecho_origem": "0104 Edmilson Farias Cordeiro [CPF] Servente de limpeza 1.600,00 0,00 0,00 44 5x2 Sede adm. SESA",
+        "confianca": 0.96
+      },
+      "posto": {
+        "valor": "Sede adm. SESA",
+        "pagina": 1,
+        "trecho_origem": "0104 Edmilson Farias Cordeiro [CPF] Servente de limpeza 1.600,00 0,00 0,00 44 5x2 Sede adm. SESA",
+        "confianca": 0.6
+      }
+    },
+    {
+      "nome": {
+        "valor": "Francisca Tavares Nunes",
+        "pagina": 1,
+        "trecho_origem": "0105 Francisca Tavares Nunes [CPF] Servente de limpeza 1.600,00 607,20 0,00 44 6x1 Maternidade Mãe Luzia",
+        "confianca": 0.98
+      },
+      "funcao": {
+        "valor": "Servente de limpeza",
+        "pagina": 1,
+        "trecho_origem": "0105 Francisca Tavares Nunes [CPF] Servente de limpeza 1.600,00 607,20 0,00 44 6x1 Maternidade Mãe Luzia",
+        "confianca": 0.98
+      },
+      "salario_base": {
+        "valor": "1600.00",
+        "pagina": 1,
+        "trecho_origem": "0105 Francisca Tavares Nunes [CPF] Servente de limpeza 1.600,00 607,20 0,00 44 6x1 Maternidade Mãe Luzia",
+        "confianca": 0.98
+      },
+      "adicionais": {
+        "valor": "607.20",
+        "pagina": 1,
+        "trecho_origem": "0105 Francisca Tavares Nunes [CPF] Servente de limpeza 1.600,00 607,20 0,00 44 6x1 Maternidade Mãe Luzia",
+        "confianca": 0.95
+      },
+      "horas_extras": {
+        "valor": "0.00",
+        "pagina": 1,
+        "trecho_origem": "0105 Francisca Tavares Nunes [CPF] Servente de limpeza 1.600,00 607,20 0,00 44 6x1 Maternidade Mãe Luzia",
+        "confianca": 0.95
+      },
+      "jornada_semanal_horas": {
+        "valor": "44",
+        "pagina": 1,
+        "trecho_origem": "0105 Francisca Tavares Nunes [CPF] Servente de limpeza 1.600,00 607,20 0,00 44 6x1 Maternidade Mãe Luzia",
+        "confianca": 0.96
+      },
+      "escala": {
+        "valor": "6x1",
+        "pagina": 1,
+        "trecho_origem": "0105 Francisca Tavares Nunes [CPF] Servente de limpeza 1.600,00 607,20 0,00 44 6x1 Maternidade Mãe Luzia",
+        "confianca": 0.96
+      },
+      "posto": {
+        "valor": "Maternidade Mãe Luzia",
+        "pagina": 1,
+        "trecho_origem": "0105 Francisca Tavares Nunes [CPF] Servente de limpeza 1.600,00 607,20 0,00 44 6x1 Maternidade Mãe Luzia",
+        "confianca": 0.95
+      }
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "numero": {
+    "valor": "012/2026-SESA",
+    "pagina": 1,
+    "trecho_origem": "CONTRATO Nº 012/2026-SESA",
+    "confianca": 0.99
+  },
+  "orgao": {
+    "valor": "Secretaria de Estado da Saúde do Amapá",
+    "pagina": 1,
+    "trecho_origem": "CONTRATANTE: Secretaria de Estado da Saúde do Amapá, inscrita no CNPJ sob o",
+    "confianca": 0.98
+  },
+  "objeto": {
+    "valor": "Prestação de serviços continuados de limpeza e conservação predial, com dedicação exclusiva de mão de obra",
+    "pagina": 1,
+    "trecho_origem": "1.1. Prestação de serviços continuados de limpeza e conservação predial, com dedicação",
+    "confianca": 0.95
+  },
+  "valor_mensal": {
+    "valor": "42715.00",
+    "pagina": 1,
+    "trecho_origem": "2.1. Valor mensal: R$ 42.715,00 (quarenta e dois mil, setecentos e quinze reais).",
+    "confianca": 0.99
+  },
+  "valor_global": {
+    "valor": "512580.00",
+    "pagina": 1,
+    "trecho_origem": "2.2. Valor global: R$ 512.580,00 (quinhentos e doze mil, quinhentos e oitenta reais).",
+    "confianca": 0.99
+  },
+  "inicio_vigencia": {
+    "valor": "2026-03-01",
+    "pagina": 2,
+    "trecho_origem": "3.1. O prazo de vigência é de 12 (doze) meses, de 1º de março de 2026 a 28 de fevereiro",
+    "confianca": 0.96
+  },
+  "fim_vigencia": {
+    "valor": "2027-02-28",
+    "pagina": 2,
+    "trecho_origem": "3.1. O prazo de vigência é de 12 (doze) meses, de 1º de março de 2026 a 28 de fevereiro",
+    "confianca": 0.9
+  },
+  "data_orcamento_estimado": {
+    "valor": "2025-11-10",
+    "pagina": 1,
+    "trecho_origem": "2.4. O orçamento estimado da contratação tem data-base de 10 de novembro de 2025.",
+    "confianca": 0.62
+  },
+  "reajuste_indice": {
+    "valor": "IPCA",
+    "pagina": 2,
+    "trecho_origem": "9.1. Os insumos e materiais serão reajustados pelo IPCA, do IBGE, após o interregno",
+    "confianca": 0.98
+  },
+  "reajuste_periodicidade_meses": {
+    "valor": "12",
+    "pagina": 2,
+    "trecho_origem": "mínimo de 12 (doze) meses, contado da data do orçamento estimado.",
+    "confianca": 0.93
+  },
+  "clausula_repactuacao": {
+    "valor": "Cláusula Décima — Da Repactuação",
+    "pagina": 2,
+    "trecho_origem": "CLÁUSULA DÉCIMA — DA REPACTUAÇÃO",
+    "confianca": 0.97
+  },
+  "matriz_riscos": {
+    "valor": null,
+    "pagina": null,
+    "trecho_origem": null,
+    "confianca": 0.0
+  },
+  "clausula_prorrogacao": {
+    "valor": "Cláusula Terceira, parágrafo único",
+    "pagina": 2,
+    "trecho_origem": "Parágrafo único. O contrato poderá ser prorrogado sucessivamente, respeitada a vigência",
+    "confianca": 0.8
+  }
+}

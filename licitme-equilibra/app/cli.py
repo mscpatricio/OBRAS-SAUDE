@@ -2,8 +2,13 @@
 
     python -m app.cli criar-usuario --nome "Ana" --email ana@licitme.com.br --perfil admin
     python -m app.cli redefinir-senha --email ana@licitme.com.br
+    python -m app.cli lgpd-excluir        # rotina diária: agende no cron
 
 A senha é pedida no terminal (ou lida da variável EQUILIBRA_SENHA, para automação).
+
+`lgpd-excluir` apaga o arquivo bruto e o texto lido dos documentos de casos encerrados há
+mais de 12 meses (regra inegociável 7). Exemplo de agendamento, todo dia às 3h:
+    0 3 * * * cd /opt/licitme-equilibra && .venv/bin/python -m app.cli lgpd-excluir
 """
 
 from __future__ import annotations
@@ -44,9 +49,18 @@ def main(argv: list[str] | None = None) -> None:
     criar.add_argument("--registro", help="CRC/Corecon (obrigatório para analista)")
     redefinir = sub.add_parser("redefinir-senha")
     redefinir.add_argument("--email", required=True)
+    sub.add_parser("lgpd-excluir")
     args = parser.parse_args(argv)
 
-    fabrica = criar_fabrica(criar_motor(obter_config().database_url))
+    config = obter_config()
+    fabrica = criar_fabrica(criar_motor(config.database_url))
+    if args.comando == "lgpd-excluir":
+        from app.servicos.lgpd import excluir_brutos_vencidos
+
+        with fabrica() as db:
+            total = excluir_brutos_vencidos(db, config.hoje())
+        print(f"Documentos brutos excluídos: {total}")
+        return
     with fabrica() as db:
         existente = db.scalar(select(Usuario).where(Usuario.email == args.email.strip().lower()))
         if args.comando == "criar-usuario":

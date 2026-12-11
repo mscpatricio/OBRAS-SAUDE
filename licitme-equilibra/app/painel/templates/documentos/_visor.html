@@ -1,0 +1,21 @@
+{# Lado direito da validação: a imagem da página, com o trecho de origem do campo em destaque #}
+{% set total = doc.paginas or 1 %}
+<div id="visor">
+  {% if doc.excluido_em %}
+  <p class="rounded-lg border border-slate-200 bg-white p-6 text-sm text-slate-600">O arquivo bruto deste documento foi excluído em {{ data_hora(doc.excluido_em) }} (LGPD: 12 meses após o encerramento do caso). Os campos extraídos continuam guardados.</p>
+  {% elif doc.mascarado_em %}
+  <p class="rounded-lg border border-slate-200 bg-white p-6 text-sm text-slate-600">Folha com dados pessoais mascarados: a imagem da página, que traz nomes e CPF, não é mais exibida. O arquivo original continua guardado, cifrado, até a exclusão automática (12 meses após o encerramento do caso); baixá-lo fica registrado no histórico.</p>
+  {% elif not doc.paginas %}
+  <p class="rounded-lg border border-slate-200 bg-white p-6 text-sm text-slate-600">O documento ainda não foi lido.</p>
+  {% else %}
+  <div class="mb-2 flex items-center justify-between text-sm">
+    <button type="button" {% if pagina <= 1 %}disabled{% endif %} hx-get="/documentos/{{ doc.id }}/visor?pagina={{ pagina - 1 }}" hx-target="#visor" hx-swap="outerHTML"
+            class="rounded-md border border-slate-300 bg-white px-2.5 py-1 text-slate-700 hover:bg-slate-50 disabled:opacity-40" aria-label="Página anterior">←</button>
+    <span class="tabular-nums text-slate-700">Página <strong>{{ pagina }}</strong> de {{ total }}</span>
+    <button type="button" {% if pagina >= total %}disabled{% endif %} hx-get="/documentos/{{ doc.id }}/visor?pagina={{ pagina + 1 }}" hx-target="#visor" hx-swap="outerHTML"
+            class="rounded-md border border-slate-300 bg-white px-2.5 py-1 text-slate-700 hover:bg-slate-50 disabled:opacity-40" aria-label="Próxima página">→</button>
+  </div>
+  <img src="/documentos/{{ doc.id }}/pagina/{{ pagina }}.png{% if campo_em_foco %}?campo={{ campo_em_foco }}{% endif %}"
+       alt="Página {{ pagina }} de {{ doc.nome_arquivo }}" class="w-full rounded-lg border border-slate-300 bg-white shadow-xs">
+  {% endif %}
+</div>

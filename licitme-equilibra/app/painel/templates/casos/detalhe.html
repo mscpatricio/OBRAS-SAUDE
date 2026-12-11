@@ -23,6 +23,8 @@
     <dd>{% for c in alcancados %}<a href="/contratos/{{ c.id }}" class="text-teal-800 hover:underline">{{ c.orgao.nome }} · {{ c.numero }}</a>{{ "; " if not loop.last }}{% else %}—{% endfor %}</dd></div>
 </dl>
 
+{% include "documentos/_secao.html" %}
+
 <div class="grid gap-8 lg:grid-cols-2">
   <section>
     <h2 class="mb-3 text-lg font-semibold text-slate-900">Etapas</h2>
@@ -30,7 +32,7 @@
       <p>Status atual: <strong>{{ caso.status.rotulo }}</strong></p>
       <p class="mt-2 text-slate-600">{{ "Próxima etapa, quando a suspensão terminar:" if suspensao else "Próxima etapa:" }}
         {% for s in proximos %}{{ s.rotulo }}{{ " ou " if not loop.last }}{% else %}nenhuma (caso encerrado){% endfor %}.</p>
-      <p class="mt-3 text-xs text-slate-500">Documentos, cálculos, textos, auditoria, aprovação e entrega entram neste painel nas fases 2 a 4 da construção.</p>
+      <p class="mt-3 text-xs text-slate-500">Cálculos, textos, auditoria, aprovação e entrega entram neste painel na Fase 4 da construção.</p>
     </div>
   </section>
   <section>

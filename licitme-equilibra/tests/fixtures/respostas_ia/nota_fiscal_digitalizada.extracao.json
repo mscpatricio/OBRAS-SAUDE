@@ -1,0 +1,50 @@
+{
+  "numero": {
+    "valor": "000458",
+    "pagina": 1,
+    "trecho_origem": "Número da nota: 000458",
+    "confianca": 0.97
+  },
+  "data_emissao": {
+    "valor": "2026-12-02",
+    "pagina": 1,
+    "trecho_origem": "Data de emissão: 02/12/2026",
+    "confianca": 0.96
+  },
+  "competencia": {
+    "valor": "11/2026",
+    "pagina": 1,
+    "trecho_origem": "Competência: 11/2026",
+    "confianca": 0.96
+  },
+  "tomador": {
+    "valor": "Secretaria de Estado da Saúde do Amapá",
+    "pagina": 1,
+    "trecho_origem": "Tomador: Secretaria de Estado da Saúde do Amapá",
+    "confianca": 0.95
+  },
+  "descricao_servicos": {
+    "valor": "Limpeza e conservação predial, contrato 012/2026",
+    "pagina": 1,
+    "trecho_origem": "Limpeza e conservação predial, contrato 012/2026",
+    "confianca": 0.93
+  },
+  "valor_bruto": {
+    "valor": "42715.00",
+    "pagina": 1,
+    "trecho_origem": "Valor bruto: R$ 42.715,00",
+    "confianca": 0.96
+  },
+  "valor_iss": {
+    "valor": "2135.75",
+    "pagina": 1,
+    "trecho_origem": "ISS retido: R$ 2.135,75",
+    "confianca": 0.95
+  },
+  "valor_liquido": {
+    "valor": "40579.25",
+    "pagina": 1,
+    "trecho_origem": "Valor líquido: R$ 40.579,25",
+    "confianca": 0.96
+  }
+}

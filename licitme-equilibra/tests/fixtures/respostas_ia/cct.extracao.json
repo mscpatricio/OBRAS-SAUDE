@@ -1,0 +1,133 @@
+{
+  "sindicato_laboral": {
+    "valor": "Sindicato dos Trabalhadores em Asseio e Conservação do Estado do Amapá",
+    "pagina": 1,
+    "trecho_origem": "SINDICATO DOS TRABALHADORES EM ASSEIO E CONSERVAÇÃO DO ESTADO DO AMAPÁ (fictício),",
+    "confianca": 0.97
+  },
+  "sindicato_patronal": {
+    "valor": "Sindicato das Empresas de Asseio e Conservação do Estado do Amapá",
+    "pagina": 1,
+    "trecho_origem": "SINDICATO DAS EMPRESAS DE ASSEIO E CONSERVAÇÃO DO ESTADO DO AMAPÁ (fictício),",
+    "confianca": 0.97
+  },
+  "registro_mediador": {
+    "valor": "AP000123/2026",
+    "pagina": 1,
+    "trecho_origem": "NÚMERO DE REGISTRO NO MTE: AP000123/2026",
+    "confianca": 0.99
+  },
+  "data_base": {
+    "valor": "2027-01-01",
+    "pagina": 1,
+    "trecho_origem": "31 de dezembro de 2027 e a data-base da categoria em 1º de janeiro.",
+    "confianca": 0.9
+  },
+  "inicio_vigencia": {
+    "valor": "2027-01-01",
+    "pagina": 1,
+    "trecho_origem": "As partes fixam a vigência da presente convenção no período de 1º de janeiro de 2027 a",
+    "confianca": 0.95
+  },
+  "fim_vigencia": {
+    "valor": "2027-12-31",
+    "pagina": 1,
+    "trecho_origem": "31 de dezembro de 2027 e a data-base da categoria em 1º de janeiro.",
+    "confianca": 0.95
+  },
+  "pisos": [
+    {
+      "funcao": "Servente de limpeza",
+      "piso": {
+        "valor": "1720.00",
+        "pagina": 1,
+        "trecho_origem": "Servente de limpeza R$ 1.720,00",
+        "confianca": 0.98
+      }
+    },
+    {
+      "funcao": "Auxiliar de serviços gerais",
+      "piso": {
+        "valor": "1720.00",
+        "pagina": 1,
+        "trecho_origem": "Auxiliar de serviços gerais R$ 1.720,00",
+        "confianca": 0.98
+      }
+    },
+    {
+      "funcao": "Encarregado de limpeza",
+      "piso": {
+        "valor": "2236.00",
+        "pagina": 1,
+        "trecho_origem": "Encarregado de limpeza R$ 2.236,00",
+        "confianca": 0.98
+      }
+    }
+  ],
+  "adicionais": [
+    {
+      "descricao": "Adicional de insalubridade",
+      "percentual": {
+        "valor": "40",
+        "pagina": 2,
+        "trecho_origem": "receberão adicional de insalubridade de 40% (quarenta por cento) do salário mínimo.",
+        "confianca": 0.93
+      },
+      "valor": null
+    },
+    {
+      "descricao": "Adicional noturno",
+      "percentual": {
+        "valor": "20",
+        "pagina": 2,
+        "trecho_origem": "O trabalho noturno será remunerado com adicional de 20% (vinte por cento) sobre a hora diurna.",
+        "confianca": 0.95
+      },
+      "valor": null
+    }
+  ],
+  "vale_alimentacao": {
+    "valor": "22.00",
+    "pagina": 2,
+    "trecho_origem": "As empresas fornecerão vale-alimentação no valor de R$ 22,00 (vinte e dois reais) por dia",
+    "confianca": 0.96
+  },
+  "plano_saude": {
+    "valor": "60.00",
+    "pagina": 2,
+    "trecho_origem": "R$ 95,00 (noventa e cinco reais) mensais por empregado. O valor de R$ 60,00 previsto na",
+    "confianca": 0.78
+  },
+  "outras_verbas": [
+    {
+      "descricao": "Benefício social familiar",
+      "valor": {
+        "valor": "28.00",
+        "pagina": 2,
+        "trecho_origem": "As empresas recolherão R$ 28,00 (vinte e oito reais) mensais por empregado.",
+        "confianca": 0.94
+      }
+    },
+    {
+      "descricao": "Seguro de vida em grupo",
+      "valor": {
+        "valor": "12.50",
+        "pagina": 2,
+        "trecho_origem": "As empresas contratarão seguro de vida em grupo ao custo de R$ 12,50 mensais por empregado.",
+        "confianca": 0.94
+      }
+    }
+  ],
+  "clausula_jornada": {
+    "valor": "Cláusula Vigésima — 44 horas semanais",
+    "pagina": 3,
+    "trecho_origem": "A jornada normal de trabalho é de 44 (quarenta e quatro) horas semanais, admitida a",
+    "confianca": 0.95
+  },
+  "clausula_escala": {
+    "valor": "Cláusula Vigésima Primeira — escala 12x36 autorizada",
+    "pagina": 2,
+    "trecho_origem": "Fica autorizada a jornada de 12 horas de trabalho por 36 horas de descanso, mediante",
+    "confianca": 0.95
+  }
+}

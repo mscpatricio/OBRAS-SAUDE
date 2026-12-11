@@ -8,7 +8,7 @@ from datetime import date
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.db.models import Aprovacao, Caso, Cliente, Contrato, Impedimento, Usuario
+from app.db.models import Aprovacao, Caso, Cliente, Contrato, Impedimento, Usuario, agora_utc
 from app.dominio.enums import DecisaoAprovacao, Perfil, Produto, StatusCaso
 from app.motor import prazos
 from app.servicos import eventos
@@ -184,9 +184,9 @@ def casos_alcancados_por_orgao(db: Session, orgao_id: int, hoje: date) -> list[C
 
 
 def mudar_status(
-    db: Session, caso: Caso, novo: StatusCaso, usuario: Usuario, hoje: date, ip: str | None = None
+    db: Session, caso: Caso, novo: StatusCaso, usuario: Usuario | None, hoje: date, ip: str | None = None
 ) -> None:
-    """Aplica uma transição válida.
+    """Aplica uma transição válida. `usuario` é nulo nas passagens automáticas do sistema.
 
     - Regra 5: caso suspenso por conflito de interesse não avança.
     - Regra 3: nenhum caso vai a ENTREGUE sem aprovação registrada de um analista."""
@@ -205,6 +205,8 @@ def mudar_status(
             raise ErroDeCaso("O dossiê só pode ser entregue depois da aprovação registrada de um analista.")
     anterior = caso.status
     caso.status = novo
+    if novo.final:
+        caso.encerrado_em = agora_utc()  # começa a contar o prazo de exclusão dos documentos brutos
     eventos.registrar(
         db,
         "CASO_STATUS_ALTERADO",

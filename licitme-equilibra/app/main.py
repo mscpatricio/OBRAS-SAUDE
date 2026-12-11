@@ -10,7 +10,7 @@ from starlette.middleware.sessions import SessionMiddleware
 
 from app.config import Config, obter_config
 from app.db.session import criar_fabrica, criar_motor
-from app.painel.rotas import auth, casos, clientes, contratos, fila, impedimentos, orgaos, usuarios
+from app.painel.rotas import auth, casos, clientes, contratos, documentos, fila, impedimentos, orgaos, usuarios
 from app.painel.web import PASTA, NaoAutenticado, render, verificar_csrf
 
 
@@ -26,6 +26,8 @@ def criar_app(config: Config | None = None) -> FastAPI:
     app.state.config = config
     app.state.motor = criar_motor(config.database_url)
     app.state.fabrica = criar_fabrica(app.state.motor)
+    # Cliente de IA: criado sob demanda pela fila; os testes podem colocar um aqui
+    app.state.cliente_ia = None
 
     app.add_middleware(
         SessionMiddleware,
@@ -37,7 +39,7 @@ def criar_app(config: Config | None = None) -> FastAPI:
     )
     app.mount("/static", StaticFiles(directory=PASTA / "static"), name="static")
 
-    for modulo in (auth, fila, clientes, contratos, orgaos, casos, impedimentos, usuarios):
+    for modulo in (auth, fila, clientes, contratos, orgaos, casos, documentos, impedimentos, usuarios):
         app.include_router(modulo.rotas)
 
     @app.exception_handler(NaoAutenticado)
