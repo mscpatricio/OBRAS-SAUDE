@@ -239,24 +239,22 @@
     <p>Para conferir se a IA está agindo: o indicador no topo mostra <strong>IA</strong> (modelo carregado), <strong>IA: dorso</strong> ou <strong>IA: palma</strong> (mão reconhecida), e os 21 marcos aparecem como pontos brancos sobre a mão. <strong>IA falhou</strong> indica que o modelo não pôde ser baixado; em Ajustes, toque no aviso para tentar de novo.</p>
     <p>O modelo de IA roda no aparelho (é baixado na primeira vez; as imagens continuam sem sair do celular) e reconhece mãos — no antebraço e na fossa cubital valem as três primeiras regras. Ele reconhece a anatomia da <strong>mão</strong>, não as veias: não é uma rede treinada para segmentar vasos.</p>
     <h2>Identificação dos vasos</h2>
-    <p>Cada vaso marcado recebe o <strong>nome anatômico provável</strong>, em tempo real. O nome vem do atlas da <strong>região do corpo escolhida</strong> — toque no indicador de região (abaixo do título) ou em Ajustes › Região do corpo. Nomes de uma região nunca são usados em outra.</p>
+    <p>Cada vaso marcado recebe o <strong>nome anatômico provável</strong>, em tempo real, e é a <strong>IA que reconhece a região do corpo</strong> pela imagem — não é preciso escolher nada. O indicador abaixo do título mostra o que ela reconheceu e com que confiança (ex.: “IA: Dorso do pé · 97%”).</p>
     <ul>
-      <li><strong>Automático — mão (IA):</strong> só nomeia quando a rede neural reconhece uma mão de verdade (pés e outras partes são rejeitados). Dorso: veias digitais dorsais, metacarpais dorsais, rede venosa dorsal, origem da cefálica (lado do polegar) e da basílica (lado do mínimo).</li>
-      <li><strong>Membro superior:</strong> antebraço anterior e posterior, fossa cubital, braço — cefálica, basílica, mediana do antebraço, mediana do cotovelo.</li>
-      <li><strong>Membro inferior:</strong> dorso do pé (arco venoso dorsal, metatarsais dorsais, marginais medial e lateral), tornozelo/perna medial e coxa (safena magna), tornozelo lateral e panturrilha (safena parva).</li>
-      <li><strong>Pescoço:</strong> jugular externa, jugular anterior, arco venoso jugular. A jugular interna é profunda e não é nomeada.</li>
-      <li><strong>Cabeça:</strong> fronte (supratroclear, supraorbital, ramo frontal da temporal superficial) e têmpora (temporal superficial, auricular posterior).</li>
-      <li><strong>Tórax:</strong> rede superficial, toracoepigástrica e cefálica no sulco deltopeitoral.</li>
+      <li><strong>Reconhecimento da região:</strong> um classificador de imagem (rede neural, roda no aparelho) distingue dorso da mão, palma, antebraço, fossa cubital, braço, dorso do pé, perna/tornozelo, coxa/joelho, pescoço, fronte, lateral da cabeça e tórax. Abaixo de 60% de confiança a região fica “não reconhecida” e nada é nomeado.</li>
+      <li><strong>Mão no quadro:</strong> os marcos da mão dão também o lado (polegar) e a face (palma ou dorso) — aí cefálica, basílica e mediana são nomeadas individualmente.</li>
+      <li><strong>Sem a mão no quadro</strong> a imagem não diz qual é o lado do corpo nem a face do membro. O app então só afirma o que a região permite: “V. cefálica ou basílica” nas bordas do antebraço, “V. marginal (medial ou lateral)” no pé, “V. safena (magna ou parva)” na perna. No pescoço: jugular externa. No pé: arco venoso dorsal e metatarsais dorsais.</li>
+      <li><strong>Para o nome exato</strong> nesses casos, enquadre também a mão — ou, se preferir, escolha a região, o lado e a orientação em Ajustes › Região do corpo (as etiquetas nas bordas mostram o que foi assumido).</li>
     </ul>
-    <p>Fora do modo automático, informe o <strong>lado do corpo</strong> e a <strong>orientação</strong> (para onde ficam a mão, o pé ou a cabeça na tela). As etiquetas nas bordas da imagem mostram o que o app está assumindo (ex.: “lateral · polegar”, “medial · mínimo”): se não baterem com o que você vê, corrija lado/orientação.</p>
-    <p>O nome é dado por <strong>região e posição</strong>, não por reconhecimento do vaso em si. Variações anatômicas são comuns e o app não as distingue; tributárias sem nome próprio ficam sem etiqueta. Confira sempre pela palpação e pelo trajeto.</p>
+    <p>O nome é dado por <strong>região e posição</strong>, não por reconhecimento do vaso em si. Variações anatômicas são comuns e o app não as distingue; tributárias sem nome próprio ficam sem etiqueta; a jugular interna, profunda, não é nomeada. Confira sempre pela palpação e pelo trajeto.</p>
+    <p>O classificador de região (~23 MB) é baixado na primeira vez, de huggingface.co e jsDelivr; as imagens continuam sem sair do celular.</p>
     <h2>Sobre o infravermelho</h2>
     <p>A câmera traseira da maioria dos celulares tem um filtro que bloqueia o infravermelho próximo. Por isso o modo padrão trabalha com luz visível: usa a diferença de absorção da hemoglobina e um detector de estruturas tubulares para marcar os vasos.</p>
     <p>Para infravermelho <strong>real</strong> é preciso um iluminador LED de 850 nm e uma câmera que enxergue IV (algumas câmeras frontais, lentes mono/profundidade ou webcam NIR via cabo OTG). <strong>Teste:</strong> aponte um controle remoto para a câmera e aperte um botão — se aparecer uma luz piscando, aquela lente enxerga IV. Toque em <strong>Câmera</strong> para percorrer todas as lentes e selecione “Infravermelho (câmera NIR)”.</p>
     <h2>Limitações</h2>
     <p>Pregas, sombras, tatuagens e pelos muito densos podem ser marcados como vaso. Veias profundas, pele espessa e tecido adiposo reduzem o contraste. O app não distingue veia de artéria e não mede profundidade.</p>
     <button class="btn primary" id="bHelpClose">Entendi</button>
-    <p style="text-align:center;font-size:11px;margin:12px 0 0">Venoscópio v1.6</p>
+    <p style="text-align:center;font-size:11px;margin:12px 0 0">Venoscópio v1.7</p>
   </div>
 </div>
 
@@ -269,7 +267,7 @@ const $ = id => document.getElementById(id);
 const canvas = $('view'), video = $('cam');
 
 /* ---------- estado ---------- */
-const CFG_KEY = 'venoscopio.cfg.v2';   // muda quando os padrões são recalibrados, para valerem a todos
+const CFG_KEY = 'venoscopio.cfg.v3';   // muda quando os padrões são recalibrados, para valerem a todos
 const DEFAULTS = { mode: 0, view: 0, mark: 1, anat: true, showAnat: true, region: 'auto', lado: 'D', orient: 'u', sens: 60, cal: 1, hair: 2, opac: 0.85, smooth: 0.6, contrast: 14 };
 const S = Object.assign({}, DEFAULTS);
 try { Object.assign(S, JSON.parse(localStorage.getItem(CFG_KEY) || '{}')); } catch (e) {}
@@ -715,7 +713,7 @@ function render() {
   gl.uniform2f(P.track.u.uTexel, 1 / R.w, 1 / R.h);
   gl.uniform1f(P.track.u.uThrK, 6.0 * Math.pow(0.1, t));          // limiar = 6x a resposta média (baixa) … 0,6x (alta)
   gl.uniform1f(P.track.u.uFloor, 0.012 * Math.pow(0.02, t));      // piso de contraste: 1,2 % … 0,024 %
-  gl.uniform1f(P.track.u.uOn, anatOn ? 1 : 0); gl.uniform1f(P.track.u.uHand, handSeen || (REG[S.region] && REG[S.region].tr) ? 1 : 0);
+  gl.uniform1f(P.track.u.uOn, anatOn ? 1 : 0); gl.uniform1f(P.track.u.uHand, handSeen || (curReg() && curReg().tr) ? 1 : 0);
   gl.uniform1f(P.track.u.uStep, 2 * q); gl.uniform1f(P.track.u.uLen, 9 * q); tri();
   [R.trA, R.trB] = [R.trB, R.trA];
 
@@ -742,7 +740,7 @@ function loop() {
   if (render()) {
     frames++;
     const now = performance.now();
-    tickAI(now); identify(now); drawOverlay(); syncAI();
+    tickAI(now); tickRegion(now); identify(now); drawOverlay(); syncAI(); syncChip();
     if ($('regChip').hidden) $('regChip').hidden = false;
     if (now - lastFps > 1000) {
       fps = Math.round(frames * 1000 / (now - lastFps)); frames = 0; lastFps = now;
@@ -829,6 +827,24 @@ const REG = {
   ombro: { g: 'Tórax', n: 'Ombro — sulco deltopeitoral', side: 1, tr: 1, sg: -1, tip: 'Cabeça fica para', pos: 'lateral · braço', neg: 'medial · esterno', far: 'cabeça', near: 'braço', cuts: [],
     nm: (z, o, main) => main ? 'V. cefálica (sulco deltopeitoral)' : null }
 };
+// Região reconhecida pela IA na imagem: o lado do corpo e a face do membro não são conhecidos, então os atlas
+// abaixo são simétricos e só afirmam o que a região permite ("cefálica ou basílica" onde o lado decidiria).
+// up: a imagem é tomada de pé (eixo vertical)
+const A_ = { auto: 1 };
+Object.assign(REG, {
+  a_mao:    { ...A_, ms: 1, n: 'Dorso da mão', cuts: [], nm: (z, o, main) => main ? 'Rede venosa dorsal da mão' : null },
+  a_palma:  { ...A_, ms: 1, n: 'Palma da mão', cuts: [], nm: () => null },
+  a_ante:   { ...A_, ms: 1, limb: 1, n: 'Antebraço', cuts: [-.3, .3], nm: (z, o) => o === TRANS ? null : z === 1 ? 'V. mediana do antebraço (face anterior)' : 'V. cefálica ou basílica' },
+  a_cub:    { ...A_, ms: 1, limb: 1, tr: 1, n: 'Fossa cubital', cuts: [-.3, .3], nm: (z, o) => z === 1 ? (o === LONG ? 'V. mediana do antebraço' : 'V. mediana do cotovelo') : o === TRANS ? null : 'V. cefálica ou basílica' },
+  a_braco:  { ...A_, ms: 1, limb: 1, n: 'Braço', cuts: [], nm: (z, o, main) => main && o !== TRANS ? 'V. cefálica ou basílica' : null },
+  a_pe:     { ...A_, limb: 1, tr: 1, n: 'Dorso do pé', cuts: [-.45, .45], nm: (z, o) => z === 1 ? (o === LONG ? 'Vv. metatarsais dorsais' : 'Arco venoso dorsal do pé') : o === TRANS ? 'Arco venoso dorsal do pé' : 'V. marginal (medial ou lateral)' },
+  a_perna:  { ...A_, limb: 1, n: 'Perna / tornozelo', cuts: [], nm: (z, o, main) => main && o !== TRANS ? 'V. safena (magna ou parva)' : null },
+  a_coxa:   { ...A_, limb: 1, n: 'Coxa / joelho', cuts: [], nm: (z, o, main) => main && o !== TRANS ? 'V. safena magna' : null },
+  a_pesc:   { ...A_, tr: 1, n: 'Pescoço', cuts: [], nm: (z, o, main) => main ? 'V. jugular externa' : null },
+  a_fronte: { ...A_, tr: 1, up: 1, n: 'Fronte / face', cuts: [-.6, -.2, .2, .6], nm: z => z === 2 ? 'V. supratroclear' : z === 1 || z === 3 ? 'V. supraorbital' : 'V. temporal superficial (ramo frontal)' },
+  a_temp:   { ...A_, tr: 1, n: 'Lateral da cabeça', cuts: [], nm: (z, o, main) => main ? 'V. temporal superficial' : null },
+  a_torax:  { ...A_, tr: 1, up: 1, n: 'Tórax', cuts: [-.55, .55], nm: (z, o) => z === 1 ? 'Rede venosa superficial do tórax' : o === TRANS ? null : 'V. toracoepigástrica' }
+});
 // modo automático (mão vista pela IA): zonas pelo referencial dos marcos
 const DIG = 1, MET = 2, NET = 3, CEFO = 4, BASO = 5, CEF = 6, BAS = 7, MED = 8;
 const NAMES = ['', 'Vv. digitais dorsais', 'Vv. metacarpais dorsais', 'Rede venosa dorsal da mão', 'V. cefálica (origem)', 'V. basílica (origem)',
@@ -857,9 +873,8 @@ function handFrame(hd) {
   return { hand: true, palm: hd.palm, ox: o[0], oy: o[1], ax, ay, rx, ry, L, Wd, t0: (mx * rx + my * ry) / Wd,
            nb: 16, binW: .25, uMin: 0, hwMin: .3, hwMax: 1.1, minCnt: Math.max(6, .25 * .25 * L * Wd / 16) };
 }
-// referencial da região escolhida: eixo = direção informada (conferida pelo formato da pele nos membros)
-function regionFrame(rg, w, h, buf) {
-  let [ax, ay] = tipDir();
+// pele no mapa lido: quantidade, centro, anisotropia e eixo principal (coordenadas de processamento)
+function skinStats(w, h, buf) {
   const kx = R.w / w, ky = R.h / h;
   let c = 0, mx = 0, my = 0, xx = 0, yy = 0, xy = 0;
   for (let row = 0; row < h; row++) for (let ix = 0; ix < w; ix++) {
@@ -869,15 +884,41 @@ function regionFrame(rg, w, h, buf) {
   }
   if (c < .03 * w * h) return null;
   mx /= c; my /= c; xx = xx / c - mx * mx; yy = yy / c - my * my; xy = xy / c - mx * my;
-  if (rg.limb && c < .85 * w * h) {   // pele ocupando o quadro todo: o formato não informa o eixo
-    const tr = xx + yy, dt = Math.sqrt(Math.max(0, (xx - yy) * (xx - yy) / 4 + xy * xy)), an = (tr / 2 + dt) / Math.max(1e-6, tr / 2 - dt);
-    const th = .5 * Math.atan2(2 * xy, xx - yy), ex = Math.cos(th), ey = Math.sin(th), al = ex * ax + ey * ay;
-    if (an > 2.2 && Math.abs(al) < .5) return 'conflito';                 // membro atravessado em relação à orientação informada
-    if (an > 1.6 && Math.abs(al) > .7) { ax = al < 0 ? -ex : ex; ay = al < 0 ? -ey : ey; }
-  }
-  const sg = regSign(rg), D = Math.hypot(R.w, R.h);
-  return { hand: false, rg, ox: mx, oy: my, ax, ay, rx: -ay * sg, ry: ax * sg, L: 1, Wd: 1, t0: 0,
+  const tr = xx + yy, dt = Math.sqrt(Math.max(0, (xx - yy) * (xx - yy) / 4 + xy * xy)), th = .5 * Math.atan2(2 * xy, xx - yy);
+  return { mx, my, part: c < .85 * w * h, an: (tr / 2 + dt) / Math.max(1e-6, tr / 2 - dt), ex: Math.cos(th), ey: Math.sin(th) };
+}
+function frameOf(rg, st, ax, ay, sg) {
+  const D = Math.hypot(R.w, R.h);
+  return { hand: false, rg, ox: st.mx, oy: st.my, ax, ay, rx: -ay * sg, ry: ax * sg, L: 1, Wd: 1, t0: 0,
            nb: 16, binW: D / 16, uMin: -D / 2, hwMin: .06 * Math.min(R.w, R.h), hwMax: 1e9, minCnt: 8 };
+}
+// referencial da região escolhida à mão: eixo = direção informada (conferida pelo formato da pele nos membros)
+function regionFrame(rg, w, h, buf) {
+  let [ax, ay] = tipDir();
+  const st = skinStats(w, h, buf);
+  if (!st) return null;
+  if (rg.limb && st.part) {   // pele ocupando o quadro todo: o formato não informa o eixo
+    const al = st.ex * ax + st.ey * ay;
+    if (st.an > 2.2 && Math.abs(al) < .5) return 'conflito';                 // membro atravessado em relação à orientação informada
+    if (st.an > 1.6 && Math.abs(al) > .7) { ax = al < 0 ? -st.ex : st.ex; ay = al < 0 ? -st.ey : st.ey; }
+  }
+  return frameOf(rg, st, ax, ay, regSign(rg));
+}
+// referencial da região reconhecida pela IA: eixo pelo formato da pele ou, se ela enche o quadro, pela direção
+// dominante dos vasos. O sentido do eixo e o lado não importam: os atlas automáticos são simétricos.
+function autoFrame(rg, w, h, buf) {
+  const st = skinStats(w, h, buf);
+  if (!st) return null;
+  let ax = 0, ay = -1;
+  if (!rg.up) {
+    if (st.part && st.an > 1.6) { ax = st.ex; ay = st.ey; }
+    else {
+      let C = 0, Sn = 0, m = 0;
+      for (let i = 0, n = w * h; i < n; i++) if (buf[i * 4] >= 110) { C += buf[i * 4 + 2] - 127.5; Sn += buf[i * 4 + 3] - 127.5; m++; }
+      if (m > 20 && Math.hypot(C, Sn) / (m * 127.5) > .3) { const th = .5 * Math.atan2(Sn, C); ax = Math.cos(th); ay = -Math.sin(th); }
+    }
+  }
+  return frameOf(rg, st, ax, ay, 1);
 }
 // centro e meia-largura da pele em cada fatia ao longo do eixo, para normalizar a posição transversal
 function limbBins(f, w, h, buf) {
@@ -923,7 +964,7 @@ function zone(f, dx, dy) {
   return z;
 }
 function identify(now) {
-  const rg = REG[S.region];
+  const auto = S.region === 'auto', rg = curReg();
   if (S.region === 'off' || !R || !R.lab) { idn.labels.clear(); idn.ref = ''; idn.guide = null; return; }
   if (now - idn.last < 180) return;
   idn.last = now;
@@ -935,20 +976,22 @@ function identify(now) {
   const buf = idn.buf, cls = idn.cls, seen = idn.seen, q = idn.q;
   gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, buf);   // linha 0 = base da imagem
 
-  // referencial: região escolhida pelo usuário; no automático, só mãos reconhecidas (e validadas) pela IA
+  // referencial. Automático: mãos reconhecidas (e validadas) pelos marcos têm lado e face conhecidos e vêm primeiro;
+  // sem mão, vale a região reconhecida pelo classificador. Manual: a região, o lado e a orientação informados.
   const frames = [];
   idn.ref = ''; idn.guide = null;
-  if (rg) {
-    const f = regionFrame(rg, w, h, buf);
-    idn.guide = rg;
-    if (f === 'conflito') {
-      idn.ref = 'conflito'; idn.bad = idn.bad || now;
-      if (now - idn.bad > 2500 && idn.badFor !== S.region + S.orient) { idn.badFor = S.region + S.orient; toast('A orientação informada não bate com a posição do membro na imagem — confira em Ajustes › “' + rg.tip + '”', 5600); }
-    } else { idn.bad = 0; if (f) { frames.push(f); idn.ref = 'região'; } }
-  } else if (S.anat && handSeen && ai.hands) {
+  if (auto && S.anat && handSeen && ai.hands) {
     for (const hd of ai.hands) { const f = handFrame(hd); if (f) frames.push(f); }
     frames.length = Math.min(frames.length, 4);
     if (frames.length) idn.ref = 'mão';
+  }
+  if (!frames.length && rg) {
+    const f = rg.auto ? autoFrame(rg, w, h, buf) : regionFrame(rg, w, h, buf);
+    if (!rg.auto) idn.guide = rg;
+    if (f === 'conflito') {
+      idn.ref = 'conflito'; idn.bad = idn.bad || now;
+      if (now - idn.bad > 2500 && idn.badFor !== S.region + S.orient) { idn.badFor = S.region + S.orient; toast('A orientação informada não bate com a posição do membro na imagem — confira em Ajustes › “' + rg.tip + '”', 5600); }
+    } else { idn.bad = 0; if (f) { frames.push(f); idn.ref = rg.auto ? 'ia' : 'região'; } }
   }
   for (const f of frames) limbBins(f, w, h, buf);
 
@@ -966,10 +1009,10 @@ function identify(now) {
       if (z && zone.d < best) { best = zone.d; cls[i] = k * 16 + z; }
     }
   }
-  if (!frames.length && !rg) {   // vasos na tela, mas sem mão reconhecida: avisa uma vez como resolver
-    idn.noRef = nv > 30 && sourceKind !== 'none' ? (idn.noRef || now) : 0;
-    if (idn.noRef && now - idn.noRef > 4000 && !idn.hinted && ai.state !== 'loading') {
-      idn.hinted = true; toast('Para nomear os vasos, escolha a região do corpo (toque em “Região”) — o automático só reconhece mãos', 6500);
+  if (auto && !frames.length && !rg) {   // vasos na tela, mas a IA não reconheceu a região: avisa uma vez
+    idn.noRef = nv > 30 && rc.state === 'ready' && rc.n > 3 ? (idn.noRef || now) : 0;
+    if (idn.noRef && now - idn.noRef > 6000 && !idn.hinted) {
+      idn.hinted = true; toast('A IA não reconheceu a região do corpo — afaste um pouco para enquadrar a região inteira, com boa luz', 6500);
     }
   } else idn.noRef = 0;
 
@@ -998,7 +1041,7 @@ function identify(now) {
 
   // trechos contínuos de cada zona, com tamanho, ponto de ancoragem e orientação
   const comps = [];
-  let big = 0;
+  let big = 0, big2 = 0;
   for (let i0 = 0; i0 < n; i0++) {
     const c = cls[i0];
     if (!c || seen[i0]) continue;
@@ -1019,20 +1062,33 @@ function identify(now) {
     let bi = q[0], bd = 1e9;   // âncora: ponto do próprio vaso mais próximo do centro do trecho
     for (let t = 0; t < tail; t++) { const i = q[t], d = (i % w - sx) ** 2 + (((i / w) | 0) - sy) ** 2; if (d < bd) { bd = d; bi = i; } }
     comps.push({ c, n: tail, ix: bi % w, row: (bi / w) | 0, c2, s2 });
-    if (tail > big) big = tail;
+    if (tail > big) { big2 = big; big = tail; } else if (tail > big2) big2 = tail;
   }
+  // Não dar nome a ruído. Fora do referencial da mão (que já exclui pregas e articulações):
+  //  - imagem tomada por traços soltos (rugas, textura do fundo): nada é nomeado, e o usuário é avisado;
+  //  - só trechos longos recebem nome; o "vaso principal" precisa dominar a imagem (>= 1,6x o segundo maior).
+  const loose = frames.length && !frames[0].hand;
+  idn.noisy = loose && comps.length > 18;
+  if (idn.noisy) {
+    idn.noisyT = idn.noisyT || now;
+    if (now - idn.noisyT > 3000 && !idn.noisyHint) { idn.noisyHint = true; toast('Muitos traços soltos na imagem (rugas, textura, fundo) — reduza a Sensibilidade para os vasos serem nomeados', 6000); }
+    comps.length = 0;
+  } else idn.noisyT = 0;
+  const minN = loose ? 18 : 7, dominant = big >= 20 && big >= 1.6 * big2;
   // nome de cada trecho pelo atlas; o maior trecho de cada nome/zona leva o rótulo
   const found = new Map();
   for (const g of comps) {
     const f = frames[g.c >> 4], z = g.c & 15;
+    if (g.n < minN) continue;
     let text;
     if (f.hand) text = NAMES[z];
     else {
       const th = .5 * Math.atan2(g.s2, g.c2), cs = Math.abs(Math.cos(th) * f.ax - Math.sin(th) * f.ay);   // textura tem y para cima
-      text = f.rg.nm(z - 1, cs > .82 ? LONG : cs < .42 ? TRANS : OBL, g.n === big);
+      text = f.rg.nm(z - 1, cs > .82 ? LONG : cs < .42 ? TRANS : OBL, dominant && g.n === big);
     }
     if (!text) continue;
-    const key = g.c + ':' + text, p = found.get(key);
+    // atlas automático (simétrico): um rótulo por nome; nomes em par ("X ou Y") valem para cada borda
+    const key = (!f.hand && f.rg.auto && !text.includes(' ou ') ? (g.c >> 4) : g.c) + ':' + text, p = found.get(key);
     if (!p || p.n < g.n) found.set(key, { g, text });
   }
   for (const [key, { g, text }] of found) {
@@ -1100,9 +1156,10 @@ function drawLabels(X, Y, k, W, H) {
 // seletor de região, linhas de lado/orientação e indicador no topo
 function buildRegions() {
   const sel = $('region'), opt = (v, t, par) => { const o = document.createElement('option'); o.value = v; o.textContent = t; (par || sel).appendChild(o); };
-  opt('auto', 'Automático — mão (IA)');
+  opt('auto', 'Automática — a IA reconhece');
   let grp = null;
   for (const [k, rg] of Object.entries(REG)) {
+    if (rg.auto) continue;
     if (!grp || grp.label !== rg.g) { grp = document.createElement('optgroup'); grp.label = rg.g; sel.appendChild(grp); }
     opt(k, rg.n, grp);
   }
@@ -1110,14 +1167,113 @@ function buildRegions() {
 }
 function syncRegion() {
   if (!$('region').options.length) buildRegions();
-  if (S.region !== 'auto' && S.region !== 'off' && !REG[S.region]) S.region = 'auto';
+  if (S.region !== 'off' && (!REG[S.region] || REG[S.region].auto)) S.region = 'auto';
   const rg = REG[S.region];
   $('region').value = S.region; $('lado').value = S.lado; $('orient').value = S.orient;
   $('ladoRow').hidden = !(rg && rg.side); $('orientRow').hidden = !rg;
   if (rg) $('lOrient').textContent = rg.tip;
-  const arrow = { u: '↑', d: '↓', l: '←', r: '→' }[S.orient];
-  $('regChip').textContent = rg ? rg.n + (rg.side ? ' · ' + (S.lado === 'E' ? 'esquerdo' : 'direito') : '') + ' · ' + rg.far + ' ' + arrow
-    : S.region === 'off' ? 'Região: nomes desligados' : 'Região: automática (só mão) — toque para escolher';
+  if (S.region === 'auto' && source) loadRegionAI();
+  syncChip();
+}
+function regText() {
+  if (S.region === 'off') return 'Região: nomes desligados';
+  const rg = REG[S.region];
+  if (rg) return rg.n + (rg.side ? ' · ' + (S.lado === 'E' ? 'esquerdo' : 'direito') : '') + ' · ' + rg.far + ' ' + { u: '↑', d: '↓', l: '←', r: '→' }[S.orient];
+  if (idn.ref === 'mão') return 'IA: mão e antebraço · lado pelo polegar';
+  if (rc.state === 'loading') return 'IA de região: carregando o modelo…';
+  if (rc.state === 'failed') return 'IA de região não carregou — toque para escolher';
+  if (rc.state !== 'ready' || !rc.n) return 'Região: automática (IA)';
+  return rc.reg ? 'IA: ' + REG[rc.reg].n + ' · ' + Math.round(rc.conf * 100) + '%' + (idn.noisy ? ' · ruído demais p/ nomear' : '') : 'IA: região não reconhecida';
+}
+function syncChip() { const t = regText(), e = $('regChip'); if (e.textContent !== t) e.textContent = t; }
+
+/* ---------- IA de região: classificador de imagem no aparelho (MobileCLIP-S0, em Web Worker) ----------
+   Compara a imagem com descrições de cada região do corpo (vetores de texto pré-calculados abaixo, 8 bits).
+   Só o codificador de imagem (~23 MB) é baixado, na primeira vez; as imagens não saem do aparelho. */
+const RC_KEYS = ["hand_back", "palm", "forearm", "elbow", "upper_arm", "foot", "lower_leg", "thigh", "neck", "forehead", "temple", "chest", "other"];
+const RC_MAP = { hand_back: 'a_mao', palm: 'a_palma', forearm: 'a_ante', elbow: 'a_cub', upper_arm: 'a_braco', foot: 'a_pe', lower_leg: 'a_perna', thigh: 'a_coxa',
+                 neck: 'a_pesc', forehead: 'a_fronte', temple: 'a_temp', chest: 'a_torax' };
+const RC_GRP = { hand_back: 'ms', palm: 'ms', forearm: 'ms', elbow: 'ms', upper_arm: 'ms', foot: 'mi', lower_leg: 'mi', thigh: 'mi', neck: 'pesc', forehead: 'cab', temple: 'cab', chest: 'tor', other: 'out' };
+const RC_EMB = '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';
+const RC_WORKER = `
+import { CLIPVisionModelWithProjection, AutoProcessor, RawImage, env } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1';
+env.allowLocalModels = false;
+let vm, proc, E, K;
+self.onmessage = async e => {
+  const m = e.data;
+  try {
+    if (m.type === 'init') {
+      E = m.emb; K = m.n;
+      proc = await AutoProcessor.from_pretrained(m.model);
+      vm = await CLIPVisionModelWithProjection.from_pretrained(m.model, { dtype: m.dtype, device: 'wasm' });
+      self.postMessage({ type: 'ready' });
+    } else if (m.type === 'frame') {
+      const t0 = performance.now(), src = new Uint8Array(m.buf), n = m.w * m.h, rgb = new Uint8ClampedArray(n * 3);
+      for (let i = 0, j = 0; i < n; i++) { rgb[j++] = src[i * 4]; rgb[j++] = src[i * 4 + 1]; rgb[j++] = src[i * 4 + 2]; }
+      const out = await vm(await proc(new RawImage(rgb, m.w, m.h, 3)));
+      const v = out.image_embeds.data, d = v.length, lg = [];
+      let nv = 0; for (let i = 0; i < d; i++) nv += v[i] * v[i];
+      for (let k = 0; k < K; k++) { let sp = 0, q = 0; for (let i = 0; i < d; i++) { const t = E[k * d + i]; sp += t * v[i]; q += t * t; } lg.push(100 * sp / Math.sqrt(q * nv)); }
+      const mx = Math.max(...lg), ex = lg.map(l => Math.exp(l - mx)), sm = ex.reduce((a, b) => a + b, 0);
+      self.postMessage({ type: 'probs', p: ex.map(x => x / sm), ms: performance.now() - t0 });
+    }
+  } catch (err) { self.postMessage({ type: 'error', phase: m.type, msg: String((err && err.message) || err).slice(0, 160) }); }
+};`;
+const rc = { state: 'off', w: null, busy: false, last: 0, ms: 0, n: 0, p: null, key: '', reg: '', conf: 0, cand: '', cnt: 0, fails: 0, error: '', cv: null, cx: null };
+const curReg = () => S.region === 'auto' ? (rc.reg ? REG[rc.reg] : null) : (REG[S.region] || null);
+function loadRegionAI() {
+  if (rc.state !== 'off') return;
+  rc.state = 'loading'; rc.error = '';
+  try {
+    const bin = atob(RC_EMB), emb = new Float32Array(bin.length);
+    for (let i = 0; i < bin.length; i++) { const b = bin.charCodeAt(i); emb[i] = b > 127 ? b - 256 : b; }
+    rc.w = new Worker(URL.createObjectURL(new Blob([RC_WORKER], { type: 'text/javascript' })), { type: 'module' });
+    rc.w.onmessage = e => {
+      const m = e.data;
+      if (m.type === 'ready') rc.state = 'ready';
+      else if (m.type === 'probs') { rc.busy = false; rc.ms = m.ms; rc.fails = 0; regionDecide(m.p); }
+      else if (m.type === 'error') { rc.busy = false; if (m.phase === 'init' || ++rc.fails > 3) { rc.state = 'failed'; rc.error = m.msg; rc.key = rc.reg = ''; } }
+      syncChip();
+    };
+    rc.w.onerror = e => { rc.state = 'failed'; rc.error = String(e.message || 'worker').slice(0, 160); rc.busy = false; rc.key = rc.reg = ''; syncChip(); };
+    rc.w.postMessage({ type: 'init', model: 'Xenova/mobileclip_s0', dtype: S.rcDtype || 'fp16', emb, n: RC_KEYS.length });
+    rc.cv = document.createElement('canvas'); rc.cx = rc.cv.getContext('2d', { willReadFrequently: true });
+  } catch (e) { rc.state = 'failed'; rc.error = String((e && e.message) || e).slice(0, 160); }
+  syncChip();
+}
+function resetRegion() { idn.noisyHint = false; idn.noisyT = 0; rc.p = null; rc.n = 0; rc.key = rc.reg = rc.cand = ''; rc.cnt = 0; rc.conf = 0; rc.last = 0; idn.hinted = false; }
+function tickRegion(now) {
+  if (S.region !== 'auto' || rc.state !== 'ready' || rc.busy || frozen || !source) return;
+  if (source.tagName === 'VIDEO' && source.readyState < 2) return;
+  if (now - rc.last < (sourceKind === 'image' && rc.n > 2 ? 3000 : Math.max(700, rc.ms * 2.5))) return;   // no máx. ~40% de um núcleo
+  const [sw, sh] = srcSize();
+  if (!sw || !sh) return;
+  const k = 256 / Math.min(sw, sh), W = Math.min(576, Math.round(sw * k)), H = Math.min(576, Math.round(sh * k));
+  if (rc.cv.width !== W || rc.cv.height !== H) { rc.cv.width = W; rc.cv.height = H; }
+  let id;
+  try { rc.cx.drawImage(source, 0, 0, W, H); id = rc.cx.getImageData(0, 0, W, H); } catch (e) { return; }
+  rc.busy = true; rc.last = now;
+  rc.w.postMessage({ type: 'frame', buf: id.data.buffer, w: W, h: H }, [id.data.buffer]);
+}
+// decisão: soma por grande região (membro superior, inferior, pescoço, cabeça, tórax); só aceita com folga e,
+// em vídeo, depois de duas leituras seguidas iguais. Abaixo disso a região fica "não reconhecida" e nada é nomeado.
+function regionDecide(p) {
+  rc.n++;
+  rc.p = rc.p && sourceKind !== 'image' ? rc.p.map((v, i) => .5 * v + .5 * p[i]) : p;
+  const g = { out: 0 };
+  RC_KEYS.forEach((k, i) => { g[RC_GRP[k]] = (g[RC_GRP[k]] || 0) + rc.p[i]; });
+  let bg = 'out';
+  for (const k in g) if (g[k] > g[bg]) bg = k;
+  let cand = '';
+  if (bg !== 'out' && g[bg] >= (rc.key && RC_GRP[rc.key] === bg ? .45 : .6)) {
+    let bi = -1;
+    RC_KEYS.forEach((k, i) => { if (RC_GRP[k] === bg && (bi < 0 || rc.p[i] > rc.p[bi])) bi = i; });
+    cand = RC_KEYS[bi];
+  }
+  rc.conf = cand ? g[bg] : 0;
+  if (cand === rc.key) { rc.cand = cand; rc.cnt = 0; return; }
+  if (cand !== rc.cand) { rc.cand = cand; rc.cnt = 0; }
+  if (++rc.cnt >= (sourceKind === 'image' ? 1 : 2)) { rc.key = cand; rc.reg = cand ? RC_MAP[cand] : ''; rc.cnt = 0; idn.labels.clear(); idn.last = 0; }
 }
 function fitCanvas() {
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -1177,13 +1333,15 @@ function tickAI(now) {
   ai.cost = performance.now() - t0;
   const all = (res && res.landmarks) || [], hd0 = (res && (res.handedness || res.handednesses)) || [];
   const hands = [], handed = [];
-  all.forEach((lm, i) => { if (isHand(lm)) { hands.push(lm); handed.push(hd0[i]); } });
+  if (!handVeto()) all.forEach((lm, i) => { if (isHand(lm)) { hands.push(lm); handed.push(hd0[i]); } });
   ai.rej = all.length - hands.length;
   if (!hands.length) { if (handSeen && now - ai.seen > 500) clearAnat(); return; }
   drawAnatomy(hands, handed);
   ai.seen = now;
 }
 const aiRegion = () => S.region === 'auto' || S.region === 'off' || !!(REG[S.region] && REG[S.region].ms);
+// no automático, o classificador de região veta "mãos" quando tem certeza de que a imagem é de outra parte do corpo
+const handVeto = () => S.region === 'auto' && rc.reg && !REG[rc.reg].ms && rc.conf >= .8;
 // O modelo às vezes "vê" uma mão num pé. Mão real: dedos com pelo menos metade do comprimento da palma
 // (medido: 0,65–1,25, aberta ou fechada); pé tomado por mão: ~0,4 (artelhos curtos). Abaixo de 0,5 é rejeitado.
 function isHand(lm) {
@@ -1255,7 +1413,7 @@ async function openCamera(deviceId) {
   await video.play().catch(() => {});
   const st = track.getSettings ? track.getSettings() : {};
   mirror = st.facingMode === 'user' || (!st.facingMode && /front|frontal|user|facetime/i.test(track.label));
-  source = video; sourceKind = 'camera'; frozen = false; resetEma = 3; syncFrozen(); clearAnat(); loadAI();
+  source = video; sourceKind = 'camera'; frozen = false; resetEma = 3; syncFrozen(); clearAnat(); resetRegion(); loadAI(); if (S.region === 'auto') loadRegionAI();
   $('dot').classList.remove('off');
   try {
     devices = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput');
@@ -1314,7 +1472,7 @@ function openFile(file) {
   fileUrl = URL.createObjectURL(file);
   const done = (el, kind) => {
     stopStream(); video.srcObject = null;
-    source = el; sourceKind = kind; mirror = false; frozen = false; resetEma = 3; syncFrozen(); clearAnat(); loadAI();
+    source = el; sourceKind = kind; mirror = false; frozen = false; resetEma = 3; syncFrozen(); clearAnat(); resetRegion(); loadAI(); if (S.region === 'auto') loadRegionAI();
     $('bTorch').hidden = true; $('zoomRow').hidden = true;
     $('start').hidden = true; $('dot').classList.remove('off'); $('sheet').classList.remove('open'); $('bSet').classList.remove('on');
   };
@@ -1426,7 +1584,7 @@ if (!gl) {
   catch (e) { $('err').textContent = 'Falha ao iniciar o processamento gráfico:\n' + e.message; $('bStart').disabled = true; $('bStartFile').disabled = true; }
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); toast('Contexto gráfico perdido — recarregue a página', 6000); });
 }
-window.__veno = { S, setRes: v => { SHORT = v; }, state: () => ({ ai: ai.state, aiError: ai.error, aiText: aiText(), side: ai.side, aiMs: Math.round(ai.cost), sourceKind, fps, PREC, SHORT, frozen, size: R && [R.w, R.h], idRef: idn.ref, rej: ai.rej || 0, labels: [...idn.labels.values()].filter(l => l.hits >= 2).map(l => [l.text, +l.x.toFixed(3), +l.y.toFixed(3), l.n]) }) };
+window.__veno = { S, setRes: v => { SHORT = v; }, state: () => ({ ai: ai.state, aiError: ai.error, aiText: aiText(), side: ai.side, aiMs: Math.round(ai.cost), sourceKind, fps, PREC, SHORT, frozen, size: R && [R.w, R.h], idRef: idn.ref, noisy: !!idn.noisy, rej: ai.rej || 0, rc: { state: rc.state, key: rc.key, reg: rc.reg, conf: +rc.conf.toFixed(2), ms: Math.round(rc.ms), n: rc.n, error: rc.error, p: rc.p && RC_KEYS.map((k, i) => [k, Math.round(rc.p[i] * 100)]).filter(a => a[1] > 4).sort((a, b) => b[1] - a[1]) }, labels: [...idn.labels.values()].filter(l => l.hits >= 2).map(l => [l.text, +l.x.toFixed(3), +l.y.toFixed(3), l.n]) }) };
 })();
 </script>
 </body>
