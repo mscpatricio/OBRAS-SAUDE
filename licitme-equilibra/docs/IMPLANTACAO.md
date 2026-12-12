@@ -258,6 +258,9 @@ a autenticação nem o armazenamento de arquivos dele.
 > Prontidão e 320 testes do sistema (incluindo toda a produção do dossiê) passaram. **Não** foi
 > testado contra um projeto real do Supabase (não havia conta disponível).
 
+Para trocar o banco de um serviço que já está no ar, há um roteiro passo a passo, pronto para
+ser executado numa sessão do Claude: [MIGRAR-PARA-SUPABASE.md](MIGRAR-PARA-SUPABASE.md).
+
 **Criar o banco**
 
 1. Em [supabase.com](https://supabase.com), crie um **projeto novo, só para o EQUILIBRA·IA**
@@ -301,4 +304,6 @@ API**): o sistema não precisa dela.
   automática**.
 - O projeto é **pausado depois de 1 semana sem uso**; para voltar, é preciso reativá-lo no
   painel do Supabase. Com o painel da Render dormindo, uma semana sem ninguém entrar basta.
+  Um monitor gratuito chamando `/saude` (rota sem login, que faz uma consulta mínima ao banco)
+  a cada poucos minutos costuma evitar a pausa; o Supabase não publica o critério exato.
 - No máximo 2 projetos ativos por conta.

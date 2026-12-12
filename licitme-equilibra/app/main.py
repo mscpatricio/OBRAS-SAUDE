@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 from fastapi import Depends, FastAPI, Request
-from fastapi.responses import RedirectResponse, Response
+from fastapi.responses import PlainTextResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
+from sqlalchemy import text
 from starlette.exceptions import HTTPException as HTTPExceptionStarlette
 from starlette.middleware.sessions import SessionMiddleware
 
@@ -64,6 +65,18 @@ def criar_app(config: Config | None = None) -> FastAPI:
         radar, comercial, indicadores, normas, base_curada, impedimentos, usuarios, prontidao,
     ):  # fmt: skip
         app.include_router(modulo.rotas)
+
+    @app.api_route("/saude", methods=["GET", "HEAD"])
+    def _saude(request: Request) -> Response:
+        """Sem login e sem devolver dado algum: diz se o processo está de pé e se o banco responde.
+        Serve à verificação da hospedagem e a um monitor externo, cuja consulta periódica também
+        conta como uso do banco (o Supabase gratuito pausa o projeto depois de uma semana parado)."""
+        try:
+            with request.app.state.fabrica() as db:
+                db.execute(text("SELECT 1"))
+        except Exception:
+            return PlainTextResponse("banco indisponível", status_code=503)
+        return PlainTextResponse("ok")
 
     @app.exception_handler(NaoAutenticado)
     def _ir_para_login(request: Request, _exc: NaoAutenticado) -> Response:

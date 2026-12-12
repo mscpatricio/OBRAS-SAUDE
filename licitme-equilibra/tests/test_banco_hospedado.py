@@ -62,3 +62,22 @@ def test_no_supabase_as_tabelas_ficam_fechadas_para_a_api(db, config):
         db.rollback()
     # o dono das tabelas (a aplicação) continua lendo e gravando
     assert db.scalar(text("SELECT count(*) FROM usuarios")) == 0
+
+
+def test_saude_responde_sem_login_e_consulta_o_banco(aplicacao):
+    from tests.conftest import Navegador
+
+    resposta = Navegador(aplicacao).get("/saude")
+    assert (resposta.status_code, resposta.text) == (200, "ok")
+    assert "set-cookie" not in resposta.headers
+
+
+def test_saude_avisa_quando_o_banco_nao_responde(aplicacao):
+    from tests.conftest import Navegador
+
+    def _sem_banco():
+        raise RuntimeError("banco fora do ar")
+
+    aplicacao.state.fabrica = _sem_banco
+    resposta = Navegador(aplicacao).get("/saude")
+    assert (resposta.status_code, resposta.text) == (503, "banco indisponível")
