@@ -53,6 +53,23 @@ informa lado nem face, e o atlas automático é simétrico ("cefálica ou basíl
 A escolha manual de região, lado e orientação continua disponível em Ajustes para o nome exato. O modelo
 (~23 MB) vem de huggingface.co e jsDelivr na primeira vez; as imagens não saem do aparelho.
 
+Validação dos traços (v1.8): antes de ficar verde e de receber nome, cada trecho contínuo detectado é conferido,
+para que arranhões, cicatrizes, pelos e o fundo não sejam tomados por vasos:
+- cor: sangue na superfície (arranhão, escoriação, crosta, cicatriz recente, vergão) deixa o traço mais vermelho
+  que a pele vizinha — sobe o índice vermelho/verde em relação ao escurecimento; a veia, sob a derme, não tem
+  esse sinal. Traço avermelhado é descartado;
+- nitidez: a veia é vista através da pele e aparece larga e difusa; pelo, risco e prega fina são linhas finas e
+  nítidas (medida: quanto do escurecimento o fechamento morfológico apaga). Traço fino e nítido é descartado;
+- só pele: segmentação por rede neural (MediaPipe Image Segmenter, modelo "selfie multiclass", ~16 MB, no
+  aparelho) exclui fundo, roupa, cabelo, luva e objetos; se ela não encontra pele, vale a regra de cor;
+- pele com marcas: o mesmo classificador de imagem compara o quadro com descrições de "pele com arranhões,
+  cicatrizes, vergões" x "pele sem marcas, com veias"; acima de 70 % o critério fica mais rígido e nenhum vaso
+  recebe nome naquele quadro;
+- forma e força: fragmento curto, mancha e trecho na borda da imagem não contam; só recebe nome o trecho longo
+  com resposta tubular forte.
+O que continua podendo enganar, em luz visível: sulcos entre tendões e músculos, rugas e pregas largas e
+vergões em relevo da cor da pele — são linhas escuras e difusas como as veias.
+
 Limites: a câmera traseira dos celulares bloqueia o infravermelho próximo, então o modo padrão trabalha com luz
 visível. Infravermelho real exige iluminador de 850 nm e câmera sem filtro IV (modo "Infravermelho (câmera NIR)").
 Ferramenta de apoio visual — não é dispositivo médico.
