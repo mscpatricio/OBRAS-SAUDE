@@ -161,6 +161,7 @@ def main(argv: list[str] | None = None) -> None:
     criar.add_argument("--registro", help="CRC/Corecon (obrigatório para analista)")
     redefinir = sub.add_parser("redefinir-senha")
     redefinir.add_argument("--email", required=True)
+    sub.add_parser("admin-inicial", help="cria o administrador de ADMIN_EMAIL/ADMIN_SENHA se ainda não houver usuário")
     sub.add_parser("lgpd-excluir")
     sub.add_parser("radar-sincronizar")
     sub.add_parser("gestao-diaria")
@@ -191,6 +192,12 @@ def main(argv: list[str] | None = None) -> None:
         return
     if args.comando == "importar-indices":
         _importar_indices(args, fabrica, config)
+        return
+    if args.comando == "admin-inicial":
+        from app.servicos.auth import criar_admin_inicial
+
+        with fabrica() as db:
+            print(criar_admin_inicial(db, config.admin_nome, config.admin_email, config.admin_senha))
         return
     if args.comando == "lgpd-excluir":
         from app.servicos.lgpd import excluir_brutos_vencidos

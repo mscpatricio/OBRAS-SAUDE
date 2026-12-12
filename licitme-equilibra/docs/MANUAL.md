@@ -112,8 +112,13 @@ Bom saber:
 - A sessão dura 8 horas (padrão). Depois disso o painel pede a senha de novo.
 - O usuário é criado pelo administrador, na tela **Equipe**, com uma senha inicial de pelo menos
   10 caracteres.
-- **Esqueceu a senha?** Não há troca de senha pela tela. Quem administra o servidor redefine com
-  `python -m app.cli redefinir-senha --email seu@email` (a senha é digitada no terminal).
+- **Trocar a sua senha:** clique em **Minha senha**, ao lado do seu nome, informe a **Senha
+  atual**, a **Nova senha** (duas vezes) e clique em **Trocar senha**. Faça isso no primeiro
+  acesso, quando a senha foi definida por outra pessoa.
+- **Esqueceu a senha?** Peça a um administrador: na tela **Equipe**, ele clica em **Redefinir
+  senha** na sua linha e define uma nova (seção 8). Se o único administrador esqueceu a própria
+  senha, quem administra o servidor redefine com
+  `python -m app.cli redefinir-senha --email seu@email` — por isso convém ter dois administradores.
 
 ## 3. Perfis: quem pode o quê
 
@@ -259,6 +264,10 @@ Menu **Equipe** (só o admin).
 
 - **Desativar / Ativar** — o usuário desativado não entra mais; o histórico dele continua.
 - **Salvar** (ao lado do campo de WhatsApp) — atualiza o número para os alertas.
+- **Redefinir senha** — para quem esqueceu a senha: clique em **Redefinir senha** na linha da
+  pessoa, digite a nova senha (mínimo de 10 caracteres) e clique em **Salvar**. Passe a senha a
+  ela por um canal reservado e peça que a troque em **Minha senha**. A sua própria senha se troca
+  em **Minha senha**.
 
 ## 9. Base curada
 
@@ -1232,7 +1241,7 @@ cobranças.
 | O radar não mostra um contrato | O órgão não é monitorado, ou não foi sincronizado. | **Radar → Órgãos monitorados → Monitorar** e **Sincronizar agora**. |
 | O Raio-X não é gerado | Faltam as premissas. | Admin ou analista: **Comercial → Premissas do Raio-X**. |
 | A Gestão Contínua não abriu o caso | Sindicato diferente do cadastro, CCT ou índice não conferidos, caso já aberto ou impedimento. | Ver o alerta “caso não aberto” e conferir contrato e base curada. |
-| Esqueci a senha | Não há troca pela tela. | Pedir a quem administra o servidor (seção 2). |
+| Esqueci a senha | Só um administrador define outra. | Pedir a um administrador: **Equipe → Redefinir senha** (seção 8). |
 | Mensagem vermelha no alto da tela | O sistema recusou a ação e diz o motivo. | Ler a mensagem: ela diz o que falta. |
 
 ## 36. Glossário

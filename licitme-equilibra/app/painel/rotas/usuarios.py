@@ -12,7 +12,7 @@ from app.dominio.enums import Perfil
 from app.painel.formularios import UsuarioForm, validar
 from app.painel.web import SO_ADMIN, avisar, exigir_perfil, ip_de, obter_db, obter_ou_404, render
 from app.servicos import eventos
-from app.servicos.auth import gerar_hash
+from app.servicos.auth import SENHA_MINIMA, gerar_hash
 
 rotas = APIRouter()
 
@@ -106,4 +106,28 @@ async def whatsapp(
     eventos.registrar(db, "USUARIO_WHATSAPP_ALTERADO", usuario=admin, entidade="usuario", entidade_id=alvo.id, ip=ip_de(request))
     db.commit()
     avisar(request, f"WhatsApp de {alvo.nome} {'atualizado' if numero else 'removido'}.")
+    return RedirectResponse("/usuarios", 303)
+
+
+@rotas.post("/usuarios/{usuario_id}/senha")
+async def redefinir_senha(
+    usuario_id: int,
+    request: Request,
+    db: Session = Depends(obter_db),
+    admin: Usuario = Depends(exigir_perfil(*SO_ADMIN)),
+):
+    """O admin define uma senha nova para quem esqueceu a sua (a própria se troca em "Minha senha")."""
+    alvo = obter_ou_404(db, Usuario, usuario_id)
+    senha = str((await request.form()).get("senha") or "")
+    if alvo.id == admin.id:
+        avisar(request, "A própria senha se troca em Minha senha, informando a atual.", "erro")
+    elif not SENHA_MINIMA <= len(senha) <= 200:
+        avisar(request, f"A nova senha precisa de {SENHA_MINIMA} a 200 caracteres. Nada foi alterado.", "erro")
+    else:
+        alvo.senha_hash = gerar_hash(senha)
+        eventos.registrar(
+            db, "SENHA_REDEFINIDA", usuario=admin, entidade="usuario", entidade_id=alvo.id, detalhes={"via": "painel"}, ip=ip_de(request)
+        )
+        db.commit()
+        avisar(request, f"Senha de {alvo.nome} redefinida. Passe a nova senha a essa pessoa e peça que a troque em Minha senha.")
     return RedirectResponse("/usuarios", 303)

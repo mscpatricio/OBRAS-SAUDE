@@ -32,6 +32,17 @@
             <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
             <button class="text-xs font-medium text-teal-800 hover:underline">{{ "Desativar" if u.ativo else "Ativar" }}</button>
           </form>
+          <details class="mt-1 text-left">
+            <summary class="cursor-pointer text-right text-xs font-medium text-teal-800 hover:underline">Redefinir senha</summary>
+            <form method="post" action="/usuarios/{{ u.id }}/senha" class="mt-1.5 flex items-center justify-end gap-1.5">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <label for="senha-{{ u.id }}" class="sr-only">Nova senha de {{ u.nome }}</label>
+              <input id="senha-{{ u.id }}" name="senha" type="password" required minlength="10" maxlength="200" autocomplete="new-password" placeholder="Nova senha (mín. 10)" class="w-40 rounded-md border border-slate-300 bg-white px-2 py-1 text-xs">
+              <button class="text-xs font-medium text-teal-800 hover:underline">Salvar</button>
+            </form>
+          </details>
+          {% else %}
+          <a href="/minha-senha" class="text-xs font-medium text-teal-800 hover:underline">Minha senha</a>
           {% endif %}
         </td>
       </tr>

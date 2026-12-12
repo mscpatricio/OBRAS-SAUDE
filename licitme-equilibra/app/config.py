@@ -8,6 +8,7 @@ from decimal import Decimal
 from functools import lru_cache
 from zoneinfo import ZoneInfo
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -22,6 +23,22 @@ class Config(BaseSettings):
     anthropic_api_key: str = ""
     fuso_horario: str = "America/Belem"
     sessao_horas: int = 8
+
+    # --- Primeiro acesso em hospedagem sem terminal: enquanto não existir nenhum usuário,
+    # `python -m app.cli admin-inicial` cria o administrador com estes dados. Depois de entrar,
+    # troque a senha na tela "Minha senha" e apague ADMIN_SENHA das variáveis do servidor.
+    admin_nome: str = "Administrador"
+    admin_email: str = ""
+    admin_senha: str = ""
+
+    @field_validator("database_url")
+    @classmethod
+    def _driver_do_postgres(cls, url: str) -> str:
+        """Hospedagens entregam `postgres://` ou `postgresql://`; o sistema usa o driver psycopg 3."""
+        for prefixo in ("postgres://", "postgresql://"):
+            if url.startswith(prefixo):
+                return "postgresql+psycopg://" + url[len(prefixo):]
+        return url
 
     # --- Ingestão (Fase 3)
     # local: processa no próprio servidor, logo após a resposta (desenvolvimento e testes)

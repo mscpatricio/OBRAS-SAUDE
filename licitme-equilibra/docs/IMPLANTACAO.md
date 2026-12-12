@@ -192,3 +192,54 @@ uvicorn app.main:app --host 127.0.0.1 --port 8000 --proxy-headers   # atrás de 
 rq worker equilibra --url $REDIS_URL
 python -m app.cli agendador
 ```
+
+## 12. Sem servidor próprio: publicar na Render por cliques
+
+Para pôr o sistema no ar sem servidor e sem terminal. O arquivo `render.yaml`, na raiz do
+repositório, descreve tudo: o painel (a mesma imagem Docker deste pacote), um PostgreSQL e as
+variáveis. Num contêiner só rodam as migrações, o painel, o processamento dos documentos
+(`FILA_MODO=local`) e o agendador das rotinas (`AGENDADOR_JUNTO=1`) — quem faz isso é
+`implantacao/iniciar.sh`.
+
+> **O que foi testado e o que não foi.** Em 12/12/2026 a imagem foi ligada num ambiente de
+> teste com as mesmas condições do plano gratuito (512 MB de memória, 0,1 CPU, PostgreSQL, URL
+> do banco no formato `postgresql://`, chave de cifra em base64 comum, porta em `PORT`): ficou
+> pronta em cerca de 1 minuto, usando 230 MB; criou o administrador inicial, aceitou o login
+> com cookie seguro, a tela Prontidão gerou o PDF de teste e achou o Tesseract, e o agendador
+> rodou as três rotinas. **Não** foi testada a publicação na própria Render (não havia conta
+> disponível): o `render.yaml` segue a documentação dela, mas a primeira publicação é a prova.
+
+**Passo a passo**
+
+1. Entre em [render.com](https://render.com) com a conta do GitHub.
+2. **New → Blueprint** → conecte o repositório → em **Branch**, escolha a branch que tem a
+   pasta `licitme-equilibra`.
+3. A Render pede dois valores: **ADMIN_EMAIL** (o seu e-mail — será o login) e **ADMIN_SENHA**
+   (a senha do primeiro acesso, com 10 caracteres ou mais).
+4. **Deploy Blueprint**. A primeira construção leva alguns minutos.
+5. Abra o endereço `https://equilibra-ia….onrender.com` que aparece no serviço e entre com o
+   e-mail e a senha do passo 3.
+6. No painel: **Minha senha** → troque a senha. Na Render: serviço → **Environment** → apague
+   `ADMIN_SENHA` (ela só vale enquanto não existe nenhum usuário) e **copie `FERNET_KEY` para um
+   lugar seguro**: sem ela os documentos guardados não abrem mais.
+7. Para a IA funcionar (leitura dos documentos, redação e auditoria): **Environment → Add
+   Environment Variable** → `ANTHROPIC_API_KEY` com a chave criada em console.anthropic.com.
+   Sem a chave, o painel abre e os cadastros, o radar e os cálculos funcionam, mas todo
+   documento enviado fica como **Falhou** — a IA simulada é proibida em produção.
+8. Confira a tela **Prontidão** e carregue a base curada (seção 6; a carga dos índices pelo
+   IBGE também existe na tela de índices).
+
+**Limites do plano gratuito (serve para conhecer o sistema, não para operar)**
+
+- O painel **dorme depois de 15 minutos sem acesso** e leva cerca de 1 minuto para acordar. As
+  rotinas diárias só rodam com o painel acordado: rodam, atrasadas, no primeiro acesso do dia.
+- O **banco gratuito é apagado 30 dias depois de criado** (mais 14 dias de tolerância), tem
+  1 GB e não tem cópia de segurança. Os documentos cifrados ficam no banco.
+- 0,1 CPU: a leitura de documento digitalizado (OCR) e a geração dos PDFs ficam lentas.
+- Não há terminal: usuários e senhas se resolvem pelas telas **Equipe** e **Minha senha**.
+
+**Para operar de verdade na Render**, antes de pôr dados de cliente: troque o plano do banco
+(com cópia de segurança) e o do serviço (sem dormir) no painel da Render ou no `render.yaml`.
+A Render não tem região no Brasil: os dados ficam nos Estados Unidos (`virginia`) — avalie isso
+com o encarregado de dados antes de enviar folhas de pagamento (LGPD, transferência
+internacional). O servidor próprio das seções 1 a 10 continua sendo o caminho recomendado.

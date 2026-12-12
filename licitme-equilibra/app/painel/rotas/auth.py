@@ -4,9 +4,10 @@ from fastapi import APIRouter, Depends, Request
 from fastapi.responses import RedirectResponse
 from sqlalchemy.orm import Session
 
-from app.painel.web import ip_de, obter_db, render, token_csrf, usuario_atual
+from app.db.models import Usuario
+from app.painel.web import avisar, ip_de, obter_db, render, token_csrf, usuario_atual
 from app.servicos import eventos
-from app.servicos.auth import autenticar
+from app.servicos.auth import SENHA_MINIMA, ErroDeSenha, autenticar, trocar_senha
 
 rotas = APIRouter()
 
@@ -41,3 +42,24 @@ def sair(request: Request, db: Session = Depends(obter_db), usuario=Depends(usua
     db.commit()
     request.session.clear()
     return RedirectResponse("/login", 303)
+
+
+@rotas.get("/minha-senha")
+def tela_minha_senha(request: Request, _: Usuario = Depends(usuario_atual)):
+    return render(request, "minha_senha.html", minimo=SENHA_MINIMA)
+
+
+@rotas.post("/minha-senha")
+async def trocar_minha_senha(request: Request, db: Session = Depends(obter_db), usuario: Usuario = Depends(usuario_atual)):
+    form = await request.form()
+    try:
+        trocar_senha(
+            db, usuario, str(form.get("atual", "")), str(form.get("nova", "")), str(form.get("confirmacao", "")), ip=ip_de(request)
+        )
+    except ErroDeSenha as erro:
+        eventos.registrar(db, "SENHA_TROCA_RECUSADA", usuario=usuario, entidade="usuario", entidade_id=usuario.id, ip=ip_de(request))
+        db.commit()
+        return render(request, "minha_senha.html", status_code=422, erro=str(erro), minimo=SENHA_MINIMA)
+    db.commit()
+    avisar(request, "Senha trocada.")
+    return RedirectResponse("/", 303)

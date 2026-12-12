@@ -1,0 +1,50 @@
+# EQUILIBRA·IA (pasta licitme-equilibra) na Render — publicação por cliques, sem terminal.
+#
+# Como usar: painel da Render -> New -> Blueprint -> este repositório e esta branch ->
+# preencher ADMIN_EMAIL e ADMIN_SENHA (o login e a senha do primeiro acesso) -> Deploy Blueprint.
+# Passo a passo e limites do plano gratuito: licitme-equilibra/docs/IMPLANTACAO.md.
+#
+# Este arquivo não afeta o aplicativo da raiz do repositório.
+
+services:
+  - type: web
+    name: equilibra-ia
+    runtime: docker
+    plan: free # para testar; para uso de verdade troque o plano (ver IMPLANTACAO.md)
+    region: virginia
+    rootDir: licitme-equilibra
+    dockerfilePath: ./Dockerfile
+    dockerCommand: sh implantacao/iniciar.sh
+    healthCheckPath: /login
+    envVars:
+      - key: AMBIENTE
+        value: producao
+      - key: DATABASE_URL
+        fromDatabase:
+          name: equilibra-db
+          property: connectionString
+      - key: SECRET_KEY
+        generateValue: true
+      # Chave que cifra os documentos. Gerada uma vez; se for perdida, os documentos guardados
+      # não abrem mais. Copie-a do painel (Environment) para um lugar seguro.
+      - key: FERNET_KEY
+        generateValue: true
+      # Sem worker separado: os documentos são processados no próprio painel
+      - key: FILA_MODO
+        value: local
+      # Rotinas diárias e mensais (LGPD, radar, Gestão Contínua) no mesmo contêiner
+      - key: AGENDADOR_JUNTO
+        value: "1"
+      # Login e senha do primeiro acesso (senha com 10 caracteres ou mais). Só valem enquanto
+      # não existe nenhum usuário; depois de entrar, troque a senha em "Minha senha".
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_SENHA
+        sync: false
+
+databases:
+  - name: equilibra-db
+    plan: free # expira 30 dias depois de criado; para manter os dados, troque o plano antes
+    region: virginia
+    databaseName: equilibra
+    user: equilibra

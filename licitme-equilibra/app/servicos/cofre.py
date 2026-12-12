@@ -26,6 +26,9 @@ class Cofre:
                 "FERNET_KEY não está configurada. Sem ela o sistema não recebe documentos: "
                 "eles só podem ser guardados cifrados."
             )
+        # Fernet pede base64 "urlsafe"; painéis de hospedagem costumam gerar base64 comum
+        # (com + e /). São os mesmos 32 bytes: só muda a grafia.
+        lista = [c.replace("+", "-").replace("/", "_") for c in lista]
         try:
             self._fernet = MultiFernet([Fernet(c.encode()) for c in lista])
         except (ValueError, TypeError) as erro:

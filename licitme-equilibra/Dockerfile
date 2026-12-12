@@ -17,6 +17,7 @@ WORKDIR /opt/equilibra
 
 COPY pyproject.toml alembic.ini ./
 COPY app ./app
+COPY implantacao/iniciar.sh ./implantacao/iniciar.sh
 # Instalação "no lugar": painel, worker e agendador leem o código desta pasta, com os
 # modelos de tela, os prompts e os arquivos estáticos que acompanham o código.
 RUN pip install -e .

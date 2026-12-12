@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block titulo %}Minha senha{% endblock %}
+{% block conteudo %}
+<div class="mx-auto max-w-md">
+  <h1 class="text-xl font-semibold tracking-tight text-slate-900">Minha senha</h1>
+  <p class="mt-1 text-sm text-slate-600">A troca vale na hora. Use pelo menos {{ minimo }} caracteres.</p>
+  <form method="post" action="/minha-senha" class="mt-6 space-y-4 rounded-lg border border-slate-200 bg-white p-6 shadow-xs">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    {% if erro %}<p role="alert" class="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-900">{{ erro }}</p>{% endif %}
+    <div>
+      <label for="atual" class="block text-sm font-medium text-slate-700">Senha atual</label>
+      <input id="atual" name="atual" type="password" required autofocus autocomplete="current-password"
+             class="mt-1 block w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:outline-2 focus:outline-offset-1 focus:outline-teal-600">
+    </div>
+    <div>
+      <label for="nova" class="block text-sm font-medium text-slate-700">Nova senha</label>
+      <input id="nova" name="nova" type="password" required minlength="{{ minimo }}" maxlength="200" autocomplete="new-password"
+             class="mt-1 block w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:outline-2 focus:outline-offset-1 focus:outline-teal-600">
+    </div>
+    <div>
+      <label for="confirmacao" class="block text-sm font-medium text-slate-700">Repita a nova senha</label>
+      <input id="confirmacao" name="confirmacao" type="password" required minlength="{{ minimo }}" maxlength="200" autocomplete="new-password"
+             class="mt-1 block w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:outline-2 focus:outline-offset-1 focus:outline-teal-600">
+    </div>
+    <div class="flex items-center gap-3">
+      <button class="rounded-md bg-teal-700 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-800 focus:outline-2 focus:outline-offset-2 focus:outline-teal-600">Trocar senha</button>
+      <a href="/" class="text-sm text-slate-600 hover:text-slate-900">Cancelar</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

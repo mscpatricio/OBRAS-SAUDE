@@ -138,8 +138,14 @@ cp .env.example .env                    # preencha SECRET_KEY e FERNET_KEY (o ar
 ```
 
 O primeiro usuário é criado pela linha de comando; os demais, pelo admin na tela **Equipe**.
-Analistas precisam de registro profissional (CRC/Corecon). Para trocar uma senha:
-`python -m app.cli redefinir-senha --email ...`.
+Analistas precisam de registro profissional (CRC/Corecon). Cada um troca a própria senha em
+**Minha senha**; o admin redefine a de quem esqueceu em **Equipe → Redefinir senha**; pelo
+terminal: `python -m app.cli redefinir-senha --email ...`.
+
+**Sem servidor próprio:** o arquivo `render.yaml`, na raiz do repositório, publica o sistema na
+Render por cliques (painel, PostgreSQL e rotinas num contêiner só); o login e a senha do
+primeiro acesso são digitados no formulário de publicação. Passo a passo e limites do plano
+gratuito em `docs/IMPLANTACAO.md`, seção 12.
 
 Para ler documentos digitalizados o servidor precisa do Tesseract com o idioma português
 (`apt-get install tesseract-ocr tesseract-ocr-por`). Sem `ANTHROPIC_API_KEY`, o desenvolvimento usa
