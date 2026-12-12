@@ -233,7 +233,11 @@
     <ul>
       <li><strong>Continuidade:</strong> veia é um tubo contínuo. Trechos fracos ligados a um trecho forte são completados; fragmentos soltos somem.</li>
       <li><strong>Direção:</strong> as veias correm ao longo do membro; linhas transversais (pregas de flexão) precisam de evidência bem maior.</li>
-      <li><strong>Só pele:</strong> fundo, lençol e objetos não são analisados.</li>
+      <li><strong>Só pele:</strong> uma rede neural de segmentação separa a pele de fundo, roupa, cabelo e objetos; chão, madeira, lençol, luva e tubos não são analisados.</li>
+      <li><strong>Veia × marca na superfície (cor):</strong> arranhão, escoriação, crosta, cicatriz recente e vergão têm sangue na superfície e ficam <strong>mais vermelhos</strong> que a pele ao redor. A veia fica sob a derme e não tem esse sinal. Traço avermelhado é descartado.</li>
+      <li><strong>Veia × pelo ou risco (nitidez):</strong> a veia é vista através da pele, que espalha a luz — aparece larga e difusa. Pelo, risco fino e prega fina ficam na superfície e são nítidos. Traço fino e nítido é descartado.</li>
+      <li><strong>Pele com marcas:</strong> a IA de imagem avalia se a pele tem arranhões, cicatrizes ou vergões. Se tem, o critério fica mais rígido e <strong>nenhum vaso recebe nome</strong> naquela imagem (o indicador avisa).</li>
+      <li><strong>Trecho curto ou fraco</strong> não fica verde; e só recebe nome o trecho longo, com sinal forte de tubo.</li>
       <li><strong>Mão (rede neural):</strong> um modelo de IA localiza os 21 marcos da mão, distingue palma de dorso e exclui pregas palmares, pregas das articulações e unhas. No dorso, a rede venosa fica livre.</li>
     </ul>
     <p>Para conferir se a IA está agindo: o indicador no topo mostra <strong>IA</strong> (modelo carregado), <strong>IA: dorso</strong> ou <strong>IA: palma</strong> (mão reconhecida), e os 21 marcos aparecem como pontos brancos sobre a mão. <strong>IA falhou</strong> indica que o modelo não pôde ser baixado; em Ajustes, toque no aviso para tentar de novo.</p>
@@ -247,14 +251,14 @@
       <li><strong>Para o nome exato</strong> nesses casos, enquadre também a mão — ou, se preferir, escolha a região, o lado e a orientação em Ajustes › Região do corpo (as etiquetas nas bordas mostram o que foi assumido).</li>
     </ul>
     <p>O nome é dado por <strong>região e posição</strong>, não por reconhecimento do vaso em si. Variações anatômicas são comuns e o app não as distingue; tributárias sem nome próprio ficam sem etiqueta; a jugular interna, profunda, não é nomeada. Confira sempre pela palpação e pelo trajeto.</p>
-    <p>O classificador de região (~23 MB) é baixado na primeira vez, de huggingface.co e jsDelivr; as imagens continuam sem sair do celular.</p>
+    <p>Na primeira vez são baixados três modelos, que depois ficam guardados no aparelho: classificador de imagem (~23 MB, de huggingface.co e jsDelivr), segmentação de pele (~16 MB) e marcos da mão (~8 MB, do Google). As imagens continuam sem sair do celular.</p>
     <h2>Sobre o infravermelho</h2>
     <p>A câmera traseira da maioria dos celulares tem um filtro que bloqueia o infravermelho próximo. Por isso o modo padrão trabalha com luz visível: usa a diferença de absorção da hemoglobina e um detector de estruturas tubulares para marcar os vasos.</p>
     <p>Para infravermelho <strong>real</strong> é preciso um iluminador LED de 850 nm e uma câmera que enxergue IV (algumas câmeras frontais, lentes mono/profundidade ou webcam NIR via cabo OTG). <strong>Teste:</strong> aponte um controle remoto para a câmera e aperte um botão — se aparecer uma luz piscando, aquela lente enxerga IV. Toque em <strong>Câmera</strong> para percorrer todas as lentes e selecione “Infravermelho (câmera NIR)”.</p>
     <h2>Limitações</h2>
-    <p>Pregas, sombras, tatuagens e pelos muito densos podem ser marcados como vaso. Veias profundas, pele espessa e tecido adiposo reduzem o contraste. O app não distingue veia de artéria e não mede profundidade.</p>
+    <p>Em luz visível, o que o app enxerga é uma linha escura e difusa. <strong>Sulcos entre tendões e músculos, pregas largas, rugas e vergões em relevo da cor da pele</strong> têm a mesma aparência e ainda podem ser marcados — e, se longos e bem definidos, nomeados. Tatuagens e pelos muito densos também atrapalham. Na dúvida o app prefere não marcar: veias pouco contrastadas ou muito finas podem ficar de fora. Veias profundas, pele espessa e tecido adiposo reduzem o contraste. O app não distingue veia de artéria e não mede profundidade.</p>
     <button class="btn primary" id="bHelpClose">Entendi</button>
-    <p style="text-align:center;font-size:11px;margin:12px 0 0">Venoscópio v1.7</p>
+    <p style="text-align:center;font-size:11px;margin:12px 0 0">Venoscópio v1.8</p>
   </div>
 </div>
 
@@ -292,7 +296,7 @@ void main(){ vUv = aPos*0.5+0.5; gl_Position = vec4(aPos,0.,1.); }`;
 const FS_EXTRACT = `#version 300 es
 precision highp float;
 in vec2 vUv; out vec4 o;
-uniform sampler2D uSrc, uPrev; uniform int uMode; uniform float uAlpha, uSkin;
+uniform sampler2D uSrc, uPrev, uSeg; uniform int uMode; uniform float uAlpha, uSkin, uSegOn;
 void main(){
   vec3 c = texture(uSrc, vUv).rgb;
   float v, lo, hi, L;
@@ -306,7 +310,21 @@ void main(){
   // claramente não é pele (fundo branco/cinza, azulado, esverdeado). Desligado em luz vermelha/IV.
   float mx = max(max(c.r, c.g), max(c.b, .05));
   float sk = smoothstep(.03, .09, (c.r - c.b) / mx) * smoothstep(-.05, -.01, (c.r - c.g) / mx);
-  o = mix(texture(uPrev, vUv), vec4(L, lo, hi, mix(1., sk, uSkin)), uAlpha);
+  // pele confirmada pela IA de segmentação (quando disponível): chão, madeira, tecido, luva e tubos ficam fora
+  float seg = mix(1., smoothstep(.25, .45, texture(uSeg, vUv).r), uSegOn);
+  o = mix(texture(uPrev, vUv), vec4(L, lo, hi, mix(1., sk, uSkin) * seg), uAlpha);
+}`;
+
+/* 1a) cor: índices em log2 em relação ao verde — r = vermelho/verde (índice de eritema), g = azul/verde,
+       b = luminância. Sangue superficial (arranhão, escoriação, crosta, inflamação) absorve o verde e
+       deixa o traço MAIS vermelho que a pele vizinha; a veia, vista através da derme, não. */
+const FS_CHROMA = `#version 300 es
+precision highp float;
+in vec2 vUv; out vec4 o;
+uniform sampler2D uSrc, uPrev; uniform float uAlpha;
+void main(){
+  vec3 c = max(texture(uSrc, vUv).rgb, vec3(.02));
+  o = mix(texture(uPrev, vUv), vec4(log2(c.r / c.g), log2(c.b / c.g), log2(.55*c.r + .45*c.g), 1.), uAlpha);
 }`;
 
 /* 2) desfoque gaussiano separável (5 a 17 amostras, conforme o sigma) */
@@ -489,12 +507,30 @@ void main(){
   o = vec4(m, sk * .25, (l > 1e-7 ? d / l : vec2(0.)) * .5 + .5);
 }`;
 
+/* 4d) segundo mapa compacto: r = cor do traço em relação à pele vizinha (Δ vermelho/verde), g = contraste da
+       parte FINA e nítida do traço (o que o fechamento morfológico apagaria), b = escurecimento, a = resposta tubular */
+const FS_PACK2 = `#version 300 es
+precision highp float;
+in vec2 vUv; out vec4 o;
+uniform sampler2D uTrack, uVes, uC1, uCb, uTh; uniform vec2 uTexel; uniform float uThOn;
+void main(){
+  float ws = 0., vmax = 0., th = 0.; vec3 d = vec3(0.);
+  for (int j = 0; j < 2; j++) for (int i = 0; i < 2; i++) {
+    vec2 p = vUv + (vec2(float(i), float(j)) * 2. - 1.) * uTexel;
+    vec4 v = texture(uVes, p);
+    float w = texture(uTrack, p).g * v.g * v.r + 1e-5;
+    d += w * (texture(uC1, p).rgb - texture(uCb, p).rgb); th += w * texture(uTh, p).r; ws += w; vmax = max(vmax, v.r);
+  }
+  d /= ws;
+  o = vec4(.5 + 2.*d.r, uThOn * th / ws * 8.318 * 4., -3.*d.b, vmax / .32);
+}`;
+
 /* 5) composição final na tela */
 const FS_SHOW = `#version 300 es
 precision highp float;
 in vec2 vUv; out vec4 o;
-uniform sampler2D uVideo, uFine, uVar, uBg, uVes, uTrack;
-uniform vec2 uScale; uniform float uFlip, uOpacity, uContrast; uniform int uView, uMark; uniform vec2 uVesTexel;
+uniform sampler2D uVideo, uFine, uVar, uBg, uVes, uTrack, uOk;
+uniform vec2 uScale; uniform float uFlip, uOpacity, uContrast, uOkOn; uniform int uView, uMark; uniform vec2 uVesTexel;
 void main(){
   vec2 uv = (vUv - .5) * uScale + .5;
   if (uv.x < 0. || uv.x > 1. || uv.y < 0. || uv.y > 1.) { o = vec4(0.,0.,0.,1.); return; }
@@ -503,6 +539,7 @@ void main(){
   vec4 fine = texture(uFine, uv);
   vec4 vc = texture(uVes, uv);
   float mask = texture(uTrack, uv).g * vc.g;
+  mask *= mix(1., smoothstep(.2, .55, texture(uOk, uv).r), uOkOn);   // só os traços confirmados como vaso
   // eixo do vaso: crista da resposta no corte transversal (maior que os dois vizinhos laterais)
   float dl = length(vc.ba);
   float ang = .5 * atan(vc.b == 0. && vc.a == 0. ? 0. : vc.a, dl > 0. ? vc.b : -1.);
@@ -557,12 +594,30 @@ function target(w, h, bytes) {
 }
 function freeTarget(t) { if (t) { gl.deleteTexture(t.tex); gl.deleteFramebuffer(t.fbo); } }
 
-let P = null, videoTex = null, anatTex = null, R = null; // programas, texturas da fonte e do mapa anatômico, alvos
+let P = null, videoTex = null, anatTex = null, segTex = null, okTex = null, R = null; // programas, texturas da fonte e do mapa anatômico, alvos
 let handSeen = false;   // o modelo de IA está vendo uma mão neste momento
+// textura de 8 bits, 1 canal, para máscaras calculadas na CPU (pele confirmada pela IA; traços confirmados como vaso)
+function maskTex() {
+  const t = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, 1, 1, 0, gl.RED, gl.UNSIGNED_BYTE, new Uint8Array([255]));
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  return t;
+}
+// envia a máscara (linha 0 = base da imagem)
+function putMask(t, w, h, data) {
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, w, h, 0, gl.RED, gl.UNSIGNED_BYTE, data);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
+}
 function initGL() {
   if (PREC === 16) { const t = target(4, 4); freeTarget(t); if (!t.ok) PREC = 8; }
   P = { extract: program(FS_EXTRACT), morph: program(FS_MORPH), tophat: program(FS_TOPHAT), hairmix: program(FS_HAIRMIX), blur: program(FS_BLUR), vessel: program(FS_VESSEL),
-        down: program(FS_DOWN), sq: program(FS_SQ), mean: program(FS_MEAN), track: program(FS_TRACK), pack: program(FS_PACK), show: program(FS_SHOW) };
+        down: program(FS_DOWN), sq: program(FS_SQ), mean: program(FS_MEAN), track: program(FS_TRACK), pack: program(FS_PACK), pack2: program(FS_PACK2), chroma: program(FS_CHROMA), show: program(FS_SHOW) };
   const vb = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, vb);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
@@ -580,6 +635,7 @@ function initGL() {
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  segTex = maskTex(); okTex = maskTex();
   gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
   gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND);
 }
@@ -592,10 +648,11 @@ function setupTargets(sw, sh) {
   else { h = SHORT; w = Math.min(Math.round(SHORT * sw / sh), SHORT * 2.2 | 0); }
   const q = (a) => Math.max(2, Math.round(a / 4));
   R = { sw, sh, w, h, short: SHORT,
-        sigA: target(w, h), sigB: target(w, h), tmp: target(w, h), mA: target(w, h), mB: target(w, h), mC: target(w, h),
+        sigA: target(w, h), sigB: target(w, h), tmp: target(w, h), mA: target(w, h), mB: target(w, h), mC: target(w, h), th: target(w, h),
         b0: target(w, h), b1: target(w, h), b2: target(w, h), b3: target(w, h),
         bgT: target(q(w), q(h)), bg: target(q(w), q(h)), varr: target(q(w), q(h)),
-        ves: target(w, h), vesS: target(w, h), trA: target(w, h), trB: target(w, h), vq: target(q(w), q(h)), mean: target(1, 1), lab: target(q(w), q(h), true) };
+        ves: target(w, h), vesS: target(w, h), trA: target(w, h), trB: target(w, h), vq: target(q(w), q(h)), mean: target(1, 1), lab: target(q(w), q(h), true), lab2: target(q(w), q(h), true),
+        chA: target(w >> 1, h >> 1), chB: target(w >> 1, h >> 1), cT: target(w >> 1, h >> 1), c1: target(w >> 1, h >> 1), c2: target(w >> 1, h >> 1), cb: target(w >> 1, h >> 1) };
   resetEma = 3;
 }
 
@@ -657,8 +714,12 @@ function render() {
   pass(P.extract, R.sigB.fbo, R.w, R.h);
   bind(P.extract, 'uSrc', 0, videoTex); bind(P.extract, 'uPrev', 1, R.sigA.tex);
   gl.uniform1i(P.extract.u.uMode, S.mode); gl.uniform1f(P.extract.u.uAlpha, alpha);
+  bind(P.extract, 'uSeg', 2, segTex); gl.uniform1f(P.extract.u.uSegOn, anatOn && sg.on ? 1 : 0);
   gl.uniform1f(P.extract.u.uSkin, anatOn && (S.mode === 0 || S.mode === 3) ? 1 : 0); tri();
   [R.sigA, R.sigB] = [R.sigB, R.sigA];
+  pass(P.chroma, R.chB.fbo, R.chB.w, R.chB.h);
+  bind(P.chroma, 'uSrc', 0, videoTex); bind(P.chroma, 'uPrev', 1, R.chA.tex); gl.uniform1f(P.chroma.u.uAlpha, alpha); tri();
+  [R.chA, R.chB] = [R.chB, R.chA];
 
   // 2) pirâmide de escalas
   const q = S.cal * SHORT / 360;   // escalas em pixels de processamento
@@ -670,9 +731,9 @@ function render() {
     morph(clean, R.mA, hr, 1); morph(R.mA.tex, R.mB, hr, -1);              // mB = fechamento (sem traços escuros finos)
     pass(P.tophat, R.mA.fbo, R.w, R.h);                                     // mA = contraste do traço removido
     bind(P.tophat, 'uL', 0, clean); bind(P.tophat, 'uC', 1, R.mB.tex); tri();
-    morph(R.mA.tex, R.mC, Math.max(1, .75 * hr), 1);                        // mC = idem, alargado para cobrir o pelo todo
+    morph(R.mA.tex, R.th, Math.max(1, .75 * hr), 1);                        // th = idem, alargado para cobrir o pelo todo (guardado: mede a nitidez do traço)
     pass(P.hairmix, R.mA.fbo, R.w, R.h);                                    // mA = sinal sem pelos, veias finas intactas
-    bind(P.hairmix, 'uL', 0, clean); bind(P.hairmix, 'uC', 1, R.mB.tex); bind(P.hairmix, 'uH', 2, R.mC.tex);
+    bind(P.hairmix, 'uL', 0, clean); bind(P.hairmix, 'uC', 1, R.mB.tex); bind(P.hairmix, 'uH', 2, R.th.tex);
     const ht = S.hairT || (S.mode === 1 || S.mode === 2 ? .16 : .055);     // veia em IV/transiluminação contrasta bem mais
     gl.uniform2f(P.hairmix.u.uThr, ht, ht * 1.7); tri();
     morph(R.mA.tex, R.mC, hr, -1); morph(R.mC.tex, R.mB, hr, 1);            // abertura: tira pelos claros e brilhos
@@ -683,6 +744,8 @@ function render() {
   blur(R.b1.tex, R.tmp, R.b2, Math.sqrt(s2 * s2 - s1 * s1));
   blur(R.b2.tex, R.tmp, R.b3, Math.sqrt(s3 * s3 - s2 * s2));
   blur(R.b3.tex, R.bgT, R.bg, Math.sqrt(sbg * sbg - s3 * s3));
+  // cor na escala do vaso (c1) e da pele vizinha (cb)
+  blur(R.chA.tex, R.cT, R.c1, 1.8 * q); blur(R.c1.tex, R.cT, R.c2, 4.7 * q); blur(R.c2.tex, R.cT, R.cb, 13 * q);
 
   if (S.view === 1) {   // variância local do contraste, só para a vista P&B
     pass(P.sq, R.vq.fbo, R.vq.w, R.vq.h);
@@ -729,6 +792,7 @@ function render() {
   gl.uniform2f(P.show.u.uScale, sx, sy); gl.uniform2f(P.show.u.uVesTexel, 1 / R.w, 1 / R.h); gl.uniform1i(P.show.u.uMark, S.mark);
   gl.uniform1f(P.show.u.uFlip, mirror ? 1 : 0);
   gl.uniform1f(P.show.u.uOpacity, S.opac); gl.uniform1f(P.show.u.uContrast, S.contrast);
+  bind(P.show, 'uOk', 6, okTex); gl.uniform1f(P.show.u.uOkOn, vs.on ? 1 : 0);
   gl.uniform1i(P.show.u.uView, S.view); tri();
   return true;
 }
@@ -740,7 +804,7 @@ function loop() {
   if (render()) {
     frames++;
     const now = performance.now();
-    tickAI(now); tickRegion(now); identify(now); drawOverlay(); syncAI(); syncChip();
+    tickAI(now); tickSeg(now); tickRegion(now); validate(now); identify(now); drawOverlay(); syncAI(); syncChip();
     if ($('regChip').hidden) $('regChip').hidden = false;
     if (now - lastFps > 1000) {
       fps = Math.round(frames * 1000 / (now - lastFps)); frames = 0; lastFps = now;
@@ -967,14 +1031,14 @@ function identify(now) {
   const auto = S.region === 'auto', rg = curReg();
   if (S.region === 'off' || !R || !R.lab) { idn.labels.clear(); idn.ref = ''; idn.guide = null; return; }
   if (now - idn.last < 180) return;
-  idn.last = now;
   const w = R.lab.w, h = R.lab.h, n = w * h;
-  pass(P.pack, R.lab.fbo, w, h);
-  bind(P.pack, 'uTrack', 0, R.trA.tex); bind(P.pack, 'uVes', 1, R.vesS.tex); bind(P.pack, 'uSig', 2, R.sigA.tex);
-  gl.uniform2f(P.pack.u.uTexel, 1 / R.w, 1 / R.h); tri();
+  if (vs.n !== n) return;   // o mapa compacto é lido em validate()
+  idn.last = now;
   if (idn.n !== n) { idn.n = n; idn.buf = new Uint8Array(n * 4); idn.cls = new Uint8Array(n); idn.seen = new Uint8Array(n); idn.q = new Int32Array(n); idn.sb = new Int16Array(n); idn.sv = new Float32Array(n); }
   const buf = idn.buf, cls = idn.cls, seen = idn.seen, q = idn.q;
-  gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, buf);   // linha 0 = base da imagem
+  if (vs.strict) { idn.labels.clear(); idn.ref = ''; idn.guide = null; idn.noisy = false; return; }   // pele com marcas: nada é nomeado
+  buf.set(vs.a);
+  for (let i = 0; i < n; i++) if (!vs.ok[i]) buf[i * 4] = 0;   // só os traços confirmados como vaso
 
   // referencial. Automático: mãos reconhecidas (e validadas) pelos marcos têm lado e face conhecidos e vêm primeiro;
   // sem mão, vale a região reconhecida pelo classificador. Manual: a região, o lado e a orientação informados.
@@ -1045,11 +1109,11 @@ function identify(now) {
   for (let i0 = 0; i0 < n; i0++) {
     const c = cls[i0];
     if (!c || seen[i0]) continue;
-    let head = 0, tail = 0, sx = 0, sy = 0, c2 = 0, s2 = 0;
+    let head = 0, tail = 0, sx = 0, sy = 0, c2 = 0, s2 = 0, vv = 0;
     q[tail++] = i0; seen[i0] = 1;
     while (head < tail) {
       const i = q[head++], ix = i % w, row = (i / w) | 0;
-      sx += ix; sy += row; c2 += buf[i * 4 + 2] - 127.5; s2 += buf[i * 4 + 3] - 127.5;
+      sx += ix; sy += row; c2 += buf[i * 4 + 2] - 127.5; s2 += buf[i * 4 + 3] - 127.5; vv += vs.b[i * 4 + 3];
       for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
         const x = ix + dx, y = row + dy;
         if (x < 0 || y < 0 || x >= w || y >= h) continue;
@@ -1061,7 +1125,7 @@ function identify(now) {
     sx /= tail; sy /= tail;
     let bi = q[0], bd = 1e9;   // âncora: ponto do próprio vaso mais próximo do centro do trecho
     for (let t = 0; t < tail; t++) { const i = q[t], d = (i % w - sx) ** 2 + (((i / w) | 0) - sy) ** 2; if (d < bd) { bd = d; bi = i; } }
-    comps.push({ c, n: tail, ix: bi % w, row: (bi / w) | 0, c2, s2 });
+    comps.push({ c, n: tail, ix: bi % w, row: (bi / w) | 0, c2, s2, V: vv / tail / 255 * .32 });
     if (tail > big) { big2 = big; big = tail; } else if (tail > big2) big2 = tail;
   }
   // Não dar nome a ruído. Fora do referencial da mão (que já exclui pregas e articulações):
@@ -1079,9 +1143,9 @@ function identify(now) {
   const found = new Map();
   for (const g of comps) {
     const f = frames[g.c >> 4], z = g.c & 15;
-    if (g.n < minN) continue;
+    if (g.n < minN || (vs.on && g.V < .12)) continue;   // nome só para trecho longo e com resposta tubular forte (sombra de relevo é fraca)
     let text;
-    if (f.hand) text = NAMES[z];
+    if (f.hand) text = z >= 4 && g.n < 26 ? null : NAMES[z];   // cefálica, basílica e mediana são veias longas: sombra curta de tendão não leva nome
     else {
       const th = .5 * Math.atan2(g.s2, g.c2), cs = Math.abs(Math.cos(th) * f.ax - Math.sin(th) * f.ay);   // textura tem y para cima
       text = f.rg.nm(z - 1, cs > .82 ? LONG : cs < .42 ? TRANS : OBL, dominant && g.n === big);
@@ -1100,6 +1164,96 @@ function identify(now) {
     lb.hits++; lb.t = now; lb.n = g.n;
   }
   for (const [key, lb] of idn.labels) if (now - lb.t > 700) idn.labels.delete(key);
+}
+/* ---------- validação: o que foi marcado é mesmo vaso? ----------
+   Cada trecho contínuo da máscara é conferido antes de ficar verde e de receber nome:
+   - cor: sangue superficial (arranhão, escoriação, crosta, cicatriz recente, vergão) deixa o traço MAIS vermelho
+     que a pele vizinha — o índice vermelho/verde sobe. A veia fica sob a derme e não tem esse sinal.
+     rho = (aumento do índice vermelho/verde) / (escurecimento); acima do limite o traço é descartado;
+   - a IA de imagem diz se a pele tem marcas (arranhões, cicatrizes, vergões): se tem, o limite fica mais rígido;
+     se a pele está limpa, mais folgado (luz quente avermelha as sombras ao lado das veias salientes);
+   - nitidez: a veia é vista ATRAVÉS da pele, que espalha a luz — o traço é largo e difuso. Pelo, risco, crosta
+     e prega fina ficam na superfície: o escurecimento se concentra numa linha fina e nítida.
+     nit = (contraste da parte fina do traço) / (escurecimento na escala do vaso); acima do limite, descartado;
+   - forma: fragmento curto ou mancha não é vaso (veia é um tubo contínuo). */
+const vs = { n: 0, last: -1e9, on: false, red: 0, redE: 0, kept: 0, frag: 0, comps: [], hinted: false };
+function validate(now) {
+  if (!R || !R.lab) return;
+  if (now - vs.last < (frozen || sourceKind === 'image' ? 240 : 100)) return;
+  vs.last = now;
+  const w = R.lab.w, h = R.lab.h, n = w * h;
+  if (vs.n !== n) { vs.n = n; vs.a = new Uint8Array(n * 4); vs.b = new Uint8Array(n * 4); vs.id = new Uint8Array(n); vs.q = new Int32Array(n); vs.ok = new Uint8Array(n); vs.tex = new Uint8Array(n); }
+  const A = vs.a, B = vs.b, id = vs.id, q = vs.q, ok = vs.ok, tex = vs.tex;
+  pass(P.pack, R.lab.fbo, w, h);
+  bind(P.pack, 'uTrack', 0, R.trA.tex); bind(P.pack, 'uVes', 1, R.vesS.tex); bind(P.pack, 'uSig', 2, R.sigA.tex);
+  gl.uniform2f(P.pack.u.uTexel, 1 / R.w, 1 / R.h); tri();
+  gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, A);   // linha 0 = base da imagem
+  pass(P.pack2, R.lab2.fbo, w, h);
+  bind(P.pack2, 'uTrack', 0, R.trA.tex); bind(P.pack2, 'uVes', 1, R.vesS.tex); bind(P.pack2, 'uC1', 2, R.c1.tex); bind(P.pack2, 'uCb', 3, R.cb.tex); bind(P.pack2, 'uTh', 4, R.th.tex);
+  gl.uniform2f(P.pack2.u.uTexel, 1 / R.w, 1 / R.h); gl.uniform1f(P.pack2.u.uThOn, S.hair * SHORT / 360 > .05 ? 1 : 0); tri();
+  gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, B);
+
+  const on = !!S.anat && PREC > 8, cor = on && S.mode === 0;   // a cor só informa em luz visível comum
+  const mk = rc.marks;                                          // IA: probabilidade de a pele ter marcas (-1 = sem resposta)
+  const strict = mk > .7;
+  const rhoMax = S.rhoMax || (strict ? .5 : mk >= 0 && mk < .25 ? 1.2 : .8);
+  // pele com muitos pelos (muitos traços finos descartados na leitura anterior): o que sobra precisa ser bem difuso
+  const shMax = S.shMax || (strict || vs.hairE > .5 ? 1.1 : 1.6);
+  const short = Math.min(w, h), minLen = (strict ? .15 : .09) * short;
+  // por ponto, com folga: separa o arranhão ou o pelo que cruza uma veia
+  const rp = (rhoMax + .5) * 2 / 3, sp = (shMax + 1.2) * 1.525 * 4 / 3;
+  const bad = j4 => cor && B[j4] - 127.5 > rp * B[j4 + 2] + 4 ? (redPx++, true) : on && B[j4 + 1] > sp * B[j4 + 2] + 10;
+  id.fill(0); ok.fill(0); tex.fill(0);
+  // a borda da imagem não conta: ali o desfoque não tem vizinhança e a silhueta cortada imita um traço
+  for (let x = 0; x < w; x++) { id[x] = id[w + x] = id[n - 1 - x] = id[n - 1 - w - x] = 2; }
+  for (let y = 0; y < h; y++) { id[y * w] = id[y * w + 1] = id[y * w + w - 1] = id[y * w + w - 2] = 2; }
+  const comps = [];
+  let red = 0, redPx = 0, frag = 0, kept = 0, thin = 0;
+  for (let i0 = 0; i0 < n; i0++) {
+    if (A[i0 * 4] < 110 || id[i0]) continue;
+    if (bad(i0 * 4)) { id[i0] = 2; continue; }
+    let head = 0, tail = 0, sx = 0, sy = 0, sxx = 0, syy = 0, sxy = 0, dE = 0, dB = 0, dL = 0, V = 0;
+    q[tail++] = i0; id[i0] = 1;
+    while (head < tail) {
+      const i = q[head++], ix = i % w, row = (i / w) | 0, j4 = i * 4;
+      sx += ix; sy += row; sxx += ix * ix; syy += row * row; sxy += ix * row;
+      dE += B[j4]; dB += B[j4 + 1]; dL += B[j4 + 2]; V += B[j4 + 3];
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+        const x = ix + dx, y = row + dy;
+        if (x < 0 || y < 0 || x >= w || y >= h) continue;
+        const j = y * w + x;
+        if (id[j] || A[j * 4] < 110) continue;
+        if (bad(j * 4)) { id[j] = 2; continue; }
+        id[j] = 1; q[tail++] = j;
+      }
+    }
+    const m = tail; sx /= m; sy /= m;
+    const cxx = sxx / m - sx * sx, cyy = syy / m - sy * sy, cxy = sxy / m - sx * sy;
+    const tr = cxx + cyy, df = Math.sqrt(Math.max(0, (cxx - cyy) ** 2 / 4 + cxy * cxy));
+    const len = Math.sqrt(12 * Math.max(tr / 2 + df, 1 / 12)), wid = m / len;
+    const e = (dE / m / 255 - .5) / 2, l = dL / m / 255 / 3, sh = (dB / m / 255 / 4) / Math.max(l * 1.525, .006);
+    let v = 1;   // 1 = vaso plausível, 2 = marca avermelhada (superficial), 3 = fragmento ou mancha, 4 = traço fino e nítido (pelo, risco)
+    if (on) {
+      if (cor && e > rhoMax * l + .003) v = 2;
+      else if (sh > shMax) v = 4;
+      else if (len < (!strict && V / m / 255 * .32 >= .12 ? .6 * minLen : minLen) || len < 2.2 * wid) v = 3;   // trecho curto só vale com resposta tubular forte
+    }
+    if (v === 1) { kept++; for (let t = 0; t < m; t++) ok[q[t]] = 1; }
+    else if (v === 2) { if (m >= 8) red++; } else if (v === 4) { if (m >= 8) thin++; } else frag++;
+    comps.push({ n: m, len, wid, rho: e / Math.max(l, .004), sh, dL: l, V: V / m / 255 * .32, v, x: sx / w, y: 1 - sy / h });
+  }
+  // máscara dos traços confirmados, alargada em 1 ponto (a amostragem é bilinear), enviada à GPU
+  for (let row = 0, i = 0; row < h; row++) for (let ix = 0; ix < w; ix++, i++) {
+    if (!ok[i]) continue;
+    const x0 = ix > 0 ? -1 : 0, x1 = ix < w - 1 ? 1 : 0, y0 = row > 0 ? -1 : 0, y1 = row < h - 1 ? 1 : 0;
+    for (let dy = y0; dy <= y1; dy++) for (let dx = x0; dx <= x1; dx++) tex[i + dy * w + dx] = 255;
+  }
+  putMask(okTex, w, h, tex);
+  vs.on = on; vs.comps = comps; vs.kept = kept; vs.frag = frag; vs.red = red; vs.thin = thin; vs.redPx = redPx; vs.rhoMax = rhoMax; vs.strict = on && strict;
+  vs.hairE = .6 * (vs.hairE || 0) + .4 * (thin >= 8 ? 1 : 0);
+  vs.redE = .7 * vs.redE + .3 * (red > 0 ? 1 : 0);
+  if (vs.strict && !vs.hintS) { vs.hintS = true; toast('A IA viu marcas na pele (arranhão, cicatriz, vergão): só traços com sinal claro de veia ficam marcados, e nenhum recebe nome', 6500); }
+  else if (on && vs.redE > .9 && !vs.hinted) { vs.hinted = true; toast('Marcas avermelhadas na pele (arranhão, escoriação, cicatriz recente) foram descartadas: não são vasos', 6000); }
 }
 // etiquetas nas bordas: o que o app está assumindo sobre a posição do corpo (para o usuário conferir)
 function drawGuide(k, W, H) {
@@ -1172,18 +1326,20 @@ function syncRegion() {
   $('region').value = S.region; $('lado').value = S.lado; $('orient').value = S.orient;
   $('ladoRow').hidden = !(rg && rg.side); $('orientRow').hidden = !rg;
   if (rg) $('lOrient').textContent = rg.tip;
-  if (S.region === 'auto' && source) loadRegionAI();
+  if ((S.region === 'auto' || S.anat) && source) loadRegionAI();
   syncChip();
 }
+// o que a validação descartou (arranhões, cicatrizes, vergões)
+function skinNote() { return !vs.on ? '' : vs.strict ? ' · pele com marcas: vasos não nomeados' : vs.redE > .6 ? ' · marcas avermelhadas descartadas' : ''; }
 function regText() {
   if (S.region === 'off') return 'Região: nomes desligados';
   const rg = REG[S.region];
   if (rg) return rg.n + (rg.side ? ' · ' + (S.lado === 'E' ? 'esquerdo' : 'direito') : '') + ' · ' + rg.far + ' ' + { u: '↑', d: '↓', l: '←', r: '→' }[S.orient];
-  if (idn.ref === 'mão') return 'IA: mão e antebraço · lado pelo polegar';
+  if (idn.ref === 'mão') return 'IA: mão e antebraço · lado pelo polegar' + skinNote();
   if (rc.state === 'loading') return 'IA de região: carregando o modelo…';
   if (rc.state === 'failed') return 'IA de região não carregou — toque para escolher';
   if (rc.state !== 'ready' || !rc.n) return 'Região: automática (IA)';
-  return rc.reg ? 'IA: ' + REG[rc.reg].n + ' · ' + Math.round(rc.conf * 100) + '%' + (idn.noisy ? ' · ruído demais p/ nomear' : '') : 'IA: região não reconhecida';
+  return (rc.reg ? 'IA: ' + REG[rc.reg].n + ' · ' + Math.round(rc.conf * 100) + '%' + (idn.noisy ? ' · ruído demais p/ nomear' : '') : 'IA: região não reconhecida') + skinNote();
 }
 function syncChip() { const t = regText(), e = $('regChip'); if (e.textContent !== t) e.textContent = t; }
 
@@ -1195,6 +1351,8 @@ const RC_MAP = { hand_back: 'a_mao', palm: 'a_palma', forearm: 'a_ante', elbow: 
                  neck: 'a_pesc', forehead: 'a_fronte', temple: 'a_temp', chest: 'a_torax' };
 const RC_GRP = { hand_back: 'ms', palm: 'ms', forearm: 'ms', elbow: 'ms', upper_arm: 'ms', foot: 'mi', lower_leg: 'mi', thigh: 'mi', neck: 'pesc', forehead: 'cab', temple: 'cab', chest: 'tor', other: 'out' };
 const RC_EMB = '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';
+// frases "pele sem marcas, com veias" x "pele com arranhões, cicatrizes, vergões" (mesmo formato de RC_EMB)
+const RC_EMB2 = '/v0C/Af8Dwj9BwMFAvsCAfj6+QP8AAAC/gIAAgEE/vkFBQj3+AED/vr2Av4H+AsCBAQD/v4G//n7//v9+P0D/vbu/gD9CQH8Bf0DAQID/fv3Bwf+B/z9//0H+//7AgAA+f3///YHAf0G+gT9+/79+vj9/AT5BAEOA/n+8wID9wMB+/0F//4AA+j7Cf/7AQP//H8GAwYDAf//AwP+/v0AAA//+f4B/vz9AwD+A/kKAv0AAPv8EQYCBv8BAQH9Agj2BAYFAPsHDvz7+PQG/f73BQD9/Qz/APr9/vYGBAT9+gP9/gIGA/QACAUE//8K7AAC+wT4//4BAQH+Av73AgEFAQII/AL5AgEEBP4ABQP7/f0FAgH8//EF94IE/QH3/wEI/vwC//73+P8FAwcJBv8K/f8D+A8J/AEH/PwB/vn+AQEB/AD8BAr8CQIP+vsBC9oDAvf/AwX+/AYBAAEB+AgK+wgCDAr6CPcA/wYDBgEAAvoE+////wT5B/8FBwDvAgD8/QT7BP4FAvoC+/sBAgP/APwE/gAFBAIB9P8ABAQAAAD99/z+Af3/Afz8/AP8+wL///EBAf4DAf0F/fcM/gEH9v8DBwIF/QMAA//89v37A//7AgD9/f/+CgAA/f0B+gECAv/6//4AAgb9Agr/9/z9+wn1A/8BAwr8/vwBBf8D/Af89AH6Cf0TBwQABf3/Bf8A/vwBBP0B+gL6BQEF/QUD+Qv8C/35/gD89P4EBwj4BgIAAAP9/PgB/Pj9Av/9/gH/+e/6+/4NA/8DAAcE/wX5/PYHCQAI/gIA+wz7BPcGAPn5AQEA+QcBBAEA/v3++/v38f4EBPwJAgYC/gL8AgH5/gIA/QT/AP8H8PoFAff//gD5fwQE+v/9/P0BAAP9C//xCf74/AT79/8ACPsC+/0C+wUB9v0LCwUE/wUABfgHBvv/BvoAAAAN/gX1+AMAAvwA/wP7CQEA//7+9wgBAP37/vv8/Az8APUKB/0C/wLkBQj6A/gC9f8FAvUF9/37AAQJAwH7//wD9gQC+QQHCPz//QAA/f/68QH5gQMA/vsBAwYDA/0G/v32/wgBCwAI/AoC+QUDCgX1AQT5/QX5//UCBwsBAvwCBfoOBBEE/AoH6f4A/vr8//38B/wABAv4BwwA/gMEBvoF7wP/AgQH/AAD+wX2AgH///wG/gUEAfUG/AD+BQMF/wz/8wIB/gIDBgEFCAUBAv0CCP77/gMA/wEB//n1/PUC/gL+BvsB/QL/AQAEAv0FAAEHCgMA+xAABgb0//4M/f4BAv/9Af/t/PoKAPkBA//9/gIA/wUA9wf9BQAGBP8B+gD/BwL+/ggA+QH6CfQDBAEBB/sB//wGBwT3BQ==';
 const RC_WORKER = `
 import { CLIPVisionModelWithProjection, AutoProcessor, RawImage, env } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1';
 env.allowLocalModels = false;
@@ -1213,25 +1371,26 @@ self.onmessage = async e => {
       const out = await vm(await proc(new RawImage(rgb, m.w, m.h, 3)));
       const v = out.image_embeds.data, d = v.length, lg = [];
       let nv = 0; for (let i = 0; i < d; i++) nv += v[i] * v[i];
-      for (let k = 0; k < K; k++) { let sp = 0, q = 0; for (let i = 0; i < d; i++) { const t = E[k * d + i]; sp += t * v[i]; q += t * t; } lg.push(100 * sp / Math.sqrt(q * nv)); }
+      for (let k = 0; k < K + 2; k++) { let sp = 0, q = 0; for (let i = 0; i < d; i++) { const t = E[k * d + i]; sp += t * v[i]; q += t * t; } lg.push(100 * sp / Math.sqrt(q * nv)); }
+      const mk = 1 / (1 + Math.exp(lg[K] - lg[K + 1])); lg.length = K;
       const mx = Math.max(...lg), ex = lg.map(l => Math.exp(l - mx)), sm = ex.reduce((a, b) => a + b, 0);
-      self.postMessage({ type: 'probs', p: ex.map(x => x / sm), ms: performance.now() - t0 });
+      self.postMessage({ type: 'probs', p: ex.map(x => x / sm), mk, ms: performance.now() - t0 });
     }
   } catch (err) { self.postMessage({ type: 'error', phase: m.type, msg: String((err && err.message) || err).slice(0, 160) }); }
 };`;
-const rc = { state: 'off', w: null, busy: false, last: 0, ms: 0, n: 0, p: null, key: '', reg: '', conf: 0, cand: '', cnt: 0, fails: 0, error: '', cv: null, cx: null };
+const rc = { state: 'off', w: null, busy: false, last: 0, ms: 0, n: 0, marks: -1, p: null, key: '', reg: '', conf: 0, cand: '', cnt: 0, fails: 0, error: '', cv: null, cx: null };
 const curReg = () => S.region === 'auto' ? (rc.reg ? REG[rc.reg] : null) : (REG[S.region] || null);
 function loadRegionAI() {
   if (rc.state !== 'off') return;
   rc.state = 'loading'; rc.error = '';
   try {
-    const bin = atob(RC_EMB), emb = new Float32Array(bin.length);
+    const bin = atob(RC_EMB) + atob(RC_EMB2), emb = new Float32Array(bin.length);
     for (let i = 0; i < bin.length; i++) { const b = bin.charCodeAt(i); emb[i] = b > 127 ? b - 256 : b; }
     rc.w = new Worker(URL.createObjectURL(new Blob([RC_WORKER], { type: 'text/javascript' })), { type: 'module' });
     rc.w.onmessage = e => {
       const m = e.data;
       if (m.type === 'ready') rc.state = 'ready';
-      else if (m.type === 'probs') { rc.busy = false; rc.ms = m.ms; rc.fails = 0; regionDecide(m.p); }
+      else if (m.type === 'probs') { rc.busy = false; rc.ms = m.ms; rc.fails = 0; rc.marks = rc.marks < 0 || sourceKind === 'image' ? m.mk : .5 * rc.marks + .5 * m.mk; regionDecide(m.p); }
       else if (m.type === 'error') { rc.busy = false; if (m.phase === 'init' || ++rc.fails > 3) { rc.state = 'failed'; rc.error = m.msg; rc.key = rc.reg = ''; } }
       syncChip();
     };
@@ -1241,9 +1400,9 @@ function loadRegionAI() {
   } catch (e) { rc.state = 'failed'; rc.error = String((e && e.message) || e).slice(0, 160); }
   syncChip();
 }
-function resetRegion() { idn.noisyHint = false; idn.noisyT = 0; rc.p = null; rc.n = 0; rc.key = rc.reg = rc.cand = ''; rc.cnt = 0; rc.conf = 0; rc.last = 0; idn.hinted = false; }
+function resetRegion() { rc.marks = -1; vs.hinted = vs.hintS = false; vs.redE = 0; vs.hairE = 0; resetSeg(); idn.noisyHint = false; idn.noisyT = 0; rc.p = null; rc.n = 0; rc.key = rc.reg = rc.cand = ''; rc.cnt = 0; rc.conf = 0; rc.last = 0; idn.hinted = false; }
 function tickRegion(now) {
-  if (S.region !== 'auto' || rc.state !== 'ready' || rc.busy || frozen || !source) return;
+  if ((S.region !== 'auto' && !S.anat) || rc.state !== 'ready' || rc.busy || frozen || !source) return;
   if (source.tagName === 'VIDEO' && source.readyState < 2) return;
   if (now - rc.last < (sourceKind === 'image' && rc.n > 2 ? 3000 : Math.max(700, rc.ms * 2.5))) return;   // no máx. ~40% de um núcleo
   const [sw, sh] = srcSize();
@@ -1291,7 +1450,66 @@ const MP_MODEL = 'https://storage.googleapis.com/mediapipe-models/hand_landmarke
 const ai = { error: '', hands: null, state: 'off', det: null, last: 0, ts: 0, cost: 0, seen: 0, fails: 0, side: '', hinted: false };
 const anatCv = document.createElement('canvas'), anatCtx = anatCv.getContext('2d');
 
+/* ---------- IA de pele: segmentação (MediaPipe Image Segmenter, modelo "selfie multiclass") ----------
+   Separa pele de fundo, roupa, cabelo e objetos. Só a pele é analisada: chão, madeira, tecido, luva e tubos
+   deixam de ser marcados. Se o modelo não encontra pele (enquadramento muito fechado), vale a regra de cor. */
+const SEG_MODEL = 'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_multiclass_256x256/float32/latest/selfie_multiclass_256x256.tflite';
+const sg = { state: 'off', seg: null, on: false, last: 0, cost: 150, n: 0, fails: 0, frac: 0, error: '', cv: null, cx: null };
+function resetSeg() { sg.on = false; sg.last = 0; sg.n = 0; }
+async function loadSeg() {
+  if (sg.state !== 'off' || !S.anat || PREC <= 8 || !source) return;
+  sg.state = 'loading';
+  try {
+    const mp = await import(MP_BASE + '/vision_bundle.mjs');
+    const files = await mp.FilesetResolver.forVisionTasks(MP_BASE + '/wasm');
+    sg.seg = await mp.ImageSegmenter.createFromOptions(files, {
+      baseOptions: { modelAssetPath: SEG_MODEL, delegate: 'CPU' }, runningMode: 'IMAGE', outputCategoryMask: false, outputConfidenceMasks: true });
+    sg.cv = document.createElement('canvas'); sg.cx = sg.cv.getContext('2d', { willReadFrequently: true });
+    sg.state = 'ready';
+  } catch (e) { sg.state = 'failed'; sg.error = String((e && e.message) || e).slice(0, 140); }
+}
+function tickSeg(now) {
+  if (sg.state !== 'ready' || !S.anat || frozen || !source) return;
+  if (source.tagName === 'VIDEO' && source.readyState < 2) return;
+  if (now - sg.last < (sourceKind === 'image' && sg.n > 1 ? 5000 : Math.max(450, sg.cost * 6))) return;   // no máx. ~1/6 do tempo de CPU
+  const [sw, sh] = srcSize();
+  if (!sw || !sh) return;
+  const k = 256 / Math.min(sw, sh), W = Math.min(512, Math.round(sw * k)), H = Math.min(512, Math.round(sh * k));
+  if (sg.cv.width !== W || sg.cv.height !== H) { sg.cv.width = W; sg.cv.height = H; }
+  sg.last = now;
+  const t0 = performance.now();
+  let res;
+  try { sg.cx.drawImage(source, 0, 0, W, H); res = sg.seg.segment(sg.cv); sg.fails = 0; }
+  catch (e) { if (++sg.fails > 4) { sg.state = 'failed'; sg.error = String((e && e.message) || e).slice(0, 140); sg.on = false; } return; }
+  const cm = res && res.confidenceMasks;
+  if (!cm || cm.length < 4) { if (res && res.close) res.close(); return; }
+  const w = cm[2].width, h = cm[2].height, n = w * h, a = cm[2].getAsFloat32Array(), b = cm[3].getAsFloat32Array();   // 2 = pele do corpo, 3 = pele do rosto
+  if (!sg.f || sg.f.length !== n) { sg.f = new Float32Array(n); sg.g = new Float32Array(n); sg.u = new Uint8Array(n); }
+  const f = sg.f, g = sg.g, u = sg.u;
+  let cnt = 0;
+  for (let i = 0; i < n; i++) { f[i] = a[i] + b[i]; if (f[i] > .5) cnt++; }
+  if (res.close) res.close();
+  // suaviza (média móvel, 2 passadas por eixo): fecha falhas no meio da pele e arredonda a borda
+  const r = Math.max(2, Math.round(.03 * Math.min(w, h)));
+  const box = (src, dst, len, stride, lines, lstride) => {
+    for (let l = 0; l < lines; l++) {
+      const o = l * lstride; let acc = 0;
+      for (let i = -r; i <= r; i++) acc += src[o + Math.min(len - 1, Math.max(0, i)) * stride];
+      for (let i = 0; i < len; i++) {
+        dst[o + i * stride] = acc / (2 * r + 1);
+        acc += src[o + Math.min(len - 1, i + r + 1) * stride] - src[o + Math.max(0, i - r) * stride];
+      }
+    }
+  };
+  box(f, g, w, 1, h, w); box(g, f, h, w, w, 1); box(f, g, w, 1, h, w); box(g, f, h, w, w, 1);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) u[(h - 1 - y) * w + x] = Math.min(255, Math.round(f[y * w + x] * 255));
+  putMask(segTex, w, h, u);
+  sg.frac = cnt / n; sg.n++;
+  sg.on = sg.frac >= .04;   // sem pele reconhecida (quadro muito fechado ou sem corpo): a máscara não é aplicada
+  sg.cost = performance.now() - t0;
+}
 async function loadAI() {
+  loadSeg();
   if (ai.state !== 'off' || !S.anat || PREC <= 8) return;
   ai.state = 'loading'; ai.error = ''; syncAI();
   try {
@@ -1413,7 +1631,7 @@ async function openCamera(deviceId) {
   await video.play().catch(() => {});
   const st = track.getSettings ? track.getSettings() : {};
   mirror = st.facingMode === 'user' || (!st.facingMode && /front|frontal|user|facetime/i.test(track.label));
-  source = video; sourceKind = 'camera'; frozen = false; resetEma = 3; syncFrozen(); clearAnat(); resetRegion(); loadAI(); if (S.region === 'auto') loadRegionAI();
+  source = video; sourceKind = 'camera'; frozen = false; resetEma = 3; syncFrozen(); clearAnat(); resetRegion(); loadAI(); if (S.region === 'auto' || S.anat) loadRegionAI();
   $('dot').classList.remove('off');
   try {
     devices = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput');
@@ -1472,7 +1690,7 @@ function openFile(file) {
   fileUrl = URL.createObjectURL(file);
   const done = (el, kind) => {
     stopStream(); video.srcObject = null;
-    source = el; sourceKind = kind; mirror = false; frozen = false; resetEma = 3; syncFrozen(); clearAnat(); resetRegion(); loadAI(); if (S.region === 'auto') loadRegionAI();
+    source = el; sourceKind = kind; mirror = false; frozen = false; resetEma = 3; syncFrozen(); clearAnat(); resetRegion(); loadAI(); if (S.region === 'auto' || S.anat) loadRegionAI();
     $('bTorch').hidden = true; $('zoomRow').hidden = true;
     $('start').hidden = true; $('dot').classList.remove('off'); $('sheet').classList.remove('open'); $('bSet').classList.remove('on');
   };
@@ -1521,7 +1739,7 @@ $('viewMode').addEventListener('change', e => { S.view = +e.target.value; save()
 $('mark').addEventListener('change', e => { S.mark = +e.target.value; save(); });
 $('anat').addEventListener('change', e => {
   S.anat = e.target.checked; save();
-  if (S.anat) loadAI(); else clearAnat();
+  if (S.anat) { loadAI(); if (source) loadRegionAI(); } else clearAnat();
   syncAI();
 });
 $('oAnat').addEventListener('click', e => {   // tentar de novo quando o modelo não carregou
@@ -1584,7 +1802,7 @@ if (!gl) {
   catch (e) { $('err').textContent = 'Falha ao iniciar o processamento gráfico:\n' + e.message; $('bStart').disabled = true; $('bStartFile').disabled = true; }
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); toast('Contexto gráfico perdido — recarregue a página', 6000); });
 }
-window.__veno = { S, setRes: v => { SHORT = v; }, state: () => ({ ai: ai.state, aiError: ai.error, aiText: aiText(), side: ai.side, aiMs: Math.round(ai.cost), sourceKind, fps, PREC, SHORT, frozen, size: R && [R.w, R.h], idRef: idn.ref, noisy: !!idn.noisy, rej: ai.rej || 0, rc: { state: rc.state, key: rc.key, reg: rc.reg, conf: +rc.conf.toFixed(2), ms: Math.round(rc.ms), n: rc.n, error: rc.error, p: rc.p && RC_KEYS.map((k, i) => [k, Math.round(rc.p[i] * 100)]).filter(a => a[1] > 4).sort((a, b) => b[1] - a[1]) }, labels: [...idn.labels.values()].filter(l => l.hits >= 2).map(l => [l.text, +l.x.toFixed(3), +l.y.toFixed(3), l.n]) }) };
+window.__veno = { S, cand: () => vs.comps.map(c => Object.fromEntries(Object.entries(c).map(([k, v]) => [k, +v.toFixed(3)]))), setRes: v => { SHORT = v; }, state: () => ({ ai: ai.state, aiError: ai.error, aiText: aiText(), side: ai.side, aiMs: Math.round(ai.cost), sourceKind, fps, PREC, SHORT, frozen, size: R && [R.w, R.h], idRef: idn.ref, noisy: !!idn.noisy, vs: { on: vs.on, kept: vs.kept, red: vs.red, thin: vs.thin, redPx: vs.redPx, frag: vs.frag, rhoMax: vs.rhoMax, marks: +rc.marks.toFixed(2) }, seg: { state: sg.state, on: sg.on, frac: +sg.frac.toFixed(2), ms: Math.round(sg.cost), error: sg.error }, rej: ai.rej || 0, rc: { state: rc.state, key: rc.key, reg: rc.reg, conf: +rc.conf.toFixed(2), ms: Math.round(rc.ms), n: rc.n, error: rc.error, p: rc.p && RC_KEYS.map((k, i) => [k, Math.round(rc.p[i] * 100)]).filter(a => a[1] > 4).sort((a, b) => b[1] - a[1]) }, labels: [...idn.labels.values()].filter(l => l.hits >= 2).map(l => [l.text, +l.x.toFixed(3), +l.y.toFixed(3), l.n]) }) };
 })();
 </script>
 </body>
