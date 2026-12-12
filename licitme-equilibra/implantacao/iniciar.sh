@@ -6,6 +6,8 @@
 set -e
 
 alembic upgrade head
+# No Supabase, fecha as tabelas para a API de dados dele; em outro banco não faz nada
+python -m app.cli blindar-banco
 python -m app.cli admin-inicial
 
 # Rotinas diárias e mensais (LGPD, radar, Gestão Contínua) no mesmo contêiner, quando a

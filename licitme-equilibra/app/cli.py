@@ -162,6 +162,7 @@ def main(argv: list[str] | None = None) -> None:
     redefinir = sub.add_parser("redefinir-senha")
     redefinir.add_argument("--email", required=True)
     sub.add_parser("admin-inicial", help="cria o administrador de ADMIN_EMAIL/ADMIN_SENHA se ainda não houver usuário")
+    sub.add_parser("blindar-banco", help="no Supabase, fecha as tabelas para a API de dados (pode rodar sempre)")
     sub.add_parser("lgpd-excluir")
     sub.add_parser("radar-sincronizar")
     sub.add_parser("gestao-diaria")
@@ -198,6 +199,12 @@ def main(argv: list[str] | None = None) -> None:
 
         with fabrica() as db:
             print(criar_admin_inicial(db, config.admin_nome, config.admin_email, config.admin_senha))
+        return
+    if args.comando == "blindar-banco":
+        from app.db import blindagem
+
+        with fabrica() as db:
+            print(blindagem.blindar(db))
         return
     if args.comando == "lgpd-excluir":
         from app.servicos.lgpd import excluir_brutos_vencidos

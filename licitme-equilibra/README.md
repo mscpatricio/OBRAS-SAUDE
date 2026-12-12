@@ -143,9 +143,9 @@ Analistas precisam de registro profissional (CRC/Corecon). Cada um troca a próp
 terminal: `python -m app.cli redefinir-senha --email ...`.
 
 **Sem servidor próprio:** o arquivo `render.yaml`, na raiz do repositório, publica o sistema na
-Render por cliques (painel, PostgreSQL e rotinas num contêiner só); o login e a senha do
-primeiro acesso são digitados no formulário de publicação. Passo a passo e limites do plano
-gratuito em `docs/IMPLANTACAO.md`, seção 12.
+Render por cliques (painel e rotinas num contêiner só), com o banco num projeto do Supabase; o
+login e a senha do primeiro acesso são digitados no formulário de publicação. Passo a passo e
+limites dos planos gratuitos em `docs/IMPLANTACAO.md`, seções 12 e 13.
 
 Para ler documentos digitalizados o servidor precisa do Tesseract com o idioma português
 (`apt-get install tesseract-ocr tesseract-ocr-por`). Sem `ANTHROPIC_API_KEY`, o desenvolvimento usa

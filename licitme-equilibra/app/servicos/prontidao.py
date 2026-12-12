@@ -104,7 +104,32 @@ def _banco(db: Session, config: Config) -> list[Item]:
             itens.append(Item(SERVIDOR, "Migrações", OK, f"Banco na versão mais recente ({esperada})."))
         else:
             itens.append(Item(SERVIDOR, "Migrações", FALHA, f"Banco na versão {atual}; o sistema espera {esperada}. Rode: alembic upgrade head"))
+    itens.extend(_api_do_supabase(db))
     return itens
+
+
+def _api_do_supabase(db: Session) -> list[Item]:
+    """No Supabase, as tabelas não podem ficar ao alcance da API de dados dele (LGPD)."""
+    from app.db import blindagem
+
+    try:
+        expostas = blindagem.tabelas_expostas(db)
+    except Exception as erro:  # sem permissão para consultar o catálogo, por exemplo
+        db.rollback()
+        return [Item(SERVIDOR, "API de dados do Supabase", ATENCAO, f"Não foi possível conferir a exposição das tabelas: {type(erro).__name__}.")]
+    if expostas is None:
+        return []
+    if expostas:
+        return [
+            Item(
+                SERVIDOR,
+                "API de dados do Supabase",
+                FALHA,
+                f"{_plural(len(expostas), 'tabela está', 'tabelas estão')} ao alcance da API pública do Supabase "
+                f"({', '.join(expostas[:4])}{'…' if len(expostas) > 4 else ''}). Reinicie o serviço ou rode: python -m app.cli blindar-banco",
+            )
+        ]
+    return [Item(SERVIDOR, "API de dados do Supabase", OK, "Tabelas fechadas para a API pública do Supabase (RLS ligado, sem permissão para os papéis da API).")]
 
 
 def _chaves(config: Config) -> list[Item]:

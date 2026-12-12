@@ -196,8 +196,8 @@ python -m app.cli agendador
 ## 12. Sem servidor próprio: publicar na Render por cliques
 
 Para pôr o sistema no ar sem servidor e sem terminal. O arquivo `render.yaml`, na raiz do
-repositório, descreve tudo: o painel (a mesma imagem Docker deste pacote), um PostgreSQL e as
-variáveis. Num contêiner só rodam as migrações, o painel, o processamento dos documentos
+repositório, descreve o painel (a mesma imagem Docker deste pacote) e as variáveis; o banco é
+um projeto do Supabase, criado à parte (seção 13). Num contêiner só rodam as migrações, o painel, o processamento dos documentos
 (`FILA_MODO=local`) e o agendador das rotinas (`AGENDADOR_JUNTO=1`) — quem faz isso é
 `implantacao/iniciar.sh`.
 
@@ -206,16 +206,18 @@ variáveis. Num contêiner só rodam as migrações, o painel, o processamento d
 > do banco no formato `postgresql://`, chave de cifra em base64 comum, porta em `PORT`): ficou
 > pronta em cerca de 1 minuto, usando 230 MB; criou o administrador inicial, aceitou o login
 > com cookie seguro, a tela Prontidão gerou o PDF de teste e achou o Tesseract, e o agendador
-> rodou as três rotinas. **Não** foi testada a publicação na própria Render (não havia conta
-> disponível): o `render.yaml` segue a documentação dela, mas a primeira publicação é a prova.
+> rodou as três rotinas. No mesmo dia a LICITME publicou o sistema na Render por este roteiro
+> (ainda com o PostgreSQL gratuito dela) e a tela de entrada respondeu no endereço público. O
+> uso com a IA real, o envio de documentos e a troca para o Supabase não foram conferidos lá.
 
 **Passo a passo**
 
-1. Entre em [render.com](https://render.com) com a conta do GitHub.
-2. **New → Blueprint** → conecte o repositório → em **Branch**, escolha a branch que tem a
-   pasta `licitme-equilibra`.
-3. A Render pede dois valores: **ADMIN_EMAIL** (o seu e-mail — será o login) e **ADMIN_SENHA**
-   (a senha do primeiro acesso, com 10 caracteres ou mais).
+1. Crie o banco no Supabase e copie o endereço de conexão (seção 13).
+2. Entre em [render.com](https://render.com) com a conta do GitHub. **New → Blueprint** →
+   conecte o repositório → em **Branch**, escolha a branch que tem a pasta `licitme-equilibra`.
+3. A Render pede três valores: **DATABASE_URL** (o endereço copiado do Supabase),
+   **ADMIN_EMAIL** (o seu e-mail — será o login) e **ADMIN_SENHA** (a senha do primeiro
+   acesso, com 10 caracteres ou mais).
 4. **Deploy Blueprint**. A primeira construção leva alguns minutos.
 5. Abra o endereço `https://equilibra-ia….onrender.com` que aparece no serviço e entre com o
    e-mail e a senha do passo 3.
@@ -233,13 +235,70 @@ variáveis. Num contêiner só rodam as migrações, o painel, o processamento d
 
 - O painel **dorme depois de 15 minutos sem acesso** e leva cerca de 1 minuto para acordar. As
   rotinas diárias só rodam com o painel acordado: rodam, atrasadas, no primeiro acesso do dia.
-- O **banco gratuito é apagado 30 dias depois de criado** (mais 14 dias de tolerância), tem
-  1 GB e não tem cópia de segurança. Os documentos cifrados ficam no banco.
+- O banco é o do Supabase: os limites dele estão na seção 13. (O PostgreSQL gratuito da própria
+  Render é apagado 30 dias depois de criado; por isso não é usado.)
 - 0,1 CPU: a leitura de documento digitalizado (OCR) e a geração dos PDFs ficam lentas.
 - Não há terminal: usuários e senhas se resolvem pelas telas **Equipe** e **Minha senha**.
 
-**Para operar de verdade na Render**, antes de pôr dados de cliente: troque o plano do banco
-(com cópia de segurança) e o do serviço (sem dormir) no painel da Render ou no `render.yaml`.
-A Render não tem região no Brasil: os dados ficam nos Estados Unidos (`virginia`) — avalie isso
+**Para operar de verdade na Render**, antes de pôr dados de cliente: troque o plano do serviço
+(sem dormir) no painel da Render ou no `render.yaml`, e o do Supabase (com cópia de segurança).
+A Render não tem região no Brasil: o painel roda nos Estados Unidos (`virginia`) e é por lá
+que os documentos passam ao serem processados, mesmo com o banco em São Paulo — avalie isso
 com o encarregado de dados antes de enviar folhas de pagamento (LGPD, transferência
 internacional). O servidor próprio das seções 1 a 10 continua sendo o caminho recomendado.
+
+## 13. Banco de dados no Supabase
+
+O sistema usa o Supabase só como PostgreSQL: conecta pelo endereço do banco e não usa a API,
+a autenticação nem o armazenamento de arquivos dele.
+
+> **O que foi testado e o que não foi.** Em 12/12/2026, contra um PostgreSQL 16 com os papéis
+> e as permissões padrão do Supabase (`anon`, `authenticated`, `service_role`) e atrás de um
+> pooler em modo transação na porta 6543: as migrações, a trava descrita abaixo, a tela
+> Prontidão e 320 testes do sistema (incluindo toda a produção do dossiê) passaram. **Não** foi
+> testado contra um projeto real do Supabase (não havia conta disponível).
+
+**Criar o banco**
+
+1. Em [supabase.com](https://supabase.com), crie um **projeto novo, só para o EQUILIBRA·IA**
+   (num projeto que já tem tabelas, os nomes podem coincidir e a instalação para).
+2. Região: **South America (São Paulo)**. Defina a **senha do banco** só com letras e números
+   (símbolos precisam ser codificados no endereço) e guarde-a.
+3. No topo do projeto, **Connect → Session pooler** e copie a URI, no formato
+   `postgresql://postgres.<projeto>:[YOUR-PASSWORD]@aws-…-sa-east-1.pooler.supabase.com:5432/postgres`.
+   Troque `[YOUR-PASSWORD]` pela senha do banco.
+   - A conexão **direta** (`db.<projeto>.supabase.co`) só responde por IPv6 no plano gratuito:
+     não a use em hospedagens sem IPv6.
+   - O **Transaction pooler** (porta 6543) também funciona: o sistema percebe a porta e deixa
+     de usar comandos preparados, que esse modo não aceita.
+4. Esse endereço é o valor de `DATABASE_URL` (na Render: serviço → **Environment**). Ele contém
+   a senha do banco: não o envie por e-mail nem por mensagem.
+
+**Trocar o banco de um serviço que já está no ar (Render)**
+
+1. Serviço → **Environment** → edite `DATABASE_URL` com o endereço do Supabase.
+2. O banco novo começa vazio: confira que `ADMIN_EMAIL` e `ADMIN_SENHA` estão preenchidas
+   (se `ADMIN_SENHA` foi apagada, crie de novo) para o administrador ser recriado.
+3. **Save, rebuild, and deploy**. Na partida o sistema cria as tabelas, aplica a trava e cria o
+   administrador. Não mexa em `FERNET_KEY`.
+4. O que estava no banco anterior não é copiado. Depois de conferir o acesso, apague o banco
+   antigo (`equilibra-db`) no painel da Render.
+
+**A trava contra a API de dados do Supabase**
+
+O Supabase publica as tabelas do esquema `public` por uma API REST: com a chave pública do
+projeto, qualquer pessoa lê e grava nas tabelas que não tenham segurança por linha (RLS). O
+sistema não usa essa API, então a cada partida (`python -m app.cli blindar-banco`, chamado por
+`implantacao/iniciar.sh`) ele liga o RLS, sem nenhuma política, e retira as permissões de
+`anon`, `authenticated` e `service_role` em todas as suas tabelas. A tela **Prontidão** mostra
+o item **API de dados do Supabase**: se aparecer **Falha**, reinicie o serviço. Para fechar de
+vez, desligue também a API no painel do Supabase (**Integrations → Data API → Enable Data
+API**): o sistema não precisa dela.
+
+**Limites do plano gratuito do Supabase**
+
+- 500 MB de banco (os documentos cifrados ficam no banco) e **sem cópia de segurança
+  automática**.
+- O projeto é **pausado depois de 1 semana sem uso**; para voltar, é preciso reativá-lo no
+  painel do Supabase. Com o painel da Render dormindo, uma semana sem ninguém entrar basta.
+- No máximo 2 projetos ativos por conta.
