@@ -106,6 +106,8 @@ export const icon = {
   star: I('<path d="m12 3.500 2.600 5.400 5.900.800-4.300 4.100 1 5.800L12 16.900l-5.200 2.700 1-5.800L3.500 9.700l5.900-.8L12 3.500Z"/>'),
   share: I('<path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/>'),
   refresh: I('<path d="M20 11a8 8 0 0 0-14.500-4M4 5v4h4M4 13a8 8 0 0 0 14.500 4M20 19v-4h-4"/>'),
+  print: I('<path d="M7 8V3h10v5M7 17H4v-7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v7h-3"/><path d="M7 14h10v7H7z"/>'),
+  wifi: I('<path d="M2 9a15 15 0 0 1 20 0M5.500 12.500a10 10 0 0 1 13 0M9 16a5 5 0 0 1 6 0"/><circle cx="12" cy="19.500" r="1" fill="currentColor"/>'),
   logout: I('<path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/>'),
 };
 
@@ -183,6 +185,31 @@ export function errMsg(e) {
   if (/rate limit/i.test(m)) return 'Muitas tentativas. Aguarde alguns minutos.';
   if (/row-level security|permission denied/i.test(m)) return 'Você não tem permissão para isso.';
   return m;
+}
+
+// ---------- Leitor USB/Bluetooth (funciona como teclado) ----------
+/**
+ * Escuta códigos digitados muito rápido e terminados em Enter, fora de campos de texto.
+ * Retorna uma função que desliga a escuta.
+ */
+export function listenWedge(onCode, { minLength = 4, maxGap = 60 } = {}) {
+  let buf = ''; let last = 0;
+  const onKey = (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const t = e.target;
+    if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) { buf = ''; return; }
+    if (document.querySelector('dialog[open]')) { buf = ''; return; }
+    const now = performance.now();
+    if (now - last > maxGap) buf = '';
+    last = now;
+    if (e.key === 'Enter') {
+      if (buf.length >= minLength) { e.preventDefault(); const code = buf; buf = ''; onCode(code); }
+      buf = ''; return;
+    }
+    if (e.key.length === 1) buf += e.key;
+  };
+  document.addEventListener('keydown', onKey, true);
+  return () => document.removeEventListener('keydown', onKey, true);
 }
 
 // ---------- Som do leitor ----------

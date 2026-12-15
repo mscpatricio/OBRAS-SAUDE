@@ -1,9 +1,10 @@
 // Tela "Resumo": faturamento, lucro, formas de pagamento, mais vendidos e histórico.
 import { html, raw, $, icon, money, num, fmtWhen, dayKey, store } from '../lib.js';
-import { db, fetchAll, isOwner, PAYMENTS, paymentName } from './core.js';
+import { db, q, fetchAll, isOwner, PAYMENTS, paymentName } from './core.js';
+import { openCash, showClosed } from './caixa.js';
 import { openSale } from './forms.js';
 
-let root = null; let period = store.get('florzinha-periodo', 'hoje'); let sales = null; let token = 0;
+let root = null; let period = store.get('florzinha-periodo', 'hoje'); let sales = null; let cashes = null; let token = 0;
 
 const PERIODS = [['hoje', 'Hoje'], ['ontem', 'Ontem'], ['7d', '7 dias'], ['30d', '30 dias'], ['mes', 'Este mês']];
 const startOfDay = (d) => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x; };
@@ -97,6 +98,16 @@ function draw() {
       <section class="card pad"><h3 class="card-title">Faturamento por ${r.hourly ? 'hora' : 'dia'}</h3>${chart(buckets(done, r))}</section>
       <section class="card pad"><h3 class="card-title">Formas de pagamento</h3><div class="hbars">${byPay.map((p) => hbar(paymentName(p.k), money(p.total), byPay[0].total, p.total))}</div></section>
       <section class="card pad"><h3 class="card-title">Mais vendidos</h3><div class="hbars">${top.map((t) => hbar(t.name, `${t.qty} un.`, top[0].qty, t.qty))}</div></section>` : ''}
+    ${cashes && cashes.length ? html`<div class="sec-head"><h3>Caixas</h3></div>
+      <div class="card slist">${cashes.map((c) => {
+        const diff = c.status === 'fechado' ? Number(c.counted_amount) - Number(c.expected_amount) : null;
+        return html`<button class="srow" data-cash-id="${c.id}" data-cash-open="${c.status === 'aberto'}">
+          <span class="grow"><strong>Caixa nº ${c.number}</strong>
+            <small class="muted clip">${fmtWhen(c.opened_at)}${c.closed_at ? ` → ${fmtWhen(c.closed_at)}` : ''}${c.opened_by_name ? ` · ${c.opened_by_name}` : ''}</small></span>
+          <span class="right">${c.status === 'aberto' ? html`<span class="badge ok">Aberto</span>`
+            : diff === 0 ? html`<span class="badge grey">Conferido</span>` : html`<span class="badge bad">${diff > 0 ? 'Sobra' : 'Falta'} ${money(Math.abs(diff))}</span>`}</span>
+          ${raw(icon.right)}</button>`;
+      })}</div>` : ''}
     <div class="sec-head"><h3>Vendas do período</h3></div>
     ${sales.length ? html`<div class="card slist">${sales.map((s) => html`
       <button class="srow ${s.status === 'cancelada' ? 'off' : ''}" data-sale="${s.id}">
@@ -113,8 +124,10 @@ async function load() {
   try {
     const rows = await fetchAll(() => db.from('sales').select('*, sale_items(product_id, product_name, qty, total)')
       .gte('created_at', r.from.toISOString()).lt('created_at', r.to.toISOString()).order('created_at', { ascending: false }));
+    const cs = await q(db.from('cash_sessions').select('*').lt('opened_at', r.to.toISOString())
+      .or(`closed_at.gte."${r.from.toISOString()}",status.eq.aberto`).order('opened_at', { ascending: false }).limit(30)).catch(() => []);
     if (my !== token) return;
-    sales = rows;
+    sales = rows; cashes = cs;
   } catch (e) { console.error(e); if (my !== token) return; sales = []; }
   draw();
 }
@@ -139,6 +152,8 @@ export function mount(el) {
     if (p) { period = p.dataset.period; store.set('florzinha-periodo', period); el.querySelectorAll('[data-period]').forEach((b) => b.setAttribute('aria-pressed', b === p)); load(); return; }
     const c = e.target.closest('.col'); if (c) { showTip(c); return; }
     const s = e.target.closest('[data-sale]'); if (s) { await openSale(s.dataset.sale); load(); return; }
+    const cx = e.target.closest('[data-cash-id]');
+    if (cx) { if (cx.dataset.cashOpen === 'true') await openCash(); else await showClosed(cx.dataset.cashId); load(); return; }
     showTip(null);
   });
   load();

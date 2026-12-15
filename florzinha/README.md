@@ -1,9 +1,10 @@
 # Florzinha · vendas, estoque e vitrine
 
-Sistema da loja de maquiagem **Florzinha**, feito para ser usado no iPhone:
+Sistema da loja de maquiagem **Florzinha**, feito para ser usado no iPhone e no balcão da loja física:
 
-- **Gestão** (`site/admin/`) — vender lendo o código de barras pela câmera, cadastro de
-  produtos, entradas, saídas e contagem de estoque, resumo de vendas e exportação para planilha.
+- **Gestão** (`site/admin/`) — vender lendo o código de barras pela câmera ou por leitor USB/Bluetooth,
+  cadastro de produtos com fotos, entradas, saídas e contagem de estoque, caixa (abertura, sangria,
+  suprimento e fechamento), comprovante e etiquetas impressos, resumo de vendas e exportação para planilha.
 - **Vitrine** (`site/`) — página pública que mostra só o que está em estoque e monta o pedido
   pelo WhatsApp.
 - **Logo** (`site/img/`) — `logo.svg`, `logo-vertical.svg`, `logo-branca.svg`, `marca.svg`,
@@ -17,7 +18,7 @@ Sistema da loja de maquiagem **Florzinha**, feito para ser usado no iPhone:
 | Dados | Supabase (Postgres + login + armazenamento das fotos) |
 | Leitor | `BarcodeDetector` nativo quando existe; no Safari do iPhone usa ZXing em WebAssembly (`site/vendor/`) |
 
-Regras importantes do banco (`supabase/migrations/0001_florzinha.sql`):
+Regras importantes do banco (`supabase/migrations/`, rodar na ordem 0001 → 0002 → 0003):
 
 - O visitante da vitrine lê apenas nome, marca, cor, descrição, preço, foto e a situação
   (`disponivel`, `ultimas`, `esgotado`). **Custo e quantidade exata nunca saem do banco.**
@@ -26,10 +27,14 @@ Regras importantes do banco (`supabase/migrations/0001_florzinha.sql`):
 - O saldo de estoque só muda pelas funções `create_sale`, `cancel_sale` e `stock_move`,
   que gravam a venda, os itens e o histórico na mesma transação.
 - Na entrada com custo informado, o custo do produto vira a média ponderada do estoque.
+- Só um caixa aberto por vez; toda venda feita com ele aberto entra no caixa. O dinheiro
+  esperado na gaveta é calculado no banco (troco inicial + vendas em dinheiro + suprimentos − sangrias).
+- Cada produto tem até 6 fotos (`images`); a primeira é a capa e o banco a mantém em `image_url`.
+  Só a equipe envia ou apaga fotos no armazenamento.
 
 ## Colocar no ar
 
-1. **Banco**: crie um projeto no Supabase e rode o arquivo `supabase/migrations/0001_florzinha.sql`
+1. **Banco**: crie um projeto no Supabase e rode os arquivos de `supabase/migrations/` em ordem
    (SQL Editor). Depois defina o código de instalação (troque `MEU-CODIGO-1234` por um código seu,
    só letras e números contam):
 
@@ -60,6 +65,31 @@ ter o ícone da Florzinha como aplicativo.
   *Contagem* para acertar o saldo com a prateleira.
 - **Vitrine**: cada produto tem as chaves *Mostrar na vitrine* e *Destaque*. Produto sem
   estoque some sozinho (ou aparece como “Esgotado”, se a loja preferir).
+
+- **Fotos**: no cadastro do produto, *Adicionar fotos* abre a câmera ou a galeria do iPhone
+  (dá para escolher várias de uma vez, até 6). A primeira é a capa; toque em ★ para trocar e em ×
+  para remover. No computador também dá para arrastar arquivos ou colar uma imagem copiada.
+  As fotos são reduzidas para no máximo 1200 px antes do envio. Em *Produtos*, o aviso
+  “sem foto” e o filtro *Sem foto* mostram o que ainda falta fotografar.
+
+## Loja física
+
+- **Caixa**: abra o caixa com o troco inicial antes de vender (a faixa no topo de *Vender*
+  mostra a situação). Em *Ver caixa*: **Sangria** (retirar dinheiro), **Suprimento** (reforçar o
+  troco) e **Fechar** — conte o dinheiro da gaveta e o sistema mostra falta ou sobra. O fechamento
+  e os caixas anteriores ficam em *Resumo*.
+- **Leitor USB/Bluetooth**: na tela *Vender* é só bipar, sem clicar em nada; o produto entra na
+  venda. Código desconhecido oferece o cadastro.
+- **Comprovante**: *Imprimir* depois da venda (ou na venda em *Resumo*). Papel 58 mm, 80 mm
+  ou A4 e impressão automática em *Mais › Impressão neste aparelho*; CNPJ e rodapé em
+  *Mais › Dados da loja*. **É um comprovante sem valor fiscal**: emissão de NFC-e não está incluída.
+- **Etiquetas**: em *Produtos › Etiquetas* ou no botão *Etiqueta* do produto. Folha A4 com
+  65 etiquetas (38,1 × 21,2 mm, tipo Pimaco A4351/A4251) ou rolo de 40 × 25 mm. Produto sem
+  código ganha um **código interno** (EAN-13 começando com 200, botão *Gerar*).
+- **Balcão**: em telas a partir de 900 px (tablet deitado ou computador), a venda e o
+  carrinho ficam lado a lado.
+- No iPhone, se a impressão não abrir pelo ícone da Tela de Início, use a gestão pelo Safari
+  (AirPrint).
 
 ## Pastas
 

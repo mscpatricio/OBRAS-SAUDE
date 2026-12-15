@@ -1,7 +1,9 @@
 // Tela "Vender": carrinho, leitor contínuo e fechamento da venda.
-import { html, raw, $, icon, sheet, toast, busy, confirmBox, money, moneyInput, parseMoney, parseQty, thumb, waLink, debounce, priceOf, store, beep } from '../lib.js';
+import { html, raw, $, icon, sheet, toast, busy, confirmBox, money, moneyInput, parseMoney, parseQty, thumb, waLink, debounce, priceOf, store, beep, listenWedge } from '../lib.js';
 import { openScanner } from '../scanner.js';
-import { db, q, state, findByBarcode, searchProducts, fullName, loadProducts, dataChanged, PAYMENTS, paymentName } from './core.js';
+import { db, q, state, findByBarcode, searchProducts, fullName, loadProducts, dataChanged, onDataChange, PAYMENTS, paymentName } from './core.js';
+import { cashStrip, openCash } from './caixa.js';
+import { printReceipt, printPrefs } from './print.js';
 import { openProductForm, productRow, receiptText } from './forms.js';
 
 const CART_KEY = 'florzinha-carrinho';
@@ -122,6 +124,7 @@ function checkout() {
           <div class="seg" role="group" aria-label="Tipo de desconto"><button type="button" data-mode="R$" aria-pressed="true">R$</button><button type="button" data-mode="%" aria-pressed="false">%</button></div></div></div>
       <div class="field" data-cash><span>Valor recebido em dinheiro</span><input name="received" inputmode="decimal" placeholder="${moneyInput(subtotal)}" autocomplete="off">
         <span class="hint change" data-change></span></div>
+      ${state.cash ? '' : html`<p class="cash-warn" data-cash-warn hidden>${raw(icon.alert)} O caixa está fechado: esta venda em dinheiro não vai entrar em nenhum caixa.</p>`}
       <details class="extra"><summary>Cliente e observação (opcional)</summary><div class="stack" style="padding-top:12px">
         <div class="grid-2"><label class="field"><span>Nome da cliente</span><input name="cname" maxlength="80" autocomplete="off"></label>
         <label class="field"><span>WhatsApp</span><input name="cphone" inputmode="tel" maxlength="20" placeholder="(00) 00000-0000" autocomplete="off"></label></div>
@@ -144,6 +147,7 @@ function checkout() {
     const c = calc();
     $('[data-total]', s.el).textContent = money(c.total);
     $('[data-cash]', s.el).hidden = pay !== 'dinheiro';
+    const cw = $('[data-cash-warn]', s.el); if (cw) cw.hidden = pay !== 'dinheiro';
     f.received.placeholder = moneyInput(c.total);
     const ch = $('[data-change]', s.el);
     ch.textContent = c.change === null ? '' : c.change >= 0 ? `Troco: ${money(c.change)}` : `Faltam ${money(-c.change)}`;
@@ -177,18 +181,24 @@ function checkout() {
         r = await q(db.rpc('create_sale', { ...args, p_allow_negative: true }));
       }
       if (!r.ok) throw new Error('Não foi possível concluir a venda.');
-      const sold = ls.map((l) => ({ qty: l.qty, product_name: fullName(l.p), total: l.qty * l.price }));
-      const sale = { number: r.number, created_at: new Date().toISOString(), subtotal, discount: c.discount, total: c.total, payment_method: pay, customer_phone: args.p_customer_phone };
+      const fallback = {
+        id: r.sale_id, number: r.number, created_at: new Date().toISOString(), status: 'concluida', seller_name: state.me?.name || '',
+        subtotal, discount: c.discount, total: c.total, payment_method: pay, customer_name: args.p_customer_name, customer_phone: args.p_customer_phone,
+        amount_received: args.p_amount_received, change_due: pay === 'dinheiro' && c.change > 0 ? c.change : null,
+        sale_items: ls.map((l) => ({ qty: l.qty, product_name: fullName(l.p), unit_price: l.price, total: Math.round(l.qty * l.price * 100) / 100 })),
+      };
       cart = []; save(); beep(true);
+      const sale = await q(db.from('sales').select('*, sale_items(*)').eq('id', r.sale_id).single()).catch(() => fallback);
       s.close();
       loadProducts().then(() => { dataChanged('products'); drawCart(); }).catch(console.error);
       dataChanged('sales');
-      done(sale, sold, pay === 'dinheiro' && c.change > 0 ? c.change : 0);
+      done(sale);
     });
   });
 }
 
-function done(sale, items, change) {
+function done(sale) {
+  const change = Number(sale.change_due) || 0;
   const s = sheet({
     title: '', cls: 'done',
     body: html`<div class="done-box">
@@ -197,23 +207,47 @@ function done(sale, items, change) {
       <p class="done-total">${money(sale.total)}</p>
       <p class="muted">${paymentName(sale.payment_method)}</p>
       ${change ? html`<p class="done-change">Troco: <b>${money(change)}</b></p>` : ''}
-      <a class="btn whats block" target="_blank" rel="noopener" href="${waLink(sale.customer_phone, receiptText(sale, items))}">${raw(icon.whats)} Enviar comprovante</a>
+      <div class="row gap" style="width:100%">
+        <button class="btn soft grow" data-print>${raw(icon.print)} Imprimir</button>
+        <a class="btn whats grow" target="_blank" rel="noopener" href="${waLink(sale.customer_phone, receiptText(sale, sale.sale_items))}">${raw(icon.whats)} WhatsApp</a>
+      </div>
       <button class="btn primary block" data-close>Nova venda</button>
     </div>`,
   });
+  $('[data-print]', s.el).addEventListener('click', () => { try { printReceipt(sale); } catch (e) { toast(e.message, 'err'); } });
+  if (printPrefs().auto) setTimeout(() => { try { printReceipt(sale); } catch (e) { toast(e.message, 'err'); } }, 300);
   return s.closed;
 }
 
 export function mount(el) {
   root = el;
   el.innerHTML = html`
-    <div class="sell-top">
-      <button class="btn primary lg block scan-cta" data-action="scan">${raw(icon.scan)} Escanear produto</button>
-      <label class="search">${raw(icon.search)}<input type="search" data-search placeholder="Buscar por nome, marca ou código" autocomplete="off" enterkeyhint="search"></label>
-      <div class="plist results card" data-results hidden></div>
+    <div class="sell-left">
+      <div data-cash-strip>${cashStrip()}</div>
+      <div class="sell-top">
+        <button class="btn primary lg block scan-cta" data-action="scan">${raw(icon.scan)} Escanear produto</button>
+        <label class="search">${raw(icon.search)}<input type="search" data-search placeholder="Buscar por nome, marca ou código" autocomplete="off" enterkeyhint="search"></label>
+        <div class="plist results card" data-results hidden></div>
+        <p class="wedge-hint muted small">${raw(icon.scan)} Leitor USB ou Bluetooth: é só bipar, sem clicar em nada.</p>
+      </div>
     </div>
-    <div class="cart" data-cart></div>
-    <div class="cart-bar" data-bar hidden></div>`.s;
+    <div class="cart-col">
+      <div class="cart" data-cart></div>
+      <div class="cart-bar" data-bar hidden></div>
+    </div>`.s;
+  // leitor de balcão (teclado): bipou, entrou na venda
+  const stopWedge = listenWedge((code) => {
+    if (!el.isConnected) { stopWedge(); return; }
+    const p = findByBarcode(code);
+    if (p && p.active) { addToCart(p); beep(true); toast(`${fullName(p)} · ${money(priceOf(p))}`, 'ok', 1400); return; }
+    beep(false);
+    confirmBox(`O código ${code} ainda não está cadastrado.`, { title: 'Produto novo', ok: 'Cadastrar agora' })
+      .then(async (yes) => { if (!yes) return; const np = await openProductForm({ barcode: code }); if (np) addToCart(np); });
+  });
+  const stopData = onDataChange((what) => {
+    if (!el.isConnected) { stopData(); stopWedge(); return; }
+    if (what === 'cash') $('[data-cash-strip]', el).innerHTML = cashStrip().s;
+  });
   const input = $('[data-search]', el);
   input.addEventListener('input', debounce(() => drawResults(input.value), 120));
   input.addEventListener('keydown', (e) => {
@@ -235,6 +269,7 @@ export function mount(el) {
       case 'price': editPrice(id); break;
       case 'clear': if (await confirmBox('Remover todos os itens desta venda?', { ok: 'Esvaziar', danger: true })) { cart = []; save(); drawCart(); } break;
       case 'checkout': checkout(); break;
+      case 'cash': openCash(); break;
       default:
     }
   });

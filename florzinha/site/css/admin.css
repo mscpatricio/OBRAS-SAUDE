@@ -97,13 +97,23 @@ details.extra > summary, details.history > summary { cursor: pointer; font-weigh
 hr { width: 100%; border: 0; border-top: 1px dashed var(--line-2); margin: 2px 0; }
 
 /* Produto */
-.photo-row { display: flex; gap: 14px; align-items: flex-start; }
-.photo { width: 104px; height: 104px; flex: none; border-radius: 18px; overflow: hidden; background: var(--blush); border: 1.5px dashed #F0B6C9; display: block; cursor: pointer; }
-.photo:focus-within { outline: 2.5px solid var(--rose); outline-offset: 2px; }
-.photo img { width: 100%; height: 100%; object-fit: cover; }
-.photo-empty { display: grid; place-items: center; align-content: center; gap: 4px; height: 100%; color: var(--berry); font-weight: 600; }
-.photo-empty .ic { width: 30px; height: 30px; }
-.photo > span { display: block; width: 100%; height: 100%; }
+.gallery { display: flex; align-items: center; gap: 10px; overflow-x: auto; padding: 4px 2px 6px; margin: 0 -2px; scroll-snap-type: x proximity; border-radius: 18px; transition: background .15s; }
+.gallery.drop { background: var(--blush); outline: 2px dashed var(--rose); }
+.gtile { position: relative; flex: none; width: 96px; height: 96px; border-radius: 16px; overflow: hidden; background: var(--blush); scroll-snap-align: start; }
+.gtile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.gtile.cover { width: 120px; height: 120px; box-shadow: 0 0 0 2.5px var(--rose); }
+.gtile.add { display: grid; place-items: center; align-content: center; gap: 4px; border: 1.5px dashed #F0B6C9; color: var(--berry); font-weight: 600; cursor: pointer; text-align: center; padding: 6px; }
+.gtile.add:only-child { width: 120px; height: 120px; }
+.gtile.add .ic { width: 28px; height: 28px; }
+.gtile.add:focus-within { outline: 2.5px solid var(--rose); outline-offset: 2px; }
+.gbadge { position: absolute; left: 6px; bottom: 6px; background: var(--rose); color: #fff; font-size: .7rem; font-weight: 700; padding: 2px 8px; border-radius: 99px; }
+.gbtn { position: absolute; top: 5px; width: 30px; height: 30px; border-radius: 50%; border: 0; background: rgba(255,255,255,.92); color: var(--ink); font-size: 1.05rem; line-height: 1; display: grid; place-items: center; cursor: pointer; box-shadow: 0 1px 4px rgba(0,0,0,.18); }
+.gbtn.rm { right: 5px; font-size: 1.3rem; }
+.gbtn.star { left: 5px; color: #D99A00; }
+.gbtn:focus-visible { outline: 2.5px solid var(--rose); }
+.photo-tip { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 14px; background: var(--blush); color: var(--berry); font-size: .9rem; }
+.photo-tip .ic { width: 20px; height: 20px; flex: none; }
+.photo-tip button { margin-left: auto; }
 .stock-now { min-height: 48px; display: flex; align-items: center; gap: 6px; padding: 0 14px; border-radius: 13px; background: var(--blush); }
 .stock-now b { font-size: 1.3rem; color: var(--plum); }
 .mv-prod { padding: 12px; background: #fff; border: 1px solid var(--line); border-radius: var(--r); }
@@ -166,3 +176,76 @@ hr { width: 100%; border: 0; border-top: 1px dashed var(--line-2); margin: 2px 0
 .simple-list > div { padding: 6px 0; border-bottom: 1px solid var(--line); min-height: 52px; }
 .simple-list > div:last-child { border-bottom: 0; }
 .view-mais p .ic { vertical-align: -4px; }
+
+/* ---------- Loja física ---------- */
+.cash-strip { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 46px; padding: 0 12px 0 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); box-shadow: var(--shadow); text-align: left; font-weight: 500; }
+.cash-strip .dot { width: 10px; height: 10px; flex: none; border-radius: 50%; }
+.cash-strip.open .dot { background: #23B26D; box-shadow: 0 0 0 4px rgba(35, 178, 109, .18); }
+.cash-strip.closed { background: var(--warn-bg); border-color: #F6DFA6; }
+.cash-strip.closed .dot { background: var(--warn); }
+.cash-strip b { color: var(--berry); font-weight: 600; white-space: nowrap; }
+.cash-strip .ic { color: var(--muted); }
+.cash-expected { display: grid; justify-items: center; gap: 4px; padding: 16px; border-radius: var(--r); background: var(--blush); text-align: center; }
+.cash-expected small { color: var(--muted); font-weight: 500; }
+.cash-expected b { font-size: 2rem; color: var(--plum); line-height: 1.1; }
+.cash-warn { display: flex; gap: 8px; align-items: flex-start; padding: 10px 12px; border-radius: 12px; background: var(--warn-bg); color: var(--warn); font-size: .9rem; font-weight: 500; }
+.cash-warn .ic { margin-top: 1px; }
+.diff { font-size: 1rem !important; font-weight: 600 !important; }
+.diff.ok { color: var(--ok) !important; }
+.diff.bad { color: var(--bad) !important; }
+.sell-left, .cart-col { display: grid; gap: 14px; align-content: start; min-width: 0; }
+.wedge-hint { display: none; align-items: center; gap: 6px; }
+@media (pointer: fine) { .wedge-hint { display: flex; } }
+
+/* Balcão: tablet deitado ou computador */
+@media (min-width: 900px) {
+  .app-main:has(.view-vender) { max-width: 1240px; }
+  .view-vender { grid-template-columns: minmax(0, 1fr) minmax(340px, 420px); gap: 20px; align-items: start; padding-bottom: 0; }
+  .view-vender .results { max-height: calc(100dvh - 330px); }
+  .cart-col { position: sticky; top: 76px; max-height: calc(100dvh - 100px); grid-template-rows: minmax(0, 1fr) auto; gap: 0; background: var(--card); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); overflow: hidden; }
+  .cart-col .cart { overflow-y: auto; padding: 12px; gap: 8px; align-content: start; min-height: 200px; }
+  .cart-col .cline { box-shadow: none; }
+  .cart-col .cart-bar, .cart-col .cart-bar[hidden] { position: static; display: flex !important; box-shadow: none; border-top: 1px solid var(--line); left: auto !important; }
+  .cart-col .cart-bar[hidden] > * { visibility: hidden; }
+}
+
+/* Etiquetas (na tela) */
+.lbl-list { overflow: hidden; }
+.lbl-item { padding: 10px 12px; border-bottom: 1px solid var(--line); }
+.lbl-item:last-child { border-bottom: 0; }
+.lbl-preview { display: grid; justify-items: center; gap: 6px; }
+.lbl-preview .lbl { width: 38.1mm; height: 21.2mm; background: #fff; border: 1px dashed var(--line-2); border-radius: 4px; zoom: 1.6; }
+
+/* ---------- Impressão ---------- */
+#print-root { display: none; }
+.lbl { box-sizing: border-box; width: 100%; height: 100%; padding: 1.1mm 1.6mm .8mm; display: grid; grid-template-rows: auto auto minmax(0, 1fr); color: #000; font-family: var(--font); overflow: hidden; }
+.lbl-name { font-size: 5.6pt; line-height: 1.15; font-weight: 500; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.lbl-price { font-size: 9.5pt; font-weight: 700; line-height: 1.15; }
+.lbl-code { display: grid; grid-template-rows: minmax(0, 1fr) auto; min-height: 0; }
+.lbl-code .bc { display: block; width: 100%; height: 100%; min-height: 0; }
+.lbl-digits { font-size: 5.5pt; letter-spacing: .08em; text-align: center; line-height: 1.1; }
+.rc { color: #000; font-family: var(--font); font-size: 9pt; line-height: 1.3; }
+.rc .c { text-align: center; }
+.rc .b { font-weight: 700; }
+.rc .big { font-size: 12pt; font-weight: 700; }
+.rc .small { font-size: 7.5pt; }
+.rc .r { display: flex; justify-content: space-between; gap: 2mm; }
+.rc .r > span:last-child { white-space: nowrap; }
+.rc .it { margin: 1mm 0; }
+.rc hr { border: 0; border-top: 1px dashed #000; margin: 2mm 0; }
+.rc-logo { width: 9mm; height: 9mm; margin: 0 auto 1mm; color: #000; }
+.rc-logo circle { fill: #fff; }
+@media print {
+  html, body { background: #fff !important; height: auto; }
+  body.is-printing > *:not(#print-root) { display: none !important; }
+  body.is-printing #print-root { display: block; }
+  .paper-58 .rc { width: 48mm; padding: 2mm 0; margin: 0 auto; }
+  .paper-80 .rc { width: 72mm; padding: 3mm 0; margin: 0 auto; }
+  .paper-a4 .rc { width: 90mm; margin: 0 auto; font-size: 10pt; }
+  .lbl-sheet { position: relative; width: 210mm; height: 297mm; overflow: hidden; break-after: page; }
+  .lbl-sheet:last-child { break-after: auto; }
+  .lbl-cell { position: absolute; width: 38.1mm; height: 21.2mm; }
+  .lbl-roll .lbl { width: 40mm; height: 25mm; break-after: page; padding: 1.5mm 2mm 1mm; }
+  .lbl-roll .lbl-name { font-size: 6.5pt; }
+  .lbl-roll .lbl-price { font-size: 11pt; }
+}

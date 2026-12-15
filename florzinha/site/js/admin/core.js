@@ -10,6 +10,7 @@ export const db = configured
 export const state = {
   me: null,            // { role, name, email }
   settings: null,
+  cash: null,         // caixa aberto (ou null)
   categories: [],
   products: [],
   byId: new Map(),
@@ -49,7 +50,11 @@ export async function loadCategories() {
 export async function loadSettings() {
   state.settings = await q(db.from('store_settings').select('*').single());
 }
-export const loadBase = () => Promise.all([loadProducts(), loadCategories(), loadSettings()]);
+export async function loadCash() {
+  state.cash = await q(db.from('cash_sessions').select('*').eq('status', 'aberto').maybeSingle());
+  return state.cash;
+}
+export const loadBase = () => Promise.all([loadProducts(), loadCategories(), loadSettings(), loadCash()]);
 
 /** Recarrega um produto só (depois de venda/movimentação/edição). */
 export async function refreshProduct(id) {
@@ -96,15 +101,18 @@ export const paymentName = (k) => PAYMENTS.find(([key]) => key === k)?.[1] || k;
 
 export const KINDS = { entrada: 'Entrada', saida: 'Saída', ajuste: 'Ajuste', venda: 'Venda', cancelamento: 'Cancelamento' };
 
-/** Reduz a foto (máx. 1000 px) e envia ao bucket público; devolve a URL. */
+export const MAX_PHOTOS = 6;
+
+/** Reduz a foto (máx. 1200 px) e envia ao bucket público; devolve a URL. */
 export async function uploadPhoto(file) {
+  if (file.type && !file.type.startsWith('image/')) throw new Error(`"${file.name}" não é uma imagem.`);
   const url = URL.createObjectURL(file);
   try {
     const img = await new Promise((ok, fail) => {
       const im = new Image(); im.onload = () => ok(im);
       im.onerror = () => fail(new Error('Não consegui ler esta imagem. Tente outra foto.')); im.src = url;
     });
-    const scale = Math.min(1, 1000 / Math.max(img.naturalWidth, img.naturalHeight));
+    const scale = Math.min(1, 1200 / Math.max(img.naturalWidth, img.naturalHeight));
     const cv = document.createElement('canvas');
     cv.width = Math.round(img.naturalWidth * scale); cv.height = Math.round(img.naturalHeight * scale);
     const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height);
@@ -115,6 +123,15 @@ export async function uploadPhoto(file) {
     await q(db.storage.from('produtos').upload(path, blob, { contentType: 'image/jpeg', cacheControl: '31536000' }));
     return db.storage.from('produtos').getPublicUrl(path).data.publicUrl;
   } finally { URL.revokeObjectURL(url); }
+}
+
+/** Apaga do armazenamento fotos que deixaram de ser usadas (melhor esforço). */
+export async function removePhotos(urls) {
+  const mark = '/storage/v1/object/public/produtos/';
+  const paths = urls.map((u) => (u || '').split(mark)[1]).filter(Boolean).map((x) => decodeURIComponent(x.split('?')[0]));
+  if (!paths.length) return;
+  const { error } = await db.storage.from('produtos').remove(paths);
+  if (error) console.warn('fotos não apagadas', error);
 }
 
 /** Endereço da vitrine (a gestão fica em /admin/). */

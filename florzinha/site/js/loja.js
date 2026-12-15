@@ -22,7 +22,7 @@ async function load() {
   if (!CONFIG.supabaseUrl || !CONFIG.supabaseKey) { fail('Vitrine em preparação', 'Em breve os produtos da Florzinha aparecem aqui.'); return; }
   // cliente só de leitura: nunca usa a sessão da gestão
   const db = window.supabase.createClient(CONFIG.supabaseUrl, CONFIG.supabaseKey, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: 'florzinha-vitrine' } });
-  const cols = 'id,name,brand,shade,description,category_id,sale_price,promo_price,image_url,featured,availability,created_at';
+  const cols = 'id,name,brand,shade,description,category_id,sale_price,promo_price,image_url,images,featured,availability,created_at';
   const all = async () => {
     const out = [];
     for (let from = 0; ; from += 1000) {
@@ -74,7 +74,7 @@ function tags(p) {
 const card = (p) => html`
   <article class="pcard ${soldOut(p) ? 'off' : ''}" data-id="${p.id}">
     <button class="pcard-open" data-open aria-label="Ver ${fullName(p)}">
-      <span class="pic">${thumb(p)}${tags(p)}</span>
+      <span class="pic">${thumb(p)}${p.images?.[1] ? html`<img class="thumb alt" src="${p.images[1]}" alt="" loading="lazy" decoding="async">` : ''}${tags(p)}</span>
       <span class="info"><span class="brandname">${p.brand}</span><h3>${p.name}</h3><span class="shade">${p.shade || ' '}</span></span>
     </button>
     <div class="buy">${priceBlock(p)}
@@ -122,11 +122,23 @@ function addToBag(p, qty = 1) {
   toast(`${p.name} na sacola`);
 }
 
+/** Fotos do produto: uma só, ou galeria deslizável com pontinhos. */
+function gallery(p) {
+  const imgs = (p.images?.length ? p.images : [p.image_url]).filter(Boolean);
+  if (imgs.length < 2) return html`<div class="pic">${thumb(p)}${tags(p)}</div>`;
+  return html`<div class="pic gal">
+    <div class="gal-track" data-track tabindex="0" aria-label="Fotos de ${p.name}">${imgs.map((u, i) => html`<img class="thumb" src="${u}" alt="${p.name} — foto ${i + 1} de ${imgs.length}" ${i ? 'loading=lazy' : ''} decoding="async">`)}</div>
+    ${tags(p)}
+    <button class="gal-nav prev" data-nav="-1" aria-label="Foto anterior">‹</button><button class="gal-nav next" data-nav="1" aria-label="Próxima foto">›</button>
+    <div class="dots">${imgs.map((_, i) => html`<button data-dot="${i}" aria-label="Foto ${i + 1}" aria-current="${i === 0}"></button>`)}</div>
+  </div>`;
+}
+
 function openProduct(p) {
   let qty = 1; const st = data.settings;
   const s = sheet({
     title: p.brand || st.name, cls: 'pview', full: true,
-    body: html`<div class="pic">${thumb(p)}${tags(p)}</div>
+    body: html`${gallery(p)}
       <div class="stack">
         <div><h3>${p.name}</h3>${p.shade ? html`<p class="muted">Cor / tom: ${p.shade}</p>` : ''}</div>
         ${priceBlock(p)}
@@ -138,6 +150,18 @@ function openProduct(p) {
           ${st.whatsapp ? html`<a class="btn ghost block" target="_blank" rel="noopener" href="${waLink(st.whatsapp, `Olá! Tenho uma dúvida sobre "${fullName(p)}".`)}">${raw(icon.whats)} Tirar dúvida no WhatsApp</a>` : ''}`}
       </div>`,
   });
+  const track = $('[data-track]', s.el);
+  if (track) {
+    const dots = [...s.el.querySelectorAll('[data-dot]')];
+    const at = () => Math.round(track.scrollLeft / track.clientWidth);
+    const go = (i) => track.scrollTo({ left: Math.max(0, Math.min(dots.length - 1, i)) * track.clientWidth, behavior: 'smooth' });
+    track.addEventListener('scroll', () => { const i = at(); dots.forEach((d, n) => d.setAttribute('aria-current', String(n === i))); }, { passive: true });
+    s.el.addEventListener('click', (e) => {
+      const d = e.target.closest('[data-dot]'); if (d) go(Number(d.dataset.dot));
+      const n = e.target.closest('[data-nav]'); if (n) go(at() + Number(n.dataset.nav));
+    });
+    track.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); go(at() + (e.key === 'ArrowRight' ? 1 : -1)); } });
+  }
   s.el.addEventListener('click', (e) => {
     const q = e.target.closest('[data-q]');
     if (q) { qty = Math.max(1, Math.min(20, qty + Number(q.dataset.q))); $('[data-qty]', s.el).textContent = qty; }

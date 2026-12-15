@@ -7,7 +7,7 @@ import { openProductForm, productRow } from './forms.js';
 let root = null;
 const view = { term: '', cat: '', status: 'ativos' };
 
-const STATUS = [['ativos', 'Ativos'], ['baixo', 'Estoque baixo'], ['esgotados', 'Esgotados'], ['oculto', 'Fora da vitrine'], ['arquivados', 'Arquivados']];
+const STATUS = [['ativos', 'Ativos'], ['baixo', 'Estoque baixo'], ['esgotados', 'Esgotados'], ['oculto', 'Fora da vitrine'], ['semfoto', 'Sem foto'], ['arquivados', 'Arquivados']];
 
 function filtered() {
   let list = searchProducts(view.term, { includeArchived: true, limit: 0 });
@@ -16,6 +16,7 @@ function filtered() {
     case 'baixo': return list.filter((p) => p.active && stockLevel(p) === 'low');
     case 'esgotados': return list.filter((p) => p.active && stockLevel(p) === 'out');
     case 'oculto': return list.filter((p) => p.active && !p.show_in_catalog);
+    case 'semfoto': return list.filter((p) => p.active && !p.image_url);
     case 'arquivados': return list.filter((p) => !p.active);
     default: return list.filter((p) => p.active);
   }
@@ -26,6 +27,9 @@ function draw() {
   const list = filtered();
   $('[data-cats]', root).innerHTML = html`<button class="chip" data-cat="" aria-pressed="${!view.cat}">Todas</button>
     ${state.categories.filter((c) => state.products.some((p) => p.category_id === c.id)).map((c) => html`<button class="chip" data-cat="${c.id}" aria-pressed="${view.cat === c.id}">${c.name}</button>`)}`.s;
+  const noPhoto = state.products.filter((p) => p.active && p.show_in_catalog && !p.image_url).length;
+  $('[data-tip]', root).innerHTML = noPhoto && view.status !== 'semfoto'
+    ? html`<div class="photo-tip">${raw(icon.camera)}<span><b>${noPhoto}</b> ${noPhoto === 1 ? 'produto da vitrine está' : 'produtos da vitrine estão'} sem foto</span><button class="btn soft sm" data-action="nophoto">Ver</button></div>`.s : '';
   $('[data-count]', root).textContent = `${list.length} ${list.length === 1 ? 'produto' : 'produtos'}`;
   const shown = list.slice(0, 300);
   $('[data-list]', root).innerHTML = shown.length
@@ -44,9 +48,11 @@ export function mount(el) {
         <button class="btn primary" data-action="new">${raw(icon.plus)} Novo</button>
       </div>
       <div class="chips" data-cats></div>
+      <div data-tip></div>
       <div class="row between">
         <small class="muted" data-count></small>
-        <label class="mini-select"><span class="sr">Situação</span><select data-status>${STATUS.map(([k, n]) => html`<option value="${k}" ${view.status === k ? 'selected' : ''}>${n}</option>`)}</select></label>
+        <span class="row gap"><button class="btn ghost sm" data-action="labels">${raw(icon.tag)} Etiquetas</button>
+        <label class="mini-select"><span class="sr">Situação</span><select data-status>${STATUS.map(([k, n]) => html`<option value="${k}" ${view.status === k ? 'selected' : ''}>${n}</option>`)}</select></label></span>
       </div>
     </div>
     <div class="plist card" data-list></div>`.s;
@@ -56,7 +62,9 @@ export function mount(el) {
   el.addEventListener('click', async (e) => {
     const c = e.target.closest('[data-cat]'); if (c) { view.cat = c.dataset.cat; draw(); return; }
     const b = e.target.closest('[data-action]'); if (!b) return;
+    if (b.dataset.action === 'nophoto') { view.status = 'semfoto'; $('[data-status]', el).value = 'semfoto'; draw(); return; }
     if (b.dataset.action === 'new') { await openProductForm({}); draw(); }
+    if (b.dataset.action === 'labels') { const { openLabels } = await import('./etiquetas.js'); await openLabels(); draw(); }
     if (b.dataset.action === 'edit') { await openProductForm(state.byId.get(b.dataset.id)); draw(); }
     if (b.dataset.action === 'scan') {
       const code = await openScanner({ title: 'Localizar produto' });

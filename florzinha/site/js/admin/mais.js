@@ -2,12 +2,13 @@
 import { html, raw, $, icon, toast, busy, confirmBox, downloadCSV, fmtDate, fmtTime, dayKey } from '../lib.js';
 import { db, q, state, fetchAll, isOwner, loadCategories, loadSettings, dataChanged, storefrontUrl, categoryName, paymentName, KINDS } from './core.js';
 import { askText } from './forms.js';
+import { PAPERS, printPrefs, setPrintPrefs, printReceipt } from './print.js';
 
 let root = null;
 
 function draw() {
   if (!root?.isConnected) return;
-  const st = state.settings; const me = state.me; const owner = isOwner();
+  const st = state.settings; const me = state.me; const owner = isOwner(); const pp = printPrefs();
   root.innerHTML = html`
     <section class="card pad me-card">
       <span class="avatar">${(me.name || me.email || '?').slice(0, 1).toUpperCase()}</span>
@@ -34,6 +35,10 @@ function draw() {
         </div>
         <label class="field"><span>Endereço</span><input name="address" maxlength="140" value="${st.address}"></label>
         <label class="field"><span>Horário de atendimento</span><input name="hours" maxlength="90" value="${st.hours}" placeholder="Seg a sáb, 9h às 18h"></label>
+        <div class="grid-2">
+          <label class="field"><span>CNPJ (no comprovante)</span><input name="cnpj" inputmode="numeric" maxlength="20" value="${st.cnpj || ''}" placeholder="opcional"></label>
+          <label class="field"><span>Rodapé do comprovante</span><input name="receipt_note" maxlength="120" value="${st.receipt_note || ''}"></label>
+        </div>
         <label class="field"><span>Aviso no topo da vitrine</span><input name="announcement" maxlength="120" value="${st.announcement}" placeholder="Ex.: Frete grátis no bairro"></label>
         <div>
           <label class="switch"><span>Mostrar preços na vitrine</span><input type="checkbox" name="show_prices" ${st.show_prices ? 'checked' : ''}></label>
@@ -60,6 +65,16 @@ function draw() {
           <span class="hint">A pessoa cria a conta com este e-mail na tela de entrada e já acessa vendas e estoque.</span></label>
       </form>
     </section>` : ''}
+
+    <section class="card pad">
+      <h3 class="card-title">Impressão neste aparelho</h3>
+      <div class="stack">
+        <label class="field"><span>Papel do comprovante</span><select data-pref="paper">${PAPERS.map(([k, n]) => html`<option value="${k}" ${pp.paper === k ? 'selected' : ''}>${n}</option>`)}</select></label>
+        <label class="switch" style="padding:4px 0"><span>Imprimir sozinho ao concluir a venda<small>Use no computador ou tablet do balcão</small></span><input type="checkbox" data-pref="auto" ${pp.auto ? 'checked' : ''}></label>
+        <button class="btn ghost block" data-action="test-print">${raw(icon.print)} Imprimir teste</button>
+        <p class="muted small">Funciona com qualquer impressora instalada no aparelho, inclusive impressoras térmicas de bobina no computador do caixa. No iPhone, a impressão usa o AirPrint.</p>
+      </div>
+    </section>
 
     <section class="card pad">
       <h3 class="card-title">Exportar para planilha</h3>
@@ -120,6 +135,11 @@ async function exportCsv(what) {
 
 export function mount(el, { logout }) {
   root = el;
+  el.addEventListener('change', (e) => {
+    const k = e.target.dataset.pref; if (!k) return;
+    setPrintPrefs({ [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
+    toast('Preferência salva neste aparelho');
+  });
   el.addEventListener('submit', (e) => {
     e.preventDefault();
     const form = e.target; const f = form.elements; const btn = $('button[type=submit]', form);
@@ -129,6 +149,7 @@ export function mount(el, { logout }) {
           name: f.name.value.trim() || 'Florzinha', tagline: f.tagline.value.trim(), whatsapp: f.whatsapp.value.trim(),
           instagram: f.instagram.value.trim().replace(/^@/, ''), address: f.address.value.trim(), hours: f.hours.value.trim(),
           announcement: f.announcement.value.trim(), show_prices: f.show_prices.checked, show_sold_out: f.show_sold_out.checked,
+          cnpj: f.cnpj.value.trim(), receipt_note: f.receipt_note.value.trim(),
         }).eq('id', true));
         await loadSettings(); toast('Dados da loja salvos');
       });
@@ -182,6 +203,10 @@ export function mount(el, { logout }) {
       case 'csv-products': await busy(b, () => exportCsv('products')); break;
       case 'csv-sales': await busy(b, () => exportCsv('sales')); break;
       case 'csv-moves': await busy(b, () => exportCsv('moves')); break;
+      case 'test-print': try {
+        printReceipt({ number: 0, created_at: new Date().toISOString(), status: 'concluida', seller_name: state.me.name, subtotal: 24.9, discount: 0, total: 24.9, payment_method: 'pix',
+          sale_items: [{ qty: 1, product_name: 'Teste de impressão', unit_price: 24.9, total: 24.9 }] });
+      } catch (err) { toast(err.message, 'err'); } break;
       case 'logout': if (await confirmBox('Sair da gestão neste aparelho?', { ok: 'Sair' })) logout(); break;
       default:
     }
