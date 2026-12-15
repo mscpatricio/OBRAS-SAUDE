@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Florzinha · Maquiagem &amp; beleza</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Vitrine da Florzinha: maquiagem e beleza com estoque atualizado em tempo real. Escolha seus produtos e peça pelo WhatsApp.">
+<meta name="theme-color" content="#FFF9FA">
+<meta property="og:title" content="Florzinha · Maquiagem &amp; beleza">
+<meta property="og:description" content="Veja o que tem na loja agora e peça pelo WhatsApp.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="img/compartilhar.png">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/icone-180.png">
+<link rel="preload" href="fonts/outfit-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/loja.css">
+</head>
+<body>
+<div class="announce" id="aviso" hidden></div>
+<header class="top">
+  <a class="brand" href="./" aria-label="Florzinha, início"><img src="img/logo.svg" alt="Florzinha" width="190" height="54"></a>
+  <button class="bag-btn" id="abrir-sacola" aria-label="Abrir sacola">
+    <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8h12l1 12H5L6 8Z"/><path d="M9 8V7a3 3 0 0 1 6 0v1"/></svg>
+    <span>Sacola</span><b id="sacola-qtd" hidden>0</b>
+  </button>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="hero-text">
+      <p class="eyebrow">Disponível na loja agora</p>
+      <h1 id="frase">Maquiagem &amp; beleza</h1>
+      <p class="hero-sub">Tudo o que aparece aqui está em estoque. Monte sua sacola e envie o pedido pelo WhatsApp.</p>
+      <div class="hero-cta">
+        <a class="btn primary lg" href="#produtos">Ver produtos</a>
+        <a class="btn whats lg" id="hero-whats" target="_blank" rel="noopener" hidden>Falar no WhatsApp</a>
+      </div>
+    </div>
+    <div class="hero-art" aria-hidden="true"><img src="img/marca.svg" alt="" width="220" height="220"><img src="img/marca.svg" alt="" width="90" height="90"><img src="img/marca.svg" alt="" width="56" height="56"></div>
+  </section>
+
+  <section id="destaques" class="featured" hidden>
+    <h2>Destaques</h2>
+    <div class="scroller" id="lista-destaques"></div>
+  </section>
+
+  <section id="produtos" class="catalog">
+    <div class="filters">
+      <label class="search"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input type="search" id="busca" placeholder="Buscar batom, base, marca…" autocomplete="off" enterkeyhint="search" aria-label="Buscar produtos"></label>
+      <div class="chips" id="categorias" role="group" aria-label="Categorias"></div>
+      <div class="row between">
+        <small class="muted" id="contagem" aria-live="polite"></small>
+        <label class="sort"><span class="sr">Ordenar</span><select id="ordem">
+          <option value="novos">Novidades</option><option value="menor">Menor preço</option><option value="maior">Maior preço</option><option value="az">A–Z</option>
+        </select></label>
+      </div>
+    </div>
+    <div class="grid" id="grade"><div class="spinner"></div></div>
+  </section>
+</main>
+
+<footer class="foot">
+  <img src="img/logo-vertical.svg" alt="Florzinha" width="170" height="118">
+  <ul id="contatos"></ul>
+  <p class="muted small">Estoque atualizado em tempo real · pedidos sujeitos à confirmação</p>
+  <a class="muted small" href="admin/">Área da loja</a>
+</footer>
+
+<noscript><p style="padding:24px;text-align:center">Ative o JavaScript para ver os produtos da Florzinha.</p></noscript>
+<script src="vendor/supabase.js"></script>
+<script type="module" src="js/loja.js"></script>
+</body>
+</html>
