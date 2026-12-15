@@ -5,6 +5,7 @@ import { db, q, state, findByBarcode, searchProducts, fullName, loadProducts, da
 import { cashStrip, openCash } from './caixa.js';
 import { printReceipt, printPrefs } from './print.js';
 import { openProductForm, productRow, receiptText } from './forms.js';
+import { openPairing, startCounter, remoteStrip } from './leitor.js';
 
 const CART_KEY = 'florzinha-carrinho';
 /** @type {{id:string, qty:number, price:number}[]} */
@@ -219,16 +220,33 @@ function done(sale) {
   return s.closed;
 }
 
+/** Código lido no celular-leitor: entra na venda deste balcão. */
+function remoteHandler(code, phone) {
+  const p = findByBarcode(code);
+  const sale = () => { const t = totals(); return { count: t.count, total: money(t.subtotal) }; };
+  if (!p) { beep(false); toast(`Código ${code} lido no celular não está cadastrado`, 'err'); return { ok: false, text: `Código ${code} não cadastrado`, sale: sale() }; }
+  if (!p.active) return { ok: false, text: `${p.name} está arquivado`, sale: sale() };
+  addToCart(p); beep(true);
+  const n = cart.find((l) => l.id === p.id)?.qty || 1;
+  toast(`${phone?.name ? `${phone.name}: ` : ''}${fullName(p)} · ${money(priceOf(p))}`, 'ok', 1400);
+  return { ok: true, text: `${n > 1 ? `${n}× ` : ''}${fullName(p)} · ${money(priceOf(p))}`, sale: sale() };
+}
+export const startRemoteCounter = () => startCounter(remoteHandler);
+
 export function mount(el) {
   root = el;
   el.innerHTML = html`
     <div class="sell-left">
       <div data-cash-strip>${cashStrip()}</div>
+      <div data-remote-strip>${remoteStrip()}</div>
       <div class="sell-top">
         <button class="btn primary lg block scan-cta" data-action="scan">${raw(icon.scan)} Escanear produto</button>
         <label class="search">${raw(icon.search)}<input type="search" data-search placeholder="Buscar por nome, marca ou código" autocomplete="off" enterkeyhint="search"></label>
         <div class="plist results card" data-results hidden></div>
-        <p class="wedge-hint muted small">${raw(icon.scan)} Leitor USB ou Bluetooth: é só bipar, sem clicar em nada.</p>
+        <div class="row between gap wrap readers">
+          <p class="wedge-hint muted small">${raw(icon.scan)} Leitor USB ou Bluetooth: é só bipar, sem clicar em nada.</p>
+          <button class="btn ghost sm" data-action="pair">${raw(icon.phone)} Celular como leitor</button>
+        </div>
       </div>
     </div>
     <div class="cart-col">
@@ -247,6 +265,7 @@ export function mount(el) {
   const stopData = onDataChange((what) => {
     if (!el.isConnected) { stopData(); stopWedge(); return; }
     if (what === 'cash') $('[data-cash-strip]', el).innerHTML = cashStrip().s;
+    if (what === 'leitor') $('[data-remote-strip]', el).innerHTML = remoteStrip().s || '';
   });
   const input = $('[data-search]', el);
   input.addEventListener('input', debounce(() => drawResults(input.value), 120));
@@ -270,9 +289,11 @@ export function mount(el) {
       case 'clear': if (await confirmBox('Remover todos os itens desta venda?', { ok: 'Esvaziar', danger: true })) { cart = []; save(); drawCart(); } break;
       case 'checkout': checkout(); break;
       case 'cash': openCash(); break;
+      case 'pair': openPairing({ handler: remoteHandler }); break;
       default:
     }
   });
+  startRemoteCounter();
   drawCart();
 }
 export const refresh = () => drawCart();

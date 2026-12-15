@@ -6,6 +6,17 @@ import * as produtos from './produtos.js';
 import * as estoque from './estoque.js';
 import * as resumo from './resumo.js';
 import * as mais from './mais.js';
+import { startRemote, stopCounter } from './leitor.js';
+
+/** Link do QR do balcão (…/admin/#leitor=CÓDIGO): este aparelho vira o leitor. */
+function leitorFromHash() {
+  const m = location.hash.match(/^#leitor=([A-Za-z0-9-]{8,12})$/);
+  if (!m || !state.me) return false;
+  history.replaceState(null, '', location.pathname + location.search + '#vender');
+  if (!current || current[0] !== 'vender') showTab('vender');
+  startRemote(m[1]);
+  return true;
+}
 
 const app = document.getElementById('app');
 const TABS = [
@@ -144,6 +155,8 @@ async function enter() {
       if (!current) app.innerHTML = '<div class="spinner" style="margin-top:40vh"></div>';
       await loadBase();
       showApp();
+      vender.startRemoteCounter();
+      leitorFromHash();
     } else if (r.status === 'instalar') showSetup(r.email);
     else if (r.status === 'sem_acesso') showNoAccess(r.email);
     else showLogin();
@@ -163,14 +176,14 @@ async function boot() {
     // fora do callback: chamar o cliente aqui dentro pode travar o Supabase
     setTimeout(() => {
       if (event === 'PASSWORD_RECOVERY') { recovering = true; showNewPassword(); return; }
-      if (event === 'SIGNED_OUT') { state.me = null; showLogin(); return; }
+      if (event === 'SIGNED_OUT') { state.me = null; stopCounter(); showLogin(); return; }
       if (event === 'SIGNED_IN' && session && !state.me && !recovering) enter();
     }, 0);
   });
   const { data } = await db.auth.getSession();
   if (data.session) await enter(); else if (!recovering) showLogin();
 
-  window.addEventListener('hashchange', () => { if (state.me && current && tabFromHash() !== current[0]) showTab(tabFromHash()); });
+  window.addEventListener('hashchange', () => { if (leitorFromHash()) return; if (state.me && current && tabFromHash() !== current[0]) showTab(tabFromHash()); });
   // ao voltar para o app (outro aparelho pode ter vendido), recarrega os produtos
   let last = Date.now();
   document.addEventListener('visibilitychange', async () => {

@@ -18,7 +18,7 @@ Sistema da loja de maquiagem **Florzinha**, feito para ser usado no iPhone e no 
 | Dados | Supabase (Postgres + login + armazenamento das fotos) |
 | Leitor | `BarcodeDetector` nativo quando existe; no Safari do iPhone usa ZXing em WebAssembly (`site/vendor/`) |
 
-Regras importantes do banco (`supabase/migrations/`, rodar na ordem 0001 → 0002 → 0003):
+Regras importantes do banco (`supabase/migrations/`, rodar na ordem 0001 → 0002 → 0003 → 0004):
 
 - O visitante da vitrine lê apenas nome, marca, cor, descrição, preço, foto e a situação
   (`disponivel`, `ultimas`, `esgotado`). **Custo e quantidade exata nunca saem do banco.**
@@ -31,6 +31,8 @@ Regras importantes do banco (`supabase/migrations/`, rodar na ordem 0001 → 000
   esperado na gaveta é calculado no banco (troco inicial + vendas em dinheiro + suprimentos − sangrias).
 - Cada produto tem até 6 fotos (`images`); a primeira é a capa e o banco a mantém em `image_url`.
   Só a equipe envia ou apaga fotos no armazenamento.
+- O celular-leitor conversa com o balcão por canais privados do Supabase Realtime
+  (`leitor:<código>`); a regra em `realtime.messages` deixa só a equipe entrar, ler e enviar.
 
 ## Colocar no ar
 
@@ -80,6 +82,12 @@ ter o ícone da Florzinha como aplicativo.
   e os caixas anteriores ficam em *Resumo*.
 - **Leitor USB/Bluetooth**: na tela *Vender* é só bipar, sem clicar em nada; o produto entra na
   venda. Código desconhecido oferece o cadastro.
+- **Celular como leitor**: no computador ou tablet do balcão, *Vender › Celular como leitor*
+  mostra um QR code. No celular, aponte a câmera para ele e abra o link (ou, no app,
+  *Vender › Celular como leitor › Ler QR do balcão*). Cada produto bipado no celular entra na
+  venda do balcão, e o celular mostra o que entrou e o total. O balcão guarda o código; o celular
+  lembra o último balcão (*Reconectar*). *Trocar código* desconecta os celulares antigos.
+  O leitor do app lê código de barras e QR code.
 - **Comprovante**: *Imprimir* depois da venda (ou na venda em *Resumo*). Papel 58 mm, 80 mm
   ou A4 e impressão automática em *Mais › Impressão neste aparelho*; CNPJ e rodapé em
   *Mais › Dados da loja*. **É um comprovante sem valor fiscal**: emissão de NFC-e não está incluída.
@@ -102,4 +110,4 @@ florzinha/
 ```
 
 Bibliotecas incluídas em `site/vendor/`: `@supabase/supabase-js` 2.120.0,
-`barcode-detector` 3.2.6 e `zxing-wasm` 3.1.9. Fonte: Outfit (SIL Open Font License).
+`barcode-detector` 3.2.6, `zxing-wasm` 3.1.9 e `qrcode-generator` 2.0.4 (MIT, em `vendor/qrcode.js`). Fonte: Outfit (SIL Open Font License).
