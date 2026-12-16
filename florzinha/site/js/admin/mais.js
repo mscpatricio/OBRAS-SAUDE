@@ -90,6 +90,7 @@ function draw() {
       <p class="muted">No Safari, toque em <b>Compartilhar</b> ${raw(icon.share)} e depois em <b>Adicionar à Tela de Início</b>. O ícone da Florzinha abre a gestão em tela cheia.</p>
     </section>
 
+    <a class="btn soft block" href="../manual/" target="_blank" rel="noopener">${raw(icon.book)} Manual de uso</a>
     <button class="btn ghost block" data-action="logout">${raw(icon.logout)} Sair</button>
     <p class="muted small" style="text-align:center">Florzinha · gestão</p>`.s;
   if (owner) drawStaff();

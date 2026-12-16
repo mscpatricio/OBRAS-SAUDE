@@ -7,6 +7,8 @@ Sistema da loja de maquiagem **Florzinha**, feito para ser usado no iPhone e no 
   suprimento e fechamento), comprovante e etiquetas impressos, resumo de vendas e exportação para planilha.
 - **Vitrine** (`site/`) — página pública que mostra só o que está em estoque e monta o pedido
   pelo WhatsApp.
+- **Manual da dona** (`site/manual/`) — passo a passo ilustrado de todo o sistema, na web em
+  `/manual/` e em PDF (`manual-florzinha.pdf`). A tela *Mais* da gestão tem o botão *Manual de uso*.
 - **Logo** (`site/img/`) — `logo.svg`, `logo-vertical.svg`, `logo-branca.svg`, `marca.svg`,
   `icone.svg` e versões PNG.
 
@@ -103,7 +105,7 @@ ter o ícone da Florzinha como aplicativo.
 
 ```
 florzinha/
-├── site/               páginas publicadas (vitrine em /, gestão em /admin/)
+├── site/               páginas publicadas (vitrine em /, gestão em /admin/, manual em /manual/)
 │   ├── css/  js/  img/  fonts/  vendor/
 ├── supabase/migrations esquema do banco
 └── tools/build-logo.cjs gera os SVGs da logo (texto convertido em curvas)
