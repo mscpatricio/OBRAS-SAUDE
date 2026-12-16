@@ -65,6 +65,20 @@ Segue a seção 4.2 da especificação: `src/app` (rotas), `src/components`, `sr
 - `autuam_app` é um papel sem login. Em produção, o usuário de conexão da aplicação deve ser membro dele (`GRANT autuam_app TO <usuario>`), e não o dono das tabelas.
 - Seed fictício (`prisma/seed/`): 1 clínica, 1 admin, 2 terapeutas, 2 responsáveis, 1 professora, 2 pacientes e 30 dias de registros. Os números esperados de sono × crise estão em `prisma/seed/plan.ts` (`expectedSleepVsSchoolCrisis`).
 
+## Autenticação e acesso (ETAPA 2)
+
+- **Supabase Auth**: senha ou link mágico (`/login`). Contas só nascem por convite (`shouldCreateUser: false`).
+- **MFA (TOTP) obrigatório** para `CLINIC_ADMIN` e `THERAPIST`: sem `aal2`, `getContext()` manda para `/mfa`.
+- **Seletor de clínica** (`/select-clinic`) quando o usuário tem mais de um vínculo; a escolha fica num cookie `httpOnly` e só vale se for um vínculo ativo do próprio usuário.
+- **Inatividade**: o `src/proxy.ts` encerra a sessão de profissionais após 30 min sem requisições.
+- `getContext()` (`src/lib/auth/session.ts`) devolve `{ userId, clinicId, role }` da sessão. Rotas de API usam `getApiContext()` e respondem 401 sem sessão.
+- **Acesso a dados** só pelos helpers de `src/lib/db` (o lint bloqueia o Prisma direto fora dali). Cada helper:
+  1. confere tenant, vínculo ativo (`CareTeamMember`, `Guardianship` ou `SchoolAccess` não revogado e não expirado) e visibilidade do registro;
+  2. roda numa transação com `SET LOCAL ROLE autuam_app` e o contexto em `app.user_id`/`app.clinic_id`/`app.role`, para o **RLS** do Postgres repetir as mesmas regras;
+  3. grava `AuditLog` da leitura (ou `ACCESS_DENIED`) e responde 404 igual para "não existe" e "não pode ver".
+- O usuário de conexão da aplicação precisa poder assumir o papel: `GRANT autuam_app TO <usuario>`.
+- Sem `NEXT_PUBLIC_SUPABASE_URL`/`NEXT_PUBLIC_SUPABASE_ANON_KEY`, o login mostra "não configurado" e as páginas protegidas redirecionam para ele.
+
 ## CI
 
 `.github/workflows/ci.yml` roda lint, typecheck e testes de unidade em todo push e pull request; o Playwright roda em seguida.
