@@ -1,0 +1,10 @@
+// Data model arrives in ETAPA 1 (spec section 5).
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
