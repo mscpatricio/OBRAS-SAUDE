@@ -58,5 +58,5 @@ Registrar a decisão em `docs/ESTADO.md` e, se for migração, reescrever a list
   `pnpm install`, `pnpm toolchain --baixar`, `pnpm test`, `pnpm dev`.
 - **Repositório próprio.** O projeto vive numa subpasta de outro repositório; a CI em `.github/` só roda quando ele
   estiver na raiz de um repositório seu.
-- **Documento de origem.** A especificação original (artefato "PROMPT-DELPHIA-STUDIO-CLAUDE-CODE") ainda usa o nome
-  antigo e a visão de negócio antiga; atualizar depois da decisão do passo 3.
+- **Documento de origem.** A especificação original (artefato "PROMPT-PASCALINA-STUDIO-CLAUDE-CODE") já usa o nome
+  novo, mas ainda traz a visão de negócio antiga; atualizar depois da decisão do passo 3.
