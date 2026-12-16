@@ -3,6 +3,10 @@ import { decryptField, parseEncryptionKey } from "@/lib/security/crypto";
 import { expectedSleepVsSchoolCrisis, ids } from "../../prisma/seed/plan";
 import { prisma } from "./prisma";
 
+// Other test files add their own rows; count only what the seed created.
+const seedUserIds = Object.values(ids.users) as string[];
+const seedPatientIds = Object.values(ids.patients) as string[];
+
 afterAll(() => prisma.$disconnect());
 
 describe("fictitious seed (rebuilt from zero by global setup)", () => {
@@ -10,18 +14,19 @@ describe("fictitious seed (rebuilt from zero by global setup)", () => {
     expect(await prisma.clinic.count()).toBeGreaterThanOrEqual(1);
     const memberships = await prisma.membership.groupBy({
       by: ["role"],
-      where: { clinicId: ids.clinic },
+      where: { clinicId: ids.clinic, userId: { in: seedUserIds } },
       _count: true,
     });
     const byRole = Object.fromEntries(memberships.map((m) => [m.role, m._count]));
     expect(byRole).toEqual({ CLINIC_ADMIN: 1, THERAPIST: 2, PARENT: 2, TEACHER: 1 });
-    expect(await prisma.patient.count({ where: { clinicId: ids.clinic } })).toBe(2);
+    expect(await prisma.patient.count({ where: { id: { in: seedPatientIds } } })).toBe(2);
   });
 
   it("links therapists, guardians and the teacher to patients", async () => {
-    expect(await prisma.careTeamMember.count()).toBe(3);
-    expect(await prisma.guardianship.count()).toBe(2);
-    const access = await prisma.schoolAccess.findMany();
+    const bySeed = { userId: { in: seedUserIds }, patientId: { in: seedPatientIds } };
+    expect(await prisma.careTeamMember.count({ where: bySeed })).toBe(3);
+    expect(await prisma.guardianship.count({ where: bySeed })).toBe(2);
+    const access = await prisma.schoolAccess.findMany({ where: bySeed });
     expect(access).toHaveLength(1);
     expect(access[0].patientId).toBe(ids.patients.lucas);
     expect(access[0].revokedAt).toBeNull();

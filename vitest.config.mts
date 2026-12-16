@@ -22,6 +22,7 @@ export default defineConfig({
           environment: "node",
           include: ["tests/db/**/*.test.ts"],
           globalSetup: ["./tests/db/global-setup.ts"],
+          setupFiles: ["./tests/db/setup-env.ts"],
           fileParallelism: false,
           testTimeout: 30_000,
           hookTimeout: 120_000,
