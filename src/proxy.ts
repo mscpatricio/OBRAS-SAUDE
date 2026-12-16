@@ -1,10 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 /**
- * Placeholder. Session refresh, RBAC route guards and the 30-minute
+ * Next.js 16 renamed `middleware` to `proxy` (spec 4.2 still says middleware.ts).
+ * Placeholder: session refresh, RBAC route guards and the 30-minute
  * inactivity timeout for professionals arrive in ETAPA 2.
  */
-export function middleware(_request: NextRequest): NextResponse {
+export function proxy(_request: NextRequest): NextResponse {
   return NextResponse.next();
 }
 
