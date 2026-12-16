@@ -1,4 +1,6 @@
-// Data model arrives in ETAPA 1 (spec section 5).
+// Data model: spec section 5 (Autuam_Especificacao_Tecnica_v2.md), copied verbatim.
+// Extra database rules (append-only AuditLog, immutable approved Report) live
+// in the hand-written SQL migration that follows the initial one.
 
 generator client {
   provider = "prisma-client"
@@ -7,4 +9,273 @@ generator client {
 
 datasource db {
   provider = "postgresql"
+}
+
+enum Role {
+  CLINIC_ADMIN
+  THERAPIST
+  PARENT
+  TEACHER
+}
+
+enum EntrySource {
+  THERAPY_SESSION
+  HOME_DIARY
+  SCHOOL_LOG
+}
+
+enum EntryCategory {
+  THERAPY_SESSION
+  DYSREGULATION_CRISIS
+  SLEEP_FEEDING_ROUTINE
+  SCHOOL_EVENT
+  OTHER
+}
+
+enum EntryStatus {
+  UPLOADED
+  AWAITING_CONSENT
+  TRANSCRIBING
+  EXTRACTING
+  NEEDS_REVIEW
+  DONE
+  FAILED
+}
+
+enum Visibility {
+  CLINIC_ONLY
+  FAMILY
+  SCHOOL
+}
+
+enum ReportType {
+  CLINICAL_NOTE
+  PARENT_SUMMARY
+  SCHOOL_PEI_GUIDANCE
+  HEALTH_PLAN_REPORT
+}
+
+enum ReportStatus {
+  DRAFT_AI
+  IN_REVIEW
+  APPROVED
+  SHARED
+  REJECTED
+}
+
+enum ConsentScope {
+  AI_PROCESSING
+  SCHOOL_SHARING
+  AUDIO_RETENTION
+}
+
+enum AlertType {
+  RISK_SIGNAL
+  PATTERN
+  MANAGEMENT_DIVERGENCE
+}
+
+enum AlertStatus {
+  OPEN
+  ACKNOWLEDGED
+  DISMISSED
+  RESOLVED
+}
+
+model Clinic {
+  id          String       @id @default(cuid())
+  name        String
+  cnpj        String?      @unique
+  memberships Membership[]
+  patients    Patient[]
+  createdAt   DateTime     @default(now())
+}
+
+model User {
+  id              String       @id // = id do Supabase Auth
+  email           String       @unique
+  name            String
+  professionalReg String? // ex.: "CRP 10/12345", "CREFITO", "CRFa"
+  memberships     Membership[]
+  createdAt       DateTime     @default(now())
+}
+
+model Membership {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  clinicId  String
+  clinic    Clinic   @relation(fields: [clinicId], references: [id])
+  role      Role
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, clinicId, role])
+  @@index([clinicId])
+}
+
+model Patient {
+  id             String              @id @default(cuid())
+  clinicId       String
+  clinic         Clinic              @relation(fields: [clinicId], references: [id])
+  fullNameEnc    String // criptografado no nível de campo
+  displayName    String // apelido/primeiro nome para a UI
+  birthDate      DateTime
+  supportLevel   Int? // 1, 2 ou 3 (DSM-5-TR)
+  sensoryProfile Json?
+  careTeam       CareTeamMember[]
+  guardians      Guardianship[]
+  schoolAccess   SchoolAccess[]
+  guidelines     CarePlanGuideline[]
+  entries        TimelineEntry[]
+  reports        Report[]
+  consents       ConsentRecord[]
+  alerts         Alert[]
+  createdAt      DateTime            @default(now())
+
+  @@index([clinicId])
+}
+
+model CareTeamMember {
+  id        String  @id @default(cuid())
+  patientId String
+  patient   Patient @relation(fields: [patientId], references: [id])
+  userId    String
+  specialty String // "FONO", "TO", "PSICOLOGIA_ABA", "NEUROPEDIATRIA"...
+  active    Boolean @default(true)
+
+  @@unique([patientId, userId])
+}
+
+model Guardianship {
+  id              String  @id @default(cuid())
+  patientId       String
+  patient         Patient @relation(fields: [patientId], references: [id])
+  userId          String
+  relationship    String // "MAE", "PAI", "RESPONSAVEL_LEGAL"
+  isLegalGuardian Boolean @default(true)
+
+  @@unique([patientId, userId])
+}
+
+model SchoolAccess {
+  id          String    @id @default(cuid())
+  patientId   String
+  patient     Patient   @relation(fields: [patientId], references: [id])
+  userId      String // professor
+  schoolName  String
+  grantedById String // responsável que autorizou
+  expiresAt   DateTime? // fim do ano letivo
+  revokedAt   DateTime?
+
+  @@unique([patientId, userId])
+}
+
+model CarePlanGuideline {
+  id        String   @id @default(cuid())
+  patientId String
+  patient   Patient  @relation(fields: [patientId], references: [id])
+  authorId  String
+  text      String   @db.Text // ex.: "Em crise, reduzir estímulos e oferecer abafador"
+  context   String // "CASA", "ESCOLA", "TODOS"
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
+
+model TimelineEntry {
+  id             String         @id @default(cuid())
+  clinicId       String // redundante de propósito, para RLS
+  patientId      String
+  patient        Patient        @relation(fields: [patientId], references: [id])
+  authorId       String
+  source         EntrySource
+  category       EntryCategory?
+  status         EntryStatus    @default(UPLOADED)
+  visibility     Visibility     @default(CLINIC_ONLY)
+  audioPath      String? // caminho no bucket privado (não URL)
+  transcriptEnc  String?        @db.Text // criptografado
+  structuredData Json? // saída validada pelo Zod
+  promptVersion  String?
+  modelId        String?
+  reviewedById   String?
+  reviewedAt     DateTime?
+  failureReason  String?
+  occurredAt     DateTime
+  createdAt      DateTime       @default(now())
+
+  @@index([patientId, occurredAt])
+  @@index([clinicId])
+}
+
+model Report {
+  id           String       @id @default(cuid())
+  clinicId     String
+  patientId    String
+  patient      Patient      @relation(fields: [patientId], references: [id])
+  type         ReportType
+  version      Int          @default(1)
+  previousId   String? // versão anterior (correções)
+  contentMd    String       @db.Text
+  contentHash  String? // gravado na aprovação
+  status       ReportStatus @default(DRAFT_AI)
+  periodStart  DateTime
+  periodEnd    DateTime
+  approvedById String?
+  approvedAt   DateTime?
+  sharedAt     DateTime?
+  createdAt    DateTime     @default(now())
+}
+
+model ConsentRecord {
+  id          String       @id @default(cuid())
+  patientId   String
+  patient     Patient      @relation(fields: [patientId], references: [id])
+  guardianId  String // User com Guardianship legal
+  scope       ConsentScope
+  termVersion String // versão do texto aceito
+  termHash    String // hash do texto exibido
+  granted     Boolean
+  ipAddress   String
+  userAgent   String
+  recordedAt  DateTime     @default(now())
+  revokedAt   DateTime?
+
+  @@index([patientId, scope])
+}
+
+model Alert {
+  id          String      @id @default(cuid())
+  clinicId    String
+  patientId   String
+  patient     Patient     @relation(fields: [patientId], references: [id])
+  type        AlertType
+  status      AlertStatus @default(OPEN)
+  summary     String      @db.Text
+  evidence    Json // ids dos registros e trechos
+  metrics     Json? // números calculados em código
+  handledById String?
+  handledAt   DateTime?
+  createdAt   DateTime    @default(now())
+}
+
+model PiiMap {
+  id        String   @id @default(cuid())
+  entryId   String   @unique
+  mapEnc    String   @db.Text // { "[PESSOA_1]": "Ana" } criptografado
+  createdAt DateTime @default(now())
+}
+
+model AuditLog {
+  id           String   @id @default(cuid())
+  clinicId     String?
+  userId       String
+  action       String // VIEW_PATIENT, VIEW_ENTRY, APPROVE_REPORT, EXPORT_DATA, GRANT_CONSENT, REVOKE_CONSENT...
+  resourceType String
+  resourceId   String
+  ipAddress    String?
+  userAgent    String?
+  metadata     Json? // nunca conteúdo clínico
+  createdAt    DateTime @default(now())
+
+  @@index([clinicId, createdAt])
 }
