@@ -61,7 +61,11 @@ describe("Row Level Security", () => {
 
   it("the admin sees the clinic's patients but no entries, reports or alerts", async () => {
     const ana = ctxFor(users.admin, "CLINIC_ADMIN");
-    expect(await visiblePatients(ana)).toEqual([patients.lucas, patients.marina].sort());
+    const seen = await visiblePatients(ana);
+    expect(seen).toEqual(expect.arrayContaining([patients.lucas, patients.marina]));
+    expect(seen).not.toContain(clinicB.patientId);
+    const clinics = await prisma.patient.findMany({ where: { id: { in: seen } }, select: { clinicId: true } });
+    expect(new Set(clinics.map((c) => c.clinicId))).toEqual(new Set([seed.clinic]));
     const counts = await withAccessContext(ana, async (tx) => ({
       entries: await tx.timelineEntry.count(),
       reports: await tx.report.count(),

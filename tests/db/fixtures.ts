@@ -72,3 +72,36 @@ export async function entryIdOf(visibility: "CLINIC_ONLY" | "FAMILY" | "SCHOOL")
   });
   return entry.id;
 }
+
+/** A new patient in the seed clinic with its own legal guardian (PARENT). */
+export async function createFamily(options: { legalGuardian?: boolean } = {}) {
+  const suffix = randomUUID().slice(0, 8);
+  const patientId = `test-family-${suffix}`;
+  await prisma.patient.create({
+    data: {
+      id: patientId,
+      clinicId: ids.clinic,
+      fullNameEnc: encryptField("Criança de Teste", parseEncryptionKey(process.env.FIELD_ENCRYPTION_KEY)),
+      displayName: `Criança ${suffix}`,
+      birthDate: new Date("2020-06-01T00:00:00Z"),
+    },
+  });
+  const parentId = await createUser("Responsável de teste");
+  await prisma.membership.create({ data: { userId: parentId, clinicId: ids.clinic, role: "PARENT" } });
+  await prisma.guardianship.create({
+    data: { patientId, userId: parentId, relationship: "MAE", isLegalGuardian: options.legalGuardian ?? true },
+  });
+  return { patientId, parentId, parent: ctxFor(parentId, "PARENT") };
+}
+
+export const evidence = {
+  termVersion: "v1",
+  termHash: "a".repeat(64),
+  ipAddress: "203.0.113.7",
+  userAgent: "vitest",
+};
+
+export async function auditActions(resourceId: string): Promise<string[]> {
+  const rows = await prisma.auditLog.findMany({ where: { resourceId }, orderBy: { createdAt: "asc" } });
+  return rows.map((r) => r.action);
+}
