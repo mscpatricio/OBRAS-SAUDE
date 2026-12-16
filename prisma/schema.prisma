@@ -279,3 +279,31 @@ model AuditLog {
 
   @@index([clinicId, createdAt])
 }
+
+// ---------------------------------------------------------------------------
+// Additions beyond spec section 5 (needed by ETAPA 3; see README).
+// ---------------------------------------------------------------------------
+
+// Single-use invitation (72 h) for a guardian or a teacher, issued by the clinic.
+// Only the SHA-256 of the token is stored; the token itself travels by e-mail.
+model Invitation {
+  id              String    @id @default(cuid())
+  clinicId        String
+  patientId       String
+  email           String
+  name            String
+  role            Role // PARENT or TEACHER
+  relationship    String? // PARENT: "MAE", "PAI", "RESPONSAVEL_LEGAL"
+  isLegalGuardian Boolean   @default(false)
+  schoolName      String? // TEACHER
+  accessExpiresAt DateTime? // TEACHER: end of school year
+  tokenHash       String    @unique
+  invitedById     String
+  expiresAt       DateTime
+  usedAt          DateTime?
+  usedById        String?
+  revokedAt       DateTime?
+  createdAt       DateTime  @default(now())
+
+  @@index([patientId])
+}
