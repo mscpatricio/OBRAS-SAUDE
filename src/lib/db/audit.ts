@@ -10,7 +10,18 @@ export type AuditAction =
   | "ACCESS_DENIED"
   | "SELECT_CLINIC"
   | "SIGN_IN"
-  | "SIGN_OUT";
+  | "SIGN_OUT"
+  | "VIEW_CONSENT"
+  | "GRANT_CONSENT"
+  | "REVOKE_CONSENT"
+  | "REVOKE_SCHOOL_ACCESS"
+  | "LIST_PATIENTS"
+  | "CREATE_PATIENT"
+  | "ADD_CARE_TEAM_MEMBER"
+  | "REMOVE_CARE_TEAM_MEMBER"
+  | "CREATE_INVITATION"
+  | "REVOKE_INVITATION"
+  | "ACCEPT_INVITATION";
 
 /** Metadata must never contain clinical content, names or transcripts. */
 export type AuditMetadata = Record<string, string | number | boolean | null>;
