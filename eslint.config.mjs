@@ -15,6 +15,26 @@ export default defineConfig([
       "no-console": ["error", { allow: ["warn", "error"] }],
     },
   },
+  {
+    // Roadmap rule 6 / spec section 9: clinical data only through the
+    // context-aware helpers in src/lib/db. Type-only imports are fine.
+    files: ["src/**/*.{ts,tsx}"],
+    ignores: ["src/lib/db/**"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: ["@/lib/db/client", "**/lib/db/client", "@/generated/prisma/*", "**/generated/prisma/*", "@prisma/client", "@prisma/adapter-pg"],
+              allowTypeImports: true,
+              message: "Use os helpers de src/lib/db (com ctx e AuditLog); o Prisma direto é proibido fora de src/lib/db.",
+            },
+          ],
+        },
+      ],
+    },
+  },
   globalIgnores([
     "node_modules/**",
     ".next/**",
