@@ -79,6 +79,17 @@ Segue a seção 4.2 da especificação: `src/app` (rotas), `src/components`, `sr
 - O usuário de conexão da aplicação precisa poder assumir o papel: `GRANT autuam_app TO <usuario>`.
 - Sem `NEXT_PUBLIC_SUPABASE_URL`/`NEXT_PUBLIC_SUPABASE_ANON_KEY`, o login mostra "não configurado" e as páginas protegidas redirecionam para ele.
 
+## Pacientes, convites e consentimento (ETAPA 3)
+
+- **Admin da clínica** (`/clinic`): cadastra pacientes (nome completo criptografado), monta a equipe de cuidado (só terapeutas ativos da própria clínica) e convida responsáveis e professores.
+- **Convites** (`/invite/[token]`): token aleatório de uso único, válido por 72 h; no banco fica só o SHA-256. O aceite cria a conta (Supabase Auth), o vínculo com a clínica e o vínculo com o paciente, e envia o link de acesso.
+  - Convite de professor só sai com `SCHOOL_SHARING` ativo e é conferido de novo no aceite; o `SchoolAccess.grantedById` é o responsável que deu o consentimento.
+- **Consentimento** (`/consent`): só o responsável legal decide, um botão por escopo (`AI_PROCESSING`, `SCHOOL_SHARING`, `AUDIO_RETENTION`). Cada decisão grava versão e *hash* do termo exibido, IP e navegador. O texto está em `src/content/consent/v1.md`, **marcado como rascunho para revisão jurídica**.
+- **Revogação imediata**: retirar `SCHOOL_SHARING` encerra todos os `SchoolAccess` do paciente e cancela convites de professor pendentes, na mesma transação.
+- `hasActiveConsent(patientId, scope)` em `src/lib/consent`: sem cache, vale na próxima chamada.
+- **E-mail**: ainda não há provedor escolhido. Em desenvolvimento o envio é falso e o link do convite aparece na tela do admin; em produção o envio é recusado até configurarmos um provedor.
+- **Acréscimo ao modelo da seção 5**: tabela `Invitation` (a especificação não tinha onde guardar convites).
+
 ## CI
 
 `.github/workflows/ci.yml` roda lint, typecheck e testes de unidade em todo push e pull request; o Playwright roda em seguida.
