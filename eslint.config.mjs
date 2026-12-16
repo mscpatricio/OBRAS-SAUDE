@@ -24,6 +24,12 @@ export default defineConfig([
       "no-restricted-imports": [
         "error",
         {
+          paths: [
+            {
+              name: "cn",
+              message: "O shadcn gera esse import por engano; use cn de @/lib/utils.",
+            },
+          ],
           patterns: [
             {
               group: ["@/lib/db/client", "**/lib/db/client", "@/generated/prisma/*", "**/generated/prisma/*", "@prisma/client", "@prisma/adapter-pg"],
