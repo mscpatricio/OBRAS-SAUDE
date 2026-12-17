@@ -1,0 +1,11 @@
+**/node_modules
+**/__pycache__
+**/.pytest_cache
+frontend/dist
+frontend/public/snapshot
+dados/*.sqlite
+dados/banco
+dados/reais/*/raw
+entrada
+.env
+.git

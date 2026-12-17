@@ -25,11 +25,13 @@ _carregar_env()
 
 MODO_DEMO = os.getenv("MODO_DEMO", "true").lower() == "true"
 # Dados sintéticos e reais NUNCA no mesmo banco (regra 12)
-DB_PATH = Path(os.getenv("DATABASE_PATH", str(DADOS / ("demo.sqlite" if MODO_DEMO else "producao.sqlite"))))
+# Pasta do banco (no Docker, o volume persistente). Cada modo tem o seu arquivo.
+BANCO_DIR = Path(os.getenv("BANCO_DIR") or DADOS)
+DB_PATH = Path(os.getenv("DATABASE_PATH") or BANCO_DIR / ("demo.sqlite" if MODO_DEMO else "producao.sqlite"))
 JWT_SECRET = os.getenv("JWT_SECRET", "troque-este-segredo-em-producao")
 LICENCA_CHAVE = os.getenv("LICENCA_CHAVE", "chave-do-fornecedor-demo")
 IA_PROVEDOR = os.getenv("IA_PROVEDOR", "template")  # template | anthropic
 IA_CHAVE = os.getenv("IA_CHAVE", "")
-IA_MODELO = os.getenv("IA_MODELO", "claude-sonnet-5-5")
+IA_MODELO = os.getenv("IA_MODELO", "")  # nome do modelo indicado pelo provedor
 SAL_CPF = os.getenv("SAL_CPF", "sal-demo")
 DATA_REFERENCIA = os.getenv("DATA_REFERENCIA", "2026-12-15")

@@ -1,0 +1,39 @@
+# SIIS Cutias 360 – subir com:  docker compose up -d   (depois abrir http://localhost:8000)
+# Configuração em .env (copie de .env.example). Sem .env, sobe em modo demonstração.
+services:
+  api:
+    build: .
+    image: siis-cutias-360
+    restart: unless-stopped
+    ports:
+      - "${PORTA:-8000}:8000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      BANCO_DIR: /app/dados/banco
+    volumes:
+      - banco:/app/dados/banco
+      - ./entrada:/app/entrada
+
+  # Processa a pasta entrada/ a cada ROTINA_MINUTOS e faz o backup diário (com teste de restauração)
+  rotina:
+    image: siis-cutias-360
+    restart: unless-stopped
+    command: ["python", "-m", "etl.rotina"]
+    healthcheck:
+      disable: true   # a rotina não abre porta; a verificação de saúde é só da api
+    depends_on:
+      api:
+        condition: service_healthy
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      BANCO_DIR: /app/dados/banco
+    volumes:
+      - banco:/app/dados/banco
+      - ./entrada:/app/entrada
+
+volumes:
+  banco:

@@ -116,3 +116,35 @@ def test_api_previa_e_carga(cliente, entrar):
 
 def test_api_importacao_restrita_por_perfil(cliente, entrar):
     assert cliente.get("/api/importacao", headers=entrar("conselho")).status_code == 403
+
+
+def test_backup_com_teste_de_restauracao(tmp_path):
+    from etl import rotina
+    con = sqlite3.connect(config.DB_PATH)
+    for _ in range(3):
+        r = rotina.backup(con, tmp_path / "bk", manter=2)
+    assert r["ok"] and r["tabelas"] > 10
+    assert len(list((tmp_path / "bk").glob("siis-*.sqlite"))) <= 2
+    cop = sqlite3.connect(r["arquivo"])
+    assert cop.execute("SELECT COUNT(*) FROM governanca_usuario").fetchone()[0] > 0
+    assert con.execute("SELECT COUNT(*) FROM governanca_execucao_etl WHERE fonte='Backup do banco' AND situacao='ok'").fetchone()[0] == 3
+
+
+def test_falha_ao_mover_nao_grava_nada_e_nao_para_os_outros(monkeypatch):
+    import shutil as sh
+    con = sqlite3.connect(config.DB_PATH)
+    config.ENTRADA.mkdir(parents=True, exist_ok=True)
+    for n in ["horus_estoque_exemplo.csv", "pni_doses_exemplo.csv"]:
+        (config.ENTRADA / n).write_bytes((DESTINO / n).read_bytes())
+    real = sh.move
+
+    def move(src, dst):
+        if "horus" in str(src):
+            raise PermissionError(13, "Permission denied")
+        return real(src, dst)
+    monkeypatch.setattr(IMP.shutil, "move", move)
+    res = {r["arquivo"]: r for r in IMP.processar_pasta(con)}
+    assert res["horus_estoque_exemplo.csv"]["situacao"] == "erro" and "Nada foi gravado" in res["horus_estoque_exemplo.csv"]["mensagem"]
+    assert res["pni_doses_exemplo.csv"]["situacao"] == "ok"
+    assert not con.execute("SELECT name FROM sqlite_master WHERE name='bronze_import_horus_estoque'").fetchone() or \
+        con.execute("SELECT COUNT(*) FROM bronze_import_horus_estoque").fetchone()[0] == 0

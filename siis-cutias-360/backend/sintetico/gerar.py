@@ -66,7 +66,7 @@ def nome(sexo):
 def gerar(caminho=None) -> dict:
     t0 = time.time()
     caminho = caminho or config.DB_PATH
-    if str(caminho).endswith("producao.sqlite"):
+    if str(caminho).endswith("producao.sqlite") or (not config.MODO_DEMO and str(caminho) == str(config.DB_PATH)):
         raise SystemExit("Recusado: o gerador sintético nunca escreve no banco de produção.")
     from pathlib import Path
     Path(caminho).unlink(missing_ok=True)

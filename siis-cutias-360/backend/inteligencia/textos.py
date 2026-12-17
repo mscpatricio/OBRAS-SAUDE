@@ -29,7 +29,7 @@ def resumo_semana(alertas: list[dict], indicadores: dict[str, dict]) -> dict:
 
 def melhorar_redacao(texto_base: str, usuario: str, finalidade: str) -> dict:
     """Opcional. Só é chamado se houver chave; envia apenas o texto agregado."""
-    if config.IA_PROVEDOR != "anthropic" or not config.IA_CHAVE:
+    if config.IA_PROVEDOR != "anthropic" or not config.IA_CHAVE or not config.IA_MODELO:
         return {"texto": texto_base, "modo": "template"}
     corpo = {"model": config.IA_MODELO, "max_tokens": 800,
              "messages": [{"role": "user", "content": "Reescreva em português claro, para um gestor municipal de saúde, sem inventar números:\n\n" + texto_base}]}

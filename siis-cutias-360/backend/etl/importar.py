@@ -325,9 +325,16 @@ def carregar(con, nome: str, conteudo: bytes, usuario: str, codigo: str | None =
                     [[reg.get(c) for c in cols] + [reg["_linha"], nome, r["hash"], hoje, usuario] for reg in r["_registros"]])
     destino = None
     if origem and origem.exists():
-        PROCESSADOS.mkdir(parents=True, exist_ok=True)
         destino = PROCESSADOS / f"{datetime.now():%Y%m%d-%H%M%S}_{origem.name}"
-        shutil.move(str(origem), destino)
+        try:
+            PROCESSADOS.mkdir(parents=True, exist_ok=True)
+            shutil.move(str(origem), destino)
+        except OSError as e:
+            con.rollback()  # nada fica gravado pela metade
+            msg = ("Os dados estão certos, mas o sistema não conseguiu mover o arquivo para entrada/processados "
+                   f"({e.strerror or e}). Peça à TI para liberar a escrita na pasta entrada/. Nada foi gravado.")
+            _registrar(con, l["fonte"], inicio, "erro", 0, f"{nome}: {msg}")
+            raise ErroImportacao(msg) from e
     _registrar(con, l["fonte"], inicio, "ok", r["validas"],
                f"{nome} → {tab}; {r['rejeitadas']} linha(s) rejeitada(s); sha256 {r['hash']}")
     con.commit()
@@ -386,4 +393,9 @@ def processar_pasta(con, usuario: str = "rotina") -> list[dict]:
             saida.append({"arquivo": p.name, "situacao": "ok", "mensagem": r["mensagem"], "carregadas": r["carregadas"]})
         except ErroImportacao as e:
             saida.append({"arquivo": p.name, "situacao": "erro", "mensagem": str(e), "carregadas": 0})
+        except Exception as e:  # um arquivo com problema não impede os outros
+            con.rollback()
+            msg = f"Erro inesperado ao ler o arquivo ({type(e).__name__}). Avise a TI."
+            _registrar(con, "arquivo", datetime.now().isoformat(timespec="seconds"), "erro", 0, f"{p.name}: {msg}")
+            saida.append({"arquivo": p.name, "situacao": "erro", "mensagem": msg, "carregadas": 0})
     return saida
