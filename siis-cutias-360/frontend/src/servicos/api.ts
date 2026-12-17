@@ -22,27 +22,35 @@ export type Alerta = {
 }
 export type Usuario = { login: string; nome: string; perfil: string; equipe_ine?: string | null }
 
+// Armazenamento local tolerante: em navegadores/quadros que bloqueiam localStorage, guarda em memória.
+const memoria = new Map<string, string>()
+const armazem = {
+  getItem: (k: string) => { try { return localStorage.getItem(k) } catch { return memoria.get(k) ?? null } },
+  setItem: (k: string, v: string) => { try { localStorage.setItem(k, v) } catch { memoria.set(k, v) } },
+  removeItem: (k: string) => { try { localStorage.removeItem(k) } catch { memoria.delete(k) } },
+}
+
 const CHAVE_TOKEN = 'siis.token'
 const CHAVE_USUARIO = 'siis.usuario'
 const CHAVE_LOCAL = 'siis.estatico'
 
 export function sessao(): Usuario | null {
-  const u = localStorage.getItem(CHAVE_USUARIO)
+  const u = armazem.getItem(CHAVE_USUARIO)
   return u ? JSON.parse(u) : null
 }
 
 export function sair() {
-  localStorage.removeItem(CHAVE_TOKEN)
-  localStorage.removeItem(CHAVE_USUARIO)
+  armazem.removeItem(CHAVE_TOKEN)
+  armazem.removeItem(CHAVE_USUARIO)
 }
 
 // ---------------------------------------------------------------- modo estático
 type Local = { desligados: string[]; planos: any[]; decisoes: any[]; situacoes?: Record<string, string> }
 function local(): Local {
-  return JSON.parse(localStorage.getItem(CHAVE_LOCAL) || '{"desligados":[],"planos":[],"decisoes":[]}')
+  return JSON.parse(armazem.getItem(CHAVE_LOCAL) || '{"desligados":[],"planos":[],"decisoes":[]}')
 }
 function salvarLocal(l: Local) {
-  localStorage.setItem(CHAVE_LOCAL, JSON.stringify(l))
+  armazem.setItem(CHAVE_LOCAL, JSON.stringify(l))
 }
 
 function chaveSnapshot(caminho: string, perfil: string) {
@@ -139,7 +147,7 @@ export class ErroApi extends Error {
 
 export async function get<T = any>(caminho: string): Promise<T> {
   if (ESTATICO) return getEstatico(caminho)
-  const r = await fetch('/api' + caminho, { headers: { Authorization: 'Bearer ' + (localStorage.getItem(CHAVE_TOKEN) || '') } })
+  const r = await fetch('/api' + caminho, { headers: { Authorization: 'Bearer ' + (armazem.getItem(CHAVE_TOKEN) || '') } })
   if (r.status === 401) {
     sair()
     location.hash = '#/entrar'
@@ -152,7 +160,7 @@ export async function enviar<T = any>(caminho: string, corpo: any, metodo = 'POS
   if (ESTATICO) return enviarEstatico(caminho, corpo)
   const r = await fetch('/api' + caminho, {
     method: metodo,
-    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (localStorage.getItem(CHAVE_TOKEN) || '') },
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (armazem.getItem(CHAVE_TOKEN) || '') },
     body: JSON.stringify(corpo),
   })
   if (!r.ok) throw new ErroApi(r.status, (await r.json().catch(() => ({}))).detail || 'Não foi possível salvar. Tente de novo.')
@@ -161,14 +169,15 @@ export async function enviar<T = any>(caminho: string, corpo: any, metodo = 'POS
 
 export async function entrar(login: string, senha: string): Promise<Usuario> {
   const r = await enviar<{ token: string; usuario: Usuario }>('/auth/entrar', { login, senha })
-  localStorage.setItem(CHAVE_TOKEN, r.token)
-  localStorage.setItem(CHAVE_USUARIO, JSON.stringify(r.usuario))
+  armazem.setItem(CHAVE_TOKEN, r.token)
+  armazem.setItem(CHAVE_USUARIO, JSON.stringify(r.usuario))
   return r.usuario
 }
 
 export async function baixar(caminho: string, nome: string) {
+  if (ESTATICO) throw new ErroApi(0, 'Nesta versão de apresentação por link o navegador não permite baixar arquivos. No sistema instalado, este documento sai em Word, pronto para revisar.')
   const url = ESTATICO ? 'snapshot/' + caminho.replace(/^\//, '').replace(/\//g, '__') : '/api' + caminho
-  const r = await fetch(url, ESTATICO ? {} : { headers: { Authorization: 'Bearer ' + (localStorage.getItem(CHAVE_TOKEN) || '') } })
+  const r = await fetch(url, ESTATICO ? {} : { headers: { Authorization: 'Bearer ' + (armazem.getItem(CHAVE_TOKEN) || '') } })
   if (!r.ok) throw new ErroApi(r.status, (await r.json().catch(() => ({}))).detail || 'Não foi possível gerar o arquivo.')
   const blob = await r.blob()
   const a = document.createElement('a')

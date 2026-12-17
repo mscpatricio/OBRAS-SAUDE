@@ -3,7 +3,7 @@ import L from 'leaflet'
 import { CircleMarker, GeoJSON, MapContainer, TileLayer, Tooltip as Dica } from 'react-leaflet'
 import { useMeta } from '../App'
 import { Estado, NotaFonte, Pagina, Rolavel, Secao, SeloDemo, useDados } from '../componentes/ui'
-import { fmt, Fonte } from '../servicos/api'
+import { ESTATICO, fmt, Fonte } from '../servicos/api'
 
 type Unidade = { cnes: string; nome: string; tipo: string; bairro: string; lat: number; lon: number; ativo: boolean; atualizado_em: string }
 type Equipe = { ine: string; tipo: string; nome: string; unidade: string; profissionais: number; acs: number; composicao: string }
@@ -38,7 +38,7 @@ export default function Territorio() {
           </fieldset>
           <div className="h-[min(62vh,520px)] min-h-[320px]">
             <MapContainer bounds={limites} boundsOptions={{ padding: [16, 16] }} scrollWheelZoom={false} className="h-full w-full" attributionControl>
-              <TileLayer url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" attribution="&copy; OpenStreetMap" />
+              {!ESTATICO && <TileLayer url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" attribution="&copy; OpenStreetMap" />}
               <GeoJSON data={dados.limite} style={{ color: '#1d6630', weight: 2, fillColor: '#00923f', fillOpacity: 0.06 }} />
               {on.micro && dados.microareas.map((m) => (
                 <CircleMarker key={m.id} center={[m.lat, m.lon]} radius={6 + Math.sqrt(m.cadastros) / 2}

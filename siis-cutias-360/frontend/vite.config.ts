@@ -9,6 +9,9 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
+      // Na versão de apresentação por link não há service worker (o quadro do claude.ai bloqueia).
+      injectRegister: process.env.VITE_ESTATICO === '1' ? false : 'auto',
+      disable: process.env.VITE_ESTATICO === '1',
       includeAssets: ['icone.svg'],
       manifest: {
         name: 'SIIS Cutias 360',

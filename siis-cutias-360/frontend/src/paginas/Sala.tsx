@@ -18,6 +18,7 @@ export default function Sala() {
 
 function Reuniao({ d, recarregar }: { d: Dados; recarregar: () => void }) {
   const { meta } = useMeta()
+  const [aviso, setAviso] = useState('')
   const [texto, setTexto] = useState('')
   const [resp, setResp] = useState('')
   const [erro, setErro] = useState('')
@@ -27,7 +28,8 @@ function Reuniao({ d, recarregar }: { d: Dados; recarregar: () => void }) {
   }
   return (
     <Pagina titulo="Sala de inteligência" intro="Roteiro da reunião semanal da gestão: pauta gerada a partir dos alertas, decisões registradas e ata pronta para assinar."
-      acoes={<><a className="btn btn-primario" href="#/sala?telao=1">Abrir no telão</a><button className="btn" onClick={() => baixar('/m/m8/ata.docx', 'ata-sala-de-inteligencia.docx')}>Baixar minuta da ata</button></>}>
+      acoes={<><a className="btn btn-primario" href="#/sala?telao=1">Abrir no telão</a><button className="btn" onClick={() => baixar('/m/m8/ata.docx', 'ata-sala-de-inteligencia.docx').catch((e) => setAviso(e.message))}>Baixar minuta da ata</button></>}>
+      {aviso && <p role="status" className="card p-4 text-ink-2">{aviso}</p>}
       <Secao titulo="Pauta sugerida">
         <ol className="card divide-y divide-line">{d.pauta.map((p, k) => <li key={k} className="flex gap-3 px-4 py-3"><span className="num text-ink-3 w-5 shrink-0">{k + 1}.</span><span>{p}</span></li>)}</ol>
       </Secao>
