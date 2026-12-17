@@ -6,8 +6,9 @@ import pytest
 
 from app import config
 from etl import importar as IMP
-from sintetico.exemplos_importacao import DESTINO, gerar
+from sintetico.exemplos_importacao import gerar
 
+DESTINO: Path = Path()
 ERROS = {"layout_desconhecido.csv", "sinan_faltando_coluna.csv"}
 
 
@@ -15,7 +16,10 @@ ERROS = {"layout_desconhecido.csv", "sinan_faltando_coluna.csv"}
 def entrada_temporaria(tmp_path, monkeypatch):
     monkeypatch.setattr(config, "ENTRADA", tmp_path / "entrada")
     monkeypatch.setattr(IMP, "PROCESSADOS", tmp_path / "entrada" / "processados")
-    gerar()
+    global DESTINO
+    DESTINO = tmp_path / "exemplos"
+    gerar(DESTINO)
+    monkeypatch.setattr("app.main.EXEMPLOS", DESTINO)
     yield
 
 
