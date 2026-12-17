@@ -1,0 +1,73 @@
+cod_ibge,municipio,ano,mes,variavel,categoria,valor,unidade
+1600212,Cutias (AP),2015,,adequacao_quantitativa_prenatal,Não fez pré-natal,4,nascidos_vivos
+1600212,Cutias (AP),2015,,adequacao_quantitativa_prenatal,Inadequado,34,nascidos_vivos
+1600212,Cutias (AP),2015,,adequacao_quantitativa_prenatal,Intermediário,20,nascidos_vivos
+1600212,Cutias (AP),2015,,adequacao_quantitativa_prenatal,Adequado,8,nascidos_vivos
+1600212,Cutias (AP),2015,,adequacao_quantitativa_prenatal,Mais que adequado,14,nascidos_vivos
+1600212,Cutias (AP),2015,,adequacao_quantitativa_prenatal,Não Classificados,5,nascidos_vivos
+1600212,Cutias (AP),2016,,adequacao_quantitativa_prenatal,Não fez pré-natal,2,nascidos_vivos
+1600212,Cutias (AP),2016,,adequacao_quantitativa_prenatal,Inadequado,41,nascidos_vivos
+1600212,Cutias (AP),2016,,adequacao_quantitativa_prenatal,Intermediário,16,nascidos_vivos
+1600212,Cutias (AP),2016,,adequacao_quantitativa_prenatal,Adequado,9,nascidos_vivos
+1600212,Cutias (AP),2016,,adequacao_quantitativa_prenatal,Mais que adequado,15,nascidos_vivos
+1600212,Cutias (AP),2016,,adequacao_quantitativa_prenatal,Não Classificados,6,nascidos_vivos
+1600212,Cutias (AP),2017,,adequacao_quantitativa_prenatal,Não fez pré-natal,6,nascidos_vivos
+1600212,Cutias (AP),2017,,adequacao_quantitativa_prenatal,Inadequado,52,nascidos_vivos
+1600212,Cutias (AP),2017,,adequacao_quantitativa_prenatal,Intermediário,17,nascidos_vivos
+1600212,Cutias (AP),2017,,adequacao_quantitativa_prenatal,Adequado,10,nascidos_vivos
+1600212,Cutias (AP),2017,,adequacao_quantitativa_prenatal,Mais que adequado,18,nascidos_vivos
+1600212,Cutias (AP),2017,,adequacao_quantitativa_prenatal,Não Classificados,3,nascidos_vivos
+1600212,Cutias (AP),2018,,adequacao_quantitativa_prenatal,Não fez pré-natal,6,nascidos_vivos
+1600212,Cutias (AP),2018,,adequacao_quantitativa_prenatal,Inadequado,51,nascidos_vivos
+1600212,Cutias (AP),2018,,adequacao_quantitativa_prenatal,Intermediário,26,nascidos_vivos
+1600212,Cutias (AP),2018,,adequacao_quantitativa_prenatal,Adequado,11,nascidos_vivos
+1600212,Cutias (AP),2018,,adequacao_quantitativa_prenatal,Mais que adequado,24,nascidos_vivos
+1600212,Cutias (AP),2018,,adequacao_quantitativa_prenatal,Não Classificados,0,nascidos_vivos
+1600212,Cutias (AP),2019,,adequacao_quantitativa_prenatal,Não fez pré-natal,0,nascidos_vivos
+1600212,Cutias (AP),2019,,adequacao_quantitativa_prenatal,Inadequado,49,nascidos_vivos
+1600212,Cutias (AP),2019,,adequacao_quantitativa_prenatal,Intermediário,15,nascidos_vivos
+1600212,Cutias (AP),2019,,adequacao_quantitativa_prenatal,Adequado,8,nascidos_vivos
+1600212,Cutias (AP),2019,,adequacao_quantitativa_prenatal,Mais que adequado,12,nascidos_vivos
+1600212,Cutias (AP),2019,,adequacao_quantitativa_prenatal,Não Classificados,6,nascidos_vivos
+1600212,Cutias (AP),2020,,adequacao_quantitativa_prenatal,Não fez pré-natal,4,nascidos_vivos
+1600212,Cutias (AP),2020,,adequacao_quantitativa_prenatal,Inadequado,48,nascidos_vivos
+1600212,Cutias (AP),2020,,adequacao_quantitativa_prenatal,Intermediário,21,nascidos_vivos
+1600212,Cutias (AP),2020,,adequacao_quantitativa_prenatal,Adequado,12,nascidos_vivos
+1600212,Cutias (AP),2020,,adequacao_quantitativa_prenatal,Mais que adequado,24,nascidos_vivos
+1600212,Cutias (AP),2020,,adequacao_quantitativa_prenatal,Não Classificados,4,nascidos_vivos
+1600212,Cutias (AP),2021,,adequacao_quantitativa_prenatal,Não fez pré-natal,5,nascidos_vivos
+1600212,Cutias (AP),2021,,adequacao_quantitativa_prenatal,Inadequado,43,nascidos_vivos
+1600212,Cutias (AP),2021,,adequacao_quantitativa_prenatal,Intermediário,25,nascidos_vivos
+1600212,Cutias (AP),2021,,adequacao_quantitativa_prenatal,Adequado,17,nascidos_vivos
+1600212,Cutias (AP),2021,,adequacao_quantitativa_prenatal,Mais que adequado,25,nascidos_vivos
+1600212,Cutias (AP),2021,,adequacao_quantitativa_prenatal,Não Classificados,2,nascidos_vivos
+1600212,Cutias (AP),2022,,adequacao_quantitativa_prenatal,Não fez pré-natal,4,nascidos_vivos
+1600212,Cutias (AP),2022,,adequacao_quantitativa_prenatal,Inadequado,33,nascidos_vivos
+1600212,Cutias (AP),2022,,adequacao_quantitativa_prenatal,Intermediário,12,nascidos_vivos
+1600212,Cutias (AP),2022,,adequacao_quantitativa_prenatal,Adequado,19,nascidos_vivos
+1600212,Cutias (AP),2022,,adequacao_quantitativa_prenatal,Mais que adequado,33,nascidos_vivos
+1600212,Cutias (AP),2022,,adequacao_quantitativa_prenatal,Não Classificados,0,nascidos_vivos
+1600212,Cutias (AP),2023,,adequacao_quantitativa_prenatal,Não fez pré-natal,1,nascidos_vivos
+1600212,Cutias (AP),2023,,adequacao_quantitativa_prenatal,Inadequado,44,nascidos_vivos
+1600212,Cutias (AP),2023,,adequacao_quantitativa_prenatal,Intermediário,10,nascidos_vivos
+1600212,Cutias (AP),2023,,adequacao_quantitativa_prenatal,Adequado,17,nascidos_vivos
+1600212,Cutias (AP),2023,,adequacao_quantitativa_prenatal,Mais que adequado,41,nascidos_vivos
+1600212,Cutias (AP),2023,,adequacao_quantitativa_prenatal,Não Classificados,1,nascidos_vivos
+1600212,Cutias (AP),2024,,adequacao_quantitativa_prenatal,Não fez pré-natal,1,nascidos_vivos
+1600212,Cutias (AP),2024,,adequacao_quantitativa_prenatal,Inadequado,37,nascidos_vivos
+1600212,Cutias (AP),2024,,adequacao_quantitativa_prenatal,Intermediário,10,nascidos_vivos
+1600212,Cutias (AP),2024,,adequacao_quantitativa_prenatal,Adequado,7,nascidos_vivos
+1600212,Cutias (AP),2024,,adequacao_quantitativa_prenatal,Mais que adequado,42,nascidos_vivos
+1600212,Cutias (AP),2024,,adequacao_quantitativa_prenatal,Não Classificados,2,nascidos_vivos
+1600212,Cutias (AP),2025,,adequacao_quantitativa_prenatal,Não fez pré-natal,0,nascidos_vivos
+1600212,Cutias (AP),2025,,adequacao_quantitativa_prenatal,Inadequado,27,nascidos_vivos
+1600212,Cutias (AP),2025,,adequacao_quantitativa_prenatal,Intermediário,7,nascidos_vivos
+1600212,Cutias (AP),2025,,adequacao_quantitativa_prenatal,Adequado,10,nascidos_vivos
+1600212,Cutias (AP),2025,,adequacao_quantitativa_prenatal,Mais que adequado,42,nascidos_vivos
+1600212,Cutias (AP),2025,,adequacao_quantitativa_prenatal,Não Classificados,0,nascidos_vivos
+1600212,Cutias (AP),2026,,adequacao_quantitativa_prenatal,Não fez pré-natal,0,nascidos_vivos
+1600212,Cutias (AP),2026,,adequacao_quantitativa_prenatal,Inadequado,17,nascidos_vivos
+1600212,Cutias (AP),2026,,adequacao_quantitativa_prenatal,Intermediário,5,nascidos_vivos
+1600212,Cutias (AP),2026,,adequacao_quantitativa_prenatal,Adequado,6,nascidos_vivos
+1600212,Cutias (AP),2026,,adequacao_quantitativa_prenatal,Mais que adequado,26,nascidos_vivos
+1600212,Cutias (AP),2026,,adequacao_quantitativa_prenatal,Não Classificados,0,nascidos_vivos

@@ -1,0 +1,49 @@
+cod_ibge,municipio,ano,mes,variavel,categoria,valor,unidade
+1600212,Cutias (AP),2015,,local_ocorrencia,Hospital,62,nascidos_vivos
+1600212,Cutias (AP),2015,,local_ocorrencia,Outro Estabelecimento de Saúde,3,nascidos_vivos
+1600212,Cutias (AP),2015,,local_ocorrencia,Domicílio,17,nascidos_vivos
+1600212,Cutias (AP),2015,,local_ocorrencia,Outro,3,nascidos_vivos
+1600212,Cutias (AP),2016,,local_ocorrencia,Hospital,70,nascidos_vivos
+1600212,Cutias (AP),2016,,local_ocorrencia,Outro Estabelecimento de Saúde,2,nascidos_vivos
+1600212,Cutias (AP),2016,,local_ocorrencia,Domicílio,16,nascidos_vivos
+1600212,Cutias (AP),2016,,local_ocorrencia,Outro,1,nascidos_vivos
+1600212,Cutias (AP),2017,,local_ocorrencia,Hospital,73,nascidos_vivos
+1600212,Cutias (AP),2017,,local_ocorrencia,Outro Estabelecimento de Saúde,6,nascidos_vivos
+1600212,Cutias (AP),2017,,local_ocorrencia,Domicílio,20,nascidos_vivos
+1600212,Cutias (AP),2017,,local_ocorrencia,Outro,7,nascidos_vivos
+1600212,Cutias (AP),2018,,local_ocorrencia,Hospital,83,nascidos_vivos
+1600212,Cutias (AP),2018,,local_ocorrencia,Outro Estabelecimento de Saúde,5,nascidos_vivos
+1600212,Cutias (AP),2018,,local_ocorrencia,Domicílio,25,nascidos_vivos
+1600212,Cutias (AP),2018,,local_ocorrencia,Outro,5,nascidos_vivos
+1600212,Cutias (AP),2019,,local_ocorrencia,Hospital,64,nascidos_vivos
+1600212,Cutias (AP),2019,,local_ocorrencia,Outro Estabelecimento de Saúde,10,nascidos_vivos
+1600212,Cutias (AP),2019,,local_ocorrencia,Domicílio,15,nascidos_vivos
+1600212,Cutias (AP),2019,,local_ocorrencia,Outro,1,nascidos_vivos
+1600212,Cutias (AP),2020,,local_ocorrencia,Hospital,67,nascidos_vivos
+1600212,Cutias (AP),2020,,local_ocorrencia,Outro Estabelecimento de Saúde,26,nascidos_vivos
+1600212,Cutias (AP),2020,,local_ocorrencia,Domicílio,17,nascidos_vivos
+1600212,Cutias (AP),2020,,local_ocorrencia,Outro,3,nascidos_vivos
+1600212,Cutias (AP),2021,,local_ocorrencia,Hospital,85,nascidos_vivos
+1600212,Cutias (AP),2021,,local_ocorrencia,Outro Estabelecimento de Saúde,13,nascidos_vivos
+1600212,Cutias (AP),2021,,local_ocorrencia,Domicílio,12,nascidos_vivos
+1600212,Cutias (AP),2021,,local_ocorrencia,Outro,7,nascidos_vivos
+1600212,Cutias (AP),2022,,local_ocorrencia,Hospital,76,nascidos_vivos
+1600212,Cutias (AP),2022,,local_ocorrencia,Outro Estabelecimento de Saúde,9,nascidos_vivos
+1600212,Cutias (AP),2022,,local_ocorrencia,Domicílio,14,nascidos_vivos
+1600212,Cutias (AP),2022,,local_ocorrencia,Outro,2,nascidos_vivos
+1600212,Cutias (AP),2023,,local_ocorrencia,Hospital,100,nascidos_vivos
+1600212,Cutias (AP),2023,,local_ocorrencia,Outro Estabelecimento de Saúde,4,nascidos_vivos
+1600212,Cutias (AP),2023,,local_ocorrencia,Domicílio,8,nascidos_vivos
+1600212,Cutias (AP),2023,,local_ocorrencia,Outro,2,nascidos_vivos
+1600212,Cutias (AP),2024,,local_ocorrencia,Hospital,84,nascidos_vivos
+1600212,Cutias (AP),2024,,local_ocorrencia,Outro Estabelecimento de Saúde,6,nascidos_vivos
+1600212,Cutias (AP),2024,,local_ocorrencia,Domicílio,5,nascidos_vivos
+1600212,Cutias (AP),2024,,local_ocorrencia,Outro,4,nascidos_vivos
+1600212,Cutias (AP),2025,,local_ocorrencia,Hospital,71,nascidos_vivos
+1600212,Cutias (AP),2025,,local_ocorrencia,Outro Estabelecimento de Saúde,4,nascidos_vivos
+1600212,Cutias (AP),2025,,local_ocorrencia,Domicílio,11,nascidos_vivos
+1600212,Cutias (AP),2025,,local_ocorrencia,Outro,0,nascidos_vivos
+1600212,Cutias (AP),2026,,local_ocorrencia,Hospital,46,nascidos_vivos
+1600212,Cutias (AP),2026,,local_ocorrencia,Outro Estabelecimento de Saúde,2,nascidos_vivos
+1600212,Cutias (AP),2026,,local_ocorrencia,Domicílio,4,nascidos_vivos
+1600212,Cutias (AP),2026,,local_ocorrencia,Outro,2,nascidos_vivos

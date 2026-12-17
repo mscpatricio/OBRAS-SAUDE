@@ -1,0 +1,85 @@
+cod_ibge,municipio,ano,mes,variavel,categoria,valor,unidade
+1600212,Cutias (AP),2015,,duracao_gestacao,Menos de 22 semanas,0,nascidos_vivos
+1600212,Cutias (AP),2015,,duracao_gestacao,De 22 a 27 semanas,0,nascidos_vivos
+1600212,Cutias (AP),2015,,duracao_gestacao,De 28 a 31 semanas,0,nascidos_vivos
+1600212,Cutias (AP),2015,,duracao_gestacao,De 32 a 36 semanas,13,nascidos_vivos
+1600212,Cutias (AP),2015,,duracao_gestacao,De 37 a 41 semanas,68,nascidos_vivos
+1600212,Cutias (AP),2015,,duracao_gestacao,42 semanas ou mais,3,nascidos_vivos
+1600212,Cutias (AP),2015,,duracao_gestacao,Ignorado,1,nascidos_vivos
+1600212,Cutias (AP),2016,,duracao_gestacao,Menos de 22 semanas,1,nascidos_vivos
+1600212,Cutias (AP),2016,,duracao_gestacao,De 22 a 27 semanas,1,nascidos_vivos
+1600212,Cutias (AP),2016,,duracao_gestacao,De 28 a 31 semanas,0,nascidos_vivos
+1600212,Cutias (AP),2016,,duracao_gestacao,De 32 a 36 semanas,12,nascidos_vivos
+1600212,Cutias (AP),2016,,duracao_gestacao,De 37 a 41 semanas,71,nascidos_vivos
+1600212,Cutias (AP),2016,,duracao_gestacao,42 semanas ou mais,2,nascidos_vivos
+1600212,Cutias (AP),2016,,duracao_gestacao,Ignorado,2,nascidos_vivos
+1600212,Cutias (AP),2017,,duracao_gestacao,Menos de 22 semanas,0,nascidos_vivos
+1600212,Cutias (AP),2017,,duracao_gestacao,De 22 a 27 semanas,0,nascidos_vivos
+1600212,Cutias (AP),2017,,duracao_gestacao,De 28 a 31 semanas,2,nascidos_vivos
+1600212,Cutias (AP),2017,,duracao_gestacao,De 32 a 36 semanas,18,nascidos_vivos
+1600212,Cutias (AP),2017,,duracao_gestacao,De 37 a 41 semanas,77,nascidos_vivos
+1600212,Cutias (AP),2017,,duracao_gestacao,42 semanas ou mais,4,nascidos_vivos
+1600212,Cutias (AP),2017,,duracao_gestacao,Ignorado,5,nascidos_vivos
+1600212,Cutias (AP),2018,,duracao_gestacao,Menos de 22 semanas,0,nascidos_vivos
+1600212,Cutias (AP),2018,,duracao_gestacao,De 22 a 27 semanas,0,nascidos_vivos
+1600212,Cutias (AP),2018,,duracao_gestacao,De 28 a 31 semanas,0,nascidos_vivos
+1600212,Cutias (AP),2018,,duracao_gestacao,De 32 a 36 semanas,16,nascidos_vivos
+1600212,Cutias (AP),2018,,duracao_gestacao,De 37 a 41 semanas,90,nascidos_vivos
+1600212,Cutias (AP),2018,,duracao_gestacao,42 semanas ou mais,3,nascidos_vivos
+1600212,Cutias (AP),2018,,duracao_gestacao,Ignorado,9,nascidos_vivos
+1600212,Cutias (AP),2019,,duracao_gestacao,Menos de 22 semanas,0,nascidos_vivos
+1600212,Cutias (AP),2019,,duracao_gestacao,De 22 a 27 semanas,0,nascidos_vivos
+1600212,Cutias (AP),2019,,duracao_gestacao,De 28 a 31 semanas,2,nascidos_vivos
+1600212,Cutias (AP),2019,,duracao_gestacao,De 32 a 36 semanas,15,nascidos_vivos
+1600212,Cutias (AP),2019,,duracao_gestacao,De 37 a 41 semanas,66,nascidos_vivos
+1600212,Cutias (AP),2019,,duracao_gestacao,42 semanas ou mais,4,nascidos_vivos
+1600212,Cutias (AP),2019,,duracao_gestacao,Ignorado,3,nascidos_vivos
+1600212,Cutias (AP),2020,,duracao_gestacao,Menos de 22 semanas,0,nascidos_vivos
+1600212,Cutias (AP),2020,,duracao_gestacao,De 22 a 27 semanas,0,nascidos_vivos
+1600212,Cutias (AP),2020,,duracao_gestacao,De 28 a 31 semanas,0,nascidos_vivos
+1600212,Cutias (AP),2020,,duracao_gestacao,De 32 a 36 semanas,22,nascidos_vivos
+1600212,Cutias (AP),2020,,duracao_gestacao,De 37 a 41 semanas,88,nascidos_vivos
+1600212,Cutias (AP),2020,,duracao_gestacao,42 semanas ou mais,3,nascidos_vivos
+1600212,Cutias (AP),2020,,duracao_gestacao,Ignorado,0,nascidos_vivos
+1600212,Cutias (AP),2021,,duracao_gestacao,Menos de 22 semanas,0,nascidos_vivos
+1600212,Cutias (AP),2021,,duracao_gestacao,De 22 a 27 semanas,0,nascidos_vivos
+1600212,Cutias (AP),2021,,duracao_gestacao,De 28 a 31 semanas,2,nascidos_vivos
+1600212,Cutias (AP),2021,,duracao_gestacao,De 32 a 36 semanas,20,nascidos_vivos
+1600212,Cutias (AP),2021,,duracao_gestacao,De 37 a 41 semanas,91,nascidos_vivos
+1600212,Cutias (AP),2021,,duracao_gestacao,42 semanas ou mais,4,nascidos_vivos
+1600212,Cutias (AP),2021,,duracao_gestacao,Ignorado,0,nascidos_vivos
+1600212,Cutias (AP),2022,,duracao_gestacao,Menos de 22 semanas,0,nascidos_vivos
+1600212,Cutias (AP),2022,,duracao_gestacao,De 22 a 27 semanas,0,nascidos_vivos
+1600212,Cutias (AP),2022,,duracao_gestacao,De 28 a 31 semanas,0,nascidos_vivos
+1600212,Cutias (AP),2022,,duracao_gestacao,De 32 a 36 semanas,11,nascidos_vivos
+1600212,Cutias (AP),2022,,duracao_gestacao,De 37 a 41 semanas,89,nascidos_vivos
+1600212,Cutias (AP),2022,,duracao_gestacao,42 semanas ou mais,1,nascidos_vivos
+1600212,Cutias (AP),2022,,duracao_gestacao,Ignorado,0,nascidos_vivos
+1600212,Cutias (AP),2023,,duracao_gestacao,Menos de 22 semanas,0,nascidos_vivos
+1600212,Cutias (AP),2023,,duracao_gestacao,De 22 a 27 semanas,1,nascidos_vivos
+1600212,Cutias (AP),2023,,duracao_gestacao,De 28 a 31 semanas,1,nascidos_vivos
+1600212,Cutias (AP),2023,,duracao_gestacao,De 32 a 36 semanas,8,nascidos_vivos
+1600212,Cutias (AP),2023,,duracao_gestacao,De 37 a 41 semanas,102,nascidos_vivos
+1600212,Cutias (AP),2023,,duracao_gestacao,42 semanas ou mais,2,nascidos_vivos
+1600212,Cutias (AP),2023,,duracao_gestacao,Ignorado,0,nascidos_vivos
+1600212,Cutias (AP),2024,,duracao_gestacao,Menos de 22 semanas,0,nascidos_vivos
+1600212,Cutias (AP),2024,,duracao_gestacao,De 22 a 27 semanas,1,nascidos_vivos
+1600212,Cutias (AP),2024,,duracao_gestacao,De 28 a 31 semanas,1,nascidos_vivos
+1600212,Cutias (AP),2024,,duracao_gestacao,De 32 a 36 semanas,14,nascidos_vivos
+1600212,Cutias (AP),2024,,duracao_gestacao,De 37 a 41 semanas,79,nascidos_vivos
+1600212,Cutias (AP),2024,,duracao_gestacao,42 semanas ou mais,4,nascidos_vivos
+1600212,Cutias (AP),2024,,duracao_gestacao,Ignorado,0,nascidos_vivos
+1600212,Cutias (AP),2025,,duracao_gestacao,Menos de 22 semanas,0,nascidos_vivos
+1600212,Cutias (AP),2025,,duracao_gestacao,De 22 a 27 semanas,1,nascidos_vivos
+1600212,Cutias (AP),2025,,duracao_gestacao,De 28 a 31 semanas,0,nascidos_vivos
+1600212,Cutias (AP),2025,,duracao_gestacao,De 32 a 36 semanas,6,nascidos_vivos
+1600212,Cutias (AP),2025,,duracao_gestacao,De 37 a 41 semanas,76,nascidos_vivos
+1600212,Cutias (AP),2025,,duracao_gestacao,42 semanas ou mais,3,nascidos_vivos
+1600212,Cutias (AP),2025,,duracao_gestacao,Ignorado,0,nascidos_vivos
+1600212,Cutias (AP),2026,,duracao_gestacao,Menos de 22 semanas,0,nascidos_vivos
+1600212,Cutias (AP),2026,,duracao_gestacao,De 22 a 27 semanas,0,nascidos_vivos
+1600212,Cutias (AP),2026,,duracao_gestacao,De 28 a 31 semanas,0,nascidos_vivos
+1600212,Cutias (AP),2026,,duracao_gestacao,De 32 a 36 semanas,10,nascidos_vivos
+1600212,Cutias (AP),2026,,duracao_gestacao,De 37 a 41 semanas,41,nascidos_vivos
+1600212,Cutias (AP),2026,,duracao_gestacao,42 semanas ou mais,2,nascidos_vivos
+1600212,Cutias (AP),2026,,duracao_gestacao,Ignorado,1,nascidos_vivos

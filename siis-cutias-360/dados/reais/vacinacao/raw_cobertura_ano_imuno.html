@@ -1,0 +1,244 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<html lang='pt-BR'>
+<META HTTP-EQUIV='Content-Type' CONTENT='text/html; charset=iso-8859-1'>
+<title>TabnetBD 1.0 -   Imunizações - Cobertura - Brasil </title>
+<body><center>
+</center>
+
+<link rel="stylesheet" href="CITO/tabnet2.min.css" type="text/css">
+
+        <div name="governo" class="todalargura">
+
+                    <div class="Escondido" style="background-color: #ffcc00;">
+
+                       <div>
+
+                           <a href="http://www.saude.gov.br" target="_blank">
+
+                               <img alt="Ministério da Saúde" src="http://www.datasus.gov.br/gifs/principal_r1_c1_res.gif" height="21" id="img1" />
+
+                           </a>
+
+                       </div>
+
+                   </div>
+
+               <div class="testeira" cellspacing="0" cellpadding="0">
+
+                   <div class="info_saude">
+
+                       <a href="/tabnet/tabnet.htm" alt="Informações de Saúde" title="Informações de Saúde">Informa&ccedil;&otilde;es de Sa&uacute;de</a>
+
+                   </div>
+
+                   <div class="marca_tabnet">
+
+                       <p>DATASUS<span>&nbsp;&nbsp;Tecnologia da Informa&ccedil;&atilde;o a Servi&ccedil;o do SUS<a href="http://www.datasus.gov.br" alt="MS/SE/Datasus" title="MS/SE/Datasus"></a></span></p>
+
+                   </div>
+
+                   <div class="ajuda">
+
+                       <a href="/tabnet/tabdescr.htm">Ajuda</a>
+
+                   </div>
+
+                   <div class="notific">
+
+                       <a href="bd_pni/Imun_cobertura_desde_1994.pdf">Notas T&eacute;cnicas</a></p>
+
+                   </div> 
+
+                   <div class="datasus">
+
+                       <p>DATASUS</p>
+
+                   </div>
+
+               </div>
+
+           </div>  
+
+<center>
+
+<H2>  Imunizações - Cobertura - Brasil </H2>
+<h3>BCG, Hepatite B idade <= 30 dias, Rotavírus Humano, Meningococo C, Hepatite B, Penta, Pneumocócica, Poliomielite, Febre Amarela, Tríplice Viral  D1, Tríplice Viral  D2, Hepatite A, DTP REF (4 e 6 anos) segundo Ano</h3>
+<b>Município:</b> 160021 CUTIAS <p>
+<p>
+<b>Ano:</b> 2015-2022
+<p>
+<p>
+<!--
+select
+    case
+    when  CO_ANO = '1994' then '#   11994'
+    when  CO_ANO = '1995' then '#   21995'
+    when  CO_ANO = '1996' then '#   31996'
+    when  CO_ANO = '1997' then '#   41997'
+    when  CO_ANO = '1998' then '#   51998'
+    when  CO_ANO = '1999' then '#   61999'
+    when  CO_ANO = '2000' then '#   72000'
+    when  CO_ANO = '2001' then '#   82001'
+    when  CO_ANO = '2002' then '#   92002'
+    when  CO_ANO = '2003' then '#  102003'
+    when  CO_ANO = '2004' then '#  112004'
+    when  CO_ANO = '2005' then '#  122005'
+    when  CO_ANO = '2006' then '#  132006'
+    when  CO_ANO = '2007' then '#  142007'
+    when  CO_ANO = '2008' then '#  152008'
+    when  CO_ANO = '2009' then '#  162009'
+    when  CO_ANO = '2010' then '#  172010'
+    when  CO_ANO = '2011' then '#  182011'
+    when  CO_ANO = '2012' then '#  192012'
+    when  CO_ANO = '2013' then '#  202013'
+    when  CO_ANO = '2014' then '#  212014'
+    when  CO_ANO = '2015' then '#  222015'
+    when  CO_ANO = '2016' then '#  232016'
+    when  CO_ANO = '2017' then '#  242017'
+    when  CO_ANO = '2018' then '#  252018'
+    when  CO_ANO = '2019' then '#  262019'
+    when  CO_ANO = '2020' then '#  272020'
+    when  CO_ANO = '2021' then '#  282021'
+    when  CO_ANO = '2022' then '#  292022'
+else 'Ignorado' end as "Ano",
+   case when sum(case when FATO.CO_IMUNO = '072' then NU_POPULACAO end)  > 0 then sum(case when FATO.CO_IMUNO = '072' then QT_DOSE end)* 100/sum(case when FATO.CO_IMUNO = '072' then NU_POPULACAO end) else 0 end as "BCG",
+   case when sum(case when FATO.CO_IMUNO = '099' then NU_POPULACAO end)  > 0 then sum(case when FATO.CO_IMUNO = '099' then QT_DOSE end)* 100/sum(case when FATO.CO_IMUNO = '099' then NU_POPULACAO end) else 0 end as "Hepatite B idade <= 30 dias",
+   case when sum(case when FATO.CO_IMUNO = '061' then NU_POPULACAO end)  > 0 then sum(case when FATO.CO_IMUNO = '061' then QT_DOSE end)* 100/sum(case when FATO.CO_IMUNO = '061' then NU_POPULACAO end) else 0 end as "Rotavírus Humano",
+   case when sum(case when FATO.CO_IMUNO = '053' then NU_POPULACAO end)  > 0 then sum(case when FATO.CO_IMUNO = '053' then QT_DOSE end)* 100/sum(case when FATO.CO_IMUNO = '053' then NU_POPULACAO end) else 0 end as "Meningococo C",
+   case when sum(case when FATO.CO_IMUNO = '073' then NU_POPULACAO end)  > 0 then sum(case when FATO.CO_IMUNO = '073' then QT_DOSE end)* 100/sum(case when FATO.CO_IMUNO = '073' then NU_POPULACAO end) else 0 end as "Hepatite B",
+   case when sum(case when FATO.CO_IMUNO = '080' then NU_POPULACAO end)  > 0 then sum(case when FATO.CO_IMUNO = '080' then QT_DOSE end)* 100/sum(case when FATO.CO_IMUNO = '080' then NU_POPULACAO end) else 0 end as "Penta",
+   case when sum(case when FATO.CO_IMUNO = '012' then NU_POPULACAO end)  > 0 then sum(case when FATO.CO_IMUNO = '012' then QT_DOSE end)* 100/sum(case when FATO.CO_IMUNO = '012' then NU_POPULACAO end) else 0 end as "Pneumocócica",
+   case when sum(case when FATO.CO_IMUNO = '074' then NU_POPULACAO end)  > 0 then sum(case when FATO.CO_IMUNO = '074' then QT_DOSE end)* 100/sum(case when FATO.CO_IMUNO = '074' then NU_POPULACAO end) else 0 end as "Poliomielite",
+   case when sum(case when FATO.CO_IMUNO = '006' then NU_POPULACAO end)  > 0 then sum(case when FATO.CO_IMUNO = '006' then QT_DOSE end)* 100/sum(case when FATO.CO_IMUNO = '006' then NU_POPULACAO end) else 0 end as "Febre Amarela",
+   case when sum(case when FATO.CO_IMUNO = '021' then NU_POPULACAO end)  > 0 then sum(case when FATO.CO_IMUNO = '021' then QT_DOSE end)* 100/sum(case when FATO.CO_IMUNO = '021' then NU_POPULACAO end) else 0 end as "Tríplice Viral  D1",
+   case when sum(case when FATO.CO_IMUNO = '098' then NU_POPULACAO end)  > 0 then sum(case when FATO.CO_IMUNO = '098' then QT_DOSE end)* 100/sum(case when FATO.CO_IMUNO = '098' then NU_POPULACAO end) else 0 end as "Tríplice Viral  D2",
+   case when sum(case when FATO.CO_IMUNO = '096' then NU_POPULACAO end)  > 0 then sum(case when FATO.CO_IMUNO = '096' then QT_DOSE end)* 100/sum(case when FATO.CO_IMUNO = '096' then NU_POPULACAO end) else 0 end as "Hepatite A",
+   case when sum(case when FATO.CO_IMUNO = '102' then NU_POPULACAO end)  > 0 then sum(case when FATO.CO_IMUNO = '102' then QT_DOSE end)* 100/sum(case when FATO.CO_IMUNO = '102' then NU_POPULACAO end) else 0 end as "DTP REF (4 e 6 anos)"
+from tb_tbn_pni_cobertura_vacinal fato
+where (fato.CO_ANO < '2023')
+  and ( FATO.CO_MUNICIPIO = '160021')
+  and (CO_ANO between 2015 and 2022)
+group by cube(  case
+    when  CO_ANO = '1994' then '#   11994'
+    when  CO_ANO = '1995' then '#   21995'
+    when  CO_ANO = '1996' then '#   31996'
+    when  CO_ANO = '1997' then '#   41997'
+    when  CO_ANO = '1998' then '#   51998'
+    when  CO_ANO = '1999' then '#   61999'
+    when  CO_ANO = '2000' then '#   72000'
+    when  CO_ANO = '2001' then '#   82001'
+    when  CO_ANO = '2002' then '#   92002'
+    when  CO_ANO = '2003' then '#  102003'
+    when  CO_ANO = '2004' then '#  112004'
+    when  CO_ANO = '2005' then '#  122005'
+    when  CO_ANO = '2006' then '#  132006'
+    when  CO_ANO = '2007' then '#  142007'
+    when  CO_ANO = '2008' then '#  152008'
+    when  CO_ANO = '2009' then '#  162009'
+    when  CO_ANO = '2010' then '#  172010'
+    when  CO_ANO = '2011' then '#  182011'
+    when  CO_ANO = '2012' then '#  192012'
+    when  CO_ANO = '2013' then '#  202013'
+    when  CO_ANO = '2014' then '#  212014'
+    when  CO_ANO = '2015' then '#  222015'
+    when  CO_ANO = '2016' then '#  232016'
+    when  CO_ANO = '2017' then '#  242017'
+    when  CO_ANO = '2018' then '#  252018'
+    when  CO_ANO = '2019' then '#  262019'
+    when  CO_ANO = '2020' then '#  272020'
+    when  CO_ANO = '2021' then '#  282021'
+    when  CO_ANO = '2022' then '#  292022'
+else 'Ignorado' end)
+having  case when sum(case when FATO.CO_IMUNO = '072' then NU_POPULACAO end)  > 0 then sum(case when FATO.CO_IMUNO = '072' then QT_DOSE end)* 100/sum(case when FATO.CO_IMUNO = '072' then NU_POPULACAO end) else 0 end > 0  or  case when sum(case when FATO.CO_IMUNO = '099' then NU_POPULACAO end)  > 0 then sum(case when FATO.CO_IMUNO = '099' then QT_DOSE end)* 100/sum(case when FATO.CO_IMUNO = '099' then NU_POPULACAO end) else 0 end > 0  or  case when sum(case when FATO.CO_IMUNO = '061' then NU_POPULACAO end)  > 0 then sum(case when FATO.CO_IMUNO = '061' then QT_DOSE end)* 100/sum(case when FATO.CO_IMUNO = '061' then NU_POPULACAO end) else 0 end > 0  or  case when sum(case when FATO.CO_IMUNO = '053' then NU_POPULACAO end)  > 0 then sum(case when FATO.CO_IMUNO = '053' then QT_DOSE end)* 100/sum(case when FATO.CO_IMUNO = '053' then NU_POPULACAO end) else 0 end > 0  or  case when sum(case when FATO.CO_IMUNO = '073' then NU_POPULACAO end)  > 0 then sum(case when FATO.CO_IMUNO = '073' then QT_DOSE end)* 100/sum(case when FATO.CO_IMUNO = '073' then NU_POPULACAO end) else 0 end > 0  or  case when sum(case when FATO.CO_IMUNO = '080' then NU_POPULACAO end)  > 0 then sum(case when FATO.CO_IMUNO = '080' then QT_DOSE end)* 100/sum(case when FATO.CO_IMUNO = '080' then NU_POPULACAO end) else 0 end > 0  or  case when sum(case when FATO.CO_IMUNO = '012' then NU_POPULACAO end)  > 0 then sum(case when FATO.CO_IMUNO = '012' then QT_DOSE end)* 100/sum(case when FATO.CO_IMUNO = '012' then NU_POPULACAO end) else 0 end > 0  or  case when sum(case when FATO.CO_IMUNO = '074' then NU_POPULACAO end)  > 0 then sum(case when FATO.CO_IMUNO = '074' then QT_DOSE end)* 100/sum(case when FATO.CO_IMUNO = '074' then NU_POPULACAO end) else 0 end > 0  or  case when sum(case when FATO.CO_IMUNO = '006' then NU_POPULACAO end)  > 0 then sum(case when FATO.CO_IMUNO = '006' then QT_DOSE end)* 100/sum(case when FATO.CO_IMUNO = '006' then NU_POPULACAO end) else 0 end > 0  or  case when sum(case when FATO.CO_IMUNO = '021' then NU_POPULACAO end)  > 0 then sum(case when FATO.CO_IMUNO = '021' then QT_DOSE end)* 100/sum(case when FATO.CO_IMUNO = '021' then NU_POPULACAO end) else 0 end > 0  or  case when sum(case when FATO.CO_IMUNO = '098' then NU_POPULACAO end)  > 0 then sum(case when FATO.CO_IMUNO = '098' then QT_DOSE end)* 100/sum(case when FATO.CO_IMUNO = '098' then NU_POPULACAO end) else 0 end > 0  or  case when sum(case when FATO.CO_IMUNO = '096' then NU_POPULACAO end)  > 0 then sum(case when FATO.CO_IMUNO = '096' then QT_DOSE end)* 100/sum(case when FATO.CO_IMUNO = '096' then NU_POPULACAO end) else 0 end > 0  or  case when sum(case when FATO.CO_IMUNO = '102' then NU_POPULACAO end)  > 0 then sum(case when FATO.CO_IMUNO = '102' then QT_DOSE end)* 100/sum(case when FATO.CO_IMUNO = '102' then NU_POPULACAO end) else 0 end > 0 
+
+ -->
+<!-- connect OK -->
+<!-- execute OK -->
+<!-- fetch   OK -->
+
+<!-- Tempo SQL execute() + fetchall() =  0.0620000362396  segundos -->
+<!-- Google Chart tables-->
+<script type='text/javascript' src='https://www.google.com/jsapi'></script>
+    <script type='text/javascript'>
+      google.load('visualization', '1', {packages:['table']});
+      google.setOnLoadCallback(drawTable);
+      function drawTable() {
+        var data = new google.visualization.DataTable();
+        data.addColumn('string','Ano');
+        data.addColumn('number','BCG');
+        data.addColumn('number','Hepatite B idade <= 30 dias');
+        data.addColumn('number','Rotavírus Humano');
+        data.addColumn('number','Meningococo C');
+        data.addColumn('number','Hepatite B');
+        data.addColumn('number','Penta');
+        data.addColumn('number','Pneumocócica');
+        data.addColumn('number','Poliomielite');
+        data.addColumn('number','Febre Amarela');
+        data.addColumn('number','Tríplice Viral  D1');
+        data.addColumn('number','Tríplice Viral  D2');
+        data.addColumn('number','Hepatite A');
+        data.addColumn('number','DTP REF (4 e 6 anos)');
+        data.addRows([
+           [' Total' ,{v: 93.9678284182 ,f: '93,97'} ,{v: 79.0884718499 ,f: '79,09'} ,{v: 93.8337801609 ,f: '93,83'} ,{v: 97.1849865952 ,f: '97,18'} ,{v: 91.6890080429 ,f: '91,69'} ,{v: 91.6890080429 ,f: '91,69'} ,{v: 97.9892761394 ,f: '97,99'} ,{v: 91.018766756 ,f: '91,02'} ,{v: 80.9651474531 ,f: '80,97'} ,{v: 98.1233243968 ,f: '98,12'} ,{v: 83.6461126005 ,f: '83,65'} ,{v: 81.9034852547 ,f: '81,90'} ,{v: 40.1473296501 ,f: '40,15'} ]
+         , ["2015" ,{v: 112.195121951 ,f: '112,20'} ,{v: 73.1707317073 ,f: '73,17'} ,{v: 131.707317073 ,f: '131,71'} ,{v: 125.609756098 ,f: '125,61'} ,{v: 132.926829268 ,f: '132,93'} ,{v: 132.926829268 ,f: '132,93'} ,{v: 104.87804878 ,f: '104,88'} ,{v: 121.951219512 ,f: '121,95'} ,{v: 81.7073170732 ,f: '81,71'} ,{v: 136.585365854 ,f: '136,59'} ,{v: 109.756097561 ,f: '109,76'} ,{v: 173.170731707 ,f: '173,17'} ,{v: 0 ,f: '-'} ]
+         , ["2016" ,{v: 76.25 ,f: '76,25'} ,{v: 58.75 ,f: '58,75'} ,{v: 173.75 ,f: '173,75'} ,{v: 155.0 ,f: '155,00'} ,{v: 151.25 ,f: '151,25'} ,{v: 151.25 ,f: '151,25'} ,{v: 166.25 ,f: '166,25'} ,{v: 143.75 ,f: '143,75'} ,{v: 153.75 ,f: '153,75'} ,{v: 170.0 ,f: '170,00'} ,{v: 141.25 ,f: '141,25'} ,{v: 107.5 ,f: '107,50'} ,{v: 1.85873605948 ,f: '1,86'} ]
+         , ["2017" ,{v: 105.0 ,f: '105,00'} ,{v: 93.75 ,f: '93,75'} ,{v: 105.0 ,f: '105,00'} ,{v: 118.75 ,f: '118,75'} ,{v: 137.5 ,f: '137,50'} ,{v: 137.5 ,f: '137,50'} ,{v: 120.0 ,f: '120,00'} ,{v: 137.5 ,f: '137,50'} ,{v: 125.0 ,f: '125,00'} ,{v: 116.25 ,f: '116,25'} ,{v: 127.5 ,f: '127,50'} ,{v: 122.5 ,f: '122,50'} ,{v: 78.7878787879 ,f: '78,79'} ]
+         , ["2018" ,{v: 141.573033708 ,f: '141,57'} ,{v: 132.584269663 ,f: '132,58'} ,{v: 125.842696629 ,f: '125,84'} ,{v: 117.97752809 ,f: '117,98'} ,{v: 96.6292134831 ,f: '96,63'} ,{v: 96.6292134831 ,f: '96,63'} ,{v: 123.595505618 ,f: '123,60'} ,{v: 103.370786517 ,f: '103,37'} ,{v: 96.6292134831 ,f: '96,63'} ,{v: 104.494382022 ,f: '104,49'} ,{v: 98.8764044944 ,f: '98,88'} ,{v: 84.2696629213 ,f: '84,27'} ,{v: 75.7575757576 ,f: '75,76'} ]
+         , ["2019" ,{v: 75.4716981132 ,f: '75,47'} ,{v: 66.0377358491 ,f: '66,04'} ,{v: 78.3018867925 ,f: '78,30'} ,{v: 83.0188679245 ,f: '83,02'} ,{v: 56.6037735849 ,f: '56,60'} ,{v: 56.6037735849 ,f: '56,60'} ,{v: 81.1320754717 ,f: '81,13'} ,{v: 76.4150943396 ,f: '76,42'} ,{v: 71.6981132075 ,f: '71,70'} ,{v: 97.1698113208 ,f: '97,17'} ,{v: 83.9622641509 ,f: '83,96'} ,{v: 74.5283018868 ,f: '74,53'} ,{v: 34.8484848485 ,f: '34,85'} ]
+         , ["2020" ,{v: 91.5094339623 ,f: '91,51'} ,{v: 78.3018867925 ,f: '78,30'} ,{v: 46.2264150943 ,f: '46,23'} ,{v: 54.7169811321 ,f: '54,72'} ,{v: 49.0566037736 ,f: '49,06'} ,{v: 49.0566037736 ,f: '49,06'} ,{v: 56.6037735849 ,f: '56,60'} ,{v: 39.6226415094 ,f: '39,62'} ,{v: 39.6226415094 ,f: '39,62'} ,{v: 44.3396226415 ,f: '44,34'} ,{v: 36.7924528302 ,f: '36,79'} ,{v: 38.679245283 ,f: '38,68'} ,{v: 50.7575757576 ,f: '50,76'} ]
+         , ["2021" ,{v: 91.1111111111 ,f: '91,11'} ,{v: 81.1111111111 ,f: '81,11'} ,{v: 86.6666666667 ,f: '86,67'} ,{v: 97.7777777778 ,f: '97,78'} ,{v: 105.555555556 ,f: '105,56'} ,{v: 105.555555556 ,f: '105,56'} ,{v: 100.0 ,f: '100,00'} ,{v: 100.0 ,f: '100,00'} ,{v: 68.8888888889 ,f: '68,89'} ,{v: 93.3333333333 ,f: '93,33'} ,{v: 56.6666666667 ,f: '56,67'} ,{v: 62.2222222222 ,f: '62,22'} ,{v: 40.0 ,f: '40,00'} ]
+         , ["2022" ,{v: 69.9115044248 ,f: '69,91'} ,{v: 56.6371681416 ,f: '56,64'} ,{v: 41.592920354 ,f: '41,59'} ,{v: 56.6371681416 ,f: '56,64'} ,{v: 45.1327433628 ,f: '45,13'} ,{v: 45.1327433628 ,f: '45,13'} ,{v: 61.9469026549 ,f: '61,95'} ,{v: 43.3628318584 ,f: '43,36'} ,{v: 42.4778761062 ,f: '42,48'} ,{v: 56.6371681416 ,f: '56,64'} ,{v: 46.017699115 ,f: '46,02'} ,{v: 30.0884955752 ,f: '30,09'} ,{v: 33.3333333333 ,f: '33,33'} ]
+        ]);
+
+
+        var table = new google.visualization.Table(document.getElementById('table_div'));
+        var cssClasses = {headerCell: 'google-visualization-table-th cabecColuna'};
+         table.draw(data,{allowHtml: true,showRowNumber: false, frozenColumns: 1, cssClassNames: cssClasses})
+      }
+    </script>
+
+<div id='table_div' style='width: 100%; height: 100%'></div>
+
+<DIV CLASS="nivel2">
+<br/>
+<table class="escondido">
+<tr>
+<td><A HREF=csv/cpnibr17975177301.xlsx>Copia para Excel</A></td>
+<td><A HREF=csv/cpnibr17975177301.csv>Salva como CSV</A></td>
+<td><A HREF=csv/cpnibr17975177301.tab>Copia para TabWin</A></td>
+</tr></table>
+</DIV>
+<p>
+<p>
+</div>
+
+<div class="container">
+
+<link rel="stylesheet" href="CITO/tabnetbds.css" type="text/css">
+
+ <div align="left" style="width: 750px; height: 100%" ><strong>Fonte:</strong> <a href="http://pni.datasus.gov.br/" target="_blank">Sistema de Informação do Programa Nacional de Imunizações (SI-PNI/CGPNI/DEIDT/SVS/MS)</a></div><br><br>
+
+ <div align="left" style="width: 750px; height: 100%" ><strong>Notas:</strong></div>
+
+<div align="left" style="width: 750px; height: 100%" ><ul></div>
+
+<div align="left" style="width: 750px; height: 100%" ><li>Não considerar na extração dos dados do TABNET Cobertura Vacinal a coluna e linha com o TOTAL.</li></div>
+
+<div align="left" style="width: 750px; height: 100%" ><li>As bases de dados disponíveis envolvem as vacinações a partir de 1994 até 2022.</li></div>
+
+<div align="left" style="width: 750px; height: 100%" ><li>Os dados a partir de 2023 encontram-se disponíveis nos painéis de <a href="https://infoms.saude.gov.br/extensions/SEIDIGI_DEMAS_VACINACAO_CALENDARIO_NACIONAL_MENU_COBERTURA/SEIDIGI_DEMAS_VACINACAO_CALENDARIO_NACIONAL_MENU_COBERTURA.html" target="_blank">COBERTURA VACINAL.</a></li></div>
+
+<div align="left" style="width: 750px; height: 100%" ><li>Última atualização dos dados: maio de 2023.</div>
+
+ </li>
+
+</ul>
+
+ <BR>
+
+ <p>
+
+ <p>
+
+</center>
+</body></html>

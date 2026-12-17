@@ -1,0 +1,64 @@
+cod_ibge,municipio,ano,mes,variavel,categoria,valor,unidade
+1600212,Cutias (AP),2010,,resumo,obitos_totais_residentes,11,obitos
+1600212,Cutias (AP),2010,,resumo,obitos_infantis_menores_1_ano,5,obitos
+1600212,Cutias (AP),2010,,resumo,obitos_maternos,0,obitos
+1600212,Cutias (AP),2011,,resumo,obitos_totais_residentes,10,obitos
+1600212,Cutias (AP),2011,,resumo,obitos_infantis_menores_1_ano,3,obitos
+1600212,Cutias (AP),2011,,resumo,obitos_maternos,0,obitos
+1600212,Cutias (AP),2012,,resumo,obitos_totais_residentes,14,obitos
+1600212,Cutias (AP),2012,,resumo,obitos_infantis_menores_1_ano,1,obitos
+1600212,Cutias (AP),2012,,resumo,obitos_maternos,0,obitos
+1600212,Cutias (AP),2013,,resumo,obitos_totais_residentes,11,obitos
+1600212,Cutias (AP),2013,,resumo,obitos_infantis_menores_1_ano,0,obitos
+1600212,Cutias (AP),2013,,resumo,obitos_maternos,1,obitos
+1600212,Cutias (AP),2014,,resumo,obitos_totais_residentes,9,obitos
+1600212,Cutias (AP),2014,,resumo,obitos_infantis_menores_1_ano,2,obitos
+1600212,Cutias (AP),2014,,resumo,obitos_maternos,0,obitos
+1600212,Cutias (AP),2015,,resumo,obitos_totais_residentes,6,obitos
+1600212,Cutias (AP),2015,,resumo,obitos_infantis_menores_1_ano,0,obitos
+1600212,Cutias (AP),2015,,resumo,obitos_maternos,0,obitos
+1600212,Cutias (AP),2015,,resumo_calculado,taxa_mortalidade_infantil_por_1000_nv,0.0,"por_1000_nascidos_vivos (calculado: SIM/SINASC; municipio pequeno, alta instabilidade)"
+1600212,Cutias (AP),2016,,resumo,obitos_totais_residentes,7,obitos
+1600212,Cutias (AP),2016,,resumo,obitos_infantis_menores_1_ano,1,obitos
+1600212,Cutias (AP),2016,,resumo,obitos_maternos,0,obitos
+1600212,Cutias (AP),2016,,resumo_calculado,taxa_mortalidade_infantil_por_1000_nv,11.2,"por_1000_nascidos_vivos (calculado: SIM/SINASC; municipio pequeno, alta instabilidade)"
+1600212,Cutias (AP),2017,,resumo,obitos_totais_residentes,16,obitos
+1600212,Cutias (AP),2017,,resumo,obitos_infantis_menores_1_ano,4,obitos
+1600212,Cutias (AP),2017,,resumo,obitos_maternos,0,obitos
+1600212,Cutias (AP),2017,,resumo_calculado,taxa_mortalidade_infantil_por_1000_nv,37.7,"por_1000_nascidos_vivos (calculado: SIM/SINASC; municipio pequeno, alta instabilidade)"
+1600212,Cutias (AP),2018,,resumo,obitos_totais_residentes,10,obitos
+1600212,Cutias (AP),2018,,resumo,obitos_infantis_menores_1_ano,1,obitos
+1600212,Cutias (AP),2018,,resumo,obitos_maternos,1,obitos
+1600212,Cutias (AP),2018,,resumo_calculado,taxa_mortalidade_infantil_por_1000_nv,8.5,"por_1000_nascidos_vivos (calculado: SIM/SINASC; municipio pequeno, alta instabilidade)"
+1600212,Cutias (AP),2019,,resumo,obitos_totais_residentes,20,obitos
+1600212,Cutias (AP),2019,,resumo,obitos_infantis_menores_1_ano,3,obitos
+1600212,Cutias (AP),2019,,resumo,obitos_maternos,0,obitos
+1600212,Cutias (AP),2019,,resumo_calculado,taxa_mortalidade_infantil_por_1000_nv,33.3,"por_1000_nascidos_vivos (calculado: SIM/SINASC; municipio pequeno, alta instabilidade)"
+1600212,Cutias (AP),2020,,resumo,obitos_totais_residentes,15,obitos
+1600212,Cutias (AP),2020,,resumo,obitos_infantis_menores_1_ano,1,obitos
+1600212,Cutias (AP),2020,,resumo,obitos_maternos,1,obitos
+1600212,Cutias (AP),2020,,resumo_calculado,taxa_mortalidade_infantil_por_1000_nv,8.8,"por_1000_nascidos_vivos (calculado: SIM/SINASC; municipio pequeno, alta instabilidade)"
+1600212,Cutias (AP),2021,,resumo,obitos_totais_residentes,10,obitos
+1600212,Cutias (AP),2021,,resumo,obitos_infantis_menores_1_ano,3,obitos
+1600212,Cutias (AP),2021,,resumo,obitos_maternos,0,obitos
+1600212,Cutias (AP),2021,,resumo_calculado,taxa_mortalidade_infantil_por_1000_nv,25.6,"por_1000_nascidos_vivos (calculado: SIM/SINASC; municipio pequeno, alta instabilidade)"
+1600212,Cutias (AP),2022,,resumo,obitos_totais_residentes,14,obitos
+1600212,Cutias (AP),2022,,resumo,obitos_infantis_menores_1_ano,0,obitos
+1600212,Cutias (AP),2022,,resumo,obitos_maternos,0,obitos
+1600212,Cutias (AP),2022,,resumo_calculado,taxa_mortalidade_infantil_por_1000_nv,0.0,"por_1000_nascidos_vivos (calculado: SIM/SINASC; municipio pequeno, alta instabilidade)"
+1600212,Cutias (AP),2023,,resumo,obitos_totais_residentes,17,obitos
+1600212,Cutias (AP),2023,,resumo,obitos_infantis_menores_1_ano,3,obitos
+1600212,Cutias (AP),2023,,resumo,obitos_maternos,0,obitos
+1600212,Cutias (AP),2023,,resumo_calculado,taxa_mortalidade_infantil_por_1000_nv,26.3,"por_1000_nascidos_vivos (calculado: SIM/SINASC; municipio pequeno, alta instabilidade)"
+1600212,Cutias (AP),2024,,resumo,obitos_totais_residentes,22,obitos
+1600212,Cutias (AP),2024,,resumo,obitos_infantis_menores_1_ano,2,obitos
+1600212,Cutias (AP),2024,,resumo,obitos_maternos,0,obitos
+1600212,Cutias (AP),2024,,resumo_calculado,taxa_mortalidade_infantil_por_1000_nv,20.2,"por_1000_nascidos_vivos (calculado: SIM/SINASC; municipio pequeno, alta instabilidade)"
+1600212,Cutias (AP),2025,,resumo,obitos_totais_residentes,23,obitos
+1600212,Cutias (AP),2025,,resumo,obitos_infantis_menores_1_ano,0,obitos
+1600212,Cutias (AP),2025,,resumo,obitos_maternos,0,obitos
+1600212,Cutias (AP),2025,,resumo_calculado,taxa_mortalidade_infantil_por_1000_nv,0.0,"por_1000_nascidos_vivos (calculado: SIM/SINASC; municipio pequeno, alta instabilidade)"
+1600212,Cutias (AP),2026,,resumo,obitos_totais_residentes,16,obitos
+1600212,Cutias (AP),2026,,resumo,obitos_infantis_menores_1_ano,1,obitos
+1600212,Cutias (AP),2026,,resumo,obitos_maternos,0,obitos
+1600212,Cutias (AP),2026,,resumo_calculado,taxa_mortalidade_infantil_por_1000_nv,18.5,"por_1000_nascidos_vivos (calculado: SIM/SINASC; municipio pequeno, alta instabilidade)"

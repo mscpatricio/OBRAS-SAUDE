@@ -1,0 +1,8 @@
+# Tempo médio (dias) do início do processo até a entrega, por modalidade – editável
+prazo_por_modalidade_dias:
+  adesao_ata: 30
+  dispensa: 20
+  pregao_eletronico: 90
+  concorrencia: 150
+estoque_seguranca_dias: 30
+horizonte_compra_meses: [3, 6]

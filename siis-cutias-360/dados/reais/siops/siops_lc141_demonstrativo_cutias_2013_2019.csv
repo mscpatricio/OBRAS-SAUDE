@@ -1,0 +1,8 @@
+ano,periodo,receita_impostos_transf_base_IV_realizada,transferencias_SUS_uniao_realizada,despesa_total_saude_liquidada,despesa_asps_recursos_proprios,pct_recursos_proprios_asps,despesa_minima_15pct,arquivo_raw,observacao
+2013,6º bimestre,,,,,21.19,,lc141_2013_6bim.html,layout antigo do demonstrativo; apenas o % foi extraido automaticamente (conferir valores no HTML bruto)
+2014,6º bimestre,,,,,26.91,,lc141_2014_6bim.html,layout antigo do demonstrativo; apenas o % foi extraido automaticamente (conferir valores no HTML bruto)
+2015,6º bimestre,,,,,17.64,,lc141_2015_6bim.html,layout antigo do demonstrativo; apenas o % foi extraido automaticamente (conferir valores no HTML bruto)
+2016,6º bimestre,,,,,21.03,,lc141_2016_6bim.html,layout antigo do demonstrativo; apenas o % foi extraido automaticamente (conferir valores no HTML bruto)
+2017,6º bimestre,,,,,24.31,,lc141_2017_6bim.html,layout antigo do demonstrativo; apenas o % foi extraido automaticamente (conferir valores no HTML bruto)
+2018,6º bimestre,6184815.21,1452179.14,2924443.9,1472264.76,23.8,927722.28,lc141_2018_6bim.html,
+2019,6º bimestre,5593340.26,2752519.4,2972303.11,893575.1,15.97,839001.03,lc141_2019_6bim.html,

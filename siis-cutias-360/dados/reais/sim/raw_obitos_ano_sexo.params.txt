@@ -1,0 +1,47 @@
+POST https://tabnet.datasus.gov.br/cgi/tabcgi.exe?sim/cnv/obt10ap.def
+DEF page: https://tabnet.datasus.gov.br/cgi/deftohtm.exe?sim/cnv/obt10ap.def
+Linha = Ano_do_Óbito   (Ano do Óbito)
+Coluna = Sexo
+Incremento = Óbitos_p/Residênc   (Óbitos p/Residênc)
+Arquivos = obtap26.dbf   (2026)
+Arquivos = obtap25.dbf   (2025)
+Arquivos = obtap24.dbf   (2024)
+Arquivos = obtap23.dbf   (2023)
+Arquivos = obtap22.dbf   (2022)
+Arquivos = obtap21.dbf   (2021)
+Arquivos = obtap20.dbf   (2020)
+Arquivos = obtap19.dbf   (2019)
+Arquivos = obtap18.dbf   (2018)
+Arquivos = obtap17.dbf   (2017)
+Arquivos = obtap16.dbf   (2016)
+Arquivos = obtap15.dbf   (2015)
+Arquivos = obtap14.dbf   (2014)
+Arquivos = obtap13.dbf   (2013)
+Arquivos = obtap12.dbf   (2012)
+Arquivos = obtap11.dbf   (2011)
+Arquivos = obtap10.dbf   (2010)
+SMunicípio = 6   (160021 CUTIAS)
+SRegião_de_Saúde_(CIR) = TODAS_AS_CATEGORIAS__   (Todas as categorias)
+SMacrorregião_de_Saúde = TODAS_AS_CATEGORIAS__   (Todas as categorias)
+SDivisão_administ_estadual = TODAS_AS_CATEGORIAS__   (Todas as categorias)
+SMicrorregião_IBGE = TODAS_AS_CATEGORIAS__   (Todas as categorias)
+SRegião_Metropolitana_-_RIDE = TODAS_AS_CATEGORIAS__   (Todas as categorias)
+SCapítulo_CID-10 = TODAS_AS_CATEGORIAS__   (Todas as categorias)
+SGrupo_CID-10 = TODAS_AS_CATEGORIAS__   (Todas as categorias)
+SCategoria_CID-10 = TODAS_AS_CATEGORIAS__   (Todas as categorias)
+SCausa_-_CID-BR-10 = TODAS_AS_CATEGORIAS__   (Todas as categorias)
+SCausa_mal_definidas = TODAS_AS_CATEGORIAS__   (Todas as categorias)
+SFaixa_Etária = TODAS_AS_CATEGORIAS__   (Todas as categorias)
+SFaixa_Etária_OPS = TODAS_AS_CATEGORIAS__   (Todas as categorias)
+SFaixa_Etária_det = TODAS_AS_CATEGORIAS__   (Todas as categorias)
+SFx.Etária_Menor_1A = TODAS_AS_CATEGORIAS__   (Todas as categorias)
+SSexo = TODAS_AS_CATEGORIAS__   (Todas as categorias)
+SCor/raça = TODAS_AS_CATEGORIAS__   (Todas as categorias)
+SEscolaridade = TODAS_AS_CATEGORIAS__   (Todas as categorias)
+SEstado_civil = TODAS_AS_CATEGORIAS__   (Todas as categorias)
+SLocal_ocorrência = TODAS_AS_CATEGORIAS__   (Todas as categorias)
+formato = prn
+mostre = Mostra
+
+URL-encoded body (latin-1):
+Linha=Ano_do_%D3bito&Coluna=Sexo&Incremento=%D3bitos_p%2FResid%EAnc&Arquivos=obtap26.dbf&Arquivos=obtap25.dbf&Arquivos=obtap24.dbf&Arquivos=obtap23.dbf&Arquivos=obtap22.dbf&Arquivos=obtap21.dbf&Arquivos=obtap20.dbf&Arquivos=obtap19.dbf&Arquivos=obtap18.dbf&Arquivos=obtap17.dbf&Arquivos=obtap16.dbf&Arquivos=obtap15.dbf&Arquivos=obtap14.dbf&Arquivos=obtap13.dbf&Arquivos=obtap12.dbf&Arquivos=obtap11.dbf&Arquivos=obtap10.dbf&SMunic%EDpio=6&SRegi%E3o_de_Sa%FAde_%28CIR%29=TODAS_AS_CATEGORIAS__&SMacrorregi%E3o_de_Sa%FAde=TODAS_AS_CATEGORIAS__&SDivis%E3o_administ_estadual=TODAS_AS_CATEGORIAS__&SMicrorregi%E3o_IBGE=TODAS_AS_CATEGORIAS__&SRegi%E3o_Metropolitana_-_RIDE=TODAS_AS_CATEGORIAS__&SCap%EDtulo_CID-10=TODAS_AS_CATEGORIAS__&SGrupo_CID-10=TODAS_AS_CATEGORIAS__&SCategoria_CID-10=TODAS_AS_CATEGORIAS__&SCausa_-_CID-BR-10=TODAS_AS_CATEGORIAS__&SCausa_mal_definidas=TODAS_AS_CATEGORIAS__&SFaixa_Et%E1ria=TODAS_AS_CATEGORIAS__&SFaixa_Et%E1ria_OPS=TODAS_AS_CATEGORIAS__&SFaixa_Et%E1ria_det=TODAS_AS_CATEGORIAS__&SFx.Et%E1ria_Menor_1A=TODAS_AS_CATEGORIAS__&SSexo=TODAS_AS_CATEGORIAS__&SCor%2Fra%E7a=TODAS_AS_CATEGORIAS__&SEscolaridade=TODAS_AS_CATEGORIAS__&SEstado_civil=TODAS_AS_CATEGORIAS__&SLocal_ocorr%EAncia=TODAS_AS_CATEGORIAS__&formato=prn&mostre=Mostra

@@ -1,0 +1,249 @@
+cod_ibge,municipio,ano,mes,variavel,categoria,valor,unidade
+1600212,Cutias (AP),2015,,imunobiologico,BCG (BCG),92.0,doses_aplicadas
+1600212,Cutias (AP),2015,,imunobiologico,Febre Amarela (FA),1476.0,doses_aplicadas
+1600212,Cutias (AP),2015,,imunobiologico,Hepatite A (HA),142.0,doses_aplicadas
+1600212,Cutias (AP),2015,,imunobiologico,Hepatite B (HB),1097.0,doses_aplicadas
+1600212,Cutias (AP),2015,,imunobiologico,Influenza (INF),0,doses_aplicadas
+1600212,Cutias (AP),2015,,imunobiologico,Influenza (Gestantes) (INF),0,doses_aplicadas
+1600212,Cutias (AP),2015,,imunobiologico,Raiva - Cultivo Celular/Vero (RV),0,doses_aplicadas
+1600212,Cutias (AP),2015,,imunobiologico,Varicela,0,doses_aplicadas
+1600212,Cutias (AP),2015,,imunobiologico,Dupla Adulto (dT),1535.0,doses_aplicadas
+1600212,Cutias (AP),2015,,imunobiologico,Dupla Infantil (DT),0,doses_aplicadas
+1600212,Cutias (AP),2015,,imunobiologico,Poliomielite inativada (VIP),285.0,doses_aplicadas
+1600212,Cutias (AP),2015,,imunobiologico,Meningocócica Conjugada - C (MncC),349.0,doses_aplicadas
+1600212,Cutias (AP),2015,,imunobiologico,Oral Poliomielite (VOP),374.0,doses_aplicadas
+1600212,Cutias (AP),2015,,imunobiologico,Oral de Rotavírus Humano (VORH),231.0,doses_aplicadas
+1600212,Cutias (AP),2015,,imunobiologico,Pentavalente (DTP+HB+Hib) (PENTA),408.0,doses_aplicadas
+1600212,Cutias (AP),2015,,imunobiologico,Pneumocócica 10valente,414.0,doses_aplicadas
+1600212,Cutias (AP),2015,,imunobiologico,Pneumocócica Polissacarídica 23 Valente (Pn23),0,doses_aplicadas
+1600212,Cutias (AP),2015,,imunobiologico,Tríplice Acelular (DTPa),143.0,doses_aplicadas
+1600212,Cutias (AP),2015,,imunobiologico,Tríplice Bacteriana (DTP),288.0,doses_aplicadas
+1600212,Cutias (AP),2015,,imunobiologico,Tríplice Viral (SCR),307.0,doses_aplicadas
+1600212,Cutias (AP),2015,,imunobiologico,Imunoglobulina humana anti-Rábica (IGHR),0,doses_aplicadas
+1600212,Cutias (AP),2015,,imunobiologico,Soro anti-Aracnídico (AC),0,doses_aplicadas
+1600212,Cutias (AP),2015,,imunobiologico,Soro anti-Botrópico (BO),0,doses_aplicadas
+1600212,Cutias (AP),2015,,imunobiologico,Soro anti-Botrópico-Laquético (BL),0,doses_aplicadas
+1600212,Cutias (AP),2015,,imunobiologico,Soro anti-Escorpiônico (ES),0,doses_aplicadas
+1600212,Cutias (AP),2015,,imunobiologico,"Tetraviral (sarampo, rubéola, caxumbae varicela)",91.0,doses_aplicadas
+1600212,Cutias (AP),2015,,imunobiologico,HPV Quadrivalente - Feminino,404.0,doses_aplicadas
+1600212,Cutias (AP),2015,,imunobiologico,HPV Quadrivalente - Masculino,0,doses_aplicadas
+1600212,Cutias (AP),2015,,imunobiologico,dT/dTpa Gestante,0,doses_aplicadas
+1600212,Cutias (AP),2015,,imunobiologico,Meningocócica ACWY135,0,doses_aplicadas
+1600212,Cutias (AP),2015,,imunobiologico,dTpa,0,doses_aplicadas
+1600212,Cutias (AP),2016,,imunobiologico,BCG (BCG),61.0,doses_aplicadas
+1600212,Cutias (AP),2016,,imunobiologico,Febre Amarela (FA),758.0,doses_aplicadas
+1600212,Cutias (AP),2016,,imunobiologico,Hepatite A (HA),86.0,doses_aplicadas
+1600212,Cutias (AP),2016,,imunobiologico,Hepatite B (HB),531.0,doses_aplicadas
+1600212,Cutias (AP),2016,,imunobiologico,Influenza (INF),0,doses_aplicadas
+1600212,Cutias (AP),2016,,imunobiologico,Influenza (Gestantes) (INF),0,doses_aplicadas
+1600212,Cutias (AP),2016,,imunobiologico,Raiva - Cultivo Celular/Vero (RV),4.0,doses_aplicadas
+1600212,Cutias (AP),2016,,imunobiologico,Varicela,0,doses_aplicadas
+1600212,Cutias (AP),2016,,imunobiologico,Dupla Adulto (dT),385.0,doses_aplicadas
+1600212,Cutias (AP),2016,,imunobiologico,Dupla Infantil (DT),0,doses_aplicadas
+1600212,Cutias (AP),2016,,imunobiologico,Poliomielite inativada (VIP),452.0,doses_aplicadas
+1600212,Cutias (AP),2016,,imunobiologico,Meningocócica Conjugada - C (MncC),461.0,doses_aplicadas
+1600212,Cutias (AP),2016,,imunobiologico,Oral Poliomielite (VOP),142.0,doses_aplicadas
+1600212,Cutias (AP),2016,,imunobiologico,Oral de Rotavírus Humano (VORH),271.0,doses_aplicadas
+1600212,Cutias (AP),2016,,imunobiologico,Pentavalente (DTP+HB+Hib) (PENTA),456.0,doses_aplicadas
+1600212,Cutias (AP),2016,,imunobiologico,Pneumocócica 10valente,497.0,doses_aplicadas
+1600212,Cutias (AP),2016,,imunobiologico,Pneumocócica Polissacarídica 23 Valente (Pn23),0,doses_aplicadas
+1600212,Cutias (AP),2016,,imunobiologico,Tríplice Acelular (DTPa),0,doses_aplicadas
+1600212,Cutias (AP),2016,,imunobiologico,Tríplice Bacteriana (DTP),253.0,doses_aplicadas
+1600212,Cutias (AP),2016,,imunobiologico,Tríplice Viral (SCR),1423.0,doses_aplicadas
+1600212,Cutias (AP),2016,,imunobiologico,Imunoglobulina humana anti-Rábica (IGHR),0,doses_aplicadas
+1600212,Cutias (AP),2016,,imunobiologico,Soro anti-Aracnídico (AC),0,doses_aplicadas
+1600212,Cutias (AP),2016,,imunobiologico,Soro anti-Botrópico (BO),5.0,doses_aplicadas
+1600212,Cutias (AP),2016,,imunobiologico,Soro anti-Botrópico-Laquético (BL),0,doses_aplicadas
+1600212,Cutias (AP),2016,,imunobiologico,Soro anti-Escorpiônico (ES),4.0,doses_aplicadas
+1600212,Cutias (AP),2016,,imunobiologico,"Tetraviral (sarampo, rubéola, caxumbae varicela)",110.0,doses_aplicadas
+1600212,Cutias (AP),2016,,imunobiologico,HPV Quadrivalente - Feminino,214.0,doses_aplicadas
+1600212,Cutias (AP),2016,,imunobiologico,HPV Quadrivalente - Masculino,1.0,doses_aplicadas
+1600212,Cutias (AP),2016,,imunobiologico,dT/dTpa Gestante,0,doses_aplicadas
+1600212,Cutias (AP),2016,,imunobiologico,Meningocócica ACWY135,0,doses_aplicadas
+1600212,Cutias (AP),2016,,imunobiologico,dTpa,61.0,doses_aplicadas
+1600212,Cutias (AP),2017,,imunobiologico,BCG (BCG),67.0,doses_aplicadas
+1600212,Cutias (AP),2017,,imunobiologico,Febre Amarela (FA),1121.0,doses_aplicadas
+1600212,Cutias (AP),2017,,imunobiologico,Hepatite A (HA),194.0,doses_aplicadas
+1600212,Cutias (AP),2017,,imunobiologico,Hepatite B (HB),1373.0,doses_aplicadas
+1600212,Cutias (AP),2017,,imunobiologico,Influenza (INF),4.0,doses_aplicadas
+1600212,Cutias (AP),2017,,imunobiologico,Influenza (Gestantes) (INF),2.0,doses_aplicadas
+1600212,Cutias (AP),2017,,imunobiologico,Raiva - Cultivo Celular/Vero (RV),6.0,doses_aplicadas
+1600212,Cutias (AP),2017,,imunobiologico,Varicela,0,doses_aplicadas
+1600212,Cutias (AP),2017,,imunobiologico,Dupla Adulto (dT),801.0,doses_aplicadas
+1600212,Cutias (AP),2017,,imunobiologico,Dupla Infantil (DT),0,doses_aplicadas
+1600212,Cutias (AP),2017,,imunobiologico,Poliomielite inativada (VIP),435.0,doses_aplicadas
+1600212,Cutias (AP),2017,,imunobiologico,Meningocócica Conjugada - C (MncC),776.0,doses_aplicadas
+1600212,Cutias (AP),2017,,imunobiologico,Oral Poliomielite (VOP),315.0,doses_aplicadas
+1600212,Cutias (AP),2017,,imunobiologico,Oral de Rotavírus Humano (VORH),218.0,doses_aplicadas
+1600212,Cutias (AP),2017,,imunobiologico,Pentavalente (DTP+HB+Hib) (PENTA),429.0,doses_aplicadas
+1600212,Cutias (AP),2017,,imunobiologico,Pneumocócica 10valente,380.0,doses_aplicadas
+1600212,Cutias (AP),2017,,imunobiologico,Pneumocócica Polissacarídica 23 Valente (Pn23),8.0,doses_aplicadas
+1600212,Cutias (AP),2017,,imunobiologico,Tríplice Acelular (DTPa),0,doses_aplicadas
+1600212,Cutias (AP),2017,,imunobiologico,Tríplice Bacteriana (DTP),229.0,doses_aplicadas
+1600212,Cutias (AP),2017,,imunobiologico,Tríplice Viral (SCR),1544.0,doses_aplicadas
+1600212,Cutias (AP),2017,,imunobiologico,Imunoglobulina humana anti-Rábica (IGHR),0,doses_aplicadas
+1600212,Cutias (AP),2017,,imunobiologico,Soro anti-Aracnídico (AC),11.0,doses_aplicadas
+1600212,Cutias (AP),2017,,imunobiologico,Soro anti-Botrópico (BO),4.0,doses_aplicadas
+1600212,Cutias (AP),2017,,imunobiologico,Soro anti-Botrópico-Laquético (BL),0,doses_aplicadas
+1600212,Cutias (AP),2017,,imunobiologico,Soro anti-Escorpiônico (ES),0,doses_aplicadas
+1600212,Cutias (AP),2017,,imunobiologico,"Tetraviral (sarampo, rubéola, caxumbae varicela)",160.0,doses_aplicadas
+1600212,Cutias (AP),2017,,imunobiologico,HPV Quadrivalente - Feminino,330.0,doses_aplicadas
+1600212,Cutias (AP),2017,,imunobiologico,HPV Quadrivalente - Masculino,524.0,doses_aplicadas
+1600212,Cutias (AP),2017,,imunobiologico,dT/dTpa Gestante,0,doses_aplicadas
+1600212,Cutias (AP),2017,,imunobiologico,Meningocócica ACWY135,0,doses_aplicadas
+1600212,Cutias (AP),2017,,imunobiologico,dTpa,104.0,doses_aplicadas
+1600212,Cutias (AP),2018,,imunobiologico,BCG (BCG),86.0,doses_aplicadas
+1600212,Cutias (AP),2018,,imunobiologico,Febre Amarela (FA),346.0,doses_aplicadas
+1600212,Cutias (AP),2018,,imunobiologico,Hepatite A (HA),105.0,doses_aplicadas
+1600212,Cutias (AP),2018,,imunobiologico,Hepatite B (HB),496.0,doses_aplicadas
+1600212,Cutias (AP),2018,,imunobiologico,Influenza (INF),0,doses_aplicadas
+1600212,Cutias (AP),2018,,imunobiologico,Influenza (Gestantes) (INF),0,doses_aplicadas
+1600212,Cutias (AP),2018,,imunobiologico,Raiva - Cultivo Celular/Vero (RV),0,doses_aplicadas
+1600212,Cutias (AP),2018,,imunobiologico,Varicela,148.0,doses_aplicadas
+1600212,Cutias (AP),2018,,imunobiologico,Dupla Adulto (dT),223.0,doses_aplicadas
+1600212,Cutias (AP),2018,,imunobiologico,Dupla Infantil (DT),0,doses_aplicadas
+1600212,Cutias (AP),2018,,imunobiologico,Poliomielite inativada (VIP),421.0,doses_aplicadas
+1600212,Cutias (AP),2018,,imunobiologico,Meningocócica Conjugada - C (MncC),589.0,doses_aplicadas
+1600212,Cutias (AP),2018,,imunobiologico,Oral Poliomielite (VOP),236.0,doses_aplicadas
+1600212,Cutias (AP),2018,,imunobiologico,Oral de Rotavírus Humano (VORH),263.0,doses_aplicadas
+1600212,Cutias (AP),2018,,imunobiologico,Pentavalente (DTP+HB+Hib) (PENTA),426.0,doses_aplicadas
+1600212,Cutias (AP),2018,,imunobiologico,Pneumocócica 10valente,375.0,doses_aplicadas
+1600212,Cutias (AP),2018,,imunobiologico,Pneumocócica Polissacarídica 23 Valente (Pn23),6.0,doses_aplicadas
+1600212,Cutias (AP),2018,,imunobiologico,Tríplice Acelular (DTPa),0,doses_aplicadas
+1600212,Cutias (AP),2018,,imunobiologico,Tríplice Bacteriana (DTP),224.0,doses_aplicadas
+1600212,Cutias (AP),2018,,imunobiologico,Tríplice Viral (SCR),1045.0,doses_aplicadas
+1600212,Cutias (AP),2018,,imunobiologico,Imunoglobulina humana anti-Rábica (IGHR),0,doses_aplicadas
+1600212,Cutias (AP),2018,,imunobiologico,Soro anti-Aracnídico (AC),1.0,doses_aplicadas
+1600212,Cutias (AP),2018,,imunobiologico,Soro anti-Botrópico (BO),9.0,doses_aplicadas
+1600212,Cutias (AP),2018,,imunobiologico,Soro anti-Botrópico-Laquético (BL),0,doses_aplicadas
+1600212,Cutias (AP),2018,,imunobiologico,Soro anti-Escorpiônico (ES),0,doses_aplicadas
+1600212,Cutias (AP),2018,,imunobiologico,"Tetraviral (sarampo, rubéola, caxumbae varicela)",104.0,doses_aplicadas
+1600212,Cutias (AP),2018,,imunobiologico,HPV Quadrivalente - Feminino,234.0,doses_aplicadas
+1600212,Cutias (AP),2018,,imunobiologico,HPV Quadrivalente - Masculino,283.0,doses_aplicadas
+1600212,Cutias (AP),2018,,imunobiologico,dT/dTpa Gestante,0,doses_aplicadas
+1600212,Cutias (AP),2018,,imunobiologico,Meningocócica ACWY135,0,doses_aplicadas
+1600212,Cutias (AP),2018,,imunobiologico,dTpa,82.0,doses_aplicadas
+1600212,Cutias (AP),2019,,imunobiologico,BCG (BCG),44.0,doses_aplicadas
+1600212,Cutias (AP),2019,,imunobiologico,Febre Amarela (FA),146.0,doses_aplicadas
+1600212,Cutias (AP),2019,,imunobiologico,Hepatite A (HA),99.0,doses_aplicadas
+1600212,Cutias (AP),2019,,imunobiologico,Hepatite B (HB),223.0,doses_aplicadas
+1600212,Cutias (AP),2019,,imunobiologico,Influenza (INF),0,doses_aplicadas
+1600212,Cutias (AP),2019,,imunobiologico,Influenza (Gestantes) (INF),0,doses_aplicadas
+1600212,Cutias (AP),2019,,imunobiologico,Raiva - Cultivo Celular/Vero (RV),0,doses_aplicadas
+1600212,Cutias (AP),2019,,imunobiologico,Varicela,97.0,doses_aplicadas
+1600212,Cutias (AP),2019,,imunobiologico,Dupla Adulto (dT),92.0,doses_aplicadas
+1600212,Cutias (AP),2019,,imunobiologico,Dupla Infantil (DT),0,doses_aplicadas
+1600212,Cutias (AP),2019,,imunobiologico,Poliomielite inativada (VIP),343.0,doses_aplicadas
+1600212,Cutias (AP),2019,,imunobiologico,Meningocócica Conjugada - C (MncC),421.0,doses_aplicadas
+1600212,Cutias (AP),2019,,imunobiologico,Oral Poliomielite (VOP),195.0,doses_aplicadas
+1600212,Cutias (AP),2019,,imunobiologico,Oral de Rotavírus Humano (VORH),213.0,doses_aplicadas
+1600212,Cutias (AP),2019,,imunobiologico,Pentavalente (DTP+HB+Hib) (PENTA),277.0,doses_aplicadas
+1600212,Cutias (AP),2019,,imunobiologico,Pneumocócica 10valente,350.0,doses_aplicadas
+1600212,Cutias (AP),2019,,imunobiologico,Pneumocócica Polissacarídica 23 Valente (Pn23),0,doses_aplicadas
+1600212,Cutias (AP),2019,,imunobiologico,Tríplice Acelular (DTPa),0,doses_aplicadas
+1600212,Cutias (AP),2019,,imunobiologico,Tríplice Bacteriana (DTP),142.0,doses_aplicadas
+1600212,Cutias (AP),2019,,imunobiologico,Tríplice Viral (SCR),462.0,doses_aplicadas
+1600212,Cutias (AP),2019,,imunobiologico,Imunoglobulina humana anti-Rábica (IGHR),0,doses_aplicadas
+1600212,Cutias (AP),2019,,imunobiologico,Soro anti-Aracnídico (AC),35.0,doses_aplicadas
+1600212,Cutias (AP),2019,,imunobiologico,Soro anti-Botrópico (BO),14.0,doses_aplicadas
+1600212,Cutias (AP),2019,,imunobiologico,Soro anti-Botrópico-Laquético (BL),0,doses_aplicadas
+1600212,Cutias (AP),2019,,imunobiologico,Soro anti-Escorpiônico (ES),0,doses_aplicadas
+1600212,Cutias (AP),2019,,imunobiologico,"Tetraviral (sarampo, rubéola, caxumbae varicela)",104.0,doses_aplicadas
+1600212,Cutias (AP),2019,,imunobiologico,HPV Quadrivalente - Feminino,89.0,doses_aplicadas
+1600212,Cutias (AP),2019,,imunobiologico,HPV Quadrivalente - Masculino,83.0,doses_aplicadas
+1600212,Cutias (AP),2019,,imunobiologico,dT/dTpa Gestante,0,doses_aplicadas
+1600212,Cutias (AP),2019,,imunobiologico,Meningocócica ACWY135,0,doses_aplicadas
+1600212,Cutias (AP),2019,,imunobiologico,dTpa,57.0,doses_aplicadas
+1600212,Cutias (AP),2020,,imunobiologico,BCG (BCG),44.0,doses_aplicadas
+1600212,Cutias (AP),2020,,imunobiologico,Febre Amarela (FA),226.0,doses_aplicadas
+1600212,Cutias (AP),2020,,imunobiologico,Hepatite A (HA),58.0,doses_aplicadas
+1600212,Cutias (AP),2020,,imunobiologico,Hepatite B (HB),161.0,doses_aplicadas
+1600212,Cutias (AP),2020,,imunobiologico,Influenza (INF),0,doses_aplicadas
+1600212,Cutias (AP),2020,,imunobiologico,Influenza (Gestantes) (INF),0,doses_aplicadas
+1600212,Cutias (AP),2020,,imunobiologico,Raiva - Cultivo Celular/Vero (RV),0,doses_aplicadas
+1600212,Cutias (AP),2020,,imunobiologico,Varicela,83.0,doses_aplicadas
+1600212,Cutias (AP),2020,,imunobiologico,Dupla Adulto (dT),98.0,doses_aplicadas
+1600212,Cutias (AP),2020,,imunobiologico,Dupla Infantil (DT),0,doses_aplicadas
+1600212,Cutias (AP),2020,,imunobiologico,Poliomielite inativada (VIP),258.0,doses_aplicadas
+1600212,Cutias (AP),2020,,imunobiologico,Meningocócica Conjugada - C (MncC),239.0,doses_aplicadas
+1600212,Cutias (AP),2020,,imunobiologico,Oral Poliomielite (VOP),149.0,doses_aplicadas
+1600212,Cutias (AP),2020,,imunobiologico,Oral de Rotavírus Humano (VORH),163.0,doses_aplicadas
+1600212,Cutias (AP),2020,,imunobiologico,Pentavalente (DTP+HB+Hib) (PENTA),331.0,doses_aplicadas
+1600212,Cutias (AP),2020,,imunobiologico,Pneumocócica 10valente,219.0,doses_aplicadas
+1600212,Cutias (AP),2020,,imunobiologico,Pneumocócica Polissacarídica 23 Valente (Pn23),0,doses_aplicadas
+1600212,Cutias (AP),2020,,imunobiologico,Tríplice Acelular (DTPa),1.0,doses_aplicadas
+1600212,Cutias (AP),2020,,imunobiologico,Tríplice Bacteriana (DTP),164.0,doses_aplicadas
+1600212,Cutias (AP),2020,,imunobiologico,Tríplice Viral (SCR),342.0,doses_aplicadas
+1600212,Cutias (AP),2020,,imunobiologico,Imunoglobulina humana anti-Rábica (IGHR),0,doses_aplicadas
+1600212,Cutias (AP),2020,,imunobiologico,Soro anti-Aracnídico (AC),12.0,doses_aplicadas
+1600212,Cutias (AP),2020,,imunobiologico,Soro anti-Botrópico (BO),3.0,doses_aplicadas
+1600212,Cutias (AP),2020,,imunobiologico,Soro anti-Botrópico-Laquético (BL),1.0,doses_aplicadas
+1600212,Cutias (AP),2020,,imunobiologico,Soro anti-Escorpiônico (ES),0,doses_aplicadas
+1600212,Cutias (AP),2020,,imunobiologico,"Tetraviral (sarampo, rubéola, caxumbae varicela)",36.0,doses_aplicadas
+1600212,Cutias (AP),2020,,imunobiologico,HPV Quadrivalente - Feminino,86.0,doses_aplicadas
+1600212,Cutias (AP),2020,,imunobiologico,HPV Quadrivalente - Masculino,43.0,doses_aplicadas
+1600212,Cutias (AP),2020,,imunobiologico,dT/dTpa Gestante,34.0,doses_aplicadas
+1600212,Cutias (AP),2020,,imunobiologico,Meningocócica ACWY135,15.0,doses_aplicadas
+1600212,Cutias (AP),2020,,imunobiologico,dTpa,52.0,doses_aplicadas
+1600212,Cutias (AP),2021,,imunobiologico,BCG (BCG),21.0,doses_aplicadas
+1600212,Cutias (AP),2021,,imunobiologico,Febre Amarela (FA),199.0,doses_aplicadas
+1600212,Cutias (AP),2021,,imunobiologico,Hepatite A (HA),70.0,doses_aplicadas
+1600212,Cutias (AP),2021,,imunobiologico,Hepatite B (HB),147.0,doses_aplicadas
+1600212,Cutias (AP),2021,,imunobiologico,Influenza (INF),0,doses_aplicadas
+1600212,Cutias (AP),2021,,imunobiologico,Influenza (Gestantes) (INF),0,doses_aplicadas
+1600212,Cutias (AP),2021,,imunobiologico,Raiva - Cultivo Celular/Vero (RV),1.0,doses_aplicadas
+1600212,Cutias (AP),2021,,imunobiologico,Varicela,126.0,doses_aplicadas
+1600212,Cutias (AP),2021,,imunobiologico,Dupla Adulto (dT),150.0,doses_aplicadas
+1600212,Cutias (AP),2021,,imunobiologico,Dupla Infantil (DT),1.0,doses_aplicadas
+1600212,Cutias (AP),2021,,imunobiologico,Poliomielite inativada (VIP),307.0,doses_aplicadas
+1600212,Cutias (AP),2021,,imunobiologico,Meningocócica Conjugada - C (MncC),297.0,doses_aplicadas
+1600212,Cutias (AP),2021,,imunobiologico,Oral Poliomielite (VOP),123.0,doses_aplicadas
+1600212,Cutias (AP),2021,,imunobiologico,Oral de Rotavírus Humano (VORH),165.0,doses_aplicadas
+1600212,Cutias (AP),2021,,imunobiologico,Pentavalente (DTP+HB+Hib) (PENTA),311.0,doses_aplicadas
+1600212,Cutias (AP),2021,,imunobiologico,Pneumocócica 10valente,294.0,doses_aplicadas
+1600212,Cutias (AP),2021,,imunobiologico,Pneumocócica Polissacarídica 23 Valente (Pn23),0,doses_aplicadas
+1600212,Cutias (AP),2021,,imunobiologico,Tríplice Acelular (DTPa),0,doses_aplicadas
+1600212,Cutias (AP),2021,,imunobiologico,Tríplice Bacteriana (DTP),158.0,doses_aplicadas
+1600212,Cutias (AP),2021,,imunobiologico,Tríplice Viral (SCR),316.0,doses_aplicadas
+1600212,Cutias (AP),2021,,imunobiologico,Imunoglobulina humana anti-Rábica (IGHR),0,doses_aplicadas
+1600212,Cutias (AP),2021,,imunobiologico,Soro anti-Aracnídico (AC),23.0,doses_aplicadas
+1600212,Cutias (AP),2021,,imunobiologico,Soro anti-Botrópico (BO),7.0,doses_aplicadas
+1600212,Cutias (AP),2021,,imunobiologico,Soro anti-Botrópico-Laquético (BL),0,doses_aplicadas
+1600212,Cutias (AP),2021,,imunobiologico,Soro anti-Escorpiônico (ES),0,doses_aplicadas
+1600212,Cutias (AP),2021,,imunobiologico,"Tetraviral (sarampo, rubéola, caxumbae varicela)",1.0,doses_aplicadas
+1600212,Cutias (AP),2021,,imunobiologico,HPV Quadrivalente - Feminino,116.0,doses_aplicadas
+1600212,Cutias (AP),2021,,imunobiologico,HPV Quadrivalente - Masculino,31.0,doses_aplicadas
+1600212,Cutias (AP),2021,,imunobiologico,dT/dTpa Gestante,9.0,doses_aplicadas
+1600212,Cutias (AP),2021,,imunobiologico,Meningocócica ACWY135,61.0,doses_aplicadas
+1600212,Cutias (AP),2021,,imunobiologico,dTpa,26.0,doses_aplicadas
+1600212,Cutias (AP),2022,,imunobiologico,BCG (BCG),28.0,doses_aplicadas
+1600212,Cutias (AP),2022,,imunobiologico,Febre Amarela (FA),192.0,doses_aplicadas
+1600212,Cutias (AP),2022,,imunobiologico,Hepatite A (HA),47.0,doses_aplicadas
+1600212,Cutias (AP),2022,,imunobiologico,Hepatite B (HB),143.0,doses_aplicadas
+1600212,Cutias (AP),2022,,imunobiologico,Influenza (INF),0,doses_aplicadas
+1600212,Cutias (AP),2022,,imunobiologico,Influenza (Gestantes) (INF),0,doses_aplicadas
+1600212,Cutias (AP),2022,,imunobiologico,Raiva - Cultivo Celular/Vero (RV),0,doses_aplicadas
+1600212,Cutias (AP),2022,,imunobiologico,Varicela,137.0,doses_aplicadas
+1600212,Cutias (AP),2022,,imunobiologico,Dupla Adulto (dT),101.0,doses_aplicadas
+1600212,Cutias (AP),2022,,imunobiologico,Dupla Infantil (DT),0,doses_aplicadas
+1600212,Cutias (AP),2022,,imunobiologico,Poliomielite inativada (VIP),238.0,doses_aplicadas
+1600212,Cutias (AP),2022,,imunobiologico,Meningocócica Conjugada - C (MncC),232.0,doses_aplicadas
+1600212,Cutias (AP),2022,,imunobiologico,Oral Poliomielite (VOP),139.0,doses_aplicadas
+1600212,Cutias (AP),2022,,imunobiologico,Oral de Rotavírus Humano (VORH),116.0,doses_aplicadas
+1600212,Cutias (AP),2022,,imunobiologico,Pentavalente (DTP+HB+Hib) (PENTA),238.0,doses_aplicadas
+1600212,Cutias (AP),2022,,imunobiologico,Pneumocócica 10valente,213.0,doses_aplicadas
+1600212,Cutias (AP),2022,,imunobiologico,Pneumocócica Polissacarídica 23 Valente (Pn23),0,doses_aplicadas
+1600212,Cutias (AP),2022,,imunobiologico,Tríplice Acelular (DTPa),0,doses_aplicadas
+1600212,Cutias (AP),2022,,imunobiologico,Tríplice Bacteriana (DTP),171.0,doses_aplicadas
+1600212,Cutias (AP),2022,,imunobiologico,Tríplice Viral (SCR),292.0,doses_aplicadas
+1600212,Cutias (AP),2022,,imunobiologico,Imunoglobulina humana anti-Rábica (IGHR),2.0,doses_aplicadas
+1600212,Cutias (AP),2022,,imunobiologico,Soro anti-Aracnídico (AC),17.0,doses_aplicadas
+1600212,Cutias (AP),2022,,imunobiologico,Soro anti-Botrópico (BO),9.0,doses_aplicadas
+1600212,Cutias (AP),2022,,imunobiologico,Soro anti-Botrópico-Laquético (BL),0,doses_aplicadas
+1600212,Cutias (AP),2022,,imunobiologico,Soro anti-Escorpiônico (ES),0,doses_aplicadas
+1600212,Cutias (AP),2022,,imunobiologico,"Tetraviral (sarampo, rubéola, caxumbae varicela)",14.0,doses_aplicadas
+1600212,Cutias (AP),2022,,imunobiologico,HPV Quadrivalente - Feminino,62.0,doses_aplicadas
+1600212,Cutias (AP),2022,,imunobiologico,HPV Quadrivalente - Masculino,36.0,doses_aplicadas
+1600212,Cutias (AP),2022,,imunobiologico,dT/dTpa Gestante,21.0,doses_aplicadas
+1600212,Cutias (AP),2022,,imunobiologico,Meningocócica ACWY135,38.0,doses_aplicadas
+1600212,Cutias (AP),2022,,imunobiologico,dTpa,35.0,doses_aplicadas

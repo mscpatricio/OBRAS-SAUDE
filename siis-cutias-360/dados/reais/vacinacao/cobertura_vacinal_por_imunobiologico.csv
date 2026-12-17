@@ -1,0 +1,105 @@
+cod_ibge,municipio,ano,mes,variavel,categoria,valor,unidade
+1600212,Cutias (AP),2015,,imunobiologico,BCG,112.195121951,cobertura_percentual
+1600212,Cutias (AP),2015,,imunobiologico,Hepatite B idade <= 30 dias,73.1707317073,cobertura_percentual
+1600212,Cutias (AP),2015,,imunobiologico,Rotavírus Humano,131.707317073,cobertura_percentual
+1600212,Cutias (AP),2015,,imunobiologico,Meningococo C,125.609756098,cobertura_percentual
+1600212,Cutias (AP),2015,,imunobiologico,Hepatite B,132.926829268,cobertura_percentual
+1600212,Cutias (AP),2015,,imunobiologico,Penta,132.926829268,cobertura_percentual
+1600212,Cutias (AP),2015,,imunobiologico,Pneumocócica,104.87804878,cobertura_percentual
+1600212,Cutias (AP),2015,,imunobiologico,Poliomielite,121.951219512,cobertura_percentual
+1600212,Cutias (AP),2015,,imunobiologico,Febre Amarela,81.7073170732,cobertura_percentual
+1600212,Cutias (AP),2015,,imunobiologico,Tríplice Viral  D1,136.585365854,cobertura_percentual
+1600212,Cutias (AP),2015,,imunobiologico,Tríplice Viral  D2,109.756097561,cobertura_percentual
+1600212,Cutias (AP),2015,,imunobiologico,Hepatite A,173.170731707,cobertura_percentual
+1600212,Cutias (AP),2015,,imunobiologico,DTP REF (4 e 6 anos),0,cobertura_percentual
+1600212,Cutias (AP),2016,,imunobiologico,BCG,76.25,cobertura_percentual
+1600212,Cutias (AP),2016,,imunobiologico,Hepatite B idade <= 30 dias,58.75,cobertura_percentual
+1600212,Cutias (AP),2016,,imunobiologico,Rotavírus Humano,173.75,cobertura_percentual
+1600212,Cutias (AP),2016,,imunobiologico,Meningococo C,155.0,cobertura_percentual
+1600212,Cutias (AP),2016,,imunobiologico,Hepatite B,151.25,cobertura_percentual
+1600212,Cutias (AP),2016,,imunobiologico,Penta,151.25,cobertura_percentual
+1600212,Cutias (AP),2016,,imunobiologico,Pneumocócica,166.25,cobertura_percentual
+1600212,Cutias (AP),2016,,imunobiologico,Poliomielite,143.75,cobertura_percentual
+1600212,Cutias (AP),2016,,imunobiologico,Febre Amarela,153.75,cobertura_percentual
+1600212,Cutias (AP),2016,,imunobiologico,Tríplice Viral  D1,170.0,cobertura_percentual
+1600212,Cutias (AP),2016,,imunobiologico,Tríplice Viral  D2,141.25,cobertura_percentual
+1600212,Cutias (AP),2016,,imunobiologico,Hepatite A,107.5,cobertura_percentual
+1600212,Cutias (AP),2016,,imunobiologico,DTP REF (4 e 6 anos),1.85873605948,cobertura_percentual
+1600212,Cutias (AP),2017,,imunobiologico,BCG,105.0,cobertura_percentual
+1600212,Cutias (AP),2017,,imunobiologico,Hepatite B idade <= 30 dias,93.75,cobertura_percentual
+1600212,Cutias (AP),2017,,imunobiologico,Rotavírus Humano,105.0,cobertura_percentual
+1600212,Cutias (AP),2017,,imunobiologico,Meningococo C,118.75,cobertura_percentual
+1600212,Cutias (AP),2017,,imunobiologico,Hepatite B,137.5,cobertura_percentual
+1600212,Cutias (AP),2017,,imunobiologico,Penta,137.5,cobertura_percentual
+1600212,Cutias (AP),2017,,imunobiologico,Pneumocócica,120.0,cobertura_percentual
+1600212,Cutias (AP),2017,,imunobiologico,Poliomielite,137.5,cobertura_percentual
+1600212,Cutias (AP),2017,,imunobiologico,Febre Amarela,125.0,cobertura_percentual
+1600212,Cutias (AP),2017,,imunobiologico,Tríplice Viral  D1,116.25,cobertura_percentual
+1600212,Cutias (AP),2017,,imunobiologico,Tríplice Viral  D2,127.5,cobertura_percentual
+1600212,Cutias (AP),2017,,imunobiologico,Hepatite A,122.5,cobertura_percentual
+1600212,Cutias (AP),2017,,imunobiologico,DTP REF (4 e 6 anos),78.7878787879,cobertura_percentual
+1600212,Cutias (AP),2018,,imunobiologico,BCG,141.573033708,cobertura_percentual
+1600212,Cutias (AP),2018,,imunobiologico,Hepatite B idade <= 30 dias,132.584269663,cobertura_percentual
+1600212,Cutias (AP),2018,,imunobiologico,Rotavírus Humano,125.842696629,cobertura_percentual
+1600212,Cutias (AP),2018,,imunobiologico,Meningococo C,117.97752809,cobertura_percentual
+1600212,Cutias (AP),2018,,imunobiologico,Hepatite B,96.6292134831,cobertura_percentual
+1600212,Cutias (AP),2018,,imunobiologico,Penta,96.6292134831,cobertura_percentual
+1600212,Cutias (AP),2018,,imunobiologico,Pneumocócica,123.595505618,cobertura_percentual
+1600212,Cutias (AP),2018,,imunobiologico,Poliomielite,103.370786517,cobertura_percentual
+1600212,Cutias (AP),2018,,imunobiologico,Febre Amarela,96.6292134831,cobertura_percentual
+1600212,Cutias (AP),2018,,imunobiologico,Tríplice Viral  D1,104.494382022,cobertura_percentual
+1600212,Cutias (AP),2018,,imunobiologico,Tríplice Viral  D2,98.8764044944,cobertura_percentual
+1600212,Cutias (AP),2018,,imunobiologico,Hepatite A,84.2696629213,cobertura_percentual
+1600212,Cutias (AP),2018,,imunobiologico,DTP REF (4 e 6 anos),75.7575757576,cobertura_percentual
+1600212,Cutias (AP),2019,,imunobiologico,BCG,75.4716981132,cobertura_percentual
+1600212,Cutias (AP),2019,,imunobiologico,Hepatite B idade <= 30 dias,66.0377358491,cobertura_percentual
+1600212,Cutias (AP),2019,,imunobiologico,Rotavírus Humano,78.3018867925,cobertura_percentual
+1600212,Cutias (AP),2019,,imunobiologico,Meningococo C,83.0188679245,cobertura_percentual
+1600212,Cutias (AP),2019,,imunobiologico,Hepatite B,56.6037735849,cobertura_percentual
+1600212,Cutias (AP),2019,,imunobiologico,Penta,56.6037735849,cobertura_percentual
+1600212,Cutias (AP),2019,,imunobiologico,Pneumocócica,81.1320754717,cobertura_percentual
+1600212,Cutias (AP),2019,,imunobiologico,Poliomielite,76.4150943396,cobertura_percentual
+1600212,Cutias (AP),2019,,imunobiologico,Febre Amarela,71.6981132075,cobertura_percentual
+1600212,Cutias (AP),2019,,imunobiologico,Tríplice Viral  D1,97.1698113208,cobertura_percentual
+1600212,Cutias (AP),2019,,imunobiologico,Tríplice Viral  D2,83.9622641509,cobertura_percentual
+1600212,Cutias (AP),2019,,imunobiologico,Hepatite A,74.5283018868,cobertura_percentual
+1600212,Cutias (AP),2019,,imunobiologico,DTP REF (4 e 6 anos),34.8484848485,cobertura_percentual
+1600212,Cutias (AP),2020,,imunobiologico,BCG,91.5094339623,cobertura_percentual
+1600212,Cutias (AP),2020,,imunobiologico,Hepatite B idade <= 30 dias,78.3018867925,cobertura_percentual
+1600212,Cutias (AP),2020,,imunobiologico,Rotavírus Humano,46.2264150943,cobertura_percentual
+1600212,Cutias (AP),2020,,imunobiologico,Meningococo C,54.7169811321,cobertura_percentual
+1600212,Cutias (AP),2020,,imunobiologico,Hepatite B,49.0566037736,cobertura_percentual
+1600212,Cutias (AP),2020,,imunobiologico,Penta,49.0566037736,cobertura_percentual
+1600212,Cutias (AP),2020,,imunobiologico,Pneumocócica,56.6037735849,cobertura_percentual
+1600212,Cutias (AP),2020,,imunobiologico,Poliomielite,39.6226415094,cobertura_percentual
+1600212,Cutias (AP),2020,,imunobiologico,Febre Amarela,39.6226415094,cobertura_percentual
+1600212,Cutias (AP),2020,,imunobiologico,Tríplice Viral  D1,44.3396226415,cobertura_percentual
+1600212,Cutias (AP),2020,,imunobiologico,Tríplice Viral  D2,36.7924528302,cobertura_percentual
+1600212,Cutias (AP),2020,,imunobiologico,Hepatite A,38.679245283,cobertura_percentual
+1600212,Cutias (AP),2020,,imunobiologico,DTP REF (4 e 6 anos),50.7575757576,cobertura_percentual
+1600212,Cutias (AP),2021,,imunobiologico,BCG,91.1111111111,cobertura_percentual
+1600212,Cutias (AP),2021,,imunobiologico,Hepatite B idade <= 30 dias,81.1111111111,cobertura_percentual
+1600212,Cutias (AP),2021,,imunobiologico,Rotavírus Humano,86.6666666667,cobertura_percentual
+1600212,Cutias (AP),2021,,imunobiologico,Meningococo C,97.7777777778,cobertura_percentual
+1600212,Cutias (AP),2021,,imunobiologico,Hepatite B,105.555555556,cobertura_percentual
+1600212,Cutias (AP),2021,,imunobiologico,Penta,105.555555556,cobertura_percentual
+1600212,Cutias (AP),2021,,imunobiologico,Pneumocócica,100.0,cobertura_percentual
+1600212,Cutias (AP),2021,,imunobiologico,Poliomielite,100.0,cobertura_percentual
+1600212,Cutias (AP),2021,,imunobiologico,Febre Amarela,68.8888888889,cobertura_percentual
+1600212,Cutias (AP),2021,,imunobiologico,Tríplice Viral  D1,93.3333333333,cobertura_percentual
+1600212,Cutias (AP),2021,,imunobiologico,Tríplice Viral  D2,56.6666666667,cobertura_percentual
+1600212,Cutias (AP),2021,,imunobiologico,Hepatite A,62.2222222222,cobertura_percentual
+1600212,Cutias (AP),2021,,imunobiologico,DTP REF (4 e 6 anos),40.0,cobertura_percentual
+1600212,Cutias (AP),2022,,imunobiologico,BCG,69.9115044248,cobertura_percentual
+1600212,Cutias (AP),2022,,imunobiologico,Hepatite B idade <= 30 dias,56.6371681416,cobertura_percentual
+1600212,Cutias (AP),2022,,imunobiologico,Rotavírus Humano,41.592920354,cobertura_percentual
+1600212,Cutias (AP),2022,,imunobiologico,Meningococo C,56.6371681416,cobertura_percentual
+1600212,Cutias (AP),2022,,imunobiologico,Hepatite B,45.1327433628,cobertura_percentual
+1600212,Cutias (AP),2022,,imunobiologico,Penta,45.1327433628,cobertura_percentual
+1600212,Cutias (AP),2022,,imunobiologico,Pneumocócica,61.9469026549,cobertura_percentual
+1600212,Cutias (AP),2022,,imunobiologico,Poliomielite,43.3628318584,cobertura_percentual
+1600212,Cutias (AP),2022,,imunobiologico,Febre Amarela,42.4778761062,cobertura_percentual
+1600212,Cutias (AP),2022,,imunobiologico,Tríplice Viral  D1,56.6371681416,cobertura_percentual
+1600212,Cutias (AP),2022,,imunobiologico,Tríplice Viral  D2,46.017699115,cobertura_percentual
+1600212,Cutias (AP),2022,,imunobiologico,Hepatite A,30.0884955752,cobertura_percentual
+1600212,Cutias (AP),2022,,imunobiologico,DTP REF (4 e 6 anos),33.3333333333,cobertura_percentual

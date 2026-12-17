@@ -1,0 +1,49 @@
+cod_ibge,municipio,ano,mes,variavel,categoria,valor,unidade
+1600212,Cutias (AP),2015,,consultas_prenatal,Nenhuma,6,nascidos_vivos
+1600212,Cutias (AP),2015,,consultas_prenatal,De 1 a 3 consultas,22,nascidos_vivos
+1600212,Cutias (AP),2015,,consultas_prenatal,De 4 a 6 consultas,40,nascidos_vivos
+1600212,Cutias (AP),2015,,consultas_prenatal,7 ou mais consultas,17,nascidos_vivos
+1600212,Cutias (AP),2016,,consultas_prenatal,Nenhuma,3,nascidos_vivos
+1600212,Cutias (AP),2016,,consultas_prenatal,De 1 a 3 consultas,33,nascidos_vivos
+1600212,Cutias (AP),2016,,consultas_prenatal,De 4 a 6 consultas,36,nascidos_vivos
+1600212,Cutias (AP),2016,,consultas_prenatal,7 ou mais consultas,17,nascidos_vivos
+1600212,Cutias (AP),2017,,consultas_prenatal,Nenhuma,8,nascidos_vivos
+1600212,Cutias (AP),2017,,consultas_prenatal,De 1 a 3 consultas,34,nascidos_vivos
+1600212,Cutias (AP),2017,,consultas_prenatal,De 4 a 6 consultas,44,nascidos_vivos
+1600212,Cutias (AP),2017,,consultas_prenatal,7 ou mais consultas,20,nascidos_vivos
+1600212,Cutias (AP),2018,,consultas_prenatal,Nenhuma,6,nascidos_vivos
+1600212,Cutias (AP),2018,,consultas_prenatal,De 1 a 3 consultas,33,nascidos_vivos
+1600212,Cutias (AP),2018,,consultas_prenatal,De 4 a 6 consultas,55,nascidos_vivos
+1600212,Cutias (AP),2018,,consultas_prenatal,7 ou mais consultas,24,nascidos_vivos
+1600212,Cutias (AP),2019,,consultas_prenatal,Nenhuma,3,nascidos_vivos
+1600212,Cutias (AP),2019,,consultas_prenatal,De 1 a 3 consultas,33,nascidos_vivos
+1600212,Cutias (AP),2019,,consultas_prenatal,De 4 a 6 consultas,38,nascidos_vivos
+1600212,Cutias (AP),2019,,consultas_prenatal,7 ou mais consultas,16,nascidos_vivos
+1600212,Cutias (AP),2020,,consultas_prenatal,Nenhuma,7,nascidos_vivos
+1600212,Cutias (AP),2020,,consultas_prenatal,De 1 a 3 consultas,24,nascidos_vivos
+1600212,Cutias (AP),2020,,consultas_prenatal,De 4 a 6 consultas,52,nascidos_vivos
+1600212,Cutias (AP),2020,,consultas_prenatal,7 ou mais consultas,30,nascidos_vivos
+1600212,Cutias (AP),2021,,consultas_prenatal,Nenhuma,5,nascidos_vivos
+1600212,Cutias (AP),2021,,consultas_prenatal,De 1 a 3 consultas,20,nascidos_vivos
+1600212,Cutias (AP),2021,,consultas_prenatal,De 4 a 6 consultas,62,nascidos_vivos
+1600212,Cutias (AP),2021,,consultas_prenatal,7 ou mais consultas,30,nascidos_vivos
+1600212,Cutias (AP),2022,,consultas_prenatal,Nenhuma,4,nascidos_vivos
+1600212,Cutias (AP),2022,,consultas_prenatal,De 1 a 3 consultas,7,nascidos_vivos
+1600212,Cutias (AP),2022,,consultas_prenatal,De 4 a 6 consultas,50,nascidos_vivos
+1600212,Cutias (AP),2022,,consultas_prenatal,7 ou mais consultas,40,nascidos_vivos
+1600212,Cutias (AP),2023,,consultas_prenatal,Nenhuma,3,nascidos_vivos
+1600212,Cutias (AP),2023,,consultas_prenatal,De 1 a 3 consultas,16,nascidos_vivos
+1600212,Cutias (AP),2023,,consultas_prenatal,De 4 a 6 consultas,42,nascidos_vivos
+1600212,Cutias (AP),2023,,consultas_prenatal,7 ou mais consultas,53,nascidos_vivos
+1600212,Cutias (AP),2024,,consultas_prenatal,Nenhuma,3,nascidos_vivos
+1600212,Cutias (AP),2024,,consultas_prenatal,De 1 a 3 consultas,22,nascidos_vivos
+1600212,Cutias (AP),2024,,consultas_prenatal,De 4 a 6 consultas,29,nascidos_vivos
+1600212,Cutias (AP),2024,,consultas_prenatal,7 ou mais consultas,45,nascidos_vivos
+1600212,Cutias (AP),2025,,consultas_prenatal,Nenhuma,0,nascidos_vivos
+1600212,Cutias (AP),2025,,consultas_prenatal,De 1 a 3 consultas,9,nascidos_vivos
+1600212,Cutias (AP),2025,,consultas_prenatal,De 4 a 6 consultas,30,nascidos_vivos
+1600212,Cutias (AP),2025,,consultas_prenatal,7 ou mais consultas,47,nascidos_vivos
+1600212,Cutias (AP),2026,,consultas_prenatal,Nenhuma,0,nascidos_vivos
+1600212,Cutias (AP),2026,,consultas_prenatal,De 1 a 3 consultas,6,nascidos_vivos
+1600212,Cutias (AP),2026,,consultas_prenatal,De 4 a 6 consultas,18,nascidos_vivos
+1600212,Cutias (AP),2026,,consultas_prenatal,7 ou mais consultas,30,nascidos_vivos

@@ -1,0 +1,1897 @@
+cod_ibge,municipio,ano,mes,variavel,categoria,valor,unidade
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,01 Algumas doenças infecciosas e parasitárias,2,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Diarréia e gastroenterite origem infecc presum,1,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Tuberculose respiratória,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.... Outras tuberculoses respiratórias,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.... Restante de tuberculose respiratória,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Septicemia,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Outras doenças bacterianas,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.... Restante de outras doenças bacterianas,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Sífilis congênita,1,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Febres recorrentes,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Outras febre p/arbovírus e febr hemorr p/vírus,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.... Dengue [dengue clásssico],0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Outras doenças virais,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.... Restante de outras doenças virais,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Malária,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.... Malária não especificada,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,02 Neoplasias (tumores),1,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Neoplasia maligna do lábio cavid oral e faringe,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Neoplasia maligna do estômago,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Neopl malig fígado e vias biliares intra-hepát,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Neoplasias malignas de laringe,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Neopl malig do tecido mesotelial e tec moles,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Neoplasia maligna da mama,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Neoplasia maligna do colo do útero,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Neopl malig outr porções e porç não espec útero,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Outras neopl malignas órgãos genitais femininos,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Neoplasia maligna da próstata,1,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Neoplasia maligna do encéfalo,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Neopl malig outr local mal def secun e não esp,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Leucemia,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Leiomioma do útero,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Outr neopl in situ benigs e comport incert desc,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,03 Doenças sangue órgãos hemat e transt imunitár,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Outras anemias,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Afecç hemorrág e outr doenç sang e órg hematop,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,04 Doenças endócrinas nutricionais e metabólicas,1,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Diabetes mellitus,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Depleção de volume,1,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Outros transt endócrinos nutricionais metabólic,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,05 Transtornos mentais e comportamentais,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Esquizofrenia transt esquizotípicos e delirant,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Transtornos de humor [afetivos],0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,06 Doenças do sistema nervoso,2,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Doenças inflamatórias do sistema nervoso centr,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.... Restante doenças inflamat sist nervoso centr,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Epilepsia,1,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Enxaqueca e outras síndromes de algias cefálic,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Transtornos dos nervos raízes e plexos nervosos,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Paralisia cerebral e outras síndromes paralít,1,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Outras doenças do sistema nervoso,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,08 Doenças do ouvido e da apófise mastóide,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Otite média e outr transt ouvid médio apóf mast,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,09 Doenças do aparelho circulatório,1,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Doença reumática crônica do coração,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Hipertensão essencial (primária),0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Infarto agudo do miocárdio,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Outras doenças isquêmicas do coração,1,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Transtornos de condução e arritmias cardíacas,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Insuficiência cardíaca,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Outras doenças do coração,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Hemorragia intracraniana,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Acid vascular cerebr não espec hemorrág ou isq,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Flebite tromboflebite embolia e trombose venosa,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Veias varicosas das extremidades inferiores,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Hemorróidas,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Outras doenças do aparelho circulatório,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,10 Doenças do aparelho respiratório,8,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Pneumonia,3,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Bronquite aguda e bronquiolite aguda,3,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Doenças crônicas das amígdalas e das adenóides,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Bronquite enfisema e outr doenç pulm obstr crôn,1,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Asma,1,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Outras doenças do aparelho respiratório,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,11 Doenças do aparelho digestivo,4,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Outros transtornos dentes e estruturas suporte,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Outr doenç cavidade oral glând saliv e maxilar,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Gastrite e duodenite,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Outras doenças do esôfago estômago e duodeno,1,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Doenças do apêndice,3,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Hérnia inguinal,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Outras hérnias,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Ileo paralítico e obstrução intestinal s/hérnia,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Outras doenças dos intestinos e peritônio,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Doença alcoólica do fígado,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Outras doenças do fígado,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Colelitíase e colecistite,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Outras doenças do aparelho digestivo,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,12 Doenças da pele e do tecido subcutâneo,1,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Infecções da pele e do tecido subcutâneo,1,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Outras doenças da pele e do tecido subcutâneo,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,13 Doenças sist osteomuscular e tec conjuntivo,1,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Artrose,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Deformidades adquiridas das articulações,1,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Outros transtronos articulares,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Doenças sistêmicas do tecido conjuntivo,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Transt discais cervic e outr transt disc interv,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Transtornos do tecido mole,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Transtornos da densidade e da estrutura ósseas,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,14 Doenças do aparelho geniturinário,3,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Síndrome nefríticas aguda e rapidamente progres,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Outras doenças glomerulares,1,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Insuficiência renal,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Urolitíase,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Cistite,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Outras doenças do aparelho urinário,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Hiperplasia da próstata,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Hidrocele e espermatocele,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Preprúcio redundante fimose e parafimose,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Outras doenças dos órgãos genitais masculinos,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Transtornos da mama,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Outras doenças inflamat órgãos pélvicos femin,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Endometriose,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Prolapso genital feminino,1,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Transt não-inflam ovário tromp Falópio lig larg,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Outros transtornos do aparelho geniturinário,1,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,15 Gravidez parto e puerpério,60,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Aborto espontâneo,6,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Outras gravidezes que terminam em aborto,1,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Edema protein transt hipertens grav parto puerp,1,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Placent prév descol premat plac hemorr antepart,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Outr mot ass mãe rel cav fet amn pos prob part,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Trabalho de parto obstruído,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Outras complicações da gravidez e do parto,9,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Parto único espontâneo,37,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Compl pred rel puerpério e outr afecç obst NCOP,6,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,16 Algumas afec originadas no período perinatal,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Feto e rec-nasc afet fat mat e compl grav parto,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Ret cres fet desn fet tran gest curt baix peso,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Hipóxia intrauterina e asfixia ao nascer,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Outros transt respiratórios orig per perinatal,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Doenças infecciosas e parasitárias congênitas,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Outras infecções específicas do período perinat,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Outras afecções originadas no período perinatal,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,17 Malf cong deformid e anomalias cromossômicas,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Malformações congênitas do aparelho circulat,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Fenda labial e fenda palatina,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Testiculo não-descido,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Outras malformações do aparelho geniturinário,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Deformidades congênitas dos pés,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,18 Sint sinais e achad anorm ex clín e laborat,1,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Dor abdominal e pélvica,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Outr sist sinais achad anorm ex clín labor NCOP,1,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,19 Lesões enven e alg out conseq causas externas,3,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Fratura do crânio e dos ossos da face,1,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Fratura do pescoço tórax ou pelve,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Fratura do fêmur,1,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Fratura de outros ossos dos membros,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Luxações entorse distensão reg esp e múlt corpo,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Traumatismo intracraniano,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Traumatismo de outros órgãos internos,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Outr traum reg espec não espec e múltipl corpo,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Queimadura e corrosões,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Efeitos tóxicos subst origem princ não-medicin,1,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Cert compl prec traum compl cirúrg ass méd NCOP,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,21 Contatos com serviços de saúde,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Pessoas em contato com serv saúde exame invest,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Anticoncepção,0,internacoes
+1600212,Cutias (AP),2015,,lista_morbidade_cid10,.. Pessoas contato serv saúde cuidados proc espec,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,01 Algumas doenças infecciosas e parasitárias,1,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Diarréia e gastroenterite origem infecc presum,1,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Tuberculose respiratória,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.... Outras tuberculoses respiratórias,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.... Restante de tuberculose respiratória,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Septicemia,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Outras doenças bacterianas,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.... Restante de outras doenças bacterianas,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Sífilis congênita,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Febres recorrentes,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Outras febre p/arbovírus e febr hemorr p/vírus,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.... Dengue [dengue clásssico],0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Outras doenças virais,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.... Restante de outras doenças virais,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Malária,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.... Malária não especificada,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,02 Neoplasias (tumores),0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Neoplasia maligna do lábio cavid oral e faringe,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Neoplasia maligna do estômago,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Neopl malig fígado e vias biliares intra-hepát,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Neoplasias malignas de laringe,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Neopl malig do tecido mesotelial e tec moles,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Neoplasia maligna da mama,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Neoplasia maligna do colo do útero,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Neopl malig outr porções e porç não espec útero,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Outras neopl malignas órgãos genitais femininos,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Neoplasia maligna da próstata,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Neoplasia maligna do encéfalo,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Neopl malig outr local mal def secun e não esp,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Leucemia,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Leiomioma do útero,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Outr neopl in situ benigs e comport incert desc,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,03 Doenças sangue órgãos hemat e transt imunitár,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Outras anemias,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Afecç hemorrág e outr doenç sang e órg hematop,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,04 Doenças endócrinas nutricionais e metabólicas,1,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Diabetes mellitus,1,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Depleção de volume,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Outros transt endócrinos nutricionais metabólic,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,05 Transtornos mentais e comportamentais,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Esquizofrenia transt esquizotípicos e delirant,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Transtornos de humor [afetivos],0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,06 Doenças do sistema nervoso,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Doenças inflamatórias do sistema nervoso centr,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.... Restante doenças inflamat sist nervoso centr,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Epilepsia,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Enxaqueca e outras síndromes de algias cefálic,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Transtornos dos nervos raízes e plexos nervosos,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Paralisia cerebral e outras síndromes paralít,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Outras doenças do sistema nervoso,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,08 Doenças do ouvido e da apófise mastóide,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Otite média e outr transt ouvid médio apóf mast,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,09 Doenças do aparelho circulatório,6,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Doença reumática crônica do coração,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Hipertensão essencial (primária),0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Infarto agudo do miocárdio,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Outras doenças isquêmicas do coração,1,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Transtornos de condução e arritmias cardíacas,1,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Insuficiência cardíaca,2,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Outras doenças do coração,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Hemorragia intracraniana,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Acid vascular cerebr não espec hemorrág ou isq,1,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Flebite tromboflebite embolia e trombose venosa,1,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Veias varicosas das extremidades inferiores,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Hemorróidas,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Outras doenças do aparelho circulatório,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,10 Doenças do aparelho respiratório,5,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Pneumonia,3,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Bronquite aguda e bronquiolite aguda,1,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Doenças crônicas das amígdalas e das adenóides,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Bronquite enfisema e outr doenç pulm obstr crôn,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Asma,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Outras doenças do aparelho respiratório,1,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,11 Doenças do aparelho digestivo,6,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Outros transtornos dentes e estruturas suporte,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Outr doenç cavidade oral glând saliv e maxilar,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Gastrite e duodenite,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Outras doenças do esôfago estômago e duodeno,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Doenças do apêndice,2,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Hérnia inguinal,1,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Outras hérnias,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Ileo paralítico e obstrução intestinal s/hérnia,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Outras doenças dos intestinos e peritônio,1,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Doença alcoólica do fígado,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Outras doenças do fígado,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Colelitíase e colecistite,2,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Outras doenças do aparelho digestivo,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,12 Doenças da pele e do tecido subcutâneo,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Infecções da pele e do tecido subcutâneo,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Outras doenças da pele e do tecido subcutâneo,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,13 Doenças sist osteomuscular e tec conjuntivo,1,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Artrose,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Deformidades adquiridas das articulações,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Outros transtronos articulares,1,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Doenças sistêmicas do tecido conjuntivo,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Transt discais cervic e outr transt disc interv,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Transtornos do tecido mole,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Transtornos da densidade e da estrutura ósseas,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,14 Doenças do aparelho geniturinário,4,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Síndrome nefríticas aguda e rapidamente progres,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Outras doenças glomerulares,1,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Insuficiência renal,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Urolitíase,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Cistite,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Outras doenças do aparelho urinário,2,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Hiperplasia da próstata,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Hidrocele e espermatocele,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Preprúcio redundante fimose e parafimose,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Outras doenças dos órgãos genitais masculinos,1,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Transtornos da mama,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Outras doenças inflamat órgãos pélvicos femin,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Endometriose,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Prolapso genital feminino,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Transt não-inflam ovário tromp Falópio lig larg,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Outros transtornos do aparelho geniturinário,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,15 Gravidez parto e puerpério,61,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Aborto espontâneo,5,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Outras gravidezes que terminam em aborto,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Edema protein transt hipertens grav parto puerp,2,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Placent prév descol premat plac hemorr antepart,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Outr mot ass mãe rel cav fet amn pos prob part,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Trabalho de parto obstruído,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Outras complicações da gravidez e do parto,8,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Parto único espontâneo,43,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Compl pred rel puerpério e outr afecç obst NCOP,3,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,16 Algumas afec originadas no período perinatal,10,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Feto e rec-nasc afet fat mat e compl grav parto,1,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Ret cres fet desn fet tran gest curt baix peso,4,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Hipóxia intrauterina e asfixia ao nascer,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Outros transt respiratórios orig per perinatal,3,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Doenças infecciosas e parasitárias congênitas,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Outras infecções específicas do período perinat,1,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Outras afecções originadas no período perinatal,1,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,17 Malf cong deformid e anomalias cromossômicas,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Malformações congênitas do aparelho circulat,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Fenda labial e fenda palatina,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Testiculo não-descido,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Outras malformações do aparelho geniturinário,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Deformidades congênitas dos pés,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,18 Sint sinais e achad anorm ex clín e laborat,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Dor abdominal e pélvica,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Outr sist sinais achad anorm ex clín labor NCOP,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,19 Lesões enven e alg out conseq causas externas,1,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Fratura do crânio e dos ossos da face,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Fratura do pescoço tórax ou pelve,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Fratura do fêmur,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Fratura de outros ossos dos membros,1,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Luxações entorse distensão reg esp e múlt corpo,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Traumatismo intracraniano,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Traumatismo de outros órgãos internos,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Outr traum reg espec não espec e múltipl corpo,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Queimadura e corrosões,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Efeitos tóxicos subst origem princ não-medicin,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Cert compl prec traum compl cirúrg ass méd NCOP,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,21 Contatos com serviços de saúde,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Pessoas em contato com serv saúde exame invest,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Anticoncepção,0,internacoes
+1600212,Cutias (AP),2016,,lista_morbidade_cid10,.. Pessoas contato serv saúde cuidados proc espec,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,01 Algumas doenças infecciosas e parasitárias,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Diarréia e gastroenterite origem infecc presum,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Tuberculose respiratória,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.... Outras tuberculoses respiratórias,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.... Restante de tuberculose respiratória,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Septicemia,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Outras doenças bacterianas,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.... Restante de outras doenças bacterianas,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Sífilis congênita,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Febres recorrentes,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Outras febre p/arbovírus e febr hemorr p/vírus,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.... Dengue [dengue clásssico],0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Outras doenças virais,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.... Restante de outras doenças virais,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Malária,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.... Malária não especificada,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,02 Neoplasias (tumores),4,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Neoplasia maligna do lábio cavid oral e faringe,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Neoplasia maligna do estômago,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Neopl malig fígado e vias biliares intra-hepát,1,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Neoplasias malignas de laringe,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Neopl malig do tecido mesotelial e tec moles,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Neoplasia maligna da mama,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Neoplasia maligna do colo do útero,1,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Neopl malig outr porções e porç não espec útero,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Outras neopl malignas órgãos genitais femininos,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Neoplasia maligna da próstata,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Neoplasia maligna do encéfalo,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Neopl malig outr local mal def secun e não esp,1,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Leucemia,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Leiomioma do útero,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Outr neopl in situ benigs e comport incert desc,1,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,03 Doenças sangue órgãos hemat e transt imunitár,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Outras anemias,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Afecç hemorrág e outr doenç sang e órg hematop,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,04 Doenças endócrinas nutricionais e metabólicas,2,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Diabetes mellitus,2,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Depleção de volume,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Outros transt endócrinos nutricionais metabólic,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,05 Transtornos mentais e comportamentais,1,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Esquizofrenia transt esquizotípicos e delirant,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Transtornos de humor [afetivos],1,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,06 Doenças do sistema nervoso,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Doenças inflamatórias do sistema nervoso centr,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.... Restante doenças inflamat sist nervoso centr,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Epilepsia,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Enxaqueca e outras síndromes de algias cefálic,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Transtornos dos nervos raízes e plexos nervosos,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Paralisia cerebral e outras síndromes paralít,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Outras doenças do sistema nervoso,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,08 Doenças do ouvido e da apófise mastóide,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Otite média e outr transt ouvid médio apóf mast,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,09 Doenças do aparelho circulatório,7,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Doença reumática crônica do coração,1,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Hipertensão essencial (primária),0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Infarto agudo do miocárdio,1,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Outras doenças isquêmicas do coração,2,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Transtornos de condução e arritmias cardíacas,1,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Insuficiência cardíaca,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Outras doenças do coração,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Hemorragia intracraniana,2,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Acid vascular cerebr não espec hemorrág ou isq,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Flebite tromboflebite embolia e trombose venosa,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Veias varicosas das extremidades inferiores,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Hemorróidas,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Outras doenças do aparelho circulatório,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,10 Doenças do aparelho respiratório,2,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Pneumonia,2,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Bronquite aguda e bronquiolite aguda,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Doenças crônicas das amígdalas e das adenóides,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Bronquite enfisema e outr doenç pulm obstr crôn,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Asma,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Outras doenças do aparelho respiratório,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,11 Doenças do aparelho digestivo,6,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Outros transtornos dentes e estruturas suporte,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Outr doenç cavidade oral glând saliv e maxilar,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Gastrite e duodenite,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Outras doenças do esôfago estômago e duodeno,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Doenças do apêndice,2,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Hérnia inguinal,3,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Outras hérnias,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Ileo paralítico e obstrução intestinal s/hérnia,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Outras doenças dos intestinos e peritônio,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Doença alcoólica do fígado,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Outras doenças do fígado,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Colelitíase e colecistite,1,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Outras doenças do aparelho digestivo,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,12 Doenças da pele e do tecido subcutâneo,2,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Infecções da pele e do tecido subcutâneo,2,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Outras doenças da pele e do tecido subcutâneo,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,13 Doenças sist osteomuscular e tec conjuntivo,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Artrose,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Deformidades adquiridas das articulações,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Outros transtronos articulares,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Doenças sistêmicas do tecido conjuntivo,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Transt discais cervic e outr transt disc interv,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Transtornos do tecido mole,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Transtornos da densidade e da estrutura ósseas,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,14 Doenças do aparelho geniturinário,1,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Síndrome nefríticas aguda e rapidamente progres,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Outras doenças glomerulares,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Insuficiência renal,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Urolitíase,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Cistite,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Outras doenças do aparelho urinário,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Hiperplasia da próstata,1,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Hidrocele e espermatocele,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Preprúcio redundante fimose e parafimose,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Outras doenças dos órgãos genitais masculinos,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Transtornos da mama,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Outras doenças inflamat órgãos pélvicos femin,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Endometriose,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Prolapso genital feminino,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Transt não-inflam ovário tromp Falópio lig larg,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Outros transtornos do aparelho geniturinário,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,15 Gravidez parto e puerpério,57,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Aborto espontâneo,4,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Outras gravidezes que terminam em aborto,1,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Edema protein transt hipertens grav parto puerp,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Placent prév descol premat plac hemorr antepart,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Outr mot ass mãe rel cav fet amn pos prob part,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Trabalho de parto obstruído,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Outras complicações da gravidez e do parto,11,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Parto único espontâneo,35,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Compl pred rel puerpério e outr afecç obst NCOP,6,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,16 Algumas afec originadas no período perinatal,3,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Feto e rec-nasc afet fat mat e compl grav parto,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Ret cres fet desn fet tran gest curt baix peso,1,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Hipóxia intrauterina e asfixia ao nascer,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Outros transt respiratórios orig per perinatal,1,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Doenças infecciosas e parasitárias congênitas,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Outras infecções específicas do período perinat,1,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Outras afecções originadas no período perinatal,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,17 Malf cong deformid e anomalias cromossômicas,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Malformações congênitas do aparelho circulat,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Fenda labial e fenda palatina,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Testiculo não-descido,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Outras malformações do aparelho geniturinário,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Deformidades congênitas dos pés,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,18 Sint sinais e achad anorm ex clín e laborat,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Dor abdominal e pélvica,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Outr sist sinais achad anorm ex clín labor NCOP,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,19 Lesões enven e alg out conseq causas externas,2,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Fratura do crânio e dos ossos da face,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Fratura do pescoço tórax ou pelve,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Fratura do fêmur,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Fratura de outros ossos dos membros,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Luxações entorse distensão reg esp e múlt corpo,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Traumatismo intracraniano,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Traumatismo de outros órgãos internos,1,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Outr traum reg espec não espec e múltipl corpo,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Queimadura e corrosões,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Efeitos tóxicos subst origem princ não-medicin,1,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Cert compl prec traum compl cirúrg ass méd NCOP,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,21 Contatos com serviços de saúde,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Pessoas em contato com serv saúde exame invest,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Anticoncepção,0,internacoes
+1600212,Cutias (AP),2017,,lista_morbidade_cid10,.. Pessoas contato serv saúde cuidados proc espec,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,01 Algumas doenças infecciosas e parasitárias,1,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Diarréia e gastroenterite origem infecc presum,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Tuberculose respiratória,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.... Outras tuberculoses respiratórias,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.... Restante de tuberculose respiratória,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Septicemia,1,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Outras doenças bacterianas,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.... Restante de outras doenças bacterianas,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Sífilis congênita,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Febres recorrentes,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Outras febre p/arbovírus e febr hemorr p/vírus,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.... Dengue [dengue clásssico],0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Outras doenças virais,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.... Restante de outras doenças virais,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Malária,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.... Malária não especificada,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,02 Neoplasias (tumores),9,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Neoplasia maligna do lábio cavid oral e faringe,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Neoplasia maligna do estômago,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Neopl malig fígado e vias biliares intra-hepát,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Neoplasias malignas de laringe,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Neopl malig do tecido mesotelial e tec moles,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Neoplasia maligna da mama,1,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Neoplasia maligna do colo do útero,1,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Neopl malig outr porções e porç não espec útero,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Outras neopl malignas órgãos genitais femininos,1,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Neoplasia maligna da próstata,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Neoplasia maligna do encéfalo,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Neopl malig outr local mal def secun e não esp,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Leucemia,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Leiomioma do útero,4,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Outr neopl in situ benigs e comport incert desc,2,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,03 Doenças sangue órgãos hemat e transt imunitár,1,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Outras anemias,1,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Afecç hemorrág e outr doenç sang e órg hematop,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,04 Doenças endócrinas nutricionais e metabólicas,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Diabetes mellitus,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Depleção de volume,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Outros transt endócrinos nutricionais metabólic,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,05 Transtornos mentais e comportamentais,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Esquizofrenia transt esquizotípicos e delirant,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Transtornos de humor [afetivos],0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,06 Doenças do sistema nervoso,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Doenças inflamatórias do sistema nervoso centr,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.... Restante doenças inflamat sist nervoso centr,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Epilepsia,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Enxaqueca e outras síndromes de algias cefálic,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Transtornos dos nervos raízes e plexos nervosos,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Paralisia cerebral e outras síndromes paralít,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Outras doenças do sistema nervoso,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,08 Doenças do ouvido e da apófise mastóide,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Otite média e outr transt ouvid médio apóf mast,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,09 Doenças do aparelho circulatório,3,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Doença reumática crônica do coração,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Hipertensão essencial (primária),1,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Infarto agudo do miocárdio,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Outras doenças isquêmicas do coração,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Transtornos de condução e arritmias cardíacas,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Insuficiência cardíaca,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Outras doenças do coração,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Hemorragia intracraniana,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Acid vascular cerebr não espec hemorrág ou isq,1,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Flebite tromboflebite embolia e trombose venosa,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Veias varicosas das extremidades inferiores,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Hemorróidas,1,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Outras doenças do aparelho circulatório,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,10 Doenças do aparelho respiratório,9,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Pneumonia,7,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Bronquite aguda e bronquiolite aguda,2,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Doenças crônicas das amígdalas e das adenóides,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Bronquite enfisema e outr doenç pulm obstr crôn,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Asma,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Outras doenças do aparelho respiratório,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,11 Doenças do aparelho digestivo,14,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Outros transtornos dentes e estruturas suporte,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Outr doenç cavidade oral glând saliv e maxilar,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Gastrite e duodenite,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Outras doenças do esôfago estômago e duodeno,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Doenças do apêndice,5,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Hérnia inguinal,1,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Outras hérnias,1,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Ileo paralítico e obstrução intestinal s/hérnia,1,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Outras doenças dos intestinos e peritônio,1,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Doença alcoólica do fígado,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Outras doenças do fígado,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Colelitíase e colecistite,5,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Outras doenças do aparelho digestivo,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,12 Doenças da pele e do tecido subcutâneo,1,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Infecções da pele e do tecido subcutâneo,1,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Outras doenças da pele e do tecido subcutâneo,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,13 Doenças sist osteomuscular e tec conjuntivo,3,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Artrose,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Deformidades adquiridas das articulações,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Outros transtronos articulares,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Doenças sistêmicas do tecido conjuntivo,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Transt discais cervic e outr transt disc interv,3,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Transtornos do tecido mole,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Transtornos da densidade e da estrutura ósseas,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,14 Doenças do aparelho geniturinário,5,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Síndrome nefríticas aguda e rapidamente progres,1,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Outras doenças glomerulares,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Insuficiência renal,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Urolitíase,1,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Cistite,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Outras doenças do aparelho urinário,1,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Hiperplasia da próstata,1,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Hidrocele e espermatocele,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Preprúcio redundante fimose e parafimose,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Outras doenças dos órgãos genitais masculinos,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Transtornos da mama,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Outras doenças inflamat órgãos pélvicos femin,1,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Endometriose,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Prolapso genital feminino,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Transt não-inflam ovário tromp Falópio lig larg,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Outros transtornos do aparelho geniturinário,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,15 Gravidez parto e puerpério,55,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Aborto espontâneo,2,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Outras gravidezes que terminam em aborto,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Edema protein transt hipertens grav parto puerp,3,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Placent prév descol premat plac hemorr antepart,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Outr mot ass mãe rel cav fet amn pos prob part,1,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Trabalho de parto obstruído,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Outras complicações da gravidez e do parto,15,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Parto único espontâneo,31,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Compl pred rel puerpério e outr afecç obst NCOP,3,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,16 Algumas afec originadas no período perinatal,4,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Feto e rec-nasc afet fat mat e compl grav parto,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Ret cres fet desn fet tran gest curt baix peso,1,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Hipóxia intrauterina e asfixia ao nascer,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Outros transt respiratórios orig per perinatal,2,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Doenças infecciosas e parasitárias congênitas,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Outras infecções específicas do período perinat,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Outras afecções originadas no período perinatal,1,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,17 Malf cong deformid e anomalias cromossômicas,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Malformações congênitas do aparelho circulat,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Fenda labial e fenda palatina,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Testiculo não-descido,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Outras malformações do aparelho geniturinário,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Deformidades congênitas dos pés,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,18 Sint sinais e achad anorm ex clín e laborat,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Dor abdominal e pélvica,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Outr sist sinais achad anorm ex clín labor NCOP,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,19 Lesões enven e alg out conseq causas externas,2,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Fratura do crânio e dos ossos da face,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Fratura do pescoço tórax ou pelve,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Fratura do fêmur,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Fratura de outros ossos dos membros,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Luxações entorse distensão reg esp e múlt corpo,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Traumatismo intracraniano,1,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Traumatismo de outros órgãos internos,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Outr traum reg espec não espec e múltipl corpo,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Queimadura e corrosões,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Efeitos tóxicos subst origem princ não-medicin,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Cert compl prec traum compl cirúrg ass méd NCOP,1,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,21 Contatos com serviços de saúde,2,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Pessoas em contato com serv saúde exame invest,2,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Anticoncepção,0,internacoes
+1600212,Cutias (AP),2018,,lista_morbidade_cid10,.. Pessoas contato serv saúde cuidados proc espec,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,01 Algumas doenças infecciosas e parasitárias,2,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Diarréia e gastroenterite origem infecc presum,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Tuberculose respiratória,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.... Outras tuberculoses respiratórias,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.... Restante de tuberculose respiratória,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Septicemia,1,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Outras doenças bacterianas,1,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.... Restante de outras doenças bacterianas,1,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Sífilis congênita,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Febres recorrentes,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Outras febre p/arbovírus e febr hemorr p/vírus,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.... Dengue [dengue clásssico],0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Outras doenças virais,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.... Restante de outras doenças virais,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Malária,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.... Malária não especificada,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,02 Neoplasias (tumores),0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Neoplasia maligna do lábio cavid oral e faringe,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Neoplasia maligna do estômago,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Neopl malig fígado e vias biliares intra-hepát,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Neoplasias malignas de laringe,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Neopl malig do tecido mesotelial e tec moles,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Neoplasia maligna da mama,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Neoplasia maligna do colo do útero,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Neopl malig outr porções e porç não espec útero,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Outras neopl malignas órgãos genitais femininos,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Neoplasia maligna da próstata,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Neoplasia maligna do encéfalo,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Neopl malig outr local mal def secun e não esp,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Leucemia,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Leiomioma do útero,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Outr neopl in situ benigs e comport incert desc,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,03 Doenças sangue órgãos hemat e transt imunitár,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Outras anemias,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Afecç hemorrág e outr doenç sang e órg hematop,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,04 Doenças endócrinas nutricionais e metabólicas,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Diabetes mellitus,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Depleção de volume,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Outros transt endócrinos nutricionais metabólic,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,05 Transtornos mentais e comportamentais,1,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Esquizofrenia transt esquizotípicos e delirant,1,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Transtornos de humor [afetivos],0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,06 Doenças do sistema nervoso,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Doenças inflamatórias do sistema nervoso centr,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.... Restante doenças inflamat sist nervoso centr,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Epilepsia,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Enxaqueca e outras síndromes de algias cefálic,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Transtornos dos nervos raízes e plexos nervosos,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Paralisia cerebral e outras síndromes paralít,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Outras doenças do sistema nervoso,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,08 Doenças do ouvido e da apófise mastóide,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Otite média e outr transt ouvid médio apóf mast,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,09 Doenças do aparelho circulatório,4,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Doença reumática crônica do coração,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Hipertensão essencial (primária),1,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Infarto agudo do miocárdio,1,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Outras doenças isquêmicas do coração,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Transtornos de condução e arritmias cardíacas,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Insuficiência cardíaca,1,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Outras doenças do coração,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Hemorragia intracraniana,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Acid vascular cerebr não espec hemorrág ou isq,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Flebite tromboflebite embolia e trombose venosa,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Veias varicosas das extremidades inferiores,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Hemorróidas,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Outras doenças do aparelho circulatório,1,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,10 Doenças do aparelho respiratório,8,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Pneumonia,6,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Bronquite aguda e bronquiolite aguda,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Doenças crônicas das amígdalas e das adenóides,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Bronquite enfisema e outr doenç pulm obstr crôn,1,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Asma,1,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Outras doenças do aparelho respiratório,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,11 Doenças do aparelho digestivo,7,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Outros transtornos dentes e estruturas suporte,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Outr doenç cavidade oral glând saliv e maxilar,1,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Gastrite e duodenite,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Outras doenças do esôfago estômago e duodeno,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Doenças do apêndice,2,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Hérnia inguinal,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Outras hérnias,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Ileo paralítico e obstrução intestinal s/hérnia,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Outras doenças dos intestinos e peritônio,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Doença alcoólica do fígado,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Outras doenças do fígado,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Colelitíase e colecistite,4,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Outras doenças do aparelho digestivo,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,12 Doenças da pele e do tecido subcutâneo,1,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Infecções da pele e do tecido subcutâneo,1,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Outras doenças da pele e do tecido subcutâneo,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,13 Doenças sist osteomuscular e tec conjuntivo,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Artrose,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Deformidades adquiridas das articulações,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Outros transtronos articulares,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Doenças sistêmicas do tecido conjuntivo,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Transt discais cervic e outr transt disc interv,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Transtornos do tecido mole,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Transtornos da densidade e da estrutura ósseas,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,14 Doenças do aparelho geniturinário,3,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Síndrome nefríticas aguda e rapidamente progres,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Outras doenças glomerulares,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Insuficiência renal,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Urolitíase,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Cistite,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Outras doenças do aparelho urinário,1,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Hiperplasia da próstata,1,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Hidrocele e espermatocele,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Preprúcio redundante fimose e parafimose,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Outras doenças dos órgãos genitais masculinos,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Transtornos da mama,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Outras doenças inflamat órgãos pélvicos femin,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Endometriose,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Prolapso genital feminino,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Transt não-inflam ovário tromp Falópio lig larg,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Outros transtornos do aparelho geniturinário,1,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,15 Gravidez parto e puerpério,48,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Aborto espontâneo,4,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Outras gravidezes que terminam em aborto,1,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Edema protein transt hipertens grav parto puerp,3,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Placent prév descol premat plac hemorr antepart,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Outr mot ass mãe rel cav fet amn pos prob part,9,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Trabalho de parto obstruído,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Outras complicações da gravidez e do parto,3,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Parto único espontâneo,25,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Compl pred rel puerpério e outr afecç obst NCOP,3,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,16 Algumas afec originadas no período perinatal,5,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Feto e rec-nasc afet fat mat e compl grav parto,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Ret cres fet desn fet tran gest curt baix peso,2,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Hipóxia intrauterina e asfixia ao nascer,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Outros transt respiratórios orig per perinatal,1,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Doenças infecciosas e parasitárias congênitas,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Outras infecções específicas do período perinat,1,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Outras afecções originadas no período perinatal,1,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,17 Malf cong deformid e anomalias cromossômicas,2,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Malformações congênitas do aparelho circulat,1,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Fenda labial e fenda palatina,1,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Testiculo não-descido,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Outras malformações do aparelho geniturinário,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Deformidades congênitas dos pés,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,18 Sint sinais e achad anorm ex clín e laborat,2,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Dor abdominal e pélvica,1,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Outr sist sinais achad anorm ex clín labor NCOP,1,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,19 Lesões enven e alg out conseq causas externas,5,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Fratura do crânio e dos ossos da face,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Fratura do pescoço tórax ou pelve,1,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Fratura do fêmur,1,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Fratura de outros ossos dos membros,1,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Luxações entorse distensão reg esp e múlt corpo,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Traumatismo intracraniano,1,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Traumatismo de outros órgãos internos,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Outr traum reg espec não espec e múltipl corpo,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Queimadura e corrosões,1,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Efeitos tóxicos subst origem princ não-medicin,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Cert compl prec traum compl cirúrg ass méd NCOP,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,21 Contatos com serviços de saúde,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Pessoas em contato com serv saúde exame invest,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Anticoncepção,0,internacoes
+1600212,Cutias (AP),2019,,lista_morbidade_cid10,.. Pessoas contato serv saúde cuidados proc espec,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,01 Algumas doenças infecciosas e parasitárias,8,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Diarréia e gastroenterite origem infecc presum,1,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Tuberculose respiratória,1,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.... Outras tuberculoses respiratórias,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.... Restante de tuberculose respiratória,1,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Septicemia,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Outras doenças bacterianas,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.... Restante de outras doenças bacterianas,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Sífilis congênita,1,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Febres recorrentes,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Outras febre p/arbovírus e febr hemorr p/vírus,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.... Dengue [dengue clásssico],0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Outras doenças virais,5,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.... Restante de outras doenças virais,5,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Malária,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.... Malária não especificada,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,02 Neoplasias (tumores),2,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Neoplasia maligna do lábio cavid oral e faringe,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Neoplasia maligna do estômago,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Neopl malig fígado e vias biliares intra-hepát,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Neoplasias malignas de laringe,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Neopl malig do tecido mesotelial e tec moles,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Neoplasia maligna da mama,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Neoplasia maligna do colo do útero,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Neopl malig outr porções e porç não espec útero,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Outras neopl malignas órgãos genitais femininos,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Neoplasia maligna da próstata,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Neoplasia maligna do encéfalo,2,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Neopl malig outr local mal def secun e não esp,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Leucemia,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Leiomioma do útero,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Outr neopl in situ benigs e comport incert desc,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,03 Doenças sangue órgãos hemat e transt imunitár,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Outras anemias,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Afecç hemorrág e outr doenç sang e órg hematop,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,04 Doenças endócrinas nutricionais e metabólicas,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Diabetes mellitus,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Depleção de volume,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Outros transt endócrinos nutricionais metabólic,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,05 Transtornos mentais e comportamentais,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Esquizofrenia transt esquizotípicos e delirant,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Transtornos de humor [afetivos],0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,06 Doenças do sistema nervoso,2,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Doenças inflamatórias do sistema nervoso centr,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.... Restante doenças inflamat sist nervoso centr,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Epilepsia,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Enxaqueca e outras síndromes de algias cefálic,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Transtornos dos nervos raízes e plexos nervosos,1,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Paralisia cerebral e outras síndromes paralít,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Outras doenças do sistema nervoso,1,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,08 Doenças do ouvido e da apófise mastóide,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Otite média e outr transt ouvid médio apóf mast,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,09 Doenças do aparelho circulatório,3,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Doença reumática crônica do coração,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Hipertensão essencial (primária),0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Infarto agudo do miocárdio,1,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Outras doenças isquêmicas do coração,1,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Transtornos de condução e arritmias cardíacas,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Insuficiência cardíaca,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Outras doenças do coração,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Hemorragia intracraniana,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Acid vascular cerebr não espec hemorrág ou isq,1,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Flebite tromboflebite embolia e trombose venosa,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Veias varicosas das extremidades inferiores,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Hemorróidas,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Outras doenças do aparelho circulatório,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,10 Doenças do aparelho respiratório,3,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Pneumonia,3,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Bronquite aguda e bronquiolite aguda,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Doenças crônicas das amígdalas e das adenóides,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Bronquite enfisema e outr doenç pulm obstr crôn,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Asma,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Outras doenças do aparelho respiratório,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,11 Doenças do aparelho digestivo,1,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Outros transtornos dentes e estruturas suporte,1,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Outr doenç cavidade oral glând saliv e maxilar,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Gastrite e duodenite,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Outras doenças do esôfago estômago e duodeno,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Doenças do apêndice,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Hérnia inguinal,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Outras hérnias,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Ileo paralítico e obstrução intestinal s/hérnia,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Outras doenças dos intestinos e peritônio,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Doença alcoólica do fígado,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Outras doenças do fígado,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Colelitíase e colecistite,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Outras doenças do aparelho digestivo,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,12 Doenças da pele e do tecido subcutâneo,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Infecções da pele e do tecido subcutâneo,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Outras doenças da pele e do tecido subcutâneo,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,13 Doenças sist osteomuscular e tec conjuntivo,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Artrose,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Deformidades adquiridas das articulações,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Outros transtronos articulares,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Doenças sistêmicas do tecido conjuntivo,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Transt discais cervic e outr transt disc interv,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Transtornos do tecido mole,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Transtornos da densidade e da estrutura ósseas,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,14 Doenças do aparelho geniturinário,3,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Síndrome nefríticas aguda e rapidamente progres,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Outras doenças glomerulares,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Insuficiência renal,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Urolitíase,1,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Cistite,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Outras doenças do aparelho urinário,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Hiperplasia da próstata,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Hidrocele e espermatocele,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Preprúcio redundante fimose e parafimose,1,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Outras doenças dos órgãos genitais masculinos,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Transtornos da mama,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Outras doenças inflamat órgãos pélvicos femin,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Endometriose,1,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Prolapso genital feminino,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Transt não-inflam ovário tromp Falópio lig larg,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Outros transtornos do aparelho geniturinário,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,15 Gravidez parto e puerpério,36,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Aborto espontâneo,2,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Outras gravidezes que terminam em aborto,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Edema protein transt hipertens grav parto puerp,3,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Placent prév descol premat plac hemorr antepart,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Outr mot ass mãe rel cav fet amn pos prob part,4,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Trabalho de parto obstruído,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Outras complicações da gravidez e do parto,4,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Parto único espontâneo,21,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Compl pred rel puerpério e outr afecç obst NCOP,2,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,16 Algumas afec originadas no período perinatal,2,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Feto e rec-nasc afet fat mat e compl grav parto,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Ret cres fet desn fet tran gest curt baix peso,1,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Hipóxia intrauterina e asfixia ao nascer,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Outros transt respiratórios orig per perinatal,1,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Doenças infecciosas e parasitárias congênitas,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Outras infecções específicas do período perinat,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Outras afecções originadas no período perinatal,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,17 Malf cong deformid e anomalias cromossômicas,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Malformações congênitas do aparelho circulat,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Fenda labial e fenda palatina,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Testiculo não-descido,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Outras malformações do aparelho geniturinário,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Deformidades congênitas dos pés,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,18 Sint sinais e achad anorm ex clín e laborat,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Dor abdominal e pélvica,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Outr sist sinais achad anorm ex clín labor NCOP,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,19 Lesões enven e alg out conseq causas externas,3,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Fratura do crânio e dos ossos da face,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Fratura do pescoço tórax ou pelve,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Fratura do fêmur,3,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Fratura de outros ossos dos membros,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Luxações entorse distensão reg esp e múlt corpo,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Traumatismo intracraniano,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Traumatismo de outros órgãos internos,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Outr traum reg espec não espec e múltipl corpo,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Queimadura e corrosões,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Efeitos tóxicos subst origem princ não-medicin,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Cert compl prec traum compl cirúrg ass méd NCOP,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,21 Contatos com serviços de saúde,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Pessoas em contato com serv saúde exame invest,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Anticoncepção,0,internacoes
+1600212,Cutias (AP),2020,,lista_morbidade_cid10,.. Pessoas contato serv saúde cuidados proc espec,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,01 Algumas doenças infecciosas e parasitárias,13,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Diarréia e gastroenterite origem infecc presum,1,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Tuberculose respiratória,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.... Outras tuberculoses respiratórias,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.... Restante de tuberculose respiratória,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Septicemia,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Outras doenças bacterianas,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.... Restante de outras doenças bacterianas,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Sífilis congênita,1,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Febres recorrentes,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Outras febre p/arbovírus e febr hemorr p/vírus,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.... Dengue [dengue clásssico],0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Outras doenças virais,11,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.... Restante de outras doenças virais,11,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Malária,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.... Malária não especificada,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,02 Neoplasias (tumores),6,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Neoplasia maligna do lábio cavid oral e faringe,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Neoplasia maligna do estômago,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Neopl malig fígado e vias biliares intra-hepát,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Neoplasias malignas de laringe,1,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Neopl malig do tecido mesotelial e tec moles,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Neoplasia maligna da mama,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Neoplasia maligna do colo do útero,3,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Neopl malig outr porções e porç não espec útero,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Outras neopl malignas órgãos genitais femininos,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Neoplasia maligna da próstata,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Neoplasia maligna do encéfalo,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Neopl malig outr local mal def secun e não esp,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Leucemia,1,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Leiomioma do útero,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Outr neopl in situ benigs e comport incert desc,1,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,03 Doenças sangue órgãos hemat e transt imunitár,1,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Outras anemias,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Afecç hemorrág e outr doenç sang e órg hematop,1,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,04 Doenças endócrinas nutricionais e metabólicas,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Diabetes mellitus,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Depleção de volume,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Outros transt endócrinos nutricionais metabólic,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,05 Transtornos mentais e comportamentais,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Esquizofrenia transt esquizotípicos e delirant,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Transtornos de humor [afetivos],0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,06 Doenças do sistema nervoso,2,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Doenças inflamatórias do sistema nervoso centr,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.... Restante doenças inflamat sist nervoso centr,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Epilepsia,2,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Enxaqueca e outras síndromes de algias cefálic,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Transtornos dos nervos raízes e plexos nervosos,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Paralisia cerebral e outras síndromes paralít,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Outras doenças do sistema nervoso,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,08 Doenças do ouvido e da apófise mastóide,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Otite média e outr transt ouvid médio apóf mast,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,09 Doenças do aparelho circulatório,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Doença reumática crônica do coração,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Hipertensão essencial (primária),0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Infarto agudo do miocárdio,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Outras doenças isquêmicas do coração,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Transtornos de condução e arritmias cardíacas,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Insuficiência cardíaca,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Outras doenças do coração,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Hemorragia intracraniana,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Acid vascular cerebr não espec hemorrág ou isq,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Flebite tromboflebite embolia e trombose venosa,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Veias varicosas das extremidades inferiores,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Hemorróidas,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Outras doenças do aparelho circulatório,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,10 Doenças do aparelho respiratório,3,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Pneumonia,3,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Bronquite aguda e bronquiolite aguda,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Doenças crônicas das amígdalas e das adenóides,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Bronquite enfisema e outr doenç pulm obstr crôn,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Asma,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Outras doenças do aparelho respiratório,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,11 Doenças do aparelho digestivo,2,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Outros transtornos dentes e estruturas suporte,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Outr doenç cavidade oral glând saliv e maxilar,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Gastrite e duodenite,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Outras doenças do esôfago estômago e duodeno,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Doenças do apêndice,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Hérnia inguinal,1,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Outras hérnias,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Ileo paralítico e obstrução intestinal s/hérnia,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Outras doenças dos intestinos e peritônio,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Doença alcoólica do fígado,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Outras doenças do fígado,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Colelitíase e colecistite,1,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Outras doenças do aparelho digestivo,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,12 Doenças da pele e do tecido subcutâneo,1,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Infecções da pele e do tecido subcutâneo,1,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Outras doenças da pele e do tecido subcutâneo,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,13 Doenças sist osteomuscular e tec conjuntivo,1,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Artrose,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Deformidades adquiridas das articulações,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Outros transtronos articulares,1,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Doenças sistêmicas do tecido conjuntivo,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Transt discais cervic e outr transt disc interv,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Transtornos do tecido mole,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Transtornos da densidade e da estrutura ósseas,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,14 Doenças do aparelho geniturinário,4,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Síndrome nefríticas aguda e rapidamente progres,1,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Outras doenças glomerulares,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Insuficiência renal,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Urolitíase,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Cistite,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Outras doenças do aparelho urinário,1,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Hiperplasia da próstata,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Hidrocele e espermatocele,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Preprúcio redundante fimose e parafimose,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Outras doenças dos órgãos genitais masculinos,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Transtornos da mama,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Outras doenças inflamat órgãos pélvicos femin,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Endometriose,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Prolapso genital feminino,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Transt não-inflam ovário tromp Falópio lig larg,1,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Outros transtornos do aparelho geniturinário,1,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,15 Gravidez parto e puerpério,67,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Aborto espontâneo,3,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Outras gravidezes que terminam em aborto,2,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Edema protein transt hipertens grav parto puerp,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Placent prév descol premat plac hemorr antepart,2,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Outr mot ass mãe rel cav fet amn pos prob part,10,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Trabalho de parto obstruído,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Outras complicações da gravidez e do parto,4,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Parto único espontâneo,40,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Compl pred rel puerpério e outr afecç obst NCOP,6,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,16 Algumas afec originadas no período perinatal,11,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Feto e rec-nasc afet fat mat e compl grav parto,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Ret cres fet desn fet tran gest curt baix peso,3,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Hipóxia intrauterina e asfixia ao nascer,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Outros transt respiratórios orig per perinatal,4,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Doenças infecciosas e parasitárias congênitas,1,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Outras infecções específicas do período perinat,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Outras afecções originadas no período perinatal,3,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,17 Malf cong deformid e anomalias cromossômicas,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Malformações congênitas do aparelho circulat,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Fenda labial e fenda palatina,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Testiculo não-descido,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Outras malformações do aparelho geniturinário,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Deformidades congênitas dos pés,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,18 Sint sinais e achad anorm ex clín e laborat,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Dor abdominal e pélvica,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Outr sist sinais achad anorm ex clín labor NCOP,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,19 Lesões enven e alg out conseq causas externas,2,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Fratura do crânio e dos ossos da face,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Fratura do pescoço tórax ou pelve,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Fratura do fêmur,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Fratura de outros ossos dos membros,1,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Luxações entorse distensão reg esp e múlt corpo,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Traumatismo intracraniano,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Traumatismo de outros órgãos internos,1,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Outr traum reg espec não espec e múltipl corpo,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Queimadura e corrosões,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Efeitos tóxicos subst origem princ não-medicin,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Cert compl prec traum compl cirúrg ass méd NCOP,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,21 Contatos com serviços de saúde,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Pessoas em contato com serv saúde exame invest,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Anticoncepção,0,internacoes
+1600212,Cutias (AP),2021,,lista_morbidade_cid10,.. Pessoas contato serv saúde cuidados proc espec,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,01 Algumas doenças infecciosas e parasitárias,4,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Diarréia e gastroenterite origem infecc presum,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Tuberculose respiratória,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.... Outras tuberculoses respiratórias,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.... Restante de tuberculose respiratória,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Septicemia,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Outras doenças bacterianas,1,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.... Restante de outras doenças bacterianas,1,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Sífilis congênita,2,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Febres recorrentes,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Outras febre p/arbovírus e febr hemorr p/vírus,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.... Dengue [dengue clásssico],0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Outras doenças virais,1,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.... Restante de outras doenças virais,1,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Malária,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.... Malária não especificada,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,02 Neoplasias (tumores),8,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Neoplasia maligna do lábio cavid oral e faringe,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Neoplasia maligna do estômago,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Neopl malig fígado e vias biliares intra-hepát,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Neoplasias malignas de laringe,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Neopl malig do tecido mesotelial e tec moles,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Neoplasia maligna da mama,1,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Neoplasia maligna do colo do útero,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Neopl malig outr porções e porç não espec útero,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Outras neopl malignas órgãos genitais femininos,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Neoplasia maligna da próstata,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Neoplasia maligna do encéfalo,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Neopl malig outr local mal def secun e não esp,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Leucemia,6,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Leiomioma do útero,1,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Outr neopl in situ benigs e comport incert desc,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,03 Doenças sangue órgãos hemat e transt imunitár,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Outras anemias,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Afecç hemorrág e outr doenç sang e órg hematop,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,04 Doenças endócrinas nutricionais e metabólicas,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Diabetes mellitus,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Depleção de volume,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Outros transt endócrinos nutricionais metabólic,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,05 Transtornos mentais e comportamentais,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Esquizofrenia transt esquizotípicos e delirant,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Transtornos de humor [afetivos],0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,06 Doenças do sistema nervoso,1,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Doenças inflamatórias do sistema nervoso centr,1,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.... Restante doenças inflamat sist nervoso centr,1,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Epilepsia,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Enxaqueca e outras síndromes de algias cefálic,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Transtornos dos nervos raízes e plexos nervosos,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Paralisia cerebral e outras síndromes paralít,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Outras doenças do sistema nervoso,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,08 Doenças do ouvido e da apófise mastóide,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Otite média e outr transt ouvid médio apóf mast,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,09 Doenças do aparelho circulatório,9,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Doença reumática crônica do coração,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Hipertensão essencial (primária),0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Infarto agudo do miocárdio,2,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Outras doenças isquêmicas do coração,2,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Transtornos de condução e arritmias cardíacas,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Insuficiência cardíaca,1,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Outras doenças do coração,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Hemorragia intracraniana,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Acid vascular cerebr não espec hemorrág ou isq,3,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Flebite tromboflebite embolia e trombose venosa,1,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Veias varicosas das extremidades inferiores,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Hemorróidas,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Outras doenças do aparelho circulatório,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,10 Doenças do aparelho respiratório,10,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Pneumonia,9,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Bronquite aguda e bronquiolite aguda,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Doenças crônicas das amígdalas e das adenóides,1,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Bronquite enfisema e outr doenç pulm obstr crôn,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Asma,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Outras doenças do aparelho respiratório,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,11 Doenças do aparelho digestivo,9,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Outros transtornos dentes e estruturas suporte,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Outr doenç cavidade oral glând saliv e maxilar,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Gastrite e duodenite,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Outras doenças do esôfago estômago e duodeno,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Doenças do apêndice,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Hérnia inguinal,2,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Outras hérnias,4,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Ileo paralítico e obstrução intestinal s/hérnia,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Outras doenças dos intestinos e peritônio,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Doença alcoólica do fígado,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Outras doenças do fígado,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Colelitíase e colecistite,3,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Outras doenças do aparelho digestivo,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,12 Doenças da pele e do tecido subcutâneo,1,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Infecções da pele e do tecido subcutâneo,1,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Outras doenças da pele e do tecido subcutâneo,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,13 Doenças sist osteomuscular e tec conjuntivo,1,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Artrose,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Deformidades adquiridas das articulações,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Outros transtronos articulares,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Doenças sistêmicas do tecido conjuntivo,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Transt discais cervic e outr transt disc interv,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Transtornos do tecido mole,1,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Transtornos da densidade e da estrutura ósseas,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,14 Doenças do aparelho geniturinário,6,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Síndrome nefríticas aguda e rapidamente progres,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Outras doenças glomerulares,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Insuficiência renal,3,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Urolitíase,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Cistite,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Outras doenças do aparelho urinário,1,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Hiperplasia da próstata,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Hidrocele e espermatocele,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Preprúcio redundante fimose e parafimose,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Outras doenças dos órgãos genitais masculinos,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Transtornos da mama,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Outras doenças inflamat órgãos pélvicos femin,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Endometriose,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Prolapso genital feminino,1,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Transt não-inflam ovário tromp Falópio lig larg,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Outros transtornos do aparelho geniturinário,1,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,15 Gravidez parto e puerpério,88,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Aborto espontâneo,3,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Outras gravidezes que terminam em aborto,1,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Edema protein transt hipertens grav parto puerp,3,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Placent prév descol premat plac hemorr antepart,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Outr mot ass mãe rel cav fet amn pos prob part,14,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Trabalho de parto obstruído,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Outras complicações da gravidez e do parto,20,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Parto único espontâneo,44,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Compl pred rel puerpério e outr afecç obst NCOP,3,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,16 Algumas afec originadas no período perinatal,7,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Feto e rec-nasc afet fat mat e compl grav parto,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Ret cres fet desn fet tran gest curt baix peso,2,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Hipóxia intrauterina e asfixia ao nascer,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Outros transt respiratórios orig per perinatal,4,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Doenças infecciosas e parasitárias congênitas,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Outras infecções específicas do período perinat,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Outras afecções originadas no período perinatal,1,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,17 Malf cong deformid e anomalias cromossômicas,1,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Malformações congênitas do aparelho circulat,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Fenda labial e fenda palatina,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Testiculo não-descido,1,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Outras malformações do aparelho geniturinário,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Deformidades congênitas dos pés,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,18 Sint sinais e achad anorm ex clín e laborat,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Dor abdominal e pélvica,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Outr sist sinais achad anorm ex clín labor NCOP,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,19 Lesões enven e alg out conseq causas externas,6,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Fratura do crânio e dos ossos da face,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Fratura do pescoço tórax ou pelve,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Fratura do fêmur,1,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Fratura de outros ossos dos membros,4,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Luxações entorse distensão reg esp e múlt corpo,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Traumatismo intracraniano,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Traumatismo de outros órgãos internos,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Outr traum reg espec não espec e múltipl corpo,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Queimadura e corrosões,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Efeitos tóxicos subst origem princ não-medicin,1,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Cert compl prec traum compl cirúrg ass méd NCOP,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,21 Contatos com serviços de saúde,1,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Pessoas em contato com serv saúde exame invest,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Anticoncepção,0,internacoes
+1600212,Cutias (AP),2022,,lista_morbidade_cid10,.. Pessoas contato serv saúde cuidados proc espec,1,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,01 Algumas doenças infecciosas e parasitárias,3,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Diarréia e gastroenterite origem infecc presum,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Tuberculose respiratória,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.... Outras tuberculoses respiratórias,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.... Restante de tuberculose respiratória,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Septicemia,2,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Outras doenças bacterianas,1,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.... Restante de outras doenças bacterianas,1,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Sífilis congênita,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Febres recorrentes,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Outras febre p/arbovírus e febr hemorr p/vírus,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.... Dengue [dengue clásssico],0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Outras doenças virais,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.... Restante de outras doenças virais,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Malária,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.... Malária não especificada,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,02 Neoplasias (tumores),3,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Neoplasia maligna do lábio cavid oral e faringe,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Neoplasia maligna do estômago,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Neopl malig fígado e vias biliares intra-hepát,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Neoplasias malignas de laringe,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Neopl malig do tecido mesotelial e tec moles,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Neoplasia maligna da mama,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Neoplasia maligna do colo do útero,1,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Neopl malig outr porções e porç não espec útero,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Outras neopl malignas órgãos genitais femininos,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Neoplasia maligna da próstata,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Neoplasia maligna do encéfalo,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Neopl malig outr local mal def secun e não esp,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Leucemia,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Leiomioma do útero,1,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Outr neopl in situ benigs e comport incert desc,1,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,03 Doenças sangue órgãos hemat e transt imunitár,2,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Outras anemias,1,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Afecç hemorrág e outr doenç sang e órg hematop,1,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,04 Doenças endócrinas nutricionais e metabólicas,1,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Diabetes mellitus,1,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Depleção de volume,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Outros transt endócrinos nutricionais metabólic,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,05 Transtornos mentais e comportamentais,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Esquizofrenia transt esquizotípicos e delirant,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Transtornos de humor [afetivos],0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,06 Doenças do sistema nervoso,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Doenças inflamatórias do sistema nervoso centr,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.... Restante doenças inflamat sist nervoso centr,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Epilepsia,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Enxaqueca e outras síndromes de algias cefálic,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Transtornos dos nervos raízes e plexos nervosos,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Paralisia cerebral e outras síndromes paralít,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Outras doenças do sistema nervoso,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,08 Doenças do ouvido e da apófise mastóide,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Otite média e outr transt ouvid médio apóf mast,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,09 Doenças do aparelho circulatório,10,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Doença reumática crônica do coração,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Hipertensão essencial (primária),0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Infarto agudo do miocárdio,1,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Outras doenças isquêmicas do coração,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Transtornos de condução e arritmias cardíacas,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Insuficiência cardíaca,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Outras doenças do coração,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Hemorragia intracraniana,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Acid vascular cerebr não espec hemorrág ou isq,2,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Flebite tromboflebite embolia e trombose venosa,7,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Veias varicosas das extremidades inferiores,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Hemorróidas,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Outras doenças do aparelho circulatório,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,10 Doenças do aparelho respiratório,6,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Pneumonia,5,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Bronquite aguda e bronquiolite aguda,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Doenças crônicas das amígdalas e das adenóides,1,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Bronquite enfisema e outr doenç pulm obstr crôn,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Asma,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Outras doenças do aparelho respiratório,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,11 Doenças do aparelho digestivo,6,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Outros transtornos dentes e estruturas suporte,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Outr doenç cavidade oral glând saliv e maxilar,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Gastrite e duodenite,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Outras doenças do esôfago estômago e duodeno,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Doenças do apêndice,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Hérnia inguinal,2,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Outras hérnias,2,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Ileo paralítico e obstrução intestinal s/hérnia,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Outras doenças dos intestinos e peritônio,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Doença alcoólica do fígado,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Outras doenças do fígado,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Colelitíase e colecistite,2,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Outras doenças do aparelho digestivo,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,12 Doenças da pele e do tecido subcutâneo,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Infecções da pele e do tecido subcutâneo,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Outras doenças da pele e do tecido subcutâneo,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,13 Doenças sist osteomuscular e tec conjuntivo,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Artrose,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Deformidades adquiridas das articulações,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Outros transtronos articulares,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Doenças sistêmicas do tecido conjuntivo,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Transt discais cervic e outr transt disc interv,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Transtornos do tecido mole,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Transtornos da densidade e da estrutura ósseas,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,14 Doenças do aparelho geniturinário,6,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Síndrome nefríticas aguda e rapidamente progres,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Outras doenças glomerulares,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Insuficiência renal,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Urolitíase,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Cistite,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Outras doenças do aparelho urinário,2,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Hiperplasia da próstata,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Hidrocele e espermatocele,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Preprúcio redundante fimose e parafimose,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Outras doenças dos órgãos genitais masculinos,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Transtornos da mama,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Outras doenças inflamat órgãos pélvicos femin,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Endometriose,1,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Prolapso genital feminino,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Transt não-inflam ovário tromp Falópio lig larg,1,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Outros transtornos do aparelho geniturinário,2,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,15 Gravidez parto e puerpério,59,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Aborto espontâneo,1,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Outras gravidezes que terminam em aborto,5,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Edema protein transt hipertens grav parto puerp,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Placent prév descol premat plac hemorr antepart,1,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Outr mot ass mãe rel cav fet amn pos prob part,7,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Trabalho de parto obstruído,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Outras complicações da gravidez e do parto,9,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Parto único espontâneo,33,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Compl pred rel puerpério e outr afecç obst NCOP,3,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,16 Algumas afec originadas no período perinatal,11,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Feto e rec-nasc afet fat mat e compl grav parto,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Ret cres fet desn fet tran gest curt baix peso,2,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Hipóxia intrauterina e asfixia ao nascer,1,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Outros transt respiratórios orig per perinatal,3,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Doenças infecciosas e parasitárias congênitas,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Outras infecções específicas do período perinat,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Outras afecções originadas no período perinatal,5,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,17 Malf cong deformid e anomalias cromossômicas,1,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Malformações congênitas do aparelho circulat,1,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Fenda labial e fenda palatina,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Testiculo não-descido,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Outras malformações do aparelho geniturinário,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Deformidades congênitas dos pés,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,18 Sint sinais e achad anorm ex clín e laborat,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Dor abdominal e pélvica,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Outr sist sinais achad anorm ex clín labor NCOP,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,19 Lesões enven e alg out conseq causas externas,7,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Fratura do crânio e dos ossos da face,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Fratura do pescoço tórax ou pelve,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Fratura do fêmur,1,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Fratura de outros ossos dos membros,1,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Luxações entorse distensão reg esp e múlt corpo,1,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Traumatismo intracraniano,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Traumatismo de outros órgãos internos,1,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Outr traum reg espec não espec e múltipl corpo,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Queimadura e corrosões,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Efeitos tóxicos subst origem princ não-medicin,1,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Cert compl prec traum compl cirúrg ass méd NCOP,2,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,21 Contatos com serviços de saúde,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Pessoas em contato com serv saúde exame invest,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Anticoncepção,0,internacoes
+1600212,Cutias (AP),2023,,lista_morbidade_cid10,.. Pessoas contato serv saúde cuidados proc espec,0,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,01 Algumas doenças infecciosas e parasitárias,10,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Diarréia e gastroenterite origem infecc presum,1,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Tuberculose respiratória,1,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.... Outras tuberculoses respiratórias,1,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.... Restante de tuberculose respiratória,0,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Septicemia,2,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Outras doenças bacterianas,1,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.... Restante de outras doenças bacterianas,1,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Sífilis congênita,1,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Febres recorrentes,0,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Outras febre p/arbovírus e febr hemorr p/vírus,3,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.... Dengue [dengue clásssico],3,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Outras doenças virais,0,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.... Restante de outras doenças virais,0,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Malária,1,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.... Malária não especificada,1,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,02 Neoplasias (tumores),4,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Neoplasia maligna do lábio cavid oral e faringe,0,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Neoplasia maligna do estômago,1,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Neopl malig fígado e vias biliares intra-hepát,0,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Neoplasias malignas de laringe,0,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Neopl malig do tecido mesotelial e tec moles,1,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Neoplasia maligna da mama,0,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Neoplasia maligna do colo do útero,0,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Neopl malig outr porções e porç não espec útero,0,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Outras neopl malignas órgãos genitais femininos,0,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Neoplasia maligna da próstata,1,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Neoplasia maligna do encéfalo,0,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Neopl malig outr local mal def secun e não esp,0,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Leucemia,0,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Leiomioma do útero,0,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Outr neopl in situ benigs e comport incert desc,1,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,03 Doenças sangue órgãos hemat e transt imunitár,0,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Outras anemias,0,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Afecç hemorrág e outr doenç sang e órg hematop,0,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,04 Doenças endócrinas nutricionais e metabólicas,0,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Diabetes mellitus,0,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Depleção de volume,0,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Outros transt endócrinos nutricionais metabólic,0,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,05 Transtornos mentais e comportamentais,0,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Esquizofrenia transt esquizotípicos e delirant,0,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Transtornos de humor [afetivos],0,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,06 Doenças do sistema nervoso,0,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Doenças inflamatórias do sistema nervoso centr,0,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.... Restante doenças inflamat sist nervoso centr,0,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Epilepsia,0,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Enxaqueca e outras síndromes de algias cefálic,0,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Transtornos dos nervos raízes e plexos nervosos,0,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Paralisia cerebral e outras síndromes paralít,0,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Outras doenças do sistema nervoso,0,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,08 Doenças do ouvido e da apófise mastóide,0,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Otite média e outr transt ouvid médio apóf mast,0,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,09 Doenças do aparelho circulatório,11,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Doença reumática crônica do coração,0,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Hipertensão essencial (primária),0,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Infarto agudo do miocárdio,1,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Outras doenças isquêmicas do coração,0,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Transtornos de condução e arritmias cardíacas,0,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Insuficiência cardíaca,0,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Outras doenças do coração,0,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Hemorragia intracraniana,0,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Acid vascular cerebr não espec hemorrág ou isq,2,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Flebite tromboflebite embolia e trombose venosa,7,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Veias varicosas das extremidades inferiores,0,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Hemorróidas,1,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Outras doenças do aparelho circulatório,0,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,10 Doenças do aparelho respiratório,12,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Pneumonia,9,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Bronquite aguda e bronquiolite aguda,2,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Doenças crônicas das amígdalas e das adenóides,0,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Bronquite enfisema e outr doenç pulm obstr crôn,1,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Asma,0,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Outras doenças do aparelho respiratório,0,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,11 Doenças do aparelho digestivo,21,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Outros transtornos dentes e estruturas suporte,0,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Outr doenç cavidade oral glând saliv e maxilar,0,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Gastrite e duodenite,0,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Outras doenças do esôfago estômago e duodeno,0,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Doenças do apêndice,1,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Hérnia inguinal,11,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Outras hérnias,0,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Ileo paralítico e obstrução intestinal s/hérnia,0,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Outras doenças dos intestinos e peritônio,0,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Doença alcoólica do fígado,0,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Outras doenças do fígado,2,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Colelitíase e colecistite,5,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Outras doenças do aparelho digestivo,2,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,12 Doenças da pele e do tecido subcutâneo,5,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Infecções da pele e do tecido subcutâneo,4,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Outras doenças da pele e do tecido subcutâneo,1,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,13 Doenças sist osteomuscular e tec conjuntivo,2,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Artrose,1,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Deformidades adquiridas das articulações,0,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Outros transtronos articulares,1,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Doenças sistêmicas do tecido conjuntivo,0,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Transt discais cervic e outr transt disc interv,0,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Transtornos do tecido mole,0,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Transtornos da densidade e da estrutura ósseas,0,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,14 Doenças do aparelho geniturinário,6,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Síndrome nefríticas aguda e rapidamente progres,0,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Outras doenças glomerulares,0,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Insuficiência renal,1,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Urolitíase,0,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Cistite,0,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Outras doenças do aparelho urinário,1,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Hiperplasia da próstata,2,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Hidrocele e espermatocele,0,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Preprúcio redundante fimose e parafimose,0,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Outras doenças dos órgãos genitais masculinos,0,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Transtornos da mama,1,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Outras doenças inflamat órgãos pélvicos femin,0,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Endometriose,0,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Prolapso genital feminino,0,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Transt não-inflam ovário tromp Falópio lig larg,0,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Outros transtornos do aparelho geniturinário,1,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,15 Gravidez parto e puerpério,69,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Aborto espontâneo,1,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Outras gravidezes que terminam em aborto,2,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Edema protein transt hipertens grav parto puerp,4,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Placent prév descol premat plac hemorr antepart,1,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Outr mot ass mãe rel cav fet amn pos prob part,7,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Trabalho de parto obstruído,1,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Outras complicações da gravidez e do parto,13,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Parto único espontâneo,35,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Compl pred rel puerpério e outr afecç obst NCOP,5,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,16 Algumas afec originadas no período perinatal,5,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Feto e rec-nasc afet fat mat e compl grav parto,0,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Ret cres fet desn fet tran gest curt baix peso,2,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Hipóxia intrauterina e asfixia ao nascer,0,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Outros transt respiratórios orig per perinatal,2,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Doenças infecciosas e parasitárias congênitas,0,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Outras infecções específicas do período perinat,0,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Outras afecções originadas no período perinatal,1,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,17 Malf cong deformid e anomalias cromossômicas,2,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Malformações congênitas do aparelho circulat,1,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Fenda labial e fenda palatina,0,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Testiculo não-descido,0,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Outras malformações do aparelho geniturinário,0,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Deformidades congênitas dos pés,1,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,18 Sint sinais e achad anorm ex clín e laborat,2,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Dor abdominal e pélvica,1,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Outr sist sinais achad anorm ex clín labor NCOP,1,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,19 Lesões enven e alg out conseq causas externas,14,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Fratura do crânio e dos ossos da face,0,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Fratura do pescoço tórax ou pelve,0,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Fratura do fêmur,1,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Fratura de outros ossos dos membros,9,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Luxações entorse distensão reg esp e múlt corpo,0,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Traumatismo intracraniano,0,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Traumatismo de outros órgãos internos,0,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Outr traum reg espec não espec e múltipl corpo,2,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Queimadura e corrosões,0,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Efeitos tóxicos subst origem princ não-medicin,0,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Cert compl prec traum compl cirúrg ass méd NCOP,2,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,21 Contatos com serviços de saúde,0,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Pessoas em contato com serv saúde exame invest,0,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Anticoncepção,0,internacoes
+1600212,Cutias (AP),2024,,lista_morbidade_cid10,.. Pessoas contato serv saúde cuidados proc espec,0,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,01 Algumas doenças infecciosas e parasitárias,7,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Diarréia e gastroenterite origem infecc presum,1,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Tuberculose respiratória,0,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.... Outras tuberculoses respiratórias,0,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.... Restante de tuberculose respiratória,0,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Septicemia,0,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Outras doenças bacterianas,3,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.... Restante de outras doenças bacterianas,3,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Sífilis congênita,2,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Febres recorrentes,1,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Outras febre p/arbovírus e febr hemorr p/vírus,0,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.... Dengue [dengue clásssico],0,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Outras doenças virais,0,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.... Restante de outras doenças virais,0,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Malária,0,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.... Malária não especificada,0,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,02 Neoplasias (tumores),7,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Neoplasia maligna do lábio cavid oral e faringe,1,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Neoplasia maligna do estômago,0,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Neopl malig fígado e vias biliares intra-hepát,0,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Neoplasias malignas de laringe,0,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Neopl malig do tecido mesotelial e tec moles,0,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Neoplasia maligna da mama,0,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Neoplasia maligna do colo do útero,0,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Neopl malig outr porções e porç não espec útero,0,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Outras neopl malignas órgãos genitais femininos,0,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Neoplasia maligna da próstata,1,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Neoplasia maligna do encéfalo,0,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Neopl malig outr local mal def secun e não esp,0,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Leucemia,0,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Leiomioma do útero,5,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Outr neopl in situ benigs e comport incert desc,0,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,03 Doenças sangue órgãos hemat e transt imunitár,0,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Outras anemias,0,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Afecç hemorrág e outr doenç sang e órg hematop,0,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,04 Doenças endócrinas nutricionais e metabólicas,4,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Diabetes mellitus,4,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Depleção de volume,0,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Outros transt endócrinos nutricionais metabólic,0,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,05 Transtornos mentais e comportamentais,0,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Esquizofrenia transt esquizotípicos e delirant,0,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Transtornos de humor [afetivos],0,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,06 Doenças do sistema nervoso,1,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Doenças inflamatórias do sistema nervoso centr,0,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.... Restante doenças inflamat sist nervoso centr,0,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Epilepsia,1,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Enxaqueca e outras síndromes de algias cefálic,0,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Transtornos dos nervos raízes e plexos nervosos,0,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Paralisia cerebral e outras síndromes paralít,0,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Outras doenças do sistema nervoso,0,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,08 Doenças do ouvido e da apófise mastóide,0,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Otite média e outr transt ouvid médio apóf mast,0,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,09 Doenças do aparelho circulatório,11,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Doença reumática crônica do coração,0,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Hipertensão essencial (primária),0,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Infarto agudo do miocárdio,0,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Outras doenças isquêmicas do coração,0,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Transtornos de condução e arritmias cardíacas,0,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Insuficiência cardíaca,0,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Outras doenças do coração,2,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Hemorragia intracraniana,1,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Acid vascular cerebr não espec hemorrág ou isq,3,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Flebite tromboflebite embolia e trombose venosa,3,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Veias varicosas das extremidades inferiores,1,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Hemorróidas,0,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Outras doenças do aparelho circulatório,1,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,10 Doenças do aparelho respiratório,11,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Pneumonia,10,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Bronquite aguda e bronquiolite aguda,0,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Doenças crônicas das amígdalas e das adenóides,0,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Bronquite enfisema e outr doenç pulm obstr crôn,0,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Asma,0,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Outras doenças do aparelho respiratório,1,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,11 Doenças do aparelho digestivo,13,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Outros transtornos dentes e estruturas suporte,0,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Outr doenç cavidade oral glând saliv e maxilar,0,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Gastrite e duodenite,0,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Outras doenças do esôfago estômago e duodeno,0,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Doenças do apêndice,0,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Hérnia inguinal,3,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Outras hérnias,1,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Ileo paralítico e obstrução intestinal s/hérnia,0,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Outras doenças dos intestinos e peritônio,0,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Doença alcoólica do fígado,1,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Outras doenças do fígado,3,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Colelitíase e colecistite,4,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Outras doenças do aparelho digestivo,1,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,12 Doenças da pele e do tecido subcutâneo,4,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Infecções da pele e do tecido subcutâneo,3,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Outras doenças da pele e do tecido subcutâneo,1,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,13 Doenças sist osteomuscular e tec conjuntivo,2,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Artrose,0,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Deformidades adquiridas das articulações,0,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Outros transtronos articulares,0,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Doenças sistêmicas do tecido conjuntivo,0,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Transt discais cervic e outr transt disc interv,0,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Transtornos do tecido mole,1,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Transtornos da densidade e da estrutura ósseas,1,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,14 Doenças do aparelho geniturinário,5,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Síndrome nefríticas aguda e rapidamente progres,0,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Outras doenças glomerulares,0,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Insuficiência renal,0,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Urolitíase,0,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Cistite,1,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Outras doenças do aparelho urinário,1,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Hiperplasia da próstata,0,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Hidrocele e espermatocele,0,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Preprúcio redundante fimose e parafimose,0,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Outras doenças dos órgãos genitais masculinos,0,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Transtornos da mama,0,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Outras doenças inflamat órgãos pélvicos femin,1,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Endometriose,0,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Prolapso genital feminino,0,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Transt não-inflam ovário tromp Falópio lig larg,0,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Outros transtornos do aparelho geniturinário,2,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,15 Gravidez parto e puerpério,67,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Aborto espontâneo,2,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Outras gravidezes que terminam em aborto,1,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Edema protein transt hipertens grav parto puerp,4,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Placent prév descol premat plac hemorr antepart,0,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Outr mot ass mãe rel cav fet amn pos prob part,8,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Trabalho de parto obstruído,0,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Outras complicações da gravidez e do parto,15,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Parto único espontâneo,35,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Compl pred rel puerpério e outr afecç obst NCOP,2,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,16 Algumas afec originadas no período perinatal,6,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Feto e rec-nasc afet fat mat e compl grav parto,0,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Ret cres fet desn fet tran gest curt baix peso,2,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Hipóxia intrauterina e asfixia ao nascer,0,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Outros transt respiratórios orig per perinatal,2,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Doenças infecciosas e parasitárias congênitas,0,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Outras infecções específicas do período perinat,0,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Outras afecções originadas no período perinatal,2,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,17 Malf cong deformid e anomalias cromossômicas,2,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Malformações congênitas do aparelho circulat,0,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Fenda labial e fenda palatina,0,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Testiculo não-descido,0,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Outras malformações do aparelho geniturinário,2,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Deformidades congênitas dos pés,0,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,18 Sint sinais e achad anorm ex clín e laborat,1,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Dor abdominal e pélvica,0,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Outr sist sinais achad anorm ex clín labor NCOP,1,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,19 Lesões enven e alg out conseq causas externas,9,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Fratura do crânio e dos ossos da face,0,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Fratura do pescoço tórax ou pelve,0,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Fratura do fêmur,1,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Fratura de outros ossos dos membros,5,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Luxações entorse distensão reg esp e múlt corpo,1,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Traumatismo intracraniano,0,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Traumatismo de outros órgãos internos,0,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Outr traum reg espec não espec e múltipl corpo,1,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Queimadura e corrosões,1,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Efeitos tóxicos subst origem princ não-medicin,0,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Cert compl prec traum compl cirúrg ass méd NCOP,0,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,21 Contatos com serviços de saúde,0,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Pessoas em contato com serv saúde exame invest,0,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Anticoncepção,0,internacoes
+1600212,Cutias (AP),2025,,lista_morbidade_cid10,.. Pessoas contato serv saúde cuidados proc espec,0,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,01 Algumas doenças infecciosas e parasitárias,1,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Diarréia e gastroenterite origem infecc presum,0,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Tuberculose respiratória,0,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.... Outras tuberculoses respiratórias,0,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.... Restante de tuberculose respiratória,0,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Septicemia,0,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Outras doenças bacterianas,1,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.... Restante de outras doenças bacterianas,1,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Sífilis congênita,0,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Febres recorrentes,0,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Outras febre p/arbovírus e febr hemorr p/vírus,0,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.... Dengue [dengue clásssico],0,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Outras doenças virais,0,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.... Restante de outras doenças virais,0,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Malária,0,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.... Malária não especificada,0,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,02 Neoplasias (tumores),7,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Neoplasia maligna do lábio cavid oral e faringe,1,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Neoplasia maligna do estômago,1,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Neopl malig fígado e vias biliares intra-hepát,0,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Neoplasias malignas de laringe,0,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Neopl malig do tecido mesotelial e tec moles,0,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Neoplasia maligna da mama,0,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Neoplasia maligna do colo do útero,0,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Neopl malig outr porções e porç não espec útero,1,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Outras neopl malignas órgãos genitais femininos,0,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Neoplasia maligna da próstata,1,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Neoplasia maligna do encéfalo,0,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Neopl malig outr local mal def secun e não esp,0,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Leucemia,1,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Leiomioma do útero,2,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Outr neopl in situ benigs e comport incert desc,0,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,03 Doenças sangue órgãos hemat e transt imunitár,0,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Outras anemias,0,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Afecç hemorrág e outr doenç sang e órg hematop,0,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,04 Doenças endócrinas nutricionais e metabólicas,1,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Diabetes mellitus,0,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Depleção de volume,0,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Outros transt endócrinos nutricionais metabólic,1,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,05 Transtornos mentais e comportamentais,0,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Esquizofrenia transt esquizotípicos e delirant,0,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Transtornos de humor [afetivos],0,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,06 Doenças do sistema nervoso,3,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Doenças inflamatórias do sistema nervoso centr,0,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.... Restante doenças inflamat sist nervoso centr,0,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Epilepsia,1,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Enxaqueca e outras síndromes de algias cefálic,2,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Transtornos dos nervos raízes e plexos nervosos,0,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Paralisia cerebral e outras síndromes paralít,0,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Outras doenças do sistema nervoso,0,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,08 Doenças do ouvido e da apófise mastóide,1,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Otite média e outr transt ouvid médio apóf mast,1,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,09 Doenças do aparelho circulatório,13,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Doença reumática crônica do coração,0,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Hipertensão essencial (primária),0,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Infarto agudo do miocárdio,0,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Outras doenças isquêmicas do coração,2,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Transtornos de condução e arritmias cardíacas,2,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Insuficiência cardíaca,0,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Outras doenças do coração,1,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Hemorragia intracraniana,1,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Acid vascular cerebr não espec hemorrág ou isq,6,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Flebite tromboflebite embolia e trombose venosa,1,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Veias varicosas das extremidades inferiores,0,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Hemorróidas,0,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Outras doenças do aparelho circulatório,0,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,10 Doenças do aparelho respiratório,10,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Pneumonia,7,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Bronquite aguda e bronquiolite aguda,0,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Doenças crônicas das amígdalas e das adenóides,0,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Bronquite enfisema e outr doenç pulm obstr crôn,1,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Asma,1,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Outras doenças do aparelho respiratório,1,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,11 Doenças do aparelho digestivo,18,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Outros transtornos dentes e estruturas suporte,0,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Outr doenç cavidade oral glând saliv e maxilar,0,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Gastrite e duodenite,1,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Outras doenças do esôfago estômago e duodeno,0,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Doenças do apêndice,3,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Hérnia inguinal,5,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Outras hérnias,3,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Ileo paralítico e obstrução intestinal s/hérnia,0,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Outras doenças dos intestinos e peritônio,1,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Doença alcoólica do fígado,0,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Outras doenças do fígado,2,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Colelitíase e colecistite,3,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Outras doenças do aparelho digestivo,0,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,12 Doenças da pele e do tecido subcutâneo,4,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Infecções da pele e do tecido subcutâneo,2,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Outras doenças da pele e do tecido subcutâneo,2,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,13 Doenças sist osteomuscular e tec conjuntivo,2,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Artrose,0,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Deformidades adquiridas das articulações,0,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Outros transtronos articulares,0,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Doenças sistêmicas do tecido conjuntivo,2,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Transt discais cervic e outr transt disc interv,0,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Transtornos do tecido mole,0,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Transtornos da densidade e da estrutura ósseas,0,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,14 Doenças do aparelho geniturinário,10,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Síndrome nefríticas aguda e rapidamente progres,0,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Outras doenças glomerulares,0,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Insuficiência renal,2,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Urolitíase,1,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Cistite,0,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Outras doenças do aparelho urinário,0,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Hiperplasia da próstata,2,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Hidrocele e espermatocele,1,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Preprúcio redundante fimose e parafimose,1,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Outras doenças dos órgãos genitais masculinos,1,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Transtornos da mama,0,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Outras doenças inflamat órgãos pélvicos femin,1,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Endometriose,0,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Prolapso genital feminino,1,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Transt não-inflam ovário tromp Falópio lig larg,0,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Outros transtornos do aparelho geniturinário,0,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,15 Gravidez parto e puerpério,64,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Aborto espontâneo,1,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Outras gravidezes que terminam em aborto,4,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Edema protein transt hipertens grav parto puerp,5,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Placent prév descol premat plac hemorr antepart,0,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Outr mot ass mãe rel cav fet amn pos prob part,6,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Trabalho de parto obstruído,1,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Outras complicações da gravidez e do parto,12,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Parto único espontâneo,29,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Compl pred rel puerpério e outr afecç obst NCOP,6,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,16 Algumas afec originadas no período perinatal,14,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Feto e rec-nasc afet fat mat e compl grav parto,0,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Ret cres fet desn fet tran gest curt baix peso,2,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Hipóxia intrauterina e asfixia ao nascer,0,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Outros transt respiratórios orig per perinatal,5,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Doenças infecciosas e parasitárias congênitas,0,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Outras infecções específicas do período perinat,0,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Outras afecções originadas no período perinatal,7,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,17 Malf cong deformid e anomalias cromossômicas,0,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Malformações congênitas do aparelho circulat,0,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Fenda labial e fenda palatina,0,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Testiculo não-descido,0,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Outras malformações do aparelho geniturinário,0,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Deformidades congênitas dos pés,0,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,18 Sint sinais e achad anorm ex clín e laborat,3,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Dor abdominal e pélvica,0,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Outr sist sinais achad anorm ex clín labor NCOP,3,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,19 Lesões enven e alg out conseq causas externas,12,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Fratura do crânio e dos ossos da face,0,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Fratura do pescoço tórax ou pelve,0,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Fratura do fêmur,3,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Fratura de outros ossos dos membros,3,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Luxações entorse distensão reg esp e múlt corpo,0,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Traumatismo intracraniano,0,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Traumatismo de outros órgãos internos,0,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Outr traum reg espec não espec e múltipl corpo,3,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Queimadura e corrosões,1,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Efeitos tóxicos subst origem princ não-medicin,0,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Cert compl prec traum compl cirúrg ass méd NCOP,2,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,21 Contatos com serviços de saúde,1,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Pessoas em contato com serv saúde exame invest,0,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Anticoncepção,1,internacoes
+1600212,Cutias (AP),2026,,lista_morbidade_cid10,.. Pessoas contato serv saúde cuidados proc espec,0,internacoes

@@ -1,0 +1,373 @@
+competencia,tipo_producao,quantidade
+2019-01,Atendimento Individual,390
+2019-01,Atendimento Odontológico,427
+2019-01,Procedimento,1017
+2019-01,Visita Domiciliar,625
+2019-02,Atendimento Individual,536
+2019-02,Atendimento Odontológico,423
+2019-02,Procedimento,824
+2019-02,Visita Domiciliar,887
+2019-03,Atendimento Individual,393
+2019-03,Atendimento Odontológico,357
+2019-03,Procedimento,936
+2019-03,Visita Domiciliar,740
+2019-04,Atendimento Individual,210
+2019-04,Atendimento Odontológico,218
+2019-04,Procedimento,1446
+2019-04,Visita Domiciliar,592
+2019-05,Atendimento Individual,272
+2019-05,Atendimento Odontológico,234
+2019-05,Procedimento,621
+2019-05,Visita Domiciliar,728
+2019-07,Atendimento Individual,523
+2019-07,Atendimento Odontológico,275
+2019-07,Procedimento,966
+2019-07,Visita Domiciliar,943
+2019-08,Atendimento Individual,508
+2019-08,Atendimento Odontológico,230
+2019-08,Procedimento,589
+2019-08,Visita Domiciliar,808
+2019-09,Atendimento Individual,138
+2019-09,Atendimento Odontológico,148
+2019-09,Procedimento,786
+2019-09,Visita Domiciliar,973
+2019-10,Atendimento Individual,551
+2019-10,Atendimento Odontológico,80
+2019-10,Procedimento,604
+2019-10,Visita Domiciliar,805
+2019-11,Atendimento Individual,520
+2019-11,Atendimento Odontológico,68
+2019-11,Procedimento,196
+2019-11,Visita Domiciliar,867
+2019-12,Atendimento Individual,341
+2019-12,Atendimento Odontológico,84
+2019-12,Procedimento,301
+2019-12,Visita Domiciliar,471
+2020-01,Atendimento Individual,383
+2020-01,Atendimento Odontológico,162
+2020-01,Procedimento,950
+2020-01,Visita Domiciliar,1364
+2020-02,Atendimento Individual,385
+2020-02,Atendimento Odontológico,104
+2020-02,Procedimento,754
+2020-02,Visita Domiciliar,808
+2020-03,Atendimento Individual,485
+2020-03,Atendimento Odontológico,193
+2020-03,Procedimento,685
+2020-03,Visita Domiciliar,1668
+2020-04,Atendimento Individual,484
+2020-04,Atendimento Odontológico,88
+2020-04,Procedimento,662
+2020-04,Visita Domiciliar,1040
+2020-05,Atendimento Individual,216
+2020-05,Atendimento Odontológico,0
+2020-05,Procedimento,302
+2020-05,Visita Domiciliar,92
+2020-06,Atendimento Individual,591
+2020-06,Atendimento Odontológico,227
+2020-06,Procedimento,422
+2020-06,Visita Domiciliar,812
+2020-07,Atendimento Individual,1009
+2020-07,Atendimento Odontológico,129
+2020-07,Procedimento,204
+2020-07,Visita Domiciliar,1528
+2020-08,Atendimento Individual,1002
+2020-08,Atendimento Odontológico,160
+2020-08,Procedimento,404
+2020-08,Visita Domiciliar,1877
+2020-09,Atendimento Individual,715
+2020-09,Atendimento Odontológico,196
+2020-09,Procedimento,615
+2020-09,Visita Domiciliar,1489
+2020-10,Atendimento Individual,245
+2020-10,Atendimento Odontológico,143
+2020-10,Procedimento,427
+2020-10,Visita Domiciliar,571
+2020-11,Atendimento Individual,395
+2020-11,Atendimento Odontológico,144
+2020-11,Procedimento,202
+2020-11,Visita Domiciliar,362
+2020-12,Atendimento Individual,87
+2020-12,Atendimento Odontológico,116
+2020-12,Procedimento,171
+2020-12,Visita Domiciliar,196
+2021-01,Atendimento Individual,663
+2021-01,Atendimento Odontológico,0
+2021-01,Procedimento,619
+2021-01,Visita Domiciliar,1165
+2021-02,Atendimento Individual,554
+2021-02,Atendimento Odontológico,23
+2021-02,Procedimento,542
+2021-02,Visita Domiciliar,1583
+2021-03,Atendimento Individual,728
+2021-03,Atendimento Odontológico,0
+2021-03,Procedimento,572
+2021-03,Visita Domiciliar,1542
+2021-04,Atendimento Individual,343
+2021-04,Atendimento Odontológico,137
+2021-04,Procedimento,264
+2021-04,Visita Domiciliar,1693
+2021-05,Atendimento Individual,773
+2021-05,Atendimento Odontológico,0
+2021-05,Procedimento,787
+2021-05,Visita Domiciliar,2022
+2021-06,Atendimento Individual,783
+2021-06,Atendimento Odontológico,11
+2021-06,Procedimento,975
+2021-06,Visita Domiciliar,2074
+2021-07,Atendimento Individual,847
+2021-07,Atendimento Odontológico,10
+2021-07,Procedimento,1111
+2021-07,Visita Domiciliar,1336
+2021-08,Atendimento Individual,1376
+2021-08,Atendimento Odontológico,341
+2021-08,Procedimento,1405
+2021-08,Visita Domiciliar,2102
+2021-09,Atendimento Individual,1177
+2021-09,Atendimento Odontológico,260
+2021-09,Procedimento,1106
+2021-09,Visita Domiciliar,1971
+2021-10,Atendimento Individual,995
+2021-10,Atendimento Odontológico,124
+2021-10,Procedimento,945
+2021-10,Visita Domiciliar,2343
+2021-11,Atendimento Individual,1093
+2021-11,Atendimento Odontológico,193
+2021-11,Procedimento,972
+2021-11,Visita Domiciliar,2221
+2021-12,Atendimento Individual,762
+2021-12,Atendimento Odontológico,109
+2021-12,Procedimento,794
+2021-12,Visita Domiciliar,2813
+2022-01,Atendimento Individual,1564
+2022-01,Atendimento Odontológico,73
+2022-01,Procedimento,641
+2022-01,Visita Domiciliar,2454
+2022-02,Atendimento Individual,1189
+2022-02,Atendimento Odontológico,257
+2022-02,Procedimento,543
+2022-02,Visita Domiciliar,3024
+2022-03,Atendimento Individual,960
+2022-03,Atendimento Odontológico,152
+2022-03,Procedimento,772
+2022-03,Visita Domiciliar,2973
+2022-04,Atendimento Individual,954
+2022-04,Atendimento Odontológico,144
+2022-04,Procedimento,915
+2022-04,Visita Domiciliar,2754
+2022-05,Atendimento Individual,1192
+2022-05,Atendimento Odontológico,195
+2022-05,Procedimento,1122
+2022-05,Visita Domiciliar,2678
+2022-06,Atendimento Individual,1161
+2022-06,Atendimento Odontológico,181
+2022-06,Procedimento,1258
+2022-06,Visita Domiciliar,2794
+2022-07,Atendimento Individual,1188
+2022-07,Atendimento Odontológico,198
+2022-07,Procedimento,974
+2022-07,Visita Domiciliar,2687
+2022-08,Atendimento Individual,1097
+2022-08,Atendimento Odontológico,203
+2022-08,Procedimento,1104
+2022-08,Visita Domiciliar,1859
+2022-09,Atendimento Individual,1021
+2022-09,Atendimento Odontológico,90
+2022-09,Procedimento,874
+2022-09,Visita Domiciliar,2485
+2022-10,Atendimento Individual,917
+2022-10,Atendimento Odontológico,193
+2022-10,Procedimento,753
+2022-10,Visita Domiciliar,2141
+2022-11,Atendimento Individual,664
+2022-11,Atendimento Odontológico,88
+2022-11,Procedimento,641
+2022-11,Visita Domiciliar,2195
+2022-12,Atendimento Individual,402
+2022-12,Atendimento Odontológico,62
+2022-12,Procedimento,382
+2022-12,Visita Domiciliar,2442
+2023-01,Atendimento Individual,889
+2023-01,Atendimento Odontológico,119
+2023-01,Procedimento,935
+2023-01,Visita Domiciliar,3205
+2023-02,Atendimento Individual,691
+2023-02,Atendimento Odontológico,92
+2023-02,Procedimento,649
+2023-02,Visita Domiciliar,2933
+2023-03,Atendimento Individual,1019
+2023-03,Atendimento Odontológico,201
+2023-03,Procedimento,803
+2023-03,Visita Domiciliar,3564
+2023-04,Atendimento Individual,787
+2023-04,Atendimento Odontológico,123
+2023-04,Procedimento,766
+2023-04,Visita Domiciliar,3017
+2023-05,Atendimento Individual,936
+2023-05,Atendimento Odontológico,127
+2023-05,Procedimento,689
+2023-05,Visita Domiciliar,3555
+2023-06,Atendimento Individual,964
+2023-06,Atendimento Odontológico,83
+2023-06,Procedimento,591
+2023-06,Visita Domiciliar,3791
+2023-07,Atendimento Individual,1290
+2023-07,Atendimento Odontológico,66
+2023-07,Procedimento,1599
+2023-07,Visita Domiciliar,3844
+2023-08,Atendimento Individual,891
+2023-08,Atendimento Odontológico,50
+2023-08,Procedimento,646
+2023-08,Visita Domiciliar,3192
+2023-09,Atendimento Individual,616
+2023-09,Atendimento Odontológico,62
+2023-09,Procedimento,547
+2023-09,Visita Domiciliar,3988
+2023-10,Atendimento Individual,737
+2023-10,Atendimento Odontológico,67
+2023-10,Procedimento,731
+2023-10,Visita Domiciliar,3805
+2023-11,Atendimento Individual,643
+2023-11,Atendimento Odontológico,42
+2023-11,Procedimento,702
+2023-11,Visita Domiciliar,3598
+2023-12,Atendimento Individual,604
+2023-12,Atendimento Odontológico,11
+2023-12,Procedimento,548
+2023-12,Visita Domiciliar,2848
+2024-01,Atendimento Individual,809
+2024-01,Atendimento Odontológico,125
+2024-01,Procedimento,729
+2024-01,Visita Domiciliar,4724
+2024-02,Atendimento Individual,716
+2024-02,Atendimento Odontológico,141
+2024-02,Procedimento,701
+2024-02,Visita Domiciliar,4159
+2024-03,Atendimento Individual,543
+2024-03,Atendimento Odontológico,4
+2024-03,Procedimento,814
+2024-03,Visita Domiciliar,3184
+2024-04,Atendimento Individual,671
+2024-04,Atendimento Odontológico,2
+2024-04,Procedimento,1042
+2024-04,Visita Domiciliar,4413
+2024-05,Atendimento Individual,800
+2024-05,Atendimento Odontológico,38
+2024-05,Procedimento,1140
+2024-05,Visita Domiciliar,4319
+2024-06,Atendimento Individual,444
+2024-06,Atendimento Odontológico,70
+2024-06,Procedimento,556
+2024-06,Visita Domiciliar,4077
+2024-07,Atendimento Individual,629
+2024-07,Atendimento Odontológico,43
+2024-07,Procedimento,602
+2024-07,Visita Domiciliar,4413
+2024-08,Atendimento Individual,802
+2024-08,Atendimento Odontológico,90
+2024-08,Procedimento,1182
+2024-08,Visita Domiciliar,4803
+2024-09,Atendimento Individual,590
+2024-09,Atendimento Odontológico,108
+2024-09,Procedimento,577
+2024-09,Visita Domiciliar,3152
+2024-10,Atendimento Individual,850
+2024-10,Atendimento Odontológico,7
+2024-10,Procedimento,863
+2024-10,Visita Domiciliar,4803
+2024-11,Atendimento Individual,829
+2024-11,Atendimento Odontológico,104
+2024-11,Procedimento,969
+2024-11,Visita Domiciliar,4132
+2024-12,Atendimento Individual,696
+2024-12,Atendimento Odontológico,56
+2024-12,Procedimento,840
+2024-12,Visita Domiciliar,3367
+2025-01,Atendimento Individual,707
+2025-01,Atendimento Odontológico,71
+2025-01,Procedimento,969
+2025-01,Visita Domiciliar,6421
+2025-02,Atendimento Individual,643
+2025-02,Atendimento Odontológico,11
+2025-02,Procedimento,906
+2025-02,Visita Domiciliar,4504
+2025-03,Atendimento Individual,568
+2025-03,Atendimento Odontológico,97
+2025-03,Procedimento,735
+2025-03,Visita Domiciliar,2621
+2025-04,Atendimento Individual,702
+2025-04,Atendimento Odontológico,123
+2025-04,Procedimento,581
+2025-04,Visita Domiciliar,2734
+2025-05,Atendimento Individual,997
+2025-05,Atendimento Odontológico,101
+2025-05,Procedimento,603
+2025-05,Visita Domiciliar,3687
+2025-06,Atendimento Individual,793
+2025-06,Atendimento Odontológico,59
+2025-06,Procedimento,675
+2025-06,Visita Domiciliar,4666
+2025-07,Atendimento Individual,603
+2025-07,Atendimento Odontológico,122
+2025-07,Procedimento,1058
+2025-07,Visita Domiciliar,4927
+2025-08,Atendimento Individual,905
+2025-08,Atendimento Odontológico,79
+2025-08,Procedimento,845
+2025-08,Visita Domiciliar,5047
+2025-09,Atendimento Individual,566
+2025-09,Atendimento Odontológico,78
+2025-09,Procedimento,750
+2025-09,Visita Domiciliar,4592
+2025-10,Atendimento Individual,641
+2025-10,Atendimento Odontológico,117
+2025-10,Procedimento,593
+2025-10,Visita Domiciliar,4458
+2025-11,Atendimento Individual,394
+2025-11,Atendimento Odontológico,103
+2025-11,Procedimento,633
+2025-11,Visita Domiciliar,4472
+2025-12,Atendimento Individual,391
+2025-12,Atendimento Odontológico,107
+2025-12,Procedimento,412
+2025-12,Visita Domiciliar,4672
+2026-01,Atendimento Individual,739
+2026-01,Atendimento Odontológico,134
+2026-01,Procedimento,953
+2026-01,Visita Domiciliar,4873
+2026-02,Atendimento Individual,443
+2026-02,Atendimento Odontológico,102
+2026-02,Procedimento,458
+2026-02,Visita Domiciliar,3775
+2026-03,Atendimento Individual,778
+2026-03,Atendimento Odontológico,217
+2026-03,Procedimento,785
+2026-03,Visita Domiciliar,1370
+2026-04,Atendimento Individual,822
+2026-04,Atendimento Odontológico,88
+2026-04,Procedimento,743
+2026-04,Visita Domiciliar,2509
+2026-05,Atendimento Individual,726
+2026-05,Atendimento Odontológico,69
+2026-05,Procedimento,891
+2026-05,Visita Domiciliar,3875
+2026-06,Atendimento Individual,471
+2026-06,Atendimento Odontológico,117
+2026-06,Procedimento,785
+2026-06,Visita Domiciliar,3890
+2026-07,Atendimento Individual,534
+2026-07,Atendimento Odontológico,117
+2026-07,Procedimento,748
+2026-07,Visita Domiciliar,4107
+2026-08,Atendimento Individual,446
+2026-08,Atendimento Odontológico,63
+2026-08,Procedimento,759
+2026-08,Visita Domiciliar,3477
+2026-09,Atendimento Individual,574
+2026-09,Atendimento Odontológico,57
+2026-09,Procedimento,786
+2026-09,Visita Domiciliar,4301
+2026-10,Atendimento Individual,813
+2026-10,Atendimento Odontológico,198
+2026-10,Procedimento,1013
+2026-10,Visita Domiciliar,3719

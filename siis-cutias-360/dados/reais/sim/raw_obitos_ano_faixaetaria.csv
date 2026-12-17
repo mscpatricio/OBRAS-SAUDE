@@ -1,0 +1,235 @@
+linha,coluna,valor
+2010,Menor 1 ano,5
+2010,1 a 4 anos,0
+2010,5 a 9 anos,1
+2010,10 a 14 anos,0
+2010,15 a 19 anos,1
+2010,20 a 29 anos,1
+2010,30 a 39 anos,0
+2010,40 a 49 anos,0
+2010,50 a 59 anos,0
+2010,60 a 69 anos,2
+2010,70 a 79 anos,0
+2010,80 anos e mais,1
+2010,Total,11
+2011,Menor 1 ano,3
+2011,1 a 4 anos,1
+2011,5 a 9 anos,0
+2011,10 a 14 anos,0
+2011,15 a 19 anos,0
+2011,20 a 29 anos,2
+2011,30 a 39 anos,0
+2011,40 a 49 anos,2
+2011,50 a 59 anos,0
+2011,60 a 69 anos,0
+2011,70 a 79 anos,2
+2011,80 anos e mais,0
+2011,Total,10
+2012,Menor 1 ano,1
+2012,1 a 4 anos,0
+2012,5 a 9 anos,0
+2012,10 a 14 anos,0
+2012,15 a 19 anos,1
+2012,20 a 29 anos,0
+2012,30 a 39 anos,0
+2012,40 a 49 anos,1
+2012,50 a 59 anos,1
+2012,60 a 69 anos,5
+2012,70 a 79 anos,4
+2012,80 anos e mais,1
+2012,Total,14
+2013,Menor 1 ano,0
+2013,1 a 4 anos,0
+2013,5 a 9 anos,0
+2013,10 a 14 anos,0
+2013,15 a 19 anos,0
+2013,20 a 29 anos,1
+2013,30 a 39 anos,4
+2013,40 a 49 anos,1
+2013,50 a 59 anos,2
+2013,60 a 69 anos,0
+2013,70 a 79 anos,2
+2013,80 anos e mais,1
+2013,Total,11
+2014,Menor 1 ano,2
+2014,1 a 4 anos,0
+2014,5 a 9 anos,0
+2014,10 a 14 anos,0
+2014,15 a 19 anos,0
+2014,20 a 29 anos,0
+2014,30 a 39 anos,1
+2014,40 a 49 anos,0
+2014,50 a 59 anos,0
+2014,60 a 69 anos,1
+2014,70 a 79 anos,3
+2014,80 anos e mais,2
+2014,Total,9
+2015,Menor 1 ano,0
+2015,1 a 4 anos,0
+2015,5 a 9 anos,0
+2015,10 a 14 anos,0
+2015,15 a 19 anos,0
+2015,20 a 29 anos,2
+2015,30 a 39 anos,0
+2015,40 a 49 anos,0
+2015,50 a 59 anos,2
+2015,60 a 69 anos,1
+2015,70 a 79 anos,1
+2015,80 anos e mais,0
+2015,Total,6
+2016,Menor 1 ano,1
+2016,1 a 4 anos,1
+2016,5 a 9 anos,0
+2016,10 a 14 anos,0
+2016,15 a 19 anos,0
+2016,20 a 29 anos,0
+2016,30 a 39 anos,0
+2016,40 a 49 anos,2
+2016,50 a 59 anos,0
+2016,60 a 69 anos,1
+2016,70 a 79 anos,1
+2016,80 anos e mais,1
+2016,Total,7
+2017,Menor 1 ano,4
+2017,1 a 4 anos,1
+2017,5 a 9 anos,0
+2017,10 a 14 anos,0
+2017,15 a 19 anos,0
+2017,20 a 29 anos,1
+2017,30 a 39 anos,0
+2017,40 a 49 anos,2
+2017,50 a 59 anos,1
+2017,60 a 69 anos,4
+2017,70 a 79 anos,3
+2017,80 anos e mais,0
+2017,Total,16
+2018,Menor 1 ano,1
+2018,1 a 4 anos,0
+2018,5 a 9 anos,0
+2018,10 a 14 anos,0
+2018,15 a 19 anos,0
+2018,20 a 29 anos,2
+2018,30 a 39 anos,1
+2018,40 a 49 anos,0
+2018,50 a 59 anos,2
+2018,60 a 69 anos,2
+2018,70 a 79 anos,1
+2018,80 anos e mais,1
+2018,Total,10
+2019,Menor 1 ano,3
+2019,1 a 4 anos,0
+2019,5 a 9 anos,0
+2019,10 a 14 anos,1
+2019,15 a 19 anos,1
+2019,20 a 29 anos,1
+2019,30 a 39 anos,0
+2019,40 a 49 anos,0
+2019,50 a 59 anos,6
+2019,60 a 69 anos,2
+2019,70 a 79 anos,1
+2019,80 anos e mais,5
+2019,Total,20
+2020,Menor 1 ano,1
+2020,1 a 4 anos,0
+2020,5 a 9 anos,0
+2020,10 a 14 anos,0
+2020,15 a 19 anos,0
+2020,20 a 29 anos,2
+2020,30 a 39 anos,1
+2020,40 a 49 anos,0
+2020,50 a 59 anos,2
+2020,60 a 69 anos,3
+2020,70 a 79 anos,2
+2020,80 anos e mais,4
+2020,Total,15
+2021,Menor 1 ano,3
+2021,1 a 4 anos,0
+2021,5 a 9 anos,0
+2021,10 a 14 anos,0
+2021,15 a 19 anos,0
+2021,20 a 29 anos,1
+2021,30 a 39 anos,1
+2021,40 a 49 anos,0
+2021,50 a 59 anos,1
+2021,60 a 69 anos,2
+2021,70 a 79 anos,1
+2021,80 anos e mais,1
+2021,Total,10
+2022,Menor 1 ano,0
+2022,1 a 4 anos,1
+2022,5 a 9 anos,0
+2022,10 a 14 anos,0
+2022,15 a 19 anos,1
+2022,20 a 29 anos,2
+2022,30 a 39 anos,3
+2022,40 a 49 anos,0
+2022,50 a 59 anos,3
+2022,60 a 69 anos,1
+2022,70 a 79 anos,2
+2022,80 anos e mais,1
+2022,Total,14
+2023,Menor 1 ano,3
+2023,1 a 4 anos,0
+2023,5 a 9 anos,0
+2023,10 a 14 anos,0
+2023,15 a 19 anos,0
+2023,20 a 29 anos,2
+2023,30 a 39 anos,0
+2023,40 a 49 anos,0
+2023,50 a 59 anos,0
+2023,60 a 69 anos,4
+2023,70 a 79 anos,3
+2023,80 anos e mais,5
+2023,Total,17
+2024,Menor 1 ano,2
+2024,1 a 4 anos,1
+2024,5 a 9 anos,0
+2024,10 a 14 anos,0
+2024,15 a 19 anos,2
+2024,20 a 29 anos,7
+2024,30 a 39 anos,1
+2024,40 a 49 anos,0
+2024,50 a 59 anos,1
+2024,60 a 69 anos,3
+2024,70 a 79 anos,4
+2024,80 anos e mais,1
+2024,Total,22
+2025,Menor 1 ano,0
+2025,1 a 4 anos,2
+2025,5 a 9 anos,1
+2025,10 a 14 anos,0
+2025,15 a 19 anos,0
+2025,20 a 29 anos,4
+2025,30 a 39 anos,1
+2025,40 a 49 anos,3
+2025,50 a 59 anos,4
+2025,60 a 69 anos,2
+2025,70 a 79 anos,4
+2025,80 anos e mais,2
+2025,Total,23
+2026,Menor 1 ano,1
+2026,1 a 4 anos,0
+2026,5 a 9 anos,0
+2026,10 a 14 anos,0
+2026,15 a 19 anos,0
+2026,20 a 29 anos,1
+2026,30 a 39 anos,2
+2026,40 a 49 anos,2
+2026,50 a 59 anos,2
+2026,60 a 69 anos,2
+2026,70 a 79 anos,2
+2026,80 anos e mais,4
+2026,Total,16
+Total,Menor 1 ano,30
+Total,1 a 4 anos,7
+Total,5 a 9 anos,2
+Total,10 a 14 anos,1
+Total,15 a 19 anos,6
+Total,20 a 29 anos,29
+Total,30 a 39 anos,15
+Total,40 a 49 anos,13
+Total,50 a 59 anos,27
+Total,60 a 69 anos,35
+Total,70 a 79 anos,36
+Total,80 anos e mais,30
+Total,Total,231

@@ -1,0 +1,66 @@
+linha,coluna,valor
+2015,Hospital,62
+2015,Outro Estabelecimento de Saúde,3
+2015,Domicílio,17
+2015,Outro,3
+2015,Total,85
+2016,Hospital,70
+2016,Outro Estabelecimento de Saúde,2
+2016,Domicílio,16
+2016,Outro,1
+2016,Total,89
+2017,Hospital,73
+2017,Outro Estabelecimento de Saúde,6
+2017,Domicílio,20
+2017,Outro,7
+2017,Total,106
+2018,Hospital,83
+2018,Outro Estabelecimento de Saúde,5
+2018,Domicílio,25
+2018,Outro,5
+2018,Total,118
+2019,Hospital,64
+2019,Outro Estabelecimento de Saúde,10
+2019,Domicílio,15
+2019,Outro,1
+2019,Total,90
+2020,Hospital,67
+2020,Outro Estabelecimento de Saúde,26
+2020,Domicílio,17
+2020,Outro,3
+2020,Total,113
+2021,Hospital,85
+2021,Outro Estabelecimento de Saúde,13
+2021,Domicílio,12
+2021,Outro,7
+2021,Total,117
+2022,Hospital,76
+2022,Outro Estabelecimento de Saúde,9
+2022,Domicílio,14
+2022,Outro,2
+2022,Total,101
+2023,Hospital,100
+2023,Outro Estabelecimento de Saúde,4
+2023,Domicílio,8
+2023,Outro,2
+2023,Total,114
+2024,Hospital,84
+2024,Outro Estabelecimento de Saúde,6
+2024,Domicílio,5
+2024,Outro,4
+2024,Total,99
+2025,Hospital,71
+2025,Outro Estabelecimento de Saúde,4
+2025,Domicílio,11
+2025,Outro,0
+2025,Total,86
+2026,Hospital,46
+2026,Outro Estabelecimento de Saúde,2
+2026,Domicílio,4
+2026,Outro,2
+2026,Total,54
+Total,Hospital,881
+Total,Outro Estabelecimento de Saúde,90
+Total,Domicílio,164
+Total,Outro,37
+Total,Total,1172

@@ -1,0 +1,47 @@
+[
+ {
+  "data": [
+   {
+    "anoAta": 2026,
+    "cancelado": false,
+    "dataAssinatura": "2026-01-26",
+    "dataAtualizacao": "2026-01-26T17:14:59",
+    "dataAtualizacaoGlobal": "2026-01-26T17:15:01",
+    "dataCancelamento": null,
+    "dataInclusao": "2026-01-26T17:14:59",
+    "dataPublicacaoPncp": "2026-01-26T17:14:59",
+    "dataVigenciaFim": "2027-01-26",
+    "dataVigenciaInicio": "2026-01-26",
+    "informacaoComplementarCompra": "",
+    "modalidadeNome": "Concorrência - Eletrônica",
+    "numeroAtaRegistroPreco": "001",
+    "numeroControlePNCP": "34925198000136-1-000006/2025-000002",
+    "objetoCompra": "[LICITANET] - SERVIÇOS DE ABERTURA DE RAMAIS, ALARGAMENTO DE RAMAIS E MANUTENÇÃO DOS RAMAIS, NAS COMUNIDADES RURAIS DO MUNICIPIO DE CUTIAS DO ARAGUARI-AP",
+    "orgaoEntidade": {
+     "cnpj": "34925198000136",
+     "esferaId": "M",
+     "poderId": "N",
+     "razaoSocial": "MUNICIPIO DE CUTIAS"
+    },
+    "orgaoSubRogado": null,
+    "possibilidadeAdesao": null,
+    "sequencialAta": 2,
+    "unidadeOrgao": {
+     "codigoIbge": "1600212",
+     "codigoUnidade": "3294",
+     "municipioNome": "Cutias",
+     "nomeUnidade": "MUNICÍPIO DE CUTIAS/AP",
+     "ufNome": "Amapá",
+     "ufSigla": "AP"
+    },
+    "unidadeSubRogada": null,
+    "usuarioNome": "Licitanet Licitações Eletrônicas LTDA"
+   }
+  ],
+  "empty": false,
+  "numeroPagina": 1,
+  "paginasRestantes": 0,
+  "totalPaginas": 1,
+  "totalRegistros": 1
+ }
+]

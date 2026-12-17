@@ -1,0 +1,54 @@
+exercicio,bimestre,populacao_siconfi,rotulo,conta,coluna,valor,arquivo_raw
+2020,6,5983,Total das Despesas Exceto Intra-Orçamentárias,Saúde,DOTAÇÃO ATUALIZADA (a),2874966.75,rreo02_2020_bim6.json
+2020,6,5983,Total das Despesas Exceto Intra-Orçamentárias,Assistência Hospitalar e Ambulatorial,DOTAÇÃO ATUALIZADA (a),2874966.75,rreo02_2020_bim6.json
+2020,6,5983,Total das Despesas Exceto Intra-Orçamentárias,TOTAL (III) = (I + II),DOTAÇÃO ATUALIZADA (a),21215512.74,rreo02_2020_bim6.json
+2020,6,5983,Total das Despesas Exceto Intra-Orçamentárias,TOTAL (III) = (I + II),DESPESAS EMPENHADAS ATÉ O BIMESTRE (b),10953860.18,rreo02_2020_bim6.json
+2020,6,5983,Total das Despesas Exceto Intra-Orçamentárias,TOTAL (III) = (I + II),DESPESAS LIQUIDADAS ATÉ O BIMESTRE (d),6120951.92,rreo02_2020_bim6.json
+2022,5,6217,Total das Despesas Exceto Intra-Orçamentárias,Saúde,DOTAÇÃO ATUALIZADA (a),3243215.75,rreo02_2022_bim5.json
+2022,5,6217,Total das Despesas Exceto Intra-Orçamentárias,Assistência Hospitalar e Ambulatorial,DOTAÇÃO ATUALIZADA (a),3243215.75,rreo02_2022_bim5.json
+2022,5,6217,Total das Despesas Exceto Intra-Orçamentárias,TOTAL (III) = (I + II),DOTAÇÃO ATUALIZADA (a),21862838.48,rreo02_2022_bim5.json
+2022,5,6217,Total das Despesas Exceto Intra-Orçamentárias,TOTAL (III) = (I + II),DESPESAS EMPENHADAS ATÉ O BIMESTRE (b),6236044.57,rreo02_2022_bim5.json
+2022,5,6217,Total das Despesas Exceto Intra-Orçamentárias,TOTAL (III) = (I + II),DESPESAS LIQUIDADAS ATÉ O BIMESTRE (d),4253625.49,rreo02_2022_bim5.json
+2024,1,4388,Total das Despesas Exceto Intra-Orçamentárias,Saúde,DOTAÇÃO ATUALIZADA (a),4513770.59,rreo02_2024_bim1.json
+2024,1,4388,Total das Despesas Exceto Intra-Orçamentárias,Assistência Hospitalar e Ambulatorial,DOTAÇÃO ATUALIZADA (a),4513770.59,rreo02_2024_bim1.json
+2024,1,4388,Total das Despesas Exceto Intra-Orçamentárias,TOTAL (III) = (I + II),DOTAÇÃO ATUALIZADA (a),30721409.15,rreo02_2024_bim1.json
+2024,1,4388,Total das Despesas Exceto Intra-Orçamentárias,Saúde,DESPESAS EMPENHADAS ATÉ O BIMESTRE (b),1397948,rreo02_2024_bim1.json
+2024,1,4388,Total das Despesas Exceto Intra-Orçamentárias,Assistência Hospitalar e Ambulatorial,DESPESAS EMPENHADAS ATÉ O BIMESTRE (b),1397948,rreo02_2024_bim1.json
+2024,1,4388,Total das Despesas Exceto Intra-Orçamentárias,TOTAL (III) = (I + II),DESPESAS EMPENHADAS ATÉ O BIMESTRE (b),5043807.09,rreo02_2024_bim1.json
+2024,1,4388,Total das Despesas Exceto Intra-Orçamentárias,Saúde,DESPESAS LIQUIDADAS ATÉ O BIMESTRE (d),1397948,rreo02_2024_bim1.json
+2024,1,4388,Total das Despesas Exceto Intra-Orçamentárias,Assistência Hospitalar e Ambulatorial,DESPESAS LIQUIDADAS ATÉ O BIMESTRE (d),1397948,rreo02_2024_bim1.json
+2024,1,4388,Total das Despesas Exceto Intra-Orçamentárias,TOTAL (III) = (I + II),DESPESAS LIQUIDADAS ATÉ O BIMESTRE (d),5043807.09,rreo02_2024_bim1.json
+2025,6,4388,Total das Despesas Exceto Intra-Orçamentárias,Saúde,DOTAÇÃO ATUALIZADA (a),10471193.25,rreo02_2025_bim6.json
+2025,6,4388,Total das Despesas Exceto Intra-Orçamentárias,Atenção Básica,DOTAÇÃO ATUALIZADA (a),8400309.25,rreo02_2025_bim6.json
+2025,6,4388,Total das Despesas Exceto Intra-Orçamentárias,Assistência Hospitalar e Ambulatorial,DOTAÇÃO ATUALIZADA (a),153860,rreo02_2025_bim6.json
+2025,6,4388,Total das Despesas Exceto Intra-Orçamentárias,Suporte Profilático e Terapêutico,DOTAÇÃO ATUALIZADA (a),1521384,rreo02_2025_bim6.json
+2025,6,4388,Total das Despesas Exceto Intra-Orçamentárias,Vigilância Sanitária,DOTAÇÃO ATUALIZADA (a),10000,rreo02_2025_bim6.json
+2025,6,4388,Total das Despesas Exceto Intra-Orçamentárias,Vigilância Epidemiológica,DOTAÇÃO ATUALIZADA (a),385640,rreo02_2025_bim6.json
+2025,6,4388,Total das Despesas Exceto Intra-Orçamentárias,TOTAL (III) = (I + II),DOTAÇÃO ATUALIZADA (a),57013410.79,rreo02_2025_bim6.json
+2025,6,4388,Total das Despesas Exceto Intra-Orçamentárias,Saúde,DESPESAS EMPENHADAS ATÉ O BIMESTRE (b),7580845.96,rreo02_2025_bim6.json
+2025,6,4388,Total das Despesas Exceto Intra-Orçamentárias,Atenção Básica,DESPESAS EMPENHADAS ATÉ O BIMESTRE (b),6564815.98,rreo02_2025_bim6.json
+2025,6,4388,Total das Despesas Exceto Intra-Orçamentárias,Suporte Profilático e Terapêutico,DESPESAS EMPENHADAS ATÉ O BIMESTRE (b),782249.36,rreo02_2025_bim6.json
+2025,6,4388,Total das Despesas Exceto Intra-Orçamentárias,Vigilância Epidemiológica,DESPESAS EMPENHADAS ATÉ O BIMESTRE (b),233780.62,rreo02_2025_bim6.json
+2025,6,4388,Total das Despesas Exceto Intra-Orçamentárias,TOTAL (III) = (I + II),DESPESAS EMPENHADAS ATÉ O BIMESTRE (b),38888929.53,rreo02_2025_bim6.json
+2025,6,4388,Total das Despesas Exceto Intra-Orçamentárias,Saúde,DESPESAS LIQUIDADAS ATÉ O BIMESTRE (d),7569111.72,rreo02_2025_bim6.json
+2025,6,4388,Total das Despesas Exceto Intra-Orçamentárias,Atenção Básica,DESPESAS LIQUIDADAS ATÉ O BIMESTRE (d),6564815.98,rreo02_2025_bim6.json
+2025,6,4388,Total das Despesas Exceto Intra-Orçamentárias,Suporte Profilático e Terapêutico,DESPESAS LIQUIDADAS ATÉ O BIMESTRE (d),770515.12,rreo02_2025_bim6.json
+2025,6,4388,Total das Despesas Exceto Intra-Orçamentárias,Vigilância Epidemiológica,DESPESAS LIQUIDADAS ATÉ O BIMESTRE (d),233780.62,rreo02_2025_bim6.json
+2025,6,4388,Total das Despesas Exceto Intra-Orçamentárias,TOTAL (III) = (I + II),DESPESAS LIQUIDADAS ATÉ O BIMESTRE (d),38633127.56,rreo02_2025_bim6.json
+2026,5,4723,Total das Despesas Exceto Intra-Orçamentárias,Saúde,DOTAÇÃO ATUALIZADA (a),18147584.11,rreo02_2026_bim5.json
+2026,5,4723,Total das Despesas Exceto Intra-Orçamentárias,Atenção Básica,DOTAÇÃO ATUALIZADA (a),16283173.61,rreo02_2026_bim5.json
+2026,5,4723,Total das Despesas Exceto Intra-Orçamentárias,Assistência Hospitalar e Ambulatorial,DOTAÇÃO ATUALIZADA (a),131299,rreo02_2026_bim5.json
+2026,5,4723,Total das Despesas Exceto Intra-Orçamentárias,Suporte Profilático e Terapêutico,DOTAÇÃO ATUALIZADA (a),1119777,rreo02_2026_bim5.json
+2026,5,4723,Total das Despesas Exceto Intra-Orçamentárias,Vigilância Sanitária,DOTAÇÃO ATUALIZADA (a),82650,rreo02_2026_bim5.json
+2026,5,4723,Total das Despesas Exceto Intra-Orçamentárias,Vigilância Epidemiológica,DOTAÇÃO ATUALIZADA (a),530684.5,rreo02_2026_bim5.json
+2026,5,4723,Total das Despesas Exceto Intra-Orçamentárias,TOTAL (III) = (I + II),DOTAÇÃO ATUALIZADA (a),71808417.68,rreo02_2026_bim5.json
+2026,5,4723,Total das Despesas Exceto Intra-Orçamentárias,Saúde,DESPESAS EMPENHADAS ATÉ O BIMESTRE (b),12898342.62,rreo02_2026_bim5.json
+2026,5,4723,Total das Despesas Exceto Intra-Orçamentárias,Atenção Básica,DESPESAS EMPENHADAS ATÉ O BIMESTRE (b),11665336.28,rreo02_2026_bim5.json
+2026,5,4723,Total das Despesas Exceto Intra-Orçamentárias,Suporte Profilático e Terapêutico,DESPESAS EMPENHADAS ATÉ O BIMESTRE (b),1044019.45,rreo02_2026_bim5.json
+2026,5,4723,Total das Despesas Exceto Intra-Orçamentárias,Vigilância Epidemiológica,DESPESAS EMPENHADAS ATÉ O BIMESTRE (b),188986.89,rreo02_2026_bim5.json
+2026,5,4723,Total das Despesas Exceto Intra-Orçamentárias,TOTAL (III) = (I + II),DESPESAS EMPENHADAS ATÉ O BIMESTRE (b),48782421.28,rreo02_2026_bim5.json
+2026,5,4723,Total das Despesas Exceto Intra-Orçamentárias,Saúde,DESPESAS LIQUIDADAS ATÉ O BIMESTRE (d),12170156.93,rreo02_2026_bim5.json
+2026,5,4723,Total das Despesas Exceto Intra-Orçamentárias,Atenção Básica,DESPESAS LIQUIDADAS ATÉ O BIMESTRE (d),10937150.59,rreo02_2026_bim5.json
+2026,5,4723,Total das Despesas Exceto Intra-Orçamentárias,Suporte Profilático e Terapêutico,DESPESAS LIQUIDADAS ATÉ O BIMESTRE (d),1044019.45,rreo02_2026_bim5.json
+2026,5,4723,Total das Despesas Exceto Intra-Orçamentárias,Vigilância Epidemiológica,DESPESAS LIQUIDADAS ATÉ O BIMESTRE (d),188986.89,rreo02_2026_bim5.json
+2026,5,4723,Total das Despesas Exceto Intra-Orçamentárias,TOTAL (III) = (I + II),DESPESAS LIQUIDADAS ATÉ O BIMESTRE (d),47889078.35,rreo02_2026_bim5.json

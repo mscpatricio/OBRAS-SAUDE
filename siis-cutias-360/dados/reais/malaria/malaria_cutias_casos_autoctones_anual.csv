@@ -1,0 +1,10 @@
+cod_ibge,municipio,ano,mes,variavel,categoria,valor,unidade,observacao
+1600212,Cutias (AP),2017,,casos_autoctones,municipio_provavel_infeccao,4,casos,"valor publicado na lista MS ano ref. 2019 (Sivep-Malaria)"
+1600212,Cutias (AP),2018,,casos_autoctones,municipio_provavel_infeccao,14,casos,"valor publicado na lista MS ano ref. 2019 (Sivep-Malaria)"
+1600212,Cutias (AP),2019,,casos_autoctones,municipio_provavel_infeccao,7,casos,"valor publicado na lista MS ano ref. 2019 (Sivep-Malaria); IPA 2019 = 1,2 por 1.000 hab (pop. 5.983)"
+1600212,Cutias (AP),2020,,casos_autoctones,municipio_provavel_infeccao,,casos,"NAO DISPONIVEL nas fontes publicas obtidas"
+1600212,Cutias (AP),2021,,casos_autoctones,municipio_provavel_infeccao,,casos,"NAO DISPONIVEL nas fontes publicas obtidas"
+1600212,Cutias (AP),2022,,casos_autoctones,municipio_provavel_infeccao,0,casos,"INFERIDO: Cutias ausente da lista MS ano ref. 2024 (ausencia = nenhum caso autoctone em 2022-2024)"
+1600212,Cutias (AP),2023,,casos_autoctones,municipio_provavel_infeccao,0,casos,"INFERIDO: Cutias ausente da lista MS ano ref. 2024 (ausencia = nenhum caso autoctone em 2022-2024)"
+1600212,Cutias (AP),2024,,casos_autoctones,municipio_provavel_infeccao,0,casos,"INFERIDO: Cutias ausente da lista MS ano ref. 2024 (ausencia = nenhum caso autoctone em 2022-2024)"
+1600212,Cutias (AP),2024,,internacoes_sih_malaria,residentes_cid_B50-B54,1,internacoes,"SIH/SUS Lista Morb CID-10 'Malaria' por ano de processamento (ver sih_sia/)"

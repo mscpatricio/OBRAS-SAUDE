@@ -1,0 +1,8 @@
+# Nota de desempenho do fornecedor (0 a 100) – fórmula editável
+pesos:
+  pontualidade: 0.35   # % de entregas no prazo
+  completude: 0.25     # % da quantidade entregue
+  preco: 0.25          # 1 - sobrepreço médio em relação à referência (limitado a 0)
+  ocorrencias: 0.15    # 1 - ocorrências/entregas
+limite_sobrepreco: 0.25   # alerta quando preço praticado > referência em 25%
+alertas_vencimento_dias: [120, 90, 60]

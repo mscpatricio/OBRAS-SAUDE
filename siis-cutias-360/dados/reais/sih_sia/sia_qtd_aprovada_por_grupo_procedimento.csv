@@ -1,0 +1,46 @@
+cod_ibge,municipio,ano,mes,variavel,categoria,valor,unidade
+1600212,Cutias (AP),2015,,grupo_procedimento,01 Acoes de promocao e prevencao em saude,1559,procedimentos_aprovados
+1600212,Cutias (AP),2015,,grupo_procedimento,02 Procedimentos com finalidade diagnostica,198,procedimentos_aprovados
+1600212,Cutias (AP),2015,,grupo_procedimento,03 Procedimentos clinicos,8346,procedimentos_aprovados
+1600212,Cutias (AP),2015,,grupo_procedimento,04 Procedimentos cirurgicos,240,procedimentos_aprovados
+1600212,Cutias (AP),2015,,grupo_procedimento,08 Acoes complementares da atencao a saude,7,procedimentos_aprovados
+1600212,Cutias (AP),2016,,grupo_procedimento,01 Acoes de promocao e prevencao em saude,2509,procedimentos_aprovados
+1600212,Cutias (AP),2016,,grupo_procedimento,02 Procedimentos com finalidade diagnostica,337,procedimentos_aprovados
+1600212,Cutias (AP),2016,,grupo_procedimento,03 Procedimentos clinicos,9832,procedimentos_aprovados
+1600212,Cutias (AP),2016,,grupo_procedimento,04 Procedimentos cirurgicos,227,procedimentos_aprovados
+1600212,Cutias (AP),2016,,grupo_procedimento,08 Acoes complementares da atencao a saude,0,procedimentos_aprovados
+1600212,Cutias (AP),2017,,grupo_procedimento,01 Acoes de promocao e prevencao em saude,1246,procedimentos_aprovados
+1600212,Cutias (AP),2017,,grupo_procedimento,02 Procedimentos com finalidade diagnostica,179,procedimentos_aprovados
+1600212,Cutias (AP),2017,,grupo_procedimento,03 Procedimentos clinicos,5731,procedimentos_aprovados
+1600212,Cutias (AP),2017,,grupo_procedimento,04 Procedimentos cirurgicos,552,procedimentos_aprovados
+1600212,Cutias (AP),2017,,grupo_procedimento,08 Acoes complementares da atencao a saude,0,procedimentos_aprovados
+1600212,Cutias (AP),2021,,grupo_procedimento,01 Acoes de promocao e prevencao em saude,781,procedimentos_aprovados
+1600212,Cutias (AP),2021,,grupo_procedimento,02 Procedimentos com finalidade diagnostica,0,procedimentos_aprovados
+1600212,Cutias (AP),2021,,grupo_procedimento,03 Procedimentos clinicos,0,procedimentos_aprovados
+1600212,Cutias (AP),2021,,grupo_procedimento,04 Procedimentos cirurgicos,0,procedimentos_aprovados
+1600212,Cutias (AP),2021,,grupo_procedimento,08 Acoes complementares da atencao a saude,0,procedimentos_aprovados
+1600212,Cutias (AP),2022,,grupo_procedimento,01 Acoes de promocao e prevencao em saude,2032,procedimentos_aprovados
+1600212,Cutias (AP),2022,,grupo_procedimento,02 Procedimentos com finalidade diagnostica,119,procedimentos_aprovados
+1600212,Cutias (AP),2022,,grupo_procedimento,03 Procedimentos clinicos,668,procedimentos_aprovados
+1600212,Cutias (AP),2022,,grupo_procedimento,04 Procedimentos cirurgicos,48,procedimentos_aprovados
+1600212,Cutias (AP),2022,,grupo_procedimento,08 Acoes complementares da atencao a saude,0,procedimentos_aprovados
+1600212,Cutias (AP),2023,,grupo_procedimento,01 Acoes de promocao e prevencao em saude,1344,procedimentos_aprovados
+1600212,Cutias (AP),2023,,grupo_procedimento,02 Procedimentos com finalidade diagnostica,80,procedimentos_aprovados
+1600212,Cutias (AP),2023,,grupo_procedimento,03 Procedimentos clinicos,217,procedimentos_aprovados
+1600212,Cutias (AP),2023,,grupo_procedimento,04 Procedimentos cirurgicos,38,procedimentos_aprovados
+1600212,Cutias (AP),2023,,grupo_procedimento,08 Acoes complementares da atencao a saude,0,procedimentos_aprovados
+1600212,Cutias (AP),2024,,grupo_procedimento,01 Acoes de promocao e prevencao em saude,2027,procedimentos_aprovados
+1600212,Cutias (AP),2024,,grupo_procedimento,02 Procedimentos com finalidade diagnostica,220,procedimentos_aprovados
+1600212,Cutias (AP),2024,,grupo_procedimento,03 Procedimentos clinicos,302,procedimentos_aprovados
+1600212,Cutias (AP),2024,,grupo_procedimento,04 Procedimentos cirurgicos,52,procedimentos_aprovados
+1600212,Cutias (AP),2024,,grupo_procedimento,08 Acoes complementares da atencao a saude,0,procedimentos_aprovados
+1600212,Cutias (AP),2025,,grupo_procedimento,01 Acoes de promocao e prevencao em saude,2740,procedimentos_aprovados
+1600212,Cutias (AP),2025,,grupo_procedimento,02 Procedimentos com finalidade diagnostica,290,procedimentos_aprovados
+1600212,Cutias (AP),2025,,grupo_procedimento,03 Procedimentos clinicos,350,procedimentos_aprovados
+1600212,Cutias (AP),2025,,grupo_procedimento,04 Procedimentos cirurgicos,30,procedimentos_aprovados
+1600212,Cutias (AP),2025,,grupo_procedimento,08 Acoes complementares da atencao a saude,0,procedimentos_aprovados
+1600212,Cutias (AP),2026,,grupo_procedimento,01 Acoes de promocao e prevencao em saude,825,procedimentos_aprovados
+1600212,Cutias (AP),2026,,grupo_procedimento,02 Procedimentos com finalidade diagnostica,75,procedimentos_aprovados
+1600212,Cutias (AP),2026,,grupo_procedimento,03 Procedimentos clinicos,85,procedimentos_aprovados
+1600212,Cutias (AP),2026,,grupo_procedimento,04 Procedimentos cirurgicos,6,procedimentos_aprovados
+1600212,Cutias (AP),2026,,grupo_procedimento,08 Acoes complementares da atencao a saude,0,procedimentos_aprovados

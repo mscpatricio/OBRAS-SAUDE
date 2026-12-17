@@ -1,0 +1,239 @@
+cod_ibge,municipio,ano,mes,variavel,categoria,valor,unidade
+1600212,Cutias (AP),2010,,capitulo_cid10,I.   Algumas doenças infecciosas e parasitárias,0,obitos
+1600212,Cutias (AP),2010,,capitulo_cid10,II.  Neoplasias (tumores),1,obitos
+1600212,Cutias (AP),2010,,capitulo_cid10,III. Doenças sangue órgãos hemat e transt imunitár,1,obitos
+1600212,Cutias (AP),2010,,capitulo_cid10,IV.  Doenças endócrinas nutricionais e metabólicas,0,obitos
+1600212,Cutias (AP),2010,,capitulo_cid10,VI.  Doenças do sistema nervoso,0,obitos
+1600212,Cutias (AP),2010,,capitulo_cid10,IX.  Doenças do aparelho circulatório,0,obitos
+1600212,Cutias (AP),2010,,capitulo_cid10,X.   Doenças do aparelho respiratório,0,obitos
+1600212,Cutias (AP),2010,,capitulo_cid10,XI.  Doenças do aparelho digestivo,0,obitos
+1600212,Cutias (AP),2010,,capitulo_cid10,XIV. Doenças do aparelho geniturinário,0,obitos
+1600212,Cutias (AP),2010,,capitulo_cid10,XV.  Gravidez parto e puerpério,0,obitos
+1600212,Cutias (AP),2010,,capitulo_cid10,XVI. Algumas afec originadas no período perinatal,4,obitos
+1600212,Cutias (AP),2010,,capitulo_cid10,XVII.Malf cong deformid e anomalias cromossômicas,0,obitos
+1600212,Cutias (AP),2010,,capitulo_cid10,XVIII.Sint sinais e achad anorm ex clín e laborat,4,obitos
+1600212,Cutias (AP),2010,,capitulo_cid10,XX.  Causas externas de morbidade e mortalidade,1,obitos
+1600212,Cutias (AP),2011,,capitulo_cid10,I.   Algumas doenças infecciosas e parasitárias,2,obitos
+1600212,Cutias (AP),2011,,capitulo_cid10,II.  Neoplasias (tumores),2,obitos
+1600212,Cutias (AP),2011,,capitulo_cid10,III. Doenças sangue órgãos hemat e transt imunitár,0,obitos
+1600212,Cutias (AP),2011,,capitulo_cid10,IV.  Doenças endócrinas nutricionais e metabólicas,1,obitos
+1600212,Cutias (AP),2011,,capitulo_cid10,VI.  Doenças do sistema nervoso,0,obitos
+1600212,Cutias (AP),2011,,capitulo_cid10,IX.  Doenças do aparelho circulatório,0,obitos
+1600212,Cutias (AP),2011,,capitulo_cid10,X.   Doenças do aparelho respiratório,0,obitos
+1600212,Cutias (AP),2011,,capitulo_cid10,XI.  Doenças do aparelho digestivo,0,obitos
+1600212,Cutias (AP),2011,,capitulo_cid10,XIV. Doenças do aparelho geniturinário,0,obitos
+1600212,Cutias (AP),2011,,capitulo_cid10,XV.  Gravidez parto e puerpério,0,obitos
+1600212,Cutias (AP),2011,,capitulo_cid10,XVI. Algumas afec originadas no período perinatal,1,obitos
+1600212,Cutias (AP),2011,,capitulo_cid10,XVII.Malf cong deformid e anomalias cromossômicas,1,obitos
+1600212,Cutias (AP),2011,,capitulo_cid10,XVIII.Sint sinais e achad anorm ex clín e laborat,1,obitos
+1600212,Cutias (AP),2011,,capitulo_cid10,XX.  Causas externas de morbidade e mortalidade,2,obitos
+1600212,Cutias (AP),2012,,capitulo_cid10,I.   Algumas doenças infecciosas e parasitárias,1,obitos
+1600212,Cutias (AP),2012,,capitulo_cid10,II.  Neoplasias (tumores),3,obitos
+1600212,Cutias (AP),2012,,capitulo_cid10,III. Doenças sangue órgãos hemat e transt imunitár,0,obitos
+1600212,Cutias (AP),2012,,capitulo_cid10,IV.  Doenças endócrinas nutricionais e metabólicas,1,obitos
+1600212,Cutias (AP),2012,,capitulo_cid10,VI.  Doenças do sistema nervoso,1,obitos
+1600212,Cutias (AP),2012,,capitulo_cid10,IX.  Doenças do aparelho circulatório,2,obitos
+1600212,Cutias (AP),2012,,capitulo_cid10,X.   Doenças do aparelho respiratório,2,obitos
+1600212,Cutias (AP),2012,,capitulo_cid10,XI.  Doenças do aparelho digestivo,1,obitos
+1600212,Cutias (AP),2012,,capitulo_cid10,XIV. Doenças do aparelho geniturinário,0,obitos
+1600212,Cutias (AP),2012,,capitulo_cid10,XV.  Gravidez parto e puerpério,0,obitos
+1600212,Cutias (AP),2012,,capitulo_cid10,XVI. Algumas afec originadas no período perinatal,1,obitos
+1600212,Cutias (AP),2012,,capitulo_cid10,XVII.Malf cong deformid e anomalias cromossômicas,0,obitos
+1600212,Cutias (AP),2012,,capitulo_cid10,XVIII.Sint sinais e achad anorm ex clín e laborat,1,obitos
+1600212,Cutias (AP),2012,,capitulo_cid10,XX.  Causas externas de morbidade e mortalidade,1,obitos
+1600212,Cutias (AP),2013,,capitulo_cid10,I.   Algumas doenças infecciosas e parasitárias,0,obitos
+1600212,Cutias (AP),2013,,capitulo_cid10,II.  Neoplasias (tumores),3,obitos
+1600212,Cutias (AP),2013,,capitulo_cid10,III. Doenças sangue órgãos hemat e transt imunitár,0,obitos
+1600212,Cutias (AP),2013,,capitulo_cid10,IV.  Doenças endócrinas nutricionais e metabólicas,0,obitos
+1600212,Cutias (AP),2013,,capitulo_cid10,VI.  Doenças do sistema nervoso,0,obitos
+1600212,Cutias (AP),2013,,capitulo_cid10,IX.  Doenças do aparelho circulatório,2,obitos
+1600212,Cutias (AP),2013,,capitulo_cid10,X.   Doenças do aparelho respiratório,0,obitos
+1600212,Cutias (AP),2013,,capitulo_cid10,XI.  Doenças do aparelho digestivo,1,obitos
+1600212,Cutias (AP),2013,,capitulo_cid10,XIV. Doenças do aparelho geniturinário,0,obitos
+1600212,Cutias (AP),2013,,capitulo_cid10,XV.  Gravidez parto e puerpério,1,obitos
+1600212,Cutias (AP),2013,,capitulo_cid10,XVI. Algumas afec originadas no período perinatal,0,obitos
+1600212,Cutias (AP),2013,,capitulo_cid10,XVII.Malf cong deformid e anomalias cromossômicas,0,obitos
+1600212,Cutias (AP),2013,,capitulo_cid10,XVIII.Sint sinais e achad anorm ex clín e laborat,0,obitos
+1600212,Cutias (AP),2013,,capitulo_cid10,XX.  Causas externas de morbidade e mortalidade,4,obitos
+1600212,Cutias (AP),2014,,capitulo_cid10,I.   Algumas doenças infecciosas e parasitárias,0,obitos
+1600212,Cutias (AP),2014,,capitulo_cid10,II.  Neoplasias (tumores),0,obitos
+1600212,Cutias (AP),2014,,capitulo_cid10,III. Doenças sangue órgãos hemat e transt imunitár,0,obitos
+1600212,Cutias (AP),2014,,capitulo_cid10,IV.  Doenças endócrinas nutricionais e metabólicas,0,obitos
+1600212,Cutias (AP),2014,,capitulo_cid10,VI.  Doenças do sistema nervoso,0,obitos
+1600212,Cutias (AP),2014,,capitulo_cid10,IX.  Doenças do aparelho circulatório,4,obitos
+1600212,Cutias (AP),2014,,capitulo_cid10,X.   Doenças do aparelho respiratório,0,obitos
+1600212,Cutias (AP),2014,,capitulo_cid10,XI.  Doenças do aparelho digestivo,0,obitos
+1600212,Cutias (AP),2014,,capitulo_cid10,XIV. Doenças do aparelho geniturinário,0,obitos
+1600212,Cutias (AP),2014,,capitulo_cid10,XV.  Gravidez parto e puerpério,0,obitos
+1600212,Cutias (AP),2014,,capitulo_cid10,XVI. Algumas afec originadas no período perinatal,2,obitos
+1600212,Cutias (AP),2014,,capitulo_cid10,XVII.Malf cong deformid e anomalias cromossômicas,0,obitos
+1600212,Cutias (AP),2014,,capitulo_cid10,XVIII.Sint sinais e achad anorm ex clín e laborat,1,obitos
+1600212,Cutias (AP),2014,,capitulo_cid10,XX.  Causas externas de morbidade e mortalidade,2,obitos
+1600212,Cutias (AP),2015,,capitulo_cid10,I.   Algumas doenças infecciosas e parasitárias,0,obitos
+1600212,Cutias (AP),2015,,capitulo_cid10,II.  Neoplasias (tumores),2,obitos
+1600212,Cutias (AP),2015,,capitulo_cid10,III. Doenças sangue órgãos hemat e transt imunitár,0,obitos
+1600212,Cutias (AP),2015,,capitulo_cid10,IV.  Doenças endócrinas nutricionais e metabólicas,1,obitos
+1600212,Cutias (AP),2015,,capitulo_cid10,VI.  Doenças do sistema nervoso,0,obitos
+1600212,Cutias (AP),2015,,capitulo_cid10,IX.  Doenças do aparelho circulatório,0,obitos
+1600212,Cutias (AP),2015,,capitulo_cid10,X.   Doenças do aparelho respiratório,0,obitos
+1600212,Cutias (AP),2015,,capitulo_cid10,XI.  Doenças do aparelho digestivo,0,obitos
+1600212,Cutias (AP),2015,,capitulo_cid10,XIV. Doenças do aparelho geniturinário,0,obitos
+1600212,Cutias (AP),2015,,capitulo_cid10,XV.  Gravidez parto e puerpério,0,obitos
+1600212,Cutias (AP),2015,,capitulo_cid10,XVI. Algumas afec originadas no período perinatal,0,obitos
+1600212,Cutias (AP),2015,,capitulo_cid10,XVII.Malf cong deformid e anomalias cromossômicas,0,obitos
+1600212,Cutias (AP),2015,,capitulo_cid10,XVIII.Sint sinais e achad anorm ex clín e laborat,0,obitos
+1600212,Cutias (AP),2015,,capitulo_cid10,XX.  Causas externas de morbidade e mortalidade,3,obitos
+1600212,Cutias (AP),2016,,capitulo_cid10,I.   Algumas doenças infecciosas e parasitárias,0,obitos
+1600212,Cutias (AP),2016,,capitulo_cid10,II.  Neoplasias (tumores),0,obitos
+1600212,Cutias (AP),2016,,capitulo_cid10,III. Doenças sangue órgãos hemat e transt imunitár,0,obitos
+1600212,Cutias (AP),2016,,capitulo_cid10,IV.  Doenças endócrinas nutricionais e metabólicas,0,obitos
+1600212,Cutias (AP),2016,,capitulo_cid10,VI.  Doenças do sistema nervoso,1,obitos
+1600212,Cutias (AP),2016,,capitulo_cid10,IX.  Doenças do aparelho circulatório,4,obitos
+1600212,Cutias (AP),2016,,capitulo_cid10,X.   Doenças do aparelho respiratório,0,obitos
+1600212,Cutias (AP),2016,,capitulo_cid10,XI.  Doenças do aparelho digestivo,0,obitos
+1600212,Cutias (AP),2016,,capitulo_cid10,XIV. Doenças do aparelho geniturinário,0,obitos
+1600212,Cutias (AP),2016,,capitulo_cid10,XV.  Gravidez parto e puerpério,0,obitos
+1600212,Cutias (AP),2016,,capitulo_cid10,XVI. Algumas afec originadas no período perinatal,1,obitos
+1600212,Cutias (AP),2016,,capitulo_cid10,XVII.Malf cong deformid e anomalias cromossômicas,0,obitos
+1600212,Cutias (AP),2016,,capitulo_cid10,XVIII.Sint sinais e achad anorm ex clín e laborat,0,obitos
+1600212,Cutias (AP),2016,,capitulo_cid10,XX.  Causas externas de morbidade e mortalidade,1,obitos
+1600212,Cutias (AP),2017,,capitulo_cid10,I.   Algumas doenças infecciosas e parasitárias,0,obitos
+1600212,Cutias (AP),2017,,capitulo_cid10,II.  Neoplasias (tumores),1,obitos
+1600212,Cutias (AP),2017,,capitulo_cid10,III. Doenças sangue órgãos hemat e transt imunitár,0,obitos
+1600212,Cutias (AP),2017,,capitulo_cid10,IV.  Doenças endócrinas nutricionais e metabólicas,0,obitos
+1600212,Cutias (AP),2017,,capitulo_cid10,VI.  Doenças do sistema nervoso,0,obitos
+1600212,Cutias (AP),2017,,capitulo_cid10,IX.  Doenças do aparelho circulatório,5,obitos
+1600212,Cutias (AP),2017,,capitulo_cid10,X.   Doenças do aparelho respiratório,2,obitos
+1600212,Cutias (AP),2017,,capitulo_cid10,XI.  Doenças do aparelho digestivo,1,obitos
+1600212,Cutias (AP),2017,,capitulo_cid10,XIV. Doenças do aparelho geniturinário,0,obitos
+1600212,Cutias (AP),2017,,capitulo_cid10,XV.  Gravidez parto e puerpério,0,obitos
+1600212,Cutias (AP),2017,,capitulo_cid10,XVI. Algumas afec originadas no período perinatal,2,obitos
+1600212,Cutias (AP),2017,,capitulo_cid10,XVII.Malf cong deformid e anomalias cromossômicas,0,obitos
+1600212,Cutias (AP),2017,,capitulo_cid10,XVIII.Sint sinais e achad anorm ex clín e laborat,2,obitos
+1600212,Cutias (AP),2017,,capitulo_cid10,XX.  Causas externas de morbidade e mortalidade,3,obitos
+1600212,Cutias (AP),2018,,capitulo_cid10,I.   Algumas doenças infecciosas e parasitárias,0,obitos
+1600212,Cutias (AP),2018,,capitulo_cid10,II.  Neoplasias (tumores),0,obitos
+1600212,Cutias (AP),2018,,capitulo_cid10,III. Doenças sangue órgãos hemat e transt imunitár,0,obitos
+1600212,Cutias (AP),2018,,capitulo_cid10,IV.  Doenças endócrinas nutricionais e metabólicas,1,obitos
+1600212,Cutias (AP),2018,,capitulo_cid10,VI.  Doenças do sistema nervoso,1,obitos
+1600212,Cutias (AP),2018,,capitulo_cid10,IX.  Doenças do aparelho circulatório,3,obitos
+1600212,Cutias (AP),2018,,capitulo_cid10,X.   Doenças do aparelho respiratório,1,obitos
+1600212,Cutias (AP),2018,,capitulo_cid10,XI.  Doenças do aparelho digestivo,0,obitos
+1600212,Cutias (AP),2018,,capitulo_cid10,XIV. Doenças do aparelho geniturinário,0,obitos
+1600212,Cutias (AP),2018,,capitulo_cid10,XV.  Gravidez parto e puerpério,1,obitos
+1600212,Cutias (AP),2018,,capitulo_cid10,XVI. Algumas afec originadas no período perinatal,1,obitos
+1600212,Cutias (AP),2018,,capitulo_cid10,XVII.Malf cong deformid e anomalias cromossômicas,0,obitos
+1600212,Cutias (AP),2018,,capitulo_cid10,XVIII.Sint sinais e achad anorm ex clín e laborat,0,obitos
+1600212,Cutias (AP),2018,,capitulo_cid10,XX.  Causas externas de morbidade e mortalidade,2,obitos
+1600212,Cutias (AP),2019,,capitulo_cid10,I.   Algumas doenças infecciosas e parasitárias,0,obitos
+1600212,Cutias (AP),2019,,capitulo_cid10,II.  Neoplasias (tumores),2,obitos
+1600212,Cutias (AP),2019,,capitulo_cid10,III. Doenças sangue órgãos hemat e transt imunitár,0,obitos
+1600212,Cutias (AP),2019,,capitulo_cid10,IV.  Doenças endócrinas nutricionais e metabólicas,1,obitos
+1600212,Cutias (AP),2019,,capitulo_cid10,VI.  Doenças do sistema nervoso,0,obitos
+1600212,Cutias (AP),2019,,capitulo_cid10,IX.  Doenças do aparelho circulatório,6,obitos
+1600212,Cutias (AP),2019,,capitulo_cid10,X.   Doenças do aparelho respiratório,2,obitos
+1600212,Cutias (AP),2019,,capitulo_cid10,XI.  Doenças do aparelho digestivo,0,obitos
+1600212,Cutias (AP),2019,,capitulo_cid10,XIV. Doenças do aparelho geniturinário,0,obitos
+1600212,Cutias (AP),2019,,capitulo_cid10,XV.  Gravidez parto e puerpério,0,obitos
+1600212,Cutias (AP),2019,,capitulo_cid10,XVI. Algumas afec originadas no período perinatal,2,obitos
+1600212,Cutias (AP),2019,,capitulo_cid10,XVII.Malf cong deformid e anomalias cromossômicas,1,obitos
+1600212,Cutias (AP),2019,,capitulo_cid10,XVIII.Sint sinais e achad anorm ex clín e laborat,0,obitos
+1600212,Cutias (AP),2019,,capitulo_cid10,XX.  Causas externas de morbidade e mortalidade,6,obitos
+1600212,Cutias (AP),2020,,capitulo_cid10,I.   Algumas doenças infecciosas e parasitárias,3,obitos
+1600212,Cutias (AP),2020,,capitulo_cid10,II.  Neoplasias (tumores),2,obitos
+1600212,Cutias (AP),2020,,capitulo_cid10,III. Doenças sangue órgãos hemat e transt imunitár,0,obitos
+1600212,Cutias (AP),2020,,capitulo_cid10,IV.  Doenças endócrinas nutricionais e metabólicas,3,obitos
+1600212,Cutias (AP),2020,,capitulo_cid10,VI.  Doenças do sistema nervoso,0,obitos
+1600212,Cutias (AP),2020,,capitulo_cid10,IX.  Doenças do aparelho circulatório,2,obitos
+1600212,Cutias (AP),2020,,capitulo_cid10,X.   Doenças do aparelho respiratório,1,obitos
+1600212,Cutias (AP),2020,,capitulo_cid10,XI.  Doenças do aparelho digestivo,0,obitos
+1600212,Cutias (AP),2020,,capitulo_cid10,XIV. Doenças do aparelho geniturinário,0,obitos
+1600212,Cutias (AP),2020,,capitulo_cid10,XV.  Gravidez parto e puerpério,1,obitos
+1600212,Cutias (AP),2020,,capitulo_cid10,XVI. Algumas afec originadas no período perinatal,1,obitos
+1600212,Cutias (AP),2020,,capitulo_cid10,XVII.Malf cong deformid e anomalias cromossômicas,0,obitos
+1600212,Cutias (AP),2020,,capitulo_cid10,XVIII.Sint sinais e achad anorm ex clín e laborat,0,obitos
+1600212,Cutias (AP),2020,,capitulo_cid10,XX.  Causas externas de morbidade e mortalidade,2,obitos
+1600212,Cutias (AP),2021,,capitulo_cid10,I.   Algumas doenças infecciosas e parasitárias,3,obitos
+1600212,Cutias (AP),2021,,capitulo_cid10,II.  Neoplasias (tumores),1,obitos
+1600212,Cutias (AP),2021,,capitulo_cid10,III. Doenças sangue órgãos hemat e transt imunitár,0,obitos
+1600212,Cutias (AP),2021,,capitulo_cid10,IV.  Doenças endócrinas nutricionais e metabólicas,0,obitos
+1600212,Cutias (AP),2021,,capitulo_cid10,VI.  Doenças do sistema nervoso,0,obitos
+1600212,Cutias (AP),2021,,capitulo_cid10,IX.  Doenças do aparelho circulatório,1,obitos
+1600212,Cutias (AP),2021,,capitulo_cid10,X.   Doenças do aparelho respiratório,1,obitos
+1600212,Cutias (AP),2021,,capitulo_cid10,XI.  Doenças do aparelho digestivo,0,obitos
+1600212,Cutias (AP),2021,,capitulo_cid10,XIV. Doenças do aparelho geniturinário,0,obitos
+1600212,Cutias (AP),2021,,capitulo_cid10,XV.  Gravidez parto e puerpério,0,obitos
+1600212,Cutias (AP),2021,,capitulo_cid10,XVI. Algumas afec originadas no período perinatal,1,obitos
+1600212,Cutias (AP),2021,,capitulo_cid10,XVII.Malf cong deformid e anomalias cromossômicas,0,obitos
+1600212,Cutias (AP),2021,,capitulo_cid10,XVIII.Sint sinais e achad anorm ex clín e laborat,3,obitos
+1600212,Cutias (AP),2021,,capitulo_cid10,XX.  Causas externas de morbidade e mortalidade,0,obitos
+1600212,Cutias (AP),2022,,capitulo_cid10,I.   Algumas doenças infecciosas e parasitárias,2,obitos
+1600212,Cutias (AP),2022,,capitulo_cid10,II.  Neoplasias (tumores),2,obitos
+1600212,Cutias (AP),2022,,capitulo_cid10,III. Doenças sangue órgãos hemat e transt imunitár,0,obitos
+1600212,Cutias (AP),2022,,capitulo_cid10,IV.  Doenças endócrinas nutricionais e metabólicas,1,obitos
+1600212,Cutias (AP),2022,,capitulo_cid10,VI.  Doenças do sistema nervoso,0,obitos
+1600212,Cutias (AP),2022,,capitulo_cid10,IX.  Doenças do aparelho circulatório,3,obitos
+1600212,Cutias (AP),2022,,capitulo_cid10,X.   Doenças do aparelho respiratório,3,obitos
+1600212,Cutias (AP),2022,,capitulo_cid10,XI.  Doenças do aparelho digestivo,0,obitos
+1600212,Cutias (AP),2022,,capitulo_cid10,XIV. Doenças do aparelho geniturinário,0,obitos
+1600212,Cutias (AP),2022,,capitulo_cid10,XV.  Gravidez parto e puerpério,0,obitos
+1600212,Cutias (AP),2022,,capitulo_cid10,XVI. Algumas afec originadas no período perinatal,0,obitos
+1600212,Cutias (AP),2022,,capitulo_cid10,XVII.Malf cong deformid e anomalias cromossômicas,0,obitos
+1600212,Cutias (AP),2022,,capitulo_cid10,XVIII.Sint sinais e achad anorm ex clín e laborat,1,obitos
+1600212,Cutias (AP),2022,,capitulo_cid10,XX.  Causas externas de morbidade e mortalidade,2,obitos
+1600212,Cutias (AP),2023,,capitulo_cid10,I.   Algumas doenças infecciosas e parasitárias,2,obitos
+1600212,Cutias (AP),2023,,capitulo_cid10,II.  Neoplasias (tumores),1,obitos
+1600212,Cutias (AP),2023,,capitulo_cid10,III. Doenças sangue órgãos hemat e transt imunitár,0,obitos
+1600212,Cutias (AP),2023,,capitulo_cid10,IV.  Doenças endócrinas nutricionais e metabólicas,1,obitos
+1600212,Cutias (AP),2023,,capitulo_cid10,VI.  Doenças do sistema nervoso,0,obitos
+1600212,Cutias (AP),2023,,capitulo_cid10,IX.  Doenças do aparelho circulatório,5,obitos
+1600212,Cutias (AP),2023,,capitulo_cid10,X.   Doenças do aparelho respiratório,4,obitos
+1600212,Cutias (AP),2023,,capitulo_cid10,XI.  Doenças do aparelho digestivo,0,obitos
+1600212,Cutias (AP),2023,,capitulo_cid10,XIV. Doenças do aparelho geniturinário,0,obitos
+1600212,Cutias (AP),2023,,capitulo_cid10,XV.  Gravidez parto e puerpério,0,obitos
+1600212,Cutias (AP),2023,,capitulo_cid10,XVI. Algumas afec originadas no período perinatal,1,obitos
+1600212,Cutias (AP),2023,,capitulo_cid10,XVII.Malf cong deformid e anomalias cromossômicas,2,obitos
+1600212,Cutias (AP),2023,,capitulo_cid10,XVIII.Sint sinais e achad anorm ex clín e laborat,0,obitos
+1600212,Cutias (AP),2023,,capitulo_cid10,XX.  Causas externas de morbidade e mortalidade,1,obitos
+1600212,Cutias (AP),2024,,capitulo_cid10,I.   Algumas doenças infecciosas e parasitárias,0,obitos
+1600212,Cutias (AP),2024,,capitulo_cid10,II.  Neoplasias (tumores),1,obitos
+1600212,Cutias (AP),2024,,capitulo_cid10,III. Doenças sangue órgãos hemat e transt imunitár,0,obitos
+1600212,Cutias (AP),2024,,capitulo_cid10,IV.  Doenças endócrinas nutricionais e metabólicas,0,obitos
+1600212,Cutias (AP),2024,,capitulo_cid10,VI.  Doenças do sistema nervoso,1,obitos
+1600212,Cutias (AP),2024,,capitulo_cid10,IX.  Doenças do aparelho circulatório,6,obitos
+1600212,Cutias (AP),2024,,capitulo_cid10,X.   Doenças do aparelho respiratório,2,obitos
+1600212,Cutias (AP),2024,,capitulo_cid10,XI.  Doenças do aparelho digestivo,2,obitos
+1600212,Cutias (AP),2024,,capitulo_cid10,XIV. Doenças do aparelho geniturinário,1,obitos
+1600212,Cutias (AP),2024,,capitulo_cid10,XV.  Gravidez parto e puerpério,0,obitos
+1600212,Cutias (AP),2024,,capitulo_cid10,XVI. Algumas afec originadas no período perinatal,1,obitos
+1600212,Cutias (AP),2024,,capitulo_cid10,XVII.Malf cong deformid e anomalias cromossômicas,0,obitos
+1600212,Cutias (AP),2024,,capitulo_cid10,XVIII.Sint sinais e achad anorm ex clín e laborat,0,obitos
+1600212,Cutias (AP),2024,,capitulo_cid10,XX.  Causas externas de morbidade e mortalidade,8,obitos
+1600212,Cutias (AP),2025,,capitulo_cid10,I.   Algumas doenças infecciosas e parasitárias,1,obitos
+1600212,Cutias (AP),2025,,capitulo_cid10,II.  Neoplasias (tumores),4,obitos
+1600212,Cutias (AP),2025,,capitulo_cid10,III. Doenças sangue órgãos hemat e transt imunitár,0,obitos
+1600212,Cutias (AP),2025,,capitulo_cid10,IV.  Doenças endócrinas nutricionais e metabólicas,1,obitos
+1600212,Cutias (AP),2025,,capitulo_cid10,VI.  Doenças do sistema nervoso,0,obitos
+1600212,Cutias (AP),2025,,capitulo_cid10,IX.  Doenças do aparelho circulatório,3,obitos
+1600212,Cutias (AP),2025,,capitulo_cid10,X.   Doenças do aparelho respiratório,2,obitos
+1600212,Cutias (AP),2025,,capitulo_cid10,XI.  Doenças do aparelho digestivo,1,obitos
+1600212,Cutias (AP),2025,,capitulo_cid10,XIV. Doenças do aparelho geniturinário,1,obitos
+1600212,Cutias (AP),2025,,capitulo_cid10,XV.  Gravidez parto e puerpério,0,obitos
+1600212,Cutias (AP),2025,,capitulo_cid10,XVI. Algumas afec originadas no período perinatal,0,obitos
+1600212,Cutias (AP),2025,,capitulo_cid10,XVII.Malf cong deformid e anomalias cromossômicas,0,obitos
+1600212,Cutias (AP),2025,,capitulo_cid10,XVIII.Sint sinais e achad anorm ex clín e laborat,2,obitos
+1600212,Cutias (AP),2025,,capitulo_cid10,XX.  Causas externas de morbidade e mortalidade,8,obitos
+1600212,Cutias (AP),2026,,capitulo_cid10,I.   Algumas doenças infecciosas e parasitárias,0,obitos
+1600212,Cutias (AP),2026,,capitulo_cid10,II.  Neoplasias (tumores),0,obitos
+1600212,Cutias (AP),2026,,capitulo_cid10,III. Doenças sangue órgãos hemat e transt imunitár,0,obitos
+1600212,Cutias (AP),2026,,capitulo_cid10,IV.  Doenças endócrinas nutricionais e metabólicas,0,obitos
+1600212,Cutias (AP),2026,,capitulo_cid10,VI.  Doenças do sistema nervoso,1,obitos
+1600212,Cutias (AP),2026,,capitulo_cid10,IX.  Doenças do aparelho circulatório,7,obitos
+1600212,Cutias (AP),2026,,capitulo_cid10,X.   Doenças do aparelho respiratório,2,obitos
+1600212,Cutias (AP),2026,,capitulo_cid10,XI.  Doenças do aparelho digestivo,1,obitos
+1600212,Cutias (AP),2026,,capitulo_cid10,XIV. Doenças do aparelho geniturinário,0,obitos
+1600212,Cutias (AP),2026,,capitulo_cid10,XV.  Gravidez parto e puerpério,0,obitos
+1600212,Cutias (AP),2026,,capitulo_cid10,XVI. Algumas afec originadas no período perinatal,1,obitos
+1600212,Cutias (AP),2026,,capitulo_cid10,XVII.Malf cong deformid e anomalias cromossômicas,0,obitos
+1600212,Cutias (AP),2026,,capitulo_cid10,XVIII.Sint sinais e achad anorm ex clín e laborat,0,obitos
+1600212,Cutias (AP),2026,,capitulo_cid10,XX.  Causas externas de morbidade e mortalidade,4,obitos

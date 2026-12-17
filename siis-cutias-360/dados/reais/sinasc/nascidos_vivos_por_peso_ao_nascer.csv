@@ -1,0 +1,85 @@
+cod_ibge,municipio,ano,mes,variavel,categoria,valor,unidade
+1600212,Cutias (AP),2015,,peso_ao_nascer,Menos de 500g,0,nascidos_vivos
+1600212,Cutias (AP),2015,,peso_ao_nascer,500 a 999g,0,nascidos_vivos
+1600212,Cutias (AP),2015,,peso_ao_nascer,1000 a 1499 g,0,nascidos_vivos
+1600212,Cutias (AP),2015,,peso_ao_nascer,1500 a 2499 g,6,nascidos_vivos
+1600212,Cutias (AP),2015,,peso_ao_nascer,2500 a 2999 g,18,nascidos_vivos
+1600212,Cutias (AP),2015,,peso_ao_nascer,3000 a 3999 g,56,nascidos_vivos
+1600212,Cutias (AP),2015,,peso_ao_nascer,4000g e mais,5,nascidos_vivos
+1600212,Cutias (AP),2016,,peso_ao_nascer,Menos de 500g,1,nascidos_vivos
+1600212,Cutias (AP),2016,,peso_ao_nascer,500 a 999g,0,nascidos_vivos
+1600212,Cutias (AP),2016,,peso_ao_nascer,1000 a 1499 g,0,nascidos_vivos
+1600212,Cutias (AP),2016,,peso_ao_nascer,1500 a 2499 g,6,nascidos_vivos
+1600212,Cutias (AP),2016,,peso_ao_nascer,2500 a 2999 g,18,nascidos_vivos
+1600212,Cutias (AP),2016,,peso_ao_nascer,3000 a 3999 g,53,nascidos_vivos
+1600212,Cutias (AP),2016,,peso_ao_nascer,4000g e mais,11,nascidos_vivos
+1600212,Cutias (AP),2017,,peso_ao_nascer,Menos de 500g,0,nascidos_vivos
+1600212,Cutias (AP),2017,,peso_ao_nascer,500 a 999g,0,nascidos_vivos
+1600212,Cutias (AP),2017,,peso_ao_nascer,1000 a 1499 g,3,nascidos_vivos
+1600212,Cutias (AP),2017,,peso_ao_nascer,1500 a 2499 g,9,nascidos_vivos
+1600212,Cutias (AP),2017,,peso_ao_nascer,2500 a 2999 g,26,nascidos_vivos
+1600212,Cutias (AP),2017,,peso_ao_nascer,3000 a 3999 g,62,nascidos_vivos
+1600212,Cutias (AP),2017,,peso_ao_nascer,4000g e mais,6,nascidos_vivos
+1600212,Cutias (AP),2018,,peso_ao_nascer,Menos de 500g,1,nascidos_vivos
+1600212,Cutias (AP),2018,,peso_ao_nascer,500 a 999g,0,nascidos_vivos
+1600212,Cutias (AP),2018,,peso_ao_nascer,1000 a 1499 g,0,nascidos_vivos
+1600212,Cutias (AP),2018,,peso_ao_nascer,1500 a 2499 g,9,nascidos_vivos
+1600212,Cutias (AP),2018,,peso_ao_nascer,2500 a 2999 g,25,nascidos_vivos
+1600212,Cutias (AP),2018,,peso_ao_nascer,3000 a 3999 g,71,nascidos_vivos
+1600212,Cutias (AP),2018,,peso_ao_nascer,4000g e mais,12,nascidos_vivos
+1600212,Cutias (AP),2019,,peso_ao_nascer,Menos de 500g,0,nascidos_vivos
+1600212,Cutias (AP),2019,,peso_ao_nascer,500 a 999g,0,nascidos_vivos
+1600212,Cutias (AP),2019,,peso_ao_nascer,1000 a 1499 g,2,nascidos_vivos
+1600212,Cutias (AP),2019,,peso_ao_nascer,1500 a 2499 g,9,nascidos_vivos
+1600212,Cutias (AP),2019,,peso_ao_nascer,2500 a 2999 g,18,nascidos_vivos
+1600212,Cutias (AP),2019,,peso_ao_nascer,3000 a 3999 g,55,nascidos_vivos
+1600212,Cutias (AP),2019,,peso_ao_nascer,4000g e mais,6,nascidos_vivos
+1600212,Cutias (AP),2020,,peso_ao_nascer,Menos de 500g,0,nascidos_vivos
+1600212,Cutias (AP),2020,,peso_ao_nascer,500 a 999g,0,nascidos_vivos
+1600212,Cutias (AP),2020,,peso_ao_nascer,1000 a 1499 g,1,nascidos_vivos
+1600212,Cutias (AP),2020,,peso_ao_nascer,1500 a 2499 g,11,nascidos_vivos
+1600212,Cutias (AP),2020,,peso_ao_nascer,2500 a 2999 g,26,nascidos_vivos
+1600212,Cutias (AP),2020,,peso_ao_nascer,3000 a 3999 g,67,nascidos_vivos
+1600212,Cutias (AP),2020,,peso_ao_nascer,4000g e mais,8,nascidos_vivos
+1600212,Cutias (AP),2021,,peso_ao_nascer,Menos de 500g,0,nascidos_vivos
+1600212,Cutias (AP),2021,,peso_ao_nascer,500 a 999g,0,nascidos_vivos
+1600212,Cutias (AP),2021,,peso_ao_nascer,1000 a 1499 g,1,nascidos_vivos
+1600212,Cutias (AP),2021,,peso_ao_nascer,1500 a 2499 g,5,nascidos_vivos
+1600212,Cutias (AP),2021,,peso_ao_nascer,2500 a 2999 g,23,nascidos_vivos
+1600212,Cutias (AP),2021,,peso_ao_nascer,3000 a 3999 g,80,nascidos_vivos
+1600212,Cutias (AP),2021,,peso_ao_nascer,4000g e mais,8,nascidos_vivos
+1600212,Cutias (AP),2022,,peso_ao_nascer,Menos de 500g,0,nascidos_vivos
+1600212,Cutias (AP),2022,,peso_ao_nascer,500 a 999g,0,nascidos_vivos
+1600212,Cutias (AP),2022,,peso_ao_nascer,1000 a 1499 g,1,nascidos_vivos
+1600212,Cutias (AP),2022,,peso_ao_nascer,1500 a 2499 g,10,nascidos_vivos
+1600212,Cutias (AP),2022,,peso_ao_nascer,2500 a 2999 g,24,nascidos_vivos
+1600212,Cutias (AP),2022,,peso_ao_nascer,3000 a 3999 g,61,nascidos_vivos
+1600212,Cutias (AP),2022,,peso_ao_nascer,4000g e mais,5,nascidos_vivos
+1600212,Cutias (AP),2023,,peso_ao_nascer,Menos de 500g,0,nascidos_vivos
+1600212,Cutias (AP),2023,,peso_ao_nascer,500 a 999g,1,nascidos_vivos
+1600212,Cutias (AP),2023,,peso_ao_nascer,1000 a 1499 g,2,nascidos_vivos
+1600212,Cutias (AP),2023,,peso_ao_nascer,1500 a 2499 g,9,nascidos_vivos
+1600212,Cutias (AP),2023,,peso_ao_nascer,2500 a 2999 g,30,nascidos_vivos
+1600212,Cutias (AP),2023,,peso_ao_nascer,3000 a 3999 g,65,nascidos_vivos
+1600212,Cutias (AP),2023,,peso_ao_nascer,4000g e mais,7,nascidos_vivos
+1600212,Cutias (AP),2024,,peso_ao_nascer,Menos de 500g,1,nascidos_vivos
+1600212,Cutias (AP),2024,,peso_ao_nascer,500 a 999g,1,nascidos_vivos
+1600212,Cutias (AP),2024,,peso_ao_nascer,1000 a 1499 g,2,nascidos_vivos
+1600212,Cutias (AP),2024,,peso_ao_nascer,1500 a 2499 g,6,nascidos_vivos
+1600212,Cutias (AP),2024,,peso_ao_nascer,2500 a 2999 g,23,nascidos_vivos
+1600212,Cutias (AP),2024,,peso_ao_nascer,3000 a 3999 g,61,nascidos_vivos
+1600212,Cutias (AP),2024,,peso_ao_nascer,4000g e mais,5,nascidos_vivos
+1600212,Cutias (AP),2025,,peso_ao_nascer,Menos de 500g,0,nascidos_vivos
+1600212,Cutias (AP),2025,,peso_ao_nascer,500 a 999g,1,nascidos_vivos
+1600212,Cutias (AP),2025,,peso_ao_nascer,1000 a 1499 g,0,nascidos_vivos
+1600212,Cutias (AP),2025,,peso_ao_nascer,1500 a 2499 g,3,nascidos_vivos
+1600212,Cutias (AP),2025,,peso_ao_nascer,2500 a 2999 g,21,nascidos_vivos
+1600212,Cutias (AP),2025,,peso_ao_nascer,3000 a 3999 g,55,nascidos_vivos
+1600212,Cutias (AP),2025,,peso_ao_nascer,4000g e mais,6,nascidos_vivos
+1600212,Cutias (AP),2026,,peso_ao_nascer,Menos de 500g,0,nascidos_vivos
+1600212,Cutias (AP),2026,,peso_ao_nascer,500 a 999g,0,nascidos_vivos
+1600212,Cutias (AP),2026,,peso_ao_nascer,1000 a 1499 g,1,nascidos_vivos
+1600212,Cutias (AP),2026,,peso_ao_nascer,1500 a 2499 g,7,nascidos_vivos
+1600212,Cutias (AP),2026,,peso_ao_nascer,2500 a 2999 g,8,nascidos_vivos
+1600212,Cutias (AP),2026,,peso_ao_nascer,3000 a 3999 g,34,nascidos_vivos
+1600212,Cutias (AP),2026,,peso_ao_nascer,4000g e mais,4,nascidos_vivos

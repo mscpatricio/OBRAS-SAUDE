@@ -1,0 +1,422 @@
+                 Lista de municípios pertencentes às áreas de risco ou endêmicas para malária
+    Referente à Portaria Interministerial Nº 60, de 24 de março de 2015, e à Portaria Nº 1, de 13 de janeiro de 2014
+                                 Ano de referência: 2024, atualizado em 02/09/2025
+Entende-se por:
+Áreas endêmicas: Todos os municípios da região Amazônica, composta pelos estados do Acre, Amapá, Amazonas,
+Maranhão, Mato Grosso, Pará, Rondônia, Roraima e Tocantins.
+Área de risco: Municípios com ao menos 1 (um) caso autóctone nos últimos 3 anos.
+*Municípios não constantes da lista não registraram casos autóctones de malária nos últimos 3 anos.
+
+ Código    Município provável de infecção   UF de infecção   2022   2023    2024   Média      População 2024    IPA 2024
+  110001   Alta Floresta D'Oeste            RO                  3      1       0        1,3            22.853         0,0
+  110002   Ariquemes                        RO                345    215      62     207,3            108.573         0,6
+  110003   Cabixi                           RO                  2      0       0        0,7             5.690         0,0
+  110004   Cacoal                           RO                  6      4       0        3,3            97.637         0,0
+  110007   Corumbiara                       RO                  2      0       0        0,7             8.001         0,0
+  110008   Costa Marques                    RO                 97     75       5      59,0             13.522         0,4
+  110009   Espigão D'Oeste                  RO                136     69      58      87,7             32.717         1,8
+  110010   Guajará-Mirim                    RO               1335    897     479     903,7             43.553        11,0
+  110011   Jaru                             RO                  2      3       2        2,3            55.583         0,0
+  110012   Ji-Paraná                        RO                  3      1       4        2,7           139.359         0,0
+  110013   Machadinho D'Oeste               RO                386    346     227     319,7             34.063         6,7
+  110014   Nova Brasilândia D'Oeste         RO                  6      0       0        2,0            16.504         0,0
+  110015   Ouro Preto do Oeste              RO                  1      2       1        1,3            38.681         0,0
+  110018   Pimenta Bueno                    RO                  1      2      13        5,3            39.053         0,3
+  110020   Porto Velho                      RO               7264   7312    5152    6576,0            514.873        10,0
+  110025   Presidente Médici                RO                  0      3       0        1,0            20.518         0,0
+  110026   Rio Crespo                       RO                 71     91      52      71,3              3.753        13,9
+  110028   Rolim de Moura                   RO                  1      2       0        1,0            62.559         0,0
+  110030   Vilhena                          RO                 16     14      12      14,0            108.528         0,1
+  110032   São Miguel do Guaporé            RO                  2      2       0        1,3            22.267         0,0
+  110033   Nova Mamoré                      RO                400    324     211     311,7             28.496         7,4
+  110034   Alvorada D'Oeste                 RO                  1      4       0        1,7            13.837         0,0
+  110037   Alto Alegre dos Parecis          RO                  4      0       0        1,3            12.263         0,0
+  110040   Alto Paraíso                     RO                133     95      96     108,0             17.463         5,5
+  110045   Buritis                          RO                 12      3       5        6,7            30.729         0,2
+  110060   Cacaulândia                      RO                  4      1       0        1,7             4.345         0,0
+  110070   Campo Novo de Rondônia           RO                  9      1       3        4,3             9.225         0,3
+  110080   Candeias do Jamari               RO               1772   1983    1192    1649,0             24.163        49,3
+  110090   Castanheiras                     RO                  5      0       0        1,7             3.456         0,0
+  110092   Chupinguaia                      RO                  1      0       0        0,3            10.129         0,0
+  110094   Cujubim                          RO                244    150     100     164,7             15.883         6,3
+  110100   Governador Jorge Teixeira        RO                  3      0       0        1,0             8.420         0,0
+  110110   Itapuã do Oeste                  RO                154    151      77     127,3              9.209         8,4
+  110130   Mirante da Serra                 RO                 15      1       0        5,3             9.740         0,0
+  110140   Monte Negro                      RO                  8     10       0        6,0            12.241         0,0
+  110143   Nova União                       RO                  1      0       0        0,3             6.577         0,0
+  110147   Primavera de Rondônia            RO                  1      0       0        0,3             3.279         0,0
+  110149   São Francisco do Guaporé         RO                  1      5       1        2,3            17.511         0,1
+  110150   Seringueiras                     RO                  3      0       0        1,0            12.954         0,0
+  110160   Theobroma                        RO                  6      2       0        2,7             8.540         0,0
+  110170   Urupá                            RO                  1      1       1        1,0            11.377         0,1
+  110175   Vale do Anari                    RO                 51     48       2      33,7              8.265         0,2
+  110180   Vale do Paraíso                  RO                  0      0       1        0,3             6.843         0,1
+  120001   Acrelândia                       AC                 10     34      19      21,0             14.657         1,3
+  120013   Bujari                           AC                 46      1       0      15,7             13.766         0,0
+  120017   Capixaba                         AC                 17      3       0        6,7            10.922         0,0
+  120020   Cruzeiro do Sul                  AC               2665   3158    3754    3192,3             98.382        38,2
+  120030   Feijó                            AC                  0      0       1        0,3            37.644         0,0
+  120032   Jordão                           AC                  1      0       1        0,7             9.787         0,1
+  120033   Mâncio Lima                      AC               2108   1297     689    1364,7             20.329        33,9
+  120035   Marechal Thaumaturgo             AC                 15      2     156      57,7             17.951         8,7
+  120038   Plácido de Castro                AC                177    111      98     128,7             17.127         5,7
+  120039   Porto Walter                     AC                 40     32     138      70,0             11.275        12,2
+  120040   Rio Branco                       AC                 44     19      18      27,0            387.852         0,0
+  120042   Rodrigues Alves                  AC                813    414     372     533,0             15.537        23,9
+  120045   Senador Guiomard                 AC                118     87     131     112,0             22.352         5,9
+  120050   Sena Madureira                   AC                  1      0       0        0,3            43.916         0,0
+  120060   Tarauacá                         AC                 74     45     124      81,0             46.517         2,7
+  120080   Porto Acre                       AC                 11      8       5        8,0            17.455         0,3
+Código    Município provável de infecção   UF de infecção    2022    2023    2024   Média      População 2024    IPA 2024
+ 130002   Alvarães                         AM                1157    2204    2247     1869,3            16.670       134,8
+ 130006   Amaturá                          AM                   2      11      17       10,0            11.411         1,5
+ 130008   Anamã                            AM                   0       0       1        0,3            10.318         0,1
+ 130014   Apuí                             AM                 587     359     220      388,7            21.735        10,1
+ 130020   Atalaia do Norte                 AM                3006    2581    3351     2979,3            15.892       210,9
+ 130030   Autazes                          AM                  16       6      13       11,7            45.328         0,3
+ 130040   Barcelos                         AM                6663    6989    6803     6818,3            18.626       365,2
+ 130050   Barreirinha                      AM                   1      29       0       10,0            33.436         0,0
+ 130060   Benjamin Constant                AM                  58     104     255      139,0            40.509         6,3
+ 130063   Beruri                           AM                  13      35      11       19,7            22.136         0,5
+ 130070   Boca do Acre                     AM                 320     181      63      188,0            38.246         1,6
+ 130080   Borba                            AM                  52     125      49       75,3            34.879         1,4
+ 130083   Caapiranga                       AM                   5       3       0        2,7            14.310         0,0
+ 130090   Canutama                         AM                1693    1024     701     1139,3            17.885        39,2
+ 130100   Carauari                         AM                2152    1931    2365     2149,3            30.892        76,6
+ 130110   Careiro                          AM                  30      21       5       18,7            32.442         0,2
+ 130115   Careiro da Várzea                AM                   3       2       0        1,7            19.809         0,0
+ 130120   Coari                            AM                1751    2471    2225     2149,0            73.820        30,1
+ 130140   Eirunepé                         AM                2677    1482    1379     1846,0            35.534        38,8
+ 130150   Envira                           AM                 328     290     140      252,7            17.920         7,8
+ 130160   Fonte Boa                        AM                  29      47      64       46,7            27.875         2,3
+ 130165   Guajará                          AM                1846    1061    1210     1372,3            14.332        84,4
+ 130170   Humaitá                          AM                1159    2155    1387     1567,0            62.312        22,3
+ 130180   Ipixuna                          AM                1067     673    1209      983,0            25.458        47,5
+ 130185   Iranduba                         AM                 628     658     236      507,3            67.114         3,5
+ 130190   Itacoatiara                      AM                   6       1       0        2,3           112.520         0,0
+ 130195   Itamarati                        AM                1018    1840    1340     1399,3            11.730       114,2
+ 130200   Itapiranga                       AM                  94      12       0       35,3            10.805         0,0
+ 130210   Japurá                           AM                 570     471     349      463,3             9.397        37,1
+ 130220   Juruá                            AM                 127     238     265      210,0            11.152        23,8
+ 130230   Jutaí                            AM                1674    1319    2402     1798,3            27.656        86,9
+ 130240   Lábrea                           AM                2988    1737    1600     2108,3            48.927        32,7
+ 130250   Manacapuru                       AM                  19       6       7       10,7           110.691         0,1
+ 130255   Manaquiri                        AM                   2       3       0        1,7            17.009         0,0
+ 130260   Manaus                           AM                2846    3814    6091     4250,3         2.279.686         2,7
+ 130270   Manicoré                         AM                 726     528     365      539,7            57.758         6,3
+ 130280   Maraã                            AM                  35      27     224       95,3            15.843        14,1
+ 130290   Maués                            AM                1557    5025     898     2493,3            65.714        13,7
+ 130300   Nhamundá                         AM                 294      44       1      113,0            21.106         0,0
+ 130310   Nova Olinda do Norte             AM                   9       6       1        5,3            28.267         0,0
+ 130320   Novo Airão                       AM                   5       6       1        4,0            16.467         0,1
+ 130330   Novo Aripuanã                    AM                 249     182     358      263,0            24.987        14,3
+ 130340   Parintins                        AM                   1       0       0        0,3           101.956         0,0
+ 130350   Pauini                           AM                 690     188      72      316,7            20.232         3,6
+ 130353   Presidente Figueiredo            AM                  28      34      36       32,7            33.004         1,1
+ 130356   Rio Preto da Eva                 AM                  93     419     474      328,7            25.723        18,4
+ 130360   Santa Isabel do Rio Negro        AM                2761    2502    3133     2798,7            14.176       221,0
+ 130370   Santo Antônio do Içá             AM                1682    2301    3024     2335,7            30.448        99,3
+ 130380   São Gabriel da Cachoeira         AM                9092    8405   10966     9487,7            56.406       194,4
+ 130390   São Paulo de Olivença            AM                 615     176     304      365,0            35.196         8,6
+ 130395   São Sebastião do Uatumã          AM                  19       1       1        7,0            12.247         0,1
+ 130400   Silves                           AM                   1       0       1        0,7            12.404         0,1
+ 130406   Tabatinga                        AM                 175      66     501      247,3            72.283         6,9
+ 130410   Tapauá                           AM                1349    1076    1639     1354,7            20.501        79,9
+ 130420   Tefé                             AM                1478    2847    4796     3040,3            79.278        60,5
+ 130423   Tonantins                        AM                  16     113      42       57,0            20.224         2,1
+ 130426   Uarini                           AM                 211     816    1244      757,0            15.278        81,4
+ 130430   Urucará                          AM                   4       3       0        2,3            19.505         0,0
+ 130440   Urucurituba                      AM                   1       0       0        0,3            25.592         0,0
+ 140002   Amajari                          RR                2147    9199    8516     6620,7            15.583       546,5
+ 140005   Alto Alegre                      RR               15443   14738   15254    15145,0            23.049       661,8
+ 140010   Boa Vista                        RR                 542     312     112      322,0           470.169         0,2
+ 140015   Bonfim                           RR                 259     195     110      188,0            15.222         7,2
+ 140017   Cantá                            RR                 697     995     527      739,7            20.552        25,6
+ 140020   Caracaraí                        RR                1917    2010     920     1615,7            22.443        41,0
+ 140023   Caroebe                          RR                 187     610     517      438,0            11.708        44,2
+ 140028   Iracema                          RR                1138    2439    1800     1792,3            10.778       167,0
+ 140030   Mucajaí                          RR                3122    3283    1186     2530,3            19.619        60,5
+ 140040   Normandia                        RR                 151      72      10       77,7            15.744         0,6
+ 140045   Pacaraima                        RR                 151      63     725      313,0            22.104        32,8
+Código    Município provável de infecção   UF de infecção   2022   2023   2024   Média      População 2024    IPA 2024
+ 140047   Rorainópolis                     RR                195    229    167     197,0             36.747         4,5
+ 140050   São João da Baliza               RR                 58    133    163     118,0              9.727        16,8
+ 140060   São Luiz                         RR                 26    157    200     127,7              7.777        25,7
+ 140070   Uiramutã                         RR                263    139    415     272,3             15.571        26,7
+ 150010   Abaetetuba                       PA                  0      2      4        2,0           170.999         0,0
+ 150020   Acará                            PA                  1      0      0        0,3            62.701         0,0
+ 150030   Afuá                             PA                400    192    241     277,7             40.246         6,0
+ 150034   Água Azul do Norte               PA                  2      0      0        0,7            17.960         0,0
+ 150040   Alenquer                         PA                 85     73    435     197,7             74.836         5,8
+ 150050   Almeirim                         PA                579    338    295     404,0             36.334         8,1
+ 150060   Altamira                         PA               1483    995    454     977,3            136.982         3,3
+ 150070   Anajás                           PA               5122   3918   2223    3754,3             30.003        74,1
+ 150080   Ananindeua                       PA                  2      0      0        0,7           507.838         0,0
+ 150085   Anapu                            PA                 24     77     12      37,7             34.947         0,3
+ 150095   Aurora do Pará                   PA                  2      1      0        1,0            24.321         0,0
+ 150100   Aveiro                           PA                  1    116     23      46,7             19.223         1,2
+ 150110   Bagre                            PA                151    116   2575     947,3             34.633        74,4
+ 150120   Baião                            PA                  0      3      0        1,0            55.949         0,0
+ 150125   Bannach                          PA                  7     43     31      27,0              4.252         7,3
+ 150130   Barcarena                        PA                  1      1      2        1,3           137.331         0,0
+ 150140   Belém                            PA                 81     11      5      32,3          1.398.531         0,0
+ 150145   Belterra                         PA                  4      0      0        1,3            18.954         0,0
+ 150150   Benevides                        PA                  0      1      0        0,3            68.191         0,0
+ 150157   Bom Jesus do Tocantins           PA                  3      0      4        2,3            18.958         0,2
+ 150170   Bragança                         PA                  0      0      1        0,3           131.679         0,0
+ 150172   Brasil Novo                      PA                  0      0      1        0,3            26.606         0,0
+ 150178   Breu Branco                      PA                  0      2      1        1,0            47.351         0,0
+ 150180   Breves                           PA               1017   1783    520    1106,7            115.051         4,5
+ 150195   Cachoeira do Piriá               PA                  3      0      0        1,0            19.578         0,0
+ 150210   Cametá                           PA                  3      0      6        3,0           143.837         0,0
+ 150215   Canaã dos Carajás                PA                  1      1      2        1,3            86.629         0,0
+ 150220   Capanema                         PA                  0      0      1        0,3            74.808         0,0
+ 150230   Capitão Poço                     PA                  0      1      0        0,3            59.960         0,0
+ 150240   Castanhal                        PA                  0      0      1        0,3           207.603         0,0
+ 150250   Chaves                           PA                172    245    551     322,7             21.487        25,6
+ 150260   Colares                          PA                  1      1      0        0,7            13.526         0,0
+ 150270   Conceição do Araguaia            PA                  1      5      1        2,3            47.099         0,0
+ 150276   Cumaru do Norte                  PA                367    127     14     169,3             14.937         0,9
+ 150277   Curionópolis                     PA                  1      0      0        0,3            20.859         0,0
+ 150280   Curralinho                       PA                 88    164     44      98,7             36.451         1,2
+ 150285   Curuá                            PA                  0      0      1        0,3            14.834         0,1
+ 150290   Curuçá                           PA                  0      0      1        0,3            44.413         0,0
+ 150295   Eldorado do Carajás              PA                  1      0      0        0,3            29.425         0,0
+ 150300   Faro                             PA                121     12      0      44,3              9.125         0,0
+ 150304   Floresta do Araguaia             PA                  0      1      0        0,3            18.565         0,0
+ 150309   Goianésia do Pará                PA                  2      3      3        2,7            27.059         0,1
+ 150310   Gurupá                           PA                  0      1      0        0,3            33.922         0,0
+ 150345   Ipixuna do Pará                  PA                  2      1      0        1,0            30.158         0,0
+ 150360   Itaituba                         PA               4297   5111   5810    5072,7            133.684        43,5
+ 150370   Itupiranga                       PA                  1      0      0        0,3            52.187         0,0
+ 150375   Jacareacanga                     PA               8444   9742   9691    9292,3             26.006       372,6
+ 150380   Jacundá                          PA                  1      0      0        0,3            38.391         0,0
+ 150400   Limoeiro do Ajuru                PA                  0      0      4        1,3            31.778         0,1
+ 150405   Mãe do Rio                       PA                  1      0      0        0,3            37.048         0,0
+ 150420   Marabá                           PA                  5      3      2        3,3           288.513         0,0
+ 150442   Marituba                         PA                  0      0      1        0,3           118.998         0,0
+ 150445   Medicilândia                     PA                  4      0     12        5,3            28.633         0,4
+ 150450   Melgaço                          PA                  2      5      0        2,3            29.846         0,0
+ 150470   Moju                             PA                  3      0      0        1,0            90.795         0,0
+ 150475   Mojuí dos Campos                 PA                  3      1      2        2,0            25.312         0,1
+ 150480   Monte Alegre                     PA                  0      1      0        0,3            63.641         0,0
+ 150490   Muaná                            PA                  6      5      0        3,7            48.955         0,0
+ 150495   Nova Esperança do Piriá          PA                  1      0      0        0,3            21.259         0,0
+ 150503   Novo Progresso                   PA                 95     69    103      89,0             36.518         2,8
+ 150506   Novo Repartimento                PA                  7     14      3        8,0            63.754         0,0
+ 150510   Óbidos                           PA                 35      0     15      16,7             55.271         0,3
+ 150520   Oeiras do Pará                   PA                  3      0    589     197,3             36.377        16,2
+ 150530   Oriximiná                        PA                492    127    281     300,0             72.460         3,9
+ 150543   Ourilândia do Norte              PA                 29     99    154      94,0             34.905         4,4
+ 150548   Pacajá                           PA                 29     11      4      14,7             43.594         0,1
+Código    Município provável de infecção   UF de infecção   2022   2023   2024   Média      População 2024    IPA 2024
+ 150550   Paragominas                      PA                  2      0      0        0,7           112.843         0,0
+ 150553   Parauapebas                      PA                  7     11     19      12,3            298.854         0,1
+ 150565   Placas                           PA                  0      0      1        0,3            18.772         0,1
+ 150570   Ponta de Pedras                  PA                 23     11      2      12,0             25.767         0,1
+ 150580   Portel                           PA                247    109     47     134,3             66.898         0,7
+ 150590   Porto de Moz                     PA                  1      1      1        1,0            43.673         0,0
+ 150600   Prainha                          PA                 65     47      1      37,7             38.318         0,0
+ 150613   Redenção                         PA                 13      4      2        6,3            91.947         0,0
+ 150616   Rio Maria                        PA                  1      1      1        1,0            19.129         0,1
+ 150618   Rondon do Pará                   PA                  0      1      0        0,3            56.593         0,0
+ 150619   Rurópolis                        PA                  4      8      4        5,3            37.360         0,1
+ 150640   Santa Cruz do Arari              PA                  4      3      3        3,3             7.654         0,4
+ 150650   Santa Izabel do Pará             PA                  0      1      1        0,7            78.317         0,0
+ 150658   Santa Maria das Barreiras        PA                  1      0      0        0,3            17.079         0,0
+ 150680   Santarém                         PA                 49     71      7      42,3            357.311         0,0
+ 150690   Santarém Novo                    PA                  0      1      0        0,3             6.348         0,0
+ 150720   São Domingos do Capim            PA                  0      1      0        0,3            32.449         0,0
+ 150730   São Félix do Xingu               PA                 92     76     51      73,0             65.957         0,8
+ 150740   São Francisco do Pará            PA                  0      1      0        0,3            15.418         0,0
+ 150745   São Geraldo do Araguaia          PA                  1      0      2        1,0            24.978         0,1
+ 150746   São João da Ponta                PA                  0      2      0        0,7             4.509         0,0
+ 150760   São Miguel do Guamá              PA                  0      2      0        0,7            55.798         0,0
+ 150770   São Sebastião da Boa Vista       PA                 12      6      3        7,0            27.441         0,1
+ 150780   Senador José Porfírio            PA                 13     14      3      10,0             24.441         0,1
+ 150795   Tailândia                        PA                  1      1      0        0,7            75.526         0,0
+ 150805   Trairão                          PA                 31     17      9      19,0             15.619         0,6
+ 150808   Tucumã                           PA                  2     12      9        7,7            42.480         0,2
+ 150810   Tucuruí                          PA                  1      1      0        0,7            96.238         0,0
+ 150815   Uruará                           PA                  1     12     39      17,3             45.939         0,8
+ 150830   Viseu                            PA                  0      1      0        0,3            61.970         0,0
+ 150835   Vitória do Xingu                 PA                  3      1      1        1,7            16.414         0,1
+ 150840   Xinguara                         PA                  3      0      1        1,3            56.999         0,0
+ 160005   Serra do Navio                   AP                112     49     21      60,7              4.986         4,2
+ 160010   Amapá                            AP                  8     13      6        9,0             8.434         0,7
+ 160015   Pedra Branca do Amapari          AP                406    534    262     400,7             13.798        19,0
+ 160020   Calçoene                         AP                907   2637   2444    1996,0             11.391       214,6
+ 160023   Ferreira Gomes                   AP                 38     43     23      34,7              7.145         3,2
+ 160027   Laranjal do Jari                 AP                 22     15     13      16,7             37.969         0,3
+ 160030   Macapá                           AP                197    307    819     441,0            487.200         1,7
+ 160040   Mazagão                          AP                150     76    150     125,3             23.575         6,4
+ 160050   Oiapoque                         AP                454    892   1131     825,7             30.481        37,1
+ 160053   Porto Grande                     AP                451    152     90     231,0             18.988         4,7
+ 160055   Pracuúba                         AP                  0      4      2        2,0             4.042         0,5
+ 160060   Santana                          AP                 23    123     61      69,0            118.353         0,5
+ 160070   Tartarugalzinho                  AP                 24     53     89      55,3             13.785         6,5
+ 160080   Vitória do Jari                  AP                 10      0      2        4,0            11.922         0,2
+ 170025   Abreulândia                      TO                  0      0      1        0,3             2.668         0,4
+ 170040   Almas                            TO                  0      4      0        1,3             6.542         0,0
+ 170560   Conceição do Tocantins           TO                  0      1      0        0,3             3.956         0,0
+ 171820   Porto Nacional                   TO                  0      1      0        0,3            68.555         0,0
+ 210055   Amapá do Maranhão                MA                  7      5      0        4,0             7.364         0,0
+ 210100   Arari                            MA                  1      0      0        0,3            30.521         0,0
+ 210120   Bacabal                          MA                  1      1      0        0,7           107.620         0,0
+ 210197   Boa Vista do Gurupi              MA                  6      0      0        2,0             7.769         0,0
+ 210200   Bom Jardim                       MA                  0      3      0        1,0            34.035         0,0
+ 210215   Brejo de Areia                   MA                  0      2      0        0,7             9.387         0,0
+ 210220   Buriti                           MA                  0      1      0        0,3            30.799         0,0
+ 210260   Cândido Mendes                   MA                 26      4      1      10,3             20.413         0,0
+ 210290   Carutapera                       MA                  0      0      1        0,3            24.855         0,0
+ 210315   Centro do Guilherme              MA                  6      4      0        3,3            12.668         0,0
+ 210317   Centro Novo do Maranhão          MA                  1      1      0        0,7            16.529         0,0
+ 210325   Cidelândia                       MA                  1      2      0        1,0            13.152         0,0
+ 210355   Conceição do Lago-Açu            MA                  2      0      0        0,7            15.264         0,0
+ 210420   Fortuna                          MA                  0      2      0        0,7            17.346         0,0
+ 210430   Godofredo Viana                  MA                  2      0      0        0,7            10.422         0,0
+ 210440   Gonçalves Dias                   MA                  1      0      0        0,3            17.579         0,0
+ 210465   Governador Newton Bello          MA                  0      3      0        1,0            10.981         0,0
+ 210545   Jatobá                           MA                  0      1      0        0,3             7.610         0,0
+ 210565   Junco do Maranhão                MA                  1      0      0        0,3             5.275         0,0
+ 210570   Lago da Pedra                    MA                  1      1      0        0,7            45.875         0,0
+Código    Município provável de infecção   UF de infecção   2022   2023   2024   Média      População 2024    IPA 2024
+ 210596   Lagoa Grande do Maranhão         MA                  1      3      0        1,3            11.710         0,0
+ 210632   Maracaçumé                       MA                  1      0      0        0,3            21.686         0,0
+ 210635   Marajá do Sena                   MA                  0      2      4        2,0             7.165         0,6
+ 210637   Maranhãozinho                    MA                  2      0      0        0,7            14.086         0,0
+ 210690   Monção                           MA                  1      0      0        0,3            28.606         0,0
+ 210750   Paço do Lumiar                   MA                  0      0      1        0,3           152.306         0,0
+ 210760   Palmeirândia                     MA                  0      0      1        0,3            21.606         0,0
+ 210820   Pedreiras                        MA                  1      0      0        0,3            38.267         0,0
+ 210825   Pedro do Rosário                 MA                  8      0      0        2,7            24.917         0,0
+ 210910   Presidente Dutra                 MA                  0      0      1        0,3            46.578         0,0
+ 210927   Presidente Sarney                MA                  0      1      0        0,3            17.913         0,0
+ 210960   Rosário                          MA                  1      2      0        1,0            39.763         0,0
+ 210980   Santa Helena                     MA                  0     17     16      11,0             43.112         0,4
+ 210990   Santa Inês                       MA                  0      1      0        0,3            88.167         0,0
+ 211000   Santa Luzia                      MA                  3      1      0        1,3            59.037         0,0
+ 211100   São João Batista                 MA                  0      1      0        0,3            18.909         0,0
+ 211105   São João do Paraíso              MA                  0      1      0        0,3            10.105         0,0
+ 211125   São José dos Basílios            MA                  0      1      0        0,3             7.102         0,0
+ 211130   São Luís                         MA                  0      1      0        0,3         1.088.057         0,0
+ 211140   São Luís Gonzaga do Maranhão     MA                  0      1      0        0,3            18.153         0,0
+ 211178   Serrano do Maranhão              MA                  0      1      0        0,3            10.461         0,0
+ 211220   Timon                            MA                  0      0      1        0,3           182.241         0,0
+ 211245   Turilândia                       MA                  0      2      3        1,7            33.032         0,1
+ 211400   Zé Doca                          MA                  2      1      0        1,0            41.943         0,0
+ 220005   Acauã                            PI                  1      0      0        0,3             6.515         0,0
+ 220580   Luzilândia                       PI                  2      2      1        1,7            26.204         0,0
+ 220610   Matias Olímpio                   PI                  1      1      0        0,7            10.875         0,0
+ 221100   Teresina                         PI                  1      0      0        0,3           902.644         0,0
+ 231340   Tianguá                          CE                  1      0      0        0,3            86.137         0,0
+ 250750   João Pessoa                      PB                  0      0      1        0,3           888.679         0,0
+ 261390   Serra Talhada                    PE                  0      0      1        0,3            98.143         0,0
+ 290320   Barreiras                        BA                  0      1      0        0,3           170.667         0,0
+ 310730   Bocaiúva                         MG                  0      1      0        0,3            49.668         0,0
+ 310855   Brasilândia de Minas             MG                  1      0      0        0,3            15.432         0,0
+ 311230   Capelinha                        MG                  1      0      0        0,3            41.536         0,0
+ 313420   Ituiutaba                        MG                  1      0      0        0,3           106.397         0,0
+ 315140   Pitangui                         MG                  0      0      1        0,3            27.734         0,0
+ 315210   Ponte Nova                       MG                  1      0      0        0,3            59.569         0,0
+ 320190   Domingos Martins                 ES                  0      0      1        0,3            37.972         0,0
+ 320334   Marechal Floriano                ES                  1      0      0        0,3            18.743         0,0
+ 320460   Santa Teresa                     ES                  1      2      0        1,0            23.796         0,0
+ 330010   Angra dos Reis                   RJ                  0      1      0        0,3           179.120         0,0
+ 330185   Guapimirim                       RJ                  1      0      0        0,3            54.300         0,0
+ 330200   Itaguaí                          RJ                  0      1      0        0,3           123.980         0,0
+ 330340   Nova Friburgo                    RJ                  0      1      0        0,3           203.328         0,0
+ 330430   Rio Bonito                       RJ                  1      0      0        0,3            59.113         0,0
+ 350220   Angatuba                         SP                  1      0      0        0,3            24.512         0,0
+ 350635   Bertioga                         SP                  0      2      0        0,7            66.873         0,0
+ 350660   Biritiba-Mirim                   SP                  0      0      1        0,3            30.526         0,0
+ 352330   Itariri                          SP                  0      0      1        0,3            15.762         0,1
+ 352620   Juquitiba                        SP                  0      2      1        1,0            28.007         0,0
+ 352990   Miracatu                         SP                  1      0      1        0,7            18.679         0,1
+ 353230   Natividade da Serra              SP                  0      0      1        0,3             7.134         0,1
+ 353760   Peruíbe                          SP                  0      0      1        0,3            70.543         0,0
+ 354870   São Bernardo do Campo            SP                  2      0      1        1,0           840.499         0,0
+ 355030   São Paulo                        SP                  1      0      0        0,3        11.895.578         0,0
+ 355070   São Sebastião                    SP                  0      3      0        1,0            84.019         0,0
+ 355180   Sete Barras                      SP                  1      0      0        0,3            12.912         0,0
+ 355240   Sumaré                           SP                  0      0      1        0,3           289.787         0,0
+ 355350   Tapiraí                          SP                  1      0      0        0,3             8.122         0,0
+ 410060   Alto Paraná                      PR                  1      0      0        0,3            14.138         0,0
+ 410270   Barra do Jacaré                  PR                  1      0      0        0,3             2.866         0,0
+ 410305   Boa Vista da Aparecida           PR                  2      0      0        0,7             8.034         0,0
+ 410830   Foz do Iguaçu                    PR                  0      0      1        0,3           295.500         0,0
+ 411575   Mauá da Serra                    PR                  0      1      0        0,3             9.628         0,0
+ 412770   Toledo                           PR                  0      0      1        0,3           158.620         0,0
+ 420910   Joinville                        SC                  0      1      0        0,3           654.888         0,0
+ 430790   Farroupilha                      RS                  0      0      1        0,3            72.477         0,0
+ 431490   Porto Alegre                     RS                  0      0      1        0,3         1.389.322         0,0
+ 500020   Água Clara                       MS                  1      0      0        0,3            17.647         0,0
+Código     Município provável de infecção     UF de infecção   2022   2023     2024   Média      População 2024    IPA 2024
+ 500370    Dourados                           MS                  0      1        0        0,3           260.640         0,0
+ 500769    São Gabriel do Oeste               MS                  0      0        1        0,3            31.694         0,0
+ 510020    Água Boa                           MT                  1      2        0        1,0            31.314         0,0
+ 510025    Alta Floresta                      MT                  0      2        1        1,0            61.291         0,0
+ 510035    Alto Boa Vista                     MT                  1      0        0        0,3             5.875         0,0
+ 510080    Apiacás                            MT                  2     24       10      12,0              8.692         1,2
+ 510125    Araputanga                         MT                  1      0        0        0,3            14.854         0,0
+ 510140    Aripuanã                           MT                111     63      105      93,0             26.010         4,0
+ 510170    Barra do Bugres                    MT                  2      0        0        0,7            29.576         0,0
+ 510185    Bom Jesus do Araguaia              MT                  0      1        0        0,3             7.731         0,0
+ 510190    Brasnorte                          MT                  1      0        0        0,3            17.496         0,0
+ 510263    Campo Novo do Parecis              MT                  2      1        0        1,0            50.033         0,0
+ 510268    Campos de Júlio                    MT                  3      3        0        2,0             9.608         0,0
+ 510279    Carlinda                           MT                  0      2        0        0,7            10.324         0,0
+ 510320    Colíder                            MT                  0      1        0        0,3            32.010         0,0
+ 510325    Colniza                            MT                629    155      154     312,7             26.090         5,9
+ 510330    Comodoro                           MT                  4      6      111      40,3             18.461         6,0
+ 510335    Confresa                           MT                  0      0        1        0,3            37.541         0,0
+ 510336    Conquista D'Oeste                  MT                 10     29       92      43,7              3.874        23,7
+ 510337    Cotriguaçu                         MT                  0      0        1        0,3            10.398         0,1
+ 510340    Cuiabá                             MT                  3      1        4        2,7           682.932         0,0
+ 510385    Gaúcha do Norte                    MT                  0      1        0        0,3             9.181         0,0
+ 510410    Guarantã do Norte                  MT                  6      1        0        2,3            31.328         0,0
+ 510455    Itaúba                             MT                  1      1        0        0,7             5.161         0,0
+ 510480    Jaciara                            MT                  0      1        0        0,3            29.560         0,0
+ 510510    Juara                              MT                  1      0        0        0,3            35.899         0,0
+ 510515    Juína                              MT                  3      0       13        5,3            47.800         0,3
+ 510517    Juruena                            MT                  2      3        1        2,0            10.149         0,1
+ 510550    Vila Bela da Santíssima Trindade   MT                279    677      512     489,3             17.384        29,5
+ 510560    Matupá                             MT                  8      1        3        4,0            21.415         0,1
+ 510610    Nossa Senhora do Livramento        MT                  0      1        0        0,3            11.658         0,0
+ 510615    Nova Bandeirantes                  MT                  7      7       50      21,3             14.160         3,5
+ 510618    Nova Lacerda                       MT                  5     31        9      15,0              6.965         1,3
+ 510622    Nova Mutum                         MT                  3      0        0        1,0            61.223         0,0
+ 510625    Nova Xavantina                     MT                  1      0        0        0,3            25.486         0,0
+ 510626    Novo Mundo                         MT                  2      0        4        2,0             6.444         0,6
+ 510629    Paranaíta                          MT                  1      0        0        0,3            11.989         0,0
+ 510637    Pedra Preta                        MT                  1      0        0        0,3            18.722         0,0
+ 510642    Peixoto de Azevedo                 MT                 65     41       20      42,0             33.599         0,6
+ 510650    Poconé                             MT                  0      1        0        0,3            31.269         0,0
+ 510675    Pontes e Lacerda                   MT                408     35       34     159,0             54.795         0,6
+ 510682    Porto Esperidião                   MT                  0      1        0        0,3            10.167         0,0
+ 510704    Primavera do Leste                 MT                  1      0        0        0,3            92.927         0,0
+ 510706    Querência                          MT                  1      0        0        0,3            29.820         0,0
+ 510724    Santa Carmem                       MT                  1      0        0        0,3             5.677         0,0
+ 510735    São José do Xingu                  MT                  1      0        0        0,3             6.168         0,0
+ 510757    Rondolândia                        MT                 32     19        1      17,3              3.527         0,3
+ 510760    Rondonópolis                       MT                  1      1        0        0,7           259.167         0,0
+ 510779    Santo Antônio do Leste             MT                  0      0        1        0,3             4.212         0,2
+ 510785    São Félix do Araguaia              MT                  0      1        0        0,3            14.332         0,0
+ 510787    Sapezal                            MT                  0      1        1        0,7            31.499         0,0
+ 510788    Serra Nova Dourada                 MT                  1      0        0        0,3             1.901         0,0
+ 510790    Sinop                              MT                  0      2        0        0,7           216.029         0,0
+ 510792    Sorriso                            MT                  1      4        0        1,7           120.561         0,0
+ 510805    Terra Nova do Norte                MT                  7      4        1        4,0            10.641         0,1
+ 510880    Nova Guarita                       MT                  5      7        0        4,0             4.579         0,0
+ 520140    Aparecida de Goiânia               GO                  0      3        0        1,0           550.925         0,0
+ 520870    Goiânia                            GO                  1      0        0        0,3         1.494.599         0,0
+ 520890    Goiás                              GO                  0      1        0        0,3            24.233         0,0
+ 521250    Luziânia                           GO                  0      1        0        0,3           218.872         0,0
+ 522020    São Miguel do Araguaia             GO                  0      1        0        0,3            22.079         0,0
+ 522160    Uruaçu                             GO                  1      0        0        0,3            44.150         0,0
+ 530010    Brasília                           DF                  2      0        0        0,7         2.982.818         0,0
+Fonte de dados: Sivep-Malária/SVSA/MS - Base nacional atualizada em 02/09/2025; Sinan/SVSA/MS - Base nacional atualizada em
+25/08/2025; e E-SUS-VS - Base estadual atualizada em 11/08/2025. População: IBGE.
+Nota metodológica: O IPA, incidência parasitária anual, foi calculado como casos autóctones do ano divididos pela população
+residente estimada para 2024, multiplicado por 1.000. Fonte de casos, SIVEP-Malária.
+

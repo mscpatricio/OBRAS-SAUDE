@@ -1,0 +1,430 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<html lang='pt-BR'>
+<META HTTP-EQUIV='Content-Type' CONTENT='text/html; charset=iso-8859-1'>
+<title>TabnetBD 1.0 -   Imunizações - Doses Aplicadas - Brasil  </title>
+<body><center>
+
+
+</center>
+
+<link rel="stylesheet" href="CITO/tabnet2.min.css" type="text/css">
+
+        <div name="governo" class="todalargura">
+
+                    <div class="Escondido" style="background-color: #ffcc00;">
+
+                       <div>
+
+                           <a href="http://www.saude.gov.br" target="_blank">
+
+                               <img alt="Ministério da Saúde" src="http://www.datasus.gov.br/gifs/principal_r1_c1_res.gif" height="21" id="img1" />
+
+                           </a>
+
+                       </div>
+
+                   </div>
+
+               <div class="testeira" cellspacing="0" cellpadding="0">
+
+                   <div class="info_saude">
+
+                       <a href="/tabnet/tabnet.htm" alt="Informações de Saúde" title="Informações de Saúde">Informa&ccedil;&otilde;es de Sa&uacute;de</a>
+
+                   </div>
+
+                   <div class="marca_tabnet">
+
+                       <p>DATASUS<span>&nbsp;&nbsp;Tecnologia da Informa&ccedil;&atilde;o a Servi&ccedil;o do SUS<a href="http://www.datasus.gov.br" alt="MS/SE/Datasus" title="MS/SE/Datasus"></a></span></p>
+
+                   </div>
+
+                   <div class="ajuda">
+
+                       <a href="/tabnet/tabdescr.htm">Ajuda</a>
+
+                   </div>
+
+                   <div class="notific">
+
+                       <a href="bd_pni/Imun_doses_aplic_desde_1994.pdf">Notas T&eacute;cnicas</a></p>
+
+                   </div> 
+
+                   <div class="datasus">
+
+                       <p>DATASUS</p>
+
+                   </div>
+
+               </div>
+
+           </div>  
+
+<center>
+
+<H2>  Imunizações - Doses Aplicadas - Brasil  </H2>
+<h3>Doses_aplicadas por Ano segundo Imunobiológicos</h3>
+<b>Município:</b> 160021 CUTIAS <p>
+<p>
+<b>Ano:</b> 2015-2022
+<p>
+<p>
+<!--
+select
+    case
+    when  FATO.CO_IMUNO = '02' then '#  01BCG (BCG)'
+    when  FATO.CO_IMUNO = '03' then '#  02BCG - Hanseníase (BCG)'
+    when  FATO.CO_IMUNO = '06' then '#  03Febre Amarela (FA)'
+    when  FATO.CO_IMUNO = '07' then '#  04Febre Tifóide (FT)'
+    when  FATO.CO_IMUNO = '09' then '#  05Haemophilus influenzae tipo b (Hib)'
+    when  FATO.CO_IMUNO in('88','45') then '#  06Hepatite A (HA)'
+    when  FATO.CO_IMUNO in('08','82') then '#  07Hepatite B (HB)'
+    when  FATO.CO_IMUNO = '67' then '#  08Hepatite B não soroconversão'
+    when  FATO.CO_IMUNO = '14' then '#  09Influenza (INF)'
+    when  FATO.CO_IMUNO = '22' then '#  10Influenza (Campanha) (INF)'
+    when  FATO.CO_IMUNO = '63' then '#  11Influenza (Gestantes) (INF)'
+    when  FATO.CO_IMUNO = '64' then '#  12Influenza A - H1N1'
+    when  FATO.CO_IMUNO = '86' then '#  13Influenza A - H1N1 (gestantes)'
+    when  FATO.CO_IMUNO = '13' then '#  14Meningococo A/C (MnAC)'
+    when  FATO.CO_IMUNO = '11' then '#  15Meningococo B/C (MnBC)'
+    when  FATO.CO_IMUNO = '01' then '#  16Raiva Humana'
+    when  FATO.CO_IMUNO = '47' then '#  17Raiva - Cultivo Celular/Diplóide (RC)'
+    when  FATO.CO_IMUNO = '58' then '#  18Raiva - Cultivo Celular/Vero (RV)'
+    when  FATO.CO_IMUNO = '62' then '#  19Raiva - Cultivo Celular/Embrionário (RG)'
+    when  FATO.CO_IMUNO = '17' then '#  20Rubéola'
+    when  FATO.CO_IMUNO = '18' then '#  21Sarampo'
+    when  FATO.CO_IMUNO = '46' then '#  22Varicela'
+    when  FATO.CO_IMUNO = '04' then '#  23Dupla Adulto (dT)'
+    when  FATO.CO_IMUNO = '05' then '#  24Dupla Infantil (DT)'
+    when  FATO.CO_IMUNO = '23' then '#  25Dupla Viral (rotina) (SR)'
+    when  FATO.CO_IMUNO = '55' then '#  26Dupla Viral (mulheres idade fértil) (SR)'
+    when  FATO.CO_IMUNO = '68' then '#  27Dupla Viral (mulheres idade fértil campanha) (SR)'
+    when  FATO.CO_IMUNO = '71' then '#  28Dupla Viral (homens) (SR)'
+    when  FATO.CO_IMUNO = '69' then '#  29Dupla Viral (homens campanha) (SR)'
+    when  FATO.CO_IMUNO = '60' then '#  30Hexavalente (HX)'
+    when  FATO.CO_IMUNO = '49' then '#  31Poliomielite inativada (VIP)'
+    when  FATO.CO_IMUNO = '53' then '#  32Meningocócica Conjugada - C (MncC)'
+    when  FATO.CO_IMUNO = '16' then '#  33Oral Poliomielite (VOP)'
+    when  FATO.CO_IMUNO = '50' then '#  34Oral Poliomielite 1ª etapa campanha  (VOP)'
+    when  FATO.CO_IMUNO = '51' then '#  35Oral Poliomielite 2ª etapa campanha  (VOP)'
+    when  FATO.CO_IMUNO = '61' then '#  36Oral de Rotavírus Humano (VORH)'
+    when  FATO.CO_IMUNO = '52' then '#  37Pentavalente (DTP+HB+Hib) (PENTA)'
+    when  FATO.CO_IMUNO = '12' then '#  38Pneumocócica 10valente'
+    when  FATO.CO_IMUNO = '54' then '#  39Pneumocócica Conjugada 7 Valente (Pnc7)'
+    when  FATO.CO_IMUNO = '15' then '#  40Pneumocócica Polissacarídica 23 Valente (Pn23)'
+    when  FATO.CO_IMUNO = '81' then '#  41Pneumocócica 13 valente'
+    when  FATO.CO_IMUNO = '26' then '#  42Tetravalente (DTP/Hib) (TETRA)'
+    when  FATO.CO_IMUNO = '20' then '#  43Toxóide Tetânico'
+    when  FATO.CO_IMUNO = '48' then '#  44Tríplice Acelular (DTPa)'
+    when  FATO.CO_IMUNO = '19' then '#  45Tríplice Bacteriana (DTP)'
+    when  FATO.CO_IMUNO in('21','70','57') then '#  46Tríplice Viral (SCR)'
+    when  FATO.CO_IMUNO = '56' then '#  47Tríplice Viral (campanha) (SCR)'
+    when  FATO.CO_IMUNO = '66' then '#  48Tríplice Viral (homens campanha) (SCR)'
+    when  FATO.CO_IMUNO = '70' then '#  49Tríplice Viral (homens) (SCR)'
+    when  FATO.CO_IMUNO = '24' then '#  50Tríplice Viral (implantação) (SRC)'
+    when  FATO.CO_IMUNO = '65' then '#  51Tríplice Viral (mulheres idade fértil camp) (SCR)'
+    when  FATO.CO_IMUNO = '57' then '#  52Tríplice Viral (mulheres idade fértil) (SCR)'
+    when  FATO.CO_IMUNO = '25' then '#  53Tríplice Viral (seguimento) (SRC)'
+    when  FATO.CO_IMUNO = '27' then '#  54Imunoglobulina humana anti-Hepatite B (IGHAHB)'
+    when  FATO.CO_IMUNO = '29' then '#  55Imunoglobulina humana anti-Rábica (IGHR)'
+    when  FATO.CO_IMUNO = '28' then '#  56Imunoglobulina humana anti-Tetânica (IGHAT)'
+    when  FATO.CO_IMUNO = '30' then '#  57Imunoglobulina humana anti-Varicela Zóster (IGHVZ'
+    when  FATO.CO_IMUNO = '39' then '#  58Soro anti-Aracnídico (AC)'
+    when  FATO.CO_IMUNO = '36' then '#  59Soro anti-Botrópico (BO)'
+    when  FATO.CO_IMUNO = '34' then '#  60Soro anti-Botrópico-Crotálico (BC)'
+    when  FATO.CO_IMUNO = '35' then '#  61Soro anti-Botrópico-Laquético (BL)'
+    when  FATO.CO_IMUNO = '59' then '#  62Soro anti-Botulínico (BTU)'
+    when  FATO.CO_IMUNO = '37' then '#  63Soro anti-Crotálico (CR)'
+    when  FATO.CO_IMUNO = '32' then '#  64Soro anti-Diftérico (SAD)'
+    when  FATO.CO_IMUNO = '38' then '#  65Soro anti-Elapídico (LP)'
+    when  FATO.CO_IMUNO = '40' then '#  66Soro anti-Escorpiônico (ES)'
+    when  FATO.CO_IMUNO = '41' then '#  67Soro anti-Laquético'
+    when  FATO.CO_IMUNO = '42' then '#  68Soro anti-Latrodectus (LT)'
+    when  FATO.CO_IMUNO = '43' then '#  69Soro anti-Lonomia (LN)'
+    when  FATO.CO_IMUNO = '44' then '#  70Soro anti-Loxocélico (LX)'
+    when  FATO.CO_IMUNO = '33' then '#  71Soro anti-Rábico (RB)'
+    when  FATO.CO_IMUNO = '31' then '#  72Soro anti-Tetânico (SAT)'
+    when  FATO.CO_IMUNO = '99' then '#  73Cólera'
+    when  FATO.CO_IMUNO = '10' then '#  74Esq.Seq. VIP/VOP'
+    when  FATO.CO_IMUNO = '90' then '#  75Penta inativada (DTPa/Hib/Vip)'
+    when  FATO.CO_IMUNO = '89' then '#  76Tetraviral (sarampo, rubéola, caxumbae varicela)'
+    when  FATO.CO_IMUNO = '93' then '#  77HPV Quadrivalente - Feminino'
+    when  FATO.CO_IMUNO = '94' then '#  78HPV Quadrivalente - Masculino'
+    when  FATO.CO_IMUNO = '87' then '#  79dT/dTpa Gestante'
+    when  FATO.CO_IMUNO = '91' then '#  80HEPATITE A, B RECOMBINANTE'
+    when  FATO.CO_IMUNO = '92' then '#  81Rotavírus pentavalente'
+    when  FATO.CO_IMUNO = '97' then '#  82Quadrupla viral'
+    when  FATO.CO_IMUNO = '83' then '#  83Meningocócica ACWY135'
+    when  FATO.CO_IMUNO = '84' then '#  84HPV'
+    when  FATO.CO_IMUNO = '96' then '#  85dTpa'
+    when  FATO.CO_IMUNO = '78' then '#  86Meningocócica  B'
+    when  FATO.CO_IMUNO = '98' then '#  87VACINA HERPES-ZOSTER (RECOMBINANTE)'
+else 'Ignorado' end as "Imunobiológicos",
+  case
+    when  CO_ANO = '1994' then '#   11994'
+    when  CO_ANO = '1995' then '#   21995'
+    when  CO_ANO = '1996' then '#   31996'
+    when  CO_ANO = '1997' then '#   41997'
+    when  CO_ANO = '1998' then '#   51998'
+    when  CO_ANO = '1999' then '#   61999'
+    when  CO_ANO = '2000' then '#   72000'
+    when  CO_ANO = '2001' then '#   82001'
+    when  CO_ANO = '2002' then '#   92002'
+    when  CO_ANO = '2003' then '#  102003'
+    when  CO_ANO = '2004' then '#  112004'
+    when  CO_ANO = '2005' then '#  122005'
+    when  CO_ANO = '2006' then '#  132006'
+    when  CO_ANO = '2007' then '#  142007'
+    when  CO_ANO = '2008' then '#  152008'
+    when  CO_ANO = '2009' then '#  162009'
+    when  CO_ANO = '2010' then '#  172010'
+    when  CO_ANO = '2011' then '#  182011'
+    when  CO_ANO = '2012' then '#  192012'
+    when  CO_ANO = '2013' then '#  202013'
+    when  CO_ANO = '2014' then '#  212014'
+    when  CO_ANO = '2015' then '#  222015'
+    when  CO_ANO = '2016' then '#  232016'
+    when  CO_ANO = '2017' then '#  242017'
+    when  CO_ANO = '2018' then '#  252018'
+    when  CO_ANO = '2019' then '#  262019'
+    when  CO_ANO = '2020' then '#  272020'
+    when  CO_ANO = '2021' then '#  282021'
+    when  CO_ANO = '2022' then '#  292022'
+else 'Ignorado' end as "Ano",
+  sum(QT_DOSE) as "Doses_aplicadas"
+from tb_tbn_pni_dose_aplicada fato
+where (fato.CO_ANO < '2023')
+  and ( FATO.CO_MUNICIPIO = '160021')
+  and (CO_ANO between 2015 and 2022)
+group by cube(  case
+    when  FATO.CO_IMUNO = '02' then '#  01BCG (BCG)'
+    when  FATO.CO_IMUNO = '03' then '#  02BCG - Hanseníase (BCG)'
+    when  FATO.CO_IMUNO = '06' then '#  03Febre Amarela (FA)'
+    when  FATO.CO_IMUNO = '07' then '#  04Febre Tifóide (FT)'
+    when  FATO.CO_IMUNO = '09' then '#  05Haemophilus influenzae tipo b (Hib)'
+    when  FATO.CO_IMUNO in('88','45') then '#  06Hepatite A (HA)'
+    when  FATO.CO_IMUNO in('08','82') then '#  07Hepatite B (HB)'
+    when  FATO.CO_IMUNO = '67' then '#  08Hepatite B não soroconversão'
+    when  FATO.CO_IMUNO = '14' then '#  09Influenza (INF)'
+    when  FATO.CO_IMUNO = '22' then '#  10Influenza (Campanha) (INF)'
+    when  FATO.CO_IMUNO = '63' then '#  11Influenza (Gestantes) (INF)'
+    when  FATO.CO_IMUNO = '64' then '#  12Influenza A - H1N1'
+    when  FATO.CO_IMUNO = '86' then '#  13Influenza A - H1N1 (gestantes)'
+    when  FATO.CO_IMUNO = '13' then '#  14Meningococo A/C (MnAC)'
+    when  FATO.CO_IMUNO = '11' then '#  15Meningococo B/C (MnBC)'
+    when  FATO.CO_IMUNO = '01' then '#  16Raiva Humana'
+    when  FATO.CO_IMUNO = '47' then '#  17Raiva - Cultivo Celular/Diplóide (RC)'
+    when  FATO.CO_IMUNO = '58' then '#  18Raiva - Cultivo Celular/Vero (RV)'
+    when  FATO.CO_IMUNO = '62' then '#  19Raiva - Cultivo Celular/Embrionário (RG)'
+    when  FATO.CO_IMUNO = '17' then '#  20Rubéola'
+    when  FATO.CO_IMUNO = '18' then '#  21Sarampo'
+    when  FATO.CO_IMUNO = '46' then '#  22Varicela'
+    when  FATO.CO_IMUNO = '04' then '#  23Dupla Adulto (dT)'
+    when  FATO.CO_IMUNO = '05' then '#  24Dupla Infantil (DT)'
+    when  FATO.CO_IMUNO = '23' then '#  25Dupla Viral (rotina) (SR)'
+    when  FATO.CO_IMUNO = '55' then '#  26Dupla Viral (mulheres idade fértil) (SR)'
+    when  FATO.CO_IMUNO = '68' then '#  27Dupla Viral (mulheres idade fértil campanha) (SR)'
+    when  FATO.CO_IMUNO = '71' then '#  28Dupla Viral (homens) (SR)'
+    when  FATO.CO_IMUNO = '69' then '#  29Dupla Viral (homens campanha) (SR)'
+    when  FATO.CO_IMUNO = '60' then '#  30Hexavalente (HX)'
+    when  FATO.CO_IMUNO = '49' then '#  31Poliomielite inativada (VIP)'
+    when  FATO.CO_IMUNO = '53' then '#  32Meningocócica Conjugada - C (MncC)'
+    when  FATO.CO_IMUNO = '16' then '#  33Oral Poliomielite (VOP)'
+    when  FATO.CO_IMUNO = '50' then '#  34Oral Poliomielite 1ª etapa campanha  (VOP)'
+    when  FATO.CO_IMUNO = '51' then '#  35Oral Poliomielite 2ª etapa campanha  (VOP)'
+    when  FATO.CO_IMUNO = '61' then '#  36Oral de Rotavírus Humano (VORH)'
+    when  FATO.CO_IMUNO = '52' then '#  37Pentavalente (DTP+HB+Hib) (PENTA)'
+    when  FATO.CO_IMUNO = '12' then '#  38Pneumocócica 10valente'
+    when  FATO.CO_IMUNO = '54' then '#  39Pneumocócica Conjugada 7 Valente (Pnc7)'
+    when  FATO.CO_IMUNO = '15' then '#  40Pneumocócica Polissacarídica 23 Valente (Pn23)'
+    when  FATO.CO_IMUNO = '81' then '#  41Pneumocócica 13 valente'
+    when  FATO.CO_IMUNO = '26' then '#  42Tetravalente (DTP/Hib) (TETRA)'
+    when  FATO.CO_IMUNO = '20' then '#  43Toxóide Tetânico'
+    when  FATO.CO_IMUNO = '48' then '#  44Tríplice Acelular (DTPa)'
+    when  FATO.CO_IMUNO = '19' then '#  45Tríplice Bacteriana (DTP)'
+    when  FATO.CO_IMUNO in('21','70','57') then '#  46Tríplice Viral (SCR)'
+    when  FATO.CO_IMUNO = '56' then '#  47Tríplice Viral (campanha) (SCR)'
+    when  FATO.CO_IMUNO = '66' then '#  48Tríplice Viral (homens campanha) (SCR)'
+    when  FATO.CO_IMUNO = '70' then '#  49Tríplice Viral (homens) (SCR)'
+    when  FATO.CO_IMUNO = '24' then '#  50Tríplice Viral (implantação) (SRC)'
+    when  FATO.CO_IMUNO = '65' then '#  51Tríplice Viral (mulheres idade fértil camp) (SCR)'
+    when  FATO.CO_IMUNO = '57' then '#  52Tríplice Viral (mulheres idade fértil) (SCR)'
+    when  FATO.CO_IMUNO = '25' then '#  53Tríplice Viral (seguimento) (SRC)'
+    when  FATO.CO_IMUNO = '27' then '#  54Imunoglobulina humana anti-Hepatite B (IGHAHB)'
+    when  FATO.CO_IMUNO = '29' then '#  55Imunoglobulina humana anti-Rábica (IGHR)'
+    when  FATO.CO_IMUNO = '28' then '#  56Imunoglobulina humana anti-Tetânica (IGHAT)'
+    when  FATO.CO_IMUNO = '30' then '#  57Imunoglobulina humana anti-Varicela Zóster (IGHVZ'
+    when  FATO.CO_IMUNO = '39' then '#  58Soro anti-Aracnídico (AC)'
+    when  FATO.CO_IMUNO = '36' then '#  59Soro anti-Botrópico (BO)'
+    when  FATO.CO_IMUNO = '34' then '#  60Soro anti-Botrópico-Crotálico (BC)'
+    when  FATO.CO_IMUNO = '35' then '#  61Soro anti-Botrópico-Laquético (BL)'
+    when  FATO.CO_IMUNO = '59' then '#  62Soro anti-Botulínico (BTU)'
+    when  FATO.CO_IMUNO = '37' then '#  63Soro anti-Crotálico (CR)'
+    when  FATO.CO_IMUNO = '32' then '#  64Soro anti-Diftérico (SAD)'
+    when  FATO.CO_IMUNO = '38' then '#  65Soro anti-Elapídico (LP)'
+    when  FATO.CO_IMUNO = '40' then '#  66Soro anti-Escorpiônico (ES)'
+    when  FATO.CO_IMUNO = '41' then '#  67Soro anti-Laquético'
+    when  FATO.CO_IMUNO = '42' then '#  68Soro anti-Latrodectus (LT)'
+    when  FATO.CO_IMUNO = '43' then '#  69Soro anti-Lonomia (LN)'
+    when  FATO.CO_IMUNO = '44' then '#  70Soro anti-Loxocélico (LX)'
+    when  FATO.CO_IMUNO = '33' then '#  71Soro anti-Rábico (RB)'
+    when  FATO.CO_IMUNO = '31' then '#  72Soro anti-Tetânico (SAT)'
+    when  FATO.CO_IMUNO = '99' then '#  73Cólera'
+    when  FATO.CO_IMUNO = '10' then '#  74Esq.Seq. VIP/VOP'
+    when  FATO.CO_IMUNO = '90' then '#  75Penta inativada (DTPa/Hib/Vip)'
+    when  FATO.CO_IMUNO = '89' then '#  76Tetraviral (sarampo, rubéola, caxumbae varicela)'
+    when  FATO.CO_IMUNO = '93' then '#  77HPV Quadrivalente - Feminino'
+    when  FATO.CO_IMUNO = '94' then '#  78HPV Quadrivalente - Masculino'
+    when  FATO.CO_IMUNO = '87' then '#  79dT/dTpa Gestante'
+    when  FATO.CO_IMUNO = '91' then '#  80HEPATITE A, B RECOMBINANTE'
+    when  FATO.CO_IMUNO = '92' then '#  81Rotavírus pentavalente'
+    when  FATO.CO_IMUNO = '97' then '#  82Quadrupla viral'
+    when  FATO.CO_IMUNO = '83' then '#  83Meningocócica ACWY135'
+    when  FATO.CO_IMUNO = '84' then '#  84HPV'
+    when  FATO.CO_IMUNO = '96' then '#  85dTpa'
+    when  FATO.CO_IMUNO = '78' then '#  86Meningocócica  B'
+    when  FATO.CO_IMUNO = '98' then '#  87VACINA HERPES-ZOSTER (RECOMBINANTE)'
+else 'Ignorado' end,
+  case
+    when  CO_ANO = '1994' then '#   11994'
+    when  CO_ANO = '1995' then '#   21995'
+    when  CO_ANO = '1996' then '#   31996'
+    when  CO_ANO = '1997' then '#   41997'
+    when  CO_ANO = '1998' then '#   51998'
+    when  CO_ANO = '1999' then '#   61999'
+    when  CO_ANO = '2000' then '#   72000'
+    when  CO_ANO = '2001' then '#   82001'
+    when  CO_ANO = '2002' then '#   92002'
+    when  CO_ANO = '2003' then '#  102003'
+    when  CO_ANO = '2004' then '#  112004'
+    when  CO_ANO = '2005' then '#  122005'
+    when  CO_ANO = '2006' then '#  132006'
+    when  CO_ANO = '2007' then '#  142007'
+    when  CO_ANO = '2008' then '#  152008'
+    when  CO_ANO = '2009' then '#  162009'
+    when  CO_ANO = '2010' then '#  172010'
+    when  CO_ANO = '2011' then '#  182011'
+    when  CO_ANO = '2012' then '#  192012'
+    when  CO_ANO = '2013' then '#  202013'
+    when  CO_ANO = '2014' then '#  212014'
+    when  CO_ANO = '2015' then '#  222015'
+    when  CO_ANO = '2016' then '#  232016'
+    when  CO_ANO = '2017' then '#  242017'
+    when  CO_ANO = '2018' then '#  252018'
+    when  CO_ANO = '2019' then '#  262019'
+    when  CO_ANO = '2020' then '#  272020'
+    when  CO_ANO = '2021' then '#  282021'
+    when  CO_ANO = '2022' then '#  292022'
+else 'Ignorado' end)
+having sum(QT_DOSE) > 0 
+order by 1,2 
+
+ -->
+<!-- connect OK -->
+<!-- execute OK -->
+<!-- fetch   OK -->
+
+<!-- Tempo SQL execute() + fetchall() =  1.57800006866  segundos -->
+<!-- Google Chart tables-->
+<script type='text/javascript' src='https://www.google.com/jsapi'></script>
+    <script type='text/javascript'>
+      google.load('visualization', '1', {packages:['table']});
+      google.setOnLoadCallback(drawTable);
+      function drawTable() {
+        var data = new google.visualization.DataTable();
+        data.addColumn('string','Imunobiológicos');
+        data.addColumn('number','2015');
+        data.addColumn('number','2016');
+        data.addColumn('number','2017');
+        data.addColumn('number','2018');
+        data.addColumn('number','2019');
+        data.addColumn('number','2020');
+        data.addColumn('number','2021');
+        data.addColumn('number','2022');
+        data.addColumn('number',' Total');
+        data.addRows([
+           [" Total" ,{v: 7636.0 ,f: '7.636'} ,{v: 6175.0 ,f: '6.175'} ,{v: 9035.0 ,f: '9.035'} ,{v: 5702.0 ,f: '5.702'} ,{v: 3486.0 ,f: '3.486'} ,{v: 2818.0 ,f: '2.818'} ,{v: 2960.0 ,f: '2.960'} ,{v: 2521.0 ,f: '2.521'} ,{v: 40333.0 ,f: '40.333'} ]
+         , ["BCG (BCG)" ,{v: 92.0 ,f: '92'} ,{v: 61.0 ,f: '61'} ,{v: 67.0 ,f: '67'} ,{v: 86.0 ,f: '86'} ,{v: 44.0 ,f: '44'} ,{v: 44.0 ,f: '44'} ,{v: 21.0 ,f: '21'} ,{v: 28.0 ,f: '28'} ,{v: 443.0 ,f: '443'} ]
+         , ["Febre Amarela (FA)" ,{v: 1476.0 ,f: '1.476'} ,{v: 758.0 ,f: '758'} ,{v: 1121.0 ,f: '1.121'} ,{v: 346.0 ,f: '346'} ,{v: 146.0 ,f: '146'} ,{v: 226.0 ,f: '226'} ,{v: 199.0 ,f: '199'} ,{v: 192.0 ,f: '192'} ,{v: 4464.0 ,f: '4.464'} ]
+         , ["Hepatite A (HA)" ,{v: 142.0 ,f: '142'} ,{v: 86.0 ,f: '86'} ,{v: 194.0 ,f: '194'} ,{v: 105.0 ,f: '105'} ,{v: 99.0 ,f: '99'} ,{v: 58.0 ,f: '58'} ,{v: 70.0 ,f: '70'} ,{v: 47.0 ,f: '47'} ,{v: 801.0 ,f: '801'} ]
+         , ["Hepatite B (HB)" ,{v: 1097.0 ,f: '1.097'} ,{v: 531.0 ,f: '531'} ,{v: 1373.0 ,f: '1.373'} ,{v: 496.0 ,f: '496'} ,{v: 223.0 ,f: '223'} ,{v: 161.0 ,f: '161'} ,{v: 147.0 ,f: '147'} ,{v: 143.0 ,f: '143'} ,{v: 4171.0 ,f: '4.171'} ]
+         , ["Influenza (INF)" ,{v: 0 ,f: '-'} ,{v: 0 ,f: '-'} ,{v: 4.0 ,f: '4'} ,{v: 0 ,f: '-'} ,{v: 0 ,f: '-'} ,{v: 0 ,f: '-'} ,{v: 0 ,f: '-'} ,{v: 0 ,f: '-'} ,{v: 4.0 ,f: '4'} ]
+         , ["Influenza (Gestantes) (INF)" ,{v: 0 ,f: '-'} ,{v: 0 ,f: '-'} ,{v: 2.0 ,f: '2'} ,{v: 0 ,f: '-'} ,{v: 0 ,f: '-'} ,{v: 0 ,f: '-'} ,{v: 0 ,f: '-'} ,{v: 0 ,f: '-'} ,{v: 2.0 ,f: '2'} ]
+         , ["Raiva - Cultivo Celular/Vero (RV)" ,{v: 0 ,f: '-'} ,{v: 4.0 ,f: '4'} ,{v: 6.0 ,f: '6'} ,{v: 0 ,f: '-'} ,{v: 0 ,f: '-'} ,{v: 0 ,f: '-'} ,{v: 1.0 ,f: '1'} ,{v: 0 ,f: '-'} ,{v: 11.0 ,f: '11'} ]
+         , ["Varicela" ,{v: 0 ,f: '-'} ,{v: 0 ,f: '-'} ,{v: 0 ,f: '-'} ,{v: 148.0 ,f: '148'} ,{v: 97.0 ,f: '97'} ,{v: 83.0 ,f: '83'} ,{v: 126.0 ,f: '126'} ,{v: 137.0 ,f: '137'} ,{v: 591.0 ,f: '591'} ]
+         , ["Dupla Adulto (dT)" ,{v: 1535.0 ,f: '1.535'} ,{v: 385.0 ,f: '385'} ,{v: 801.0 ,f: '801'} ,{v: 223.0 ,f: '223'} ,{v: 92.0 ,f: '92'} ,{v: 98.0 ,f: '98'} ,{v: 150.0 ,f: '150'} ,{v: 101.0 ,f: '101'} ,{v: 3385.0 ,f: '3.385'} ]
+         , ["Dupla Infantil (DT)" ,{v: 0 ,f: '-'} ,{v: 0 ,f: '-'} ,{v: 0 ,f: '-'} ,{v: 0 ,f: '-'} ,{v: 0 ,f: '-'} ,{v: 0 ,f: '-'} ,{v: 1.0 ,f: '1'} ,{v: 0 ,f: '-'} ,{v: 1.0 ,f: '1'} ]
+         , ["Poliomielite inativada (VIP)" ,{v: 285.0 ,f: '285'} ,{v: 452.0 ,f: '452'} ,{v: 435.0 ,f: '435'} ,{v: 421.0 ,f: '421'} ,{v: 343.0 ,f: '343'} ,{v: 258.0 ,f: '258'} ,{v: 307.0 ,f: '307'} ,{v: 238.0 ,f: '238'} ,{v: 2739.0 ,f: '2.739'} ]
+         , ["Meningocócica Conjugada - C (MncC)" ,{v: 349.0 ,f: '349'} ,{v: 461.0 ,f: '461'} ,{v: 776.0 ,f: '776'} ,{v: 589.0 ,f: '589'} ,{v: 421.0 ,f: '421'} ,{v: 239.0 ,f: '239'} ,{v: 297.0 ,f: '297'} ,{v: 232.0 ,f: '232'} ,{v: 3364.0 ,f: '3.364'} ]
+         , ["Oral Poliomielite (VOP)" ,{v: 374.0 ,f: '374'} ,{v: 142.0 ,f: '142'} ,{v: 315.0 ,f: '315'} ,{v: 236.0 ,f: '236'} ,{v: 195.0 ,f: '195'} ,{v: 149.0 ,f: '149'} ,{v: 123.0 ,f: '123'} ,{v: 139.0 ,f: '139'} ,{v: 1673.0 ,f: '1.673'} ]
+         , ["Oral de Rotavírus Humano (VORH)" ,{v: 231.0 ,f: '231'} ,{v: 271.0 ,f: '271'} ,{v: 218.0 ,f: '218'} ,{v: 263.0 ,f: '263'} ,{v: 213.0 ,f: '213'} ,{v: 163.0 ,f: '163'} ,{v: 165.0 ,f: '165'} ,{v: 116.0 ,f: '116'} ,{v: 1640.0 ,f: '1.640'} ]
+         , ["Pentavalente (DTP+HB+Hib) (PENTA)" ,{v: 408.0 ,f: '408'} ,{v: 456.0 ,f: '456'} ,{v: 429.0 ,f: '429'} ,{v: 426.0 ,f: '426'} ,{v: 277.0 ,f: '277'} ,{v: 331.0 ,f: '331'} ,{v: 311.0 ,f: '311'} ,{v: 238.0 ,f: '238'} ,{v: 2876.0 ,f: '2.876'} ]
+         , ["Pneumocócica 10valente" ,{v: 414.0 ,f: '414'} ,{v: 497.0 ,f: '497'} ,{v: 380.0 ,f: '380'} ,{v: 375.0 ,f: '375'} ,{v: 350.0 ,f: '350'} ,{v: 219.0 ,f: '219'} ,{v: 294.0 ,f: '294'} ,{v: 213.0 ,f: '213'} ,{v: 2742.0 ,f: '2.742'} ]
+         , ["Pneumocócica Polissacarídica 23 Valente (Pn23)" ,{v: 0 ,f: '-'} ,{v: 0 ,f: '-'} ,{v: 8.0 ,f: '8'} ,{v: 6.0 ,f: '6'} ,{v: 0 ,f: '-'} ,{v: 0 ,f: '-'} ,{v: 0 ,f: '-'} ,{v: 0 ,f: '-'} ,{v: 14.0 ,f: '14'} ]
+         , ["Tríplice Acelular (DTPa)" ,{v: 143.0 ,f: '143'} ,{v: 0 ,f: '-'} ,{v: 0 ,f: '-'} ,{v: 0 ,f: '-'} ,{v: 0 ,f: '-'} ,{v: 1.0 ,f: '1'} ,{v: 0 ,f: '-'} ,{v: 0 ,f: '-'} ,{v: 144.0 ,f: '144'} ]
+         , ["Tríplice Bacteriana (DTP)" ,{v: 288.0 ,f: '288'} ,{v: 253.0 ,f: '253'} ,{v: 229.0 ,f: '229'} ,{v: 224.0 ,f: '224'} ,{v: 142.0 ,f: '142'} ,{v: 164.0 ,f: '164'} ,{v: 158.0 ,f: '158'} ,{v: 171.0 ,f: '171'} ,{v: 1629.0 ,f: '1.629'} ]
+         , ["Tríplice Viral (SCR)" ,{v: 307.0 ,f: '307'} ,{v: 1423.0 ,f: '1.423'} ,{v: 1544.0 ,f: '1.544'} ,{v: 1045.0 ,f: '1.045'} ,{v: 462.0 ,f: '462'} ,{v: 342.0 ,f: '342'} ,{v: 316.0 ,f: '316'} ,{v: 292.0 ,f: '292'} ,{v: 5731.0 ,f: '5.731'} ]
+         , ["Imunoglobulina humana anti-Rábica (IGHR)" ,{v: 0 ,f: '-'} ,{v: 0 ,f: '-'} ,{v: 0 ,f: '-'} ,{v: 0 ,f: '-'} ,{v: 0 ,f: '-'} ,{v: 0 ,f: '-'} ,{v: 0 ,f: '-'} ,{v: 2.0 ,f: '2'} ,{v: 2.0 ,f: '2'} ]
+         , ["Soro anti-Aracnídico (AC)" ,{v: 0 ,f: '-'} ,{v: 0 ,f: '-'} ,{v: 11.0 ,f: '11'} ,{v: 1.0 ,f: '1'} ,{v: 35.0 ,f: '35'} ,{v: 12.0 ,f: '12'} ,{v: 23.0 ,f: '23'} ,{v: 17.0 ,f: '17'} ,{v: 99.0 ,f: '99'} ]
+         , ["Soro anti-Botrópico (BO)" ,{v: 0 ,f: '-'} ,{v: 5.0 ,f: '5'} ,{v: 4.0 ,f: '4'} ,{v: 9.0 ,f: '9'} ,{v: 14.0 ,f: '14'} ,{v: 3.0 ,f: '3'} ,{v: 7.0 ,f: '7'} ,{v: 9.0 ,f: '9'} ,{v: 51.0 ,f: '51'} ]
+         , ["Soro anti-Botrópico-Laquético (BL)" ,{v: 0 ,f: '-'} ,{v: 0 ,f: '-'} ,{v: 0 ,f: '-'} ,{v: 0 ,f: '-'} ,{v: 0 ,f: '-'} ,{v: 1.0 ,f: '1'} ,{v: 0 ,f: '-'} ,{v: 0 ,f: '-'} ,{v: 1.0 ,f: '1'} ]
+         , ["Soro anti-Escorpiônico (ES)" ,{v: 0 ,f: '-'} ,{v: 4.0 ,f: '4'} ,{v: 0 ,f: '-'} ,{v: 0 ,f: '-'} ,{v: 0 ,f: '-'} ,{v: 0 ,f: '-'} ,{v: 0 ,f: '-'} ,{v: 0 ,f: '-'} ,{v: 4.0 ,f: '4'} ]
+         , ["Tetraviral (sarampo, rubéola, caxumbae varicela)" ,{v: 91.0 ,f: '91'} ,{v: 110.0 ,f: '110'} ,{v: 160.0 ,f: '160'} ,{v: 104.0 ,f: '104'} ,{v: 104.0 ,f: '104'} ,{v: 36.0 ,f: '36'} ,{v: 1.0 ,f: '1'} ,{v: 14.0 ,f: '14'} ,{v: 620.0 ,f: '620'} ]
+         , ["HPV Quadrivalente - Feminino" ,{v: 404.0 ,f: '404'} ,{v: 214.0 ,f: '214'} ,{v: 330.0 ,f: '330'} ,{v: 234.0 ,f: '234'} ,{v: 89.0 ,f: '89'} ,{v: 86.0 ,f: '86'} ,{v: 116.0 ,f: '116'} ,{v: 62.0 ,f: '62'} ,{v: 1535.0 ,f: '1.535'} ]
+         , ["HPV Quadrivalente - Masculino" ,{v: 0 ,f: '-'} ,{v: 1.0 ,f: '1'} ,{v: 524.0 ,f: '524'} ,{v: 283.0 ,f: '283'} ,{v: 83.0 ,f: '83'} ,{v: 43.0 ,f: '43'} ,{v: 31.0 ,f: '31'} ,{v: 36.0 ,f: '36'} ,{v: 1001.0 ,f: '1.001'} ]
+         , ["dT/dTpa Gestante" ,{v: 0 ,f: '-'} ,{v: 0 ,f: '-'} ,{v: 0 ,f: '-'} ,{v: 0 ,f: '-'} ,{v: 0 ,f: '-'} ,{v: 34.0 ,f: '34'} ,{v: 9.0 ,f: '9'} ,{v: 21.0 ,f: '21'} ,{v: 64.0 ,f: '64'} ]
+         , ["Meningocócica ACWY135" ,{v: 0 ,f: '-'} ,{v: 0 ,f: '-'} ,{v: 0 ,f: '-'} ,{v: 0 ,f: '-'} ,{v: 0 ,f: '-'} ,{v: 15.0 ,f: '15'} ,{v: 61.0 ,f: '61'} ,{v: 38.0 ,f: '38'} ,{v: 114.0 ,f: '114'} ]
+         , ["dTpa" ,{v: 0 ,f: '-'} ,{v: 61.0 ,f: '61'} ,{v: 104.0 ,f: '104'} ,{v: 82.0 ,f: '82'} ,{v: 57.0 ,f: '57'} ,{v: 52.0 ,f: '52'} ,{v: 26.0 ,f: '26'} ,{v: 35.0 ,f: '35'} ,{v: 417.0 ,f: '417'} ]
+        ]);
+
+
+        var table = new google.visualization.Table(document.getElementById('table_div'));
+        var cssClasses = {headerCell: 'google-visualization-table-th cabecColuna'};
+         table.draw(data,{allowHtml: true,showRowNumber: false, frozenColumns: 1, cssClassNames: cssClasses})
+      }
+    </script>
+
+<div id='table_div' style='width: 100%; height: 100%'></div>
+
+<DIV CLASS="nivel2">
+<br/>
+<table class="escondido">
+<tr>
+<td><A HREF=csv/dpnibr17975177762.xlsx>Copia para Excel</A></td>
+<td><A HREF=csv/dpnibr17975177762.csv>Salva como CSV</A></td>
+<td><A HREF=csv/dpnibr17975177762.tab>Copia para TabWin</A></td>
+</tr></table>
+</DIV>
+<p>
+<p>
+</div>
+
+<div class="container">
+
+<link rel="stylesheet" href="CITO/tabnetbds.css" type="text/css">
+
+ <div align="left" style="width: 750px; height: 100%" ><strong>Fonte:</strong> <a href="http://pni.datasus.gov.br/" target="_blank">Sistema de Informação do Programa Nacional de Imunizações (SI-PNI/CGPNI/DEIDT/SVS/MS)</a></div><br><br>
+
+ <div align="left" style="width: 750px; height: 100%" ><strong>Notas:</strong></div>
+
+<div align="left" style="width: 750px; height: 100%" ><ul></div>
+
+<div align="left" style="width: 750px; height: 100%" ><li>As bases de dados disponíveis envolvem as vacinações a partir de 1994 até 2022.</li></div>
+
+<div align="left" style="width: 750px; height: 100%" ><li>Os dados a partir de 2023 encontram-se disponíveis nos painéis de <a href="https://infoms.saude.gov.br/extensions/SEIDIGI_DEMAS_VACINACAO_CALENDARIO_NACIONAL_MENU_DOSES/SEIDIGI_DEMAS_VACINACAO_CALENDARIO_NACIONAL_MENU_DOSES.html" target="_blank">DOSES APLICADAS.</a></li></div>
+
+<div align="left" style="width: 750px; height: 100%" ><li>Última atualização dos dados: maio de 2023.</div>
+
+ </li>
+
+</ul>
+
+ <BR>
+
+ <p>
+
+ <p>
+
+</center>
+</body></html>

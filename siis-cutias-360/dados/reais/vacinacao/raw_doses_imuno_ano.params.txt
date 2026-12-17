@@ -1,0 +1,37 @@
+POST https://tabnet.datasus.gov.br/cgi/webtabx.exe?bd_pni/dpnibr.def
+Form page: https://tabnet.datasus.gov.br/cgi/dhdat.exe?bd_pni/dpnibr.def
+Linha = Imunobiológicos|FATO.CO_IMUNO|1|bd_pni\cnv\IMUNO.CNV
+Coluna = Ano|CO_ANO|1|BD_pni\CNV\ANO.CNV
+Incremento = Doses_aplicadas|QT_DOSE
+PAno = 2022|2022|4
+PAno = 2021|2021|4
+PAno = 2020|2020|4
+PAno = 2019|2019|4
+PAno = 2018|2018|4
+PAno = 2017|2017|4
+PAno = 2016|2016|4
+PAno = 2015|2015|4
+SRegião = TODAS_AS_CATEGORIAS__
+SUnidade da Federação = TODAS_AS_CATEGORIAS__
+SMunicípio = 160021 CUTIAS|160021|6
+SCapital = TODAS_AS_CATEGORIAS__
+SRegião de Saúde (CIR) = TODAS_AS_CATEGORIAS__
+SMacrorregião de Saúde = TODAS_AS_CATEGORIAS__
+SMicrorregião IBGE = TODAS_AS_CATEGORIAS__
+SRegião Metropolitana - RIDE = TODAS_AS_CATEGORIAS__
+STerritório da Cidadania = TODAS_AS_CATEGORIAS__
+SMesorregião PNDR = TODAS_AS_CATEGORIAS__
+SAmazônia Legal = TODAS_AS_CATEGORIAS__
+SSemiárido = TODAS_AS_CATEGORIAS__
+SFaixa de Fronteira = TODAS_AS_CATEGORIAS__
+SZona de Fronteira = TODAS_AS_CATEGORIAS__
+SMunicípio de extrema pobreza = TODAS_AS_CATEGORIAS__
+SImunobiológicos = TODAS_AS_CATEGORIAS__
+SDose = TODAS_AS_CATEGORIAS__
+SAno/mês = TODAS_AS_CATEGORIAS__
+SFaixa_Etária = TODAS_AS_CATEGORIAS__
+nomedef = bd_pni/dpnibr.def
+grafico = 
+
+URL-encoded body (latin-1):
+Linha=Imunobiol%F3gicos%7CFATO.CO_IMUNO%7C1%7Cbd_pni%5Ccnv%5CIMUNO.CNV&Coluna=Ano%7CCO_ANO%7C1%7CBD_pni%5CCNV%5CANO.CNV&Incremento=Doses_aplicadas%7CQT_DOSE&PAno=2022%7C2022%7C4&PAno=2021%7C2021%7C4&PAno=2020%7C2020%7C4&PAno=2019%7C2019%7C4&PAno=2018%7C2018%7C4&PAno=2017%7C2017%7C4&PAno=2016%7C2016%7C4&PAno=2015%7C2015%7C4&SRegi%E3o=TODAS_AS_CATEGORIAS__&SUnidade+da+Federa%E7%E3o=TODAS_AS_CATEGORIAS__&SMunic%EDpio=160021+CUTIAS%7C160021%7C6&SCapital=TODAS_AS_CATEGORIAS__&SRegi%E3o+de+Sa%FAde+%28CIR%29=TODAS_AS_CATEGORIAS__&SMacrorregi%E3o+de+Sa%FAde=TODAS_AS_CATEGORIAS__&SMicrorregi%E3o+IBGE=TODAS_AS_CATEGORIAS__&SRegi%E3o+Metropolitana+-+RIDE=TODAS_AS_CATEGORIAS__&STerrit%F3rio+da+Cidadania=TODAS_AS_CATEGORIAS__&SMesorregi%E3o+PNDR=TODAS_AS_CATEGORIAS__&SAmaz%F4nia+Legal=TODAS_AS_CATEGORIAS__&SSemi%E1rido=TODAS_AS_CATEGORIAS__&SFaixa+de+Fronteira=TODAS_AS_CATEGORIAS__&SZona+de+Fronteira=TODAS_AS_CATEGORIAS__&SMunic%EDpio+de+extrema+pobreza=TODAS_AS_CATEGORIAS__&SImunobiol%F3gicos=TODAS_AS_CATEGORIAS__&SDose=TODAS_AS_CATEGORIAS__&SAno%2Fm%EAs=TODAS_AS_CATEGORIAS__&SFaixa_Et%E1ria=TODAS_AS_CATEGORIAS__&nomedef=bd_pni%2Fdpnibr.def&grafico=

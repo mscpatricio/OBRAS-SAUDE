@@ -1,0 +1,80 @@
+indicador_id,indicador,ano,valor
+78192,IDEB - rede publica (etapa nao especificada pela API; ver IBGE Cidades),2005,3.3
+78192,IDEB - rede publica (etapa nao especificada pela API; ver IBGE Cidades),2007,3.1
+78192,IDEB - rede publica (etapa nao especificada pela API; ver IBGE Cidades),2009,2.9
+78192,IDEB - rede publica (etapa nao especificada pela API; ver IBGE Cidades),2011,3.5
+78192,IDEB - rede publica (etapa nao especificada pela API; ver IBGE Cidades),2013,3.6
+78192,IDEB - rede publica (etapa nao especificada pela API; ver IBGE Cidades),2015,3.7
+78192,IDEB - rede publica (etapa nao especificada pela API; ver IBGE Cidades),2017,2.5
+78192,IDEB - rede publica (etapa nao especificada pela API; ver IBGE Cidades),2019,-
+78192,IDEB - rede publica (etapa nao especificada pela API; ver IBGE Cidades),2021,-
+78192,IDEB - rede publica (etapa nao especificada pela API; ver IBGE Cidades),2023,3.9
+78192,IDEB - rede publica (etapa nao especificada pela API; ver IBGE Cidades),2025,4.1
+29765,Salario medio mensal dos trabalhadores formais (salarios minimos),2006,"1,2"
+29765,Salario medio mensal dos trabalhadores formais (salarios minimos),2007,1.3
+29765,Salario medio mensal dos trabalhadores formais (salarios minimos),2008,1.4
+29765,Salario medio mensal dos trabalhadores formais (salarios minimos),2009,1.4
+29765,Salario medio mensal dos trabalhadores formais (salarios minimos),2010,1.3
+29765,Salario medio mensal dos trabalhadores formais (salarios minimos),2011,1.3
+29765,Salario medio mensal dos trabalhadores formais (salarios minimos),2012,1.3
+29765,Salario medio mensal dos trabalhadores formais (salarios minimos),2013,1.3
+29765,Salario medio mensal dos trabalhadores formais (salarios minimos),2014,1.3
+29765,Salario medio mensal dos trabalhadores formais (salarios minimos),2015,1.3
+29765,Salario medio mensal dos trabalhadores formais (salarios minimos),2016,1.2
+29765,Salario medio mensal dos trabalhadores formais (salarios minimos),2017,1.1
+29765,Salario medio mensal dos trabalhadores formais (salarios minimos),2018,1.4
+29765,Salario medio mensal dos trabalhadores formais (salarios minimos),2019,1.3
+29765,Salario medio mensal dos trabalhadores formais (salarios minimos),2020,1.4
+29765,Salario medio mensal dos trabalhadores formais (salarios minimos),2021,1.5
+30279,Taxa de mortalidade infantil (obitos por mil nascidos vivos),2006,35.71
+30279,Taxa de mortalidade infantil (obitos por mil nascidos vivos),2007,21.74
+30279,Taxa de mortalidade infantil (obitos por mil nascidos vivos),2008,20
+30279,Taxa de mortalidade infantil (obitos por mil nascidos vivos),2009,13.33
+30279,Taxa de mortalidade infantil (obitos por mil nascidos vivos),2010,65.79
+30279,Taxa de mortalidade infantil (obitos por mil nascidos vivos),2011,34.48
+30279,Taxa de mortalidade infantil (obitos por mil nascidos vivos),2012,14.71
+30279,Taxa de mortalidade infantil (obitos por mil nascidos vivos),2013,-
+30279,Taxa de mortalidade infantil (obitos por mil nascidos vivos),2014,24.69
+30279,Taxa de mortalidade infantil (obitos por mil nascidos vivos),2015,-
+30279,Taxa de mortalidade infantil (obitos por mil nascidos vivos),2016,11.24
+30279,Taxa de mortalidade infantil (obitos por mil nascidos vivos),2017,37.74
+30279,Taxa de mortalidade infantil (obitos por mil nascidos vivos),2018,8.47
+30279,Taxa de mortalidade infantil (obitos por mil nascidos vivos),2019,33.33
+30279,Taxa de mortalidade infantil (obitos por mil nascidos vivos),2020,8.85
+30279,Taxa de mortalidade infantil (obitos por mil nascidos vivos),2021,25.64
+30279,Taxa de mortalidade infantil (obitos por mil nascidos vivos),2022,-
+30279,Taxa de mortalidade infantil (obitos por mil nascidos vivos),2023,26.32
+30279,Taxa de mortalidade infantil (obitos por mil nascidos vivos),2024,20.2
+30279,Taxa de mortalidade infantil (obitos por mil nascidos vivos),2025,-
+47001,PIB per capita (R$),2010,8524.48
+47001,PIB per capita (R$),2011,9293.27
+47001,PIB per capita (R$),2012,10550.90
+47001,PIB per capita (R$),2013,11247.13
+47001,PIB per capita (R$),2014,11256.01
+47001,PIB per capita (R$),2015,11872.81
+47001,PIB per capita (R$),2016,12380.88
+47001,PIB per capita (R$),2017,12913.99
+47001,PIB per capita (R$),2018,12993.92
+47001,PIB per capita (R$),2019,13864.05
+47001,PIB per capita (R$),2020,14355.98
+47001,PIB per capita (R$),2021,15279.41
+47001,PIB per capita (R$),2022,21190.45
+47001,PIB per capita (R$),2023,25859.56
+60029,Arborizacao de vias publicas (%),2010,31.7
+60029,Arborizacao de vias publicas (%),2022,50.55
+60030,Esgotamento sanitario adequado (%),2010,0.6
+60030,Esgotamento sanitario adequado (%),2022,0.81
+60037,% pop. com rendimento nominal mensal per capita ate 1/2 salario minimo,2010,46.4
+60032,Internacoes por diarreia pelo SUS (por 100 mil hab.),2012,-
+60032,Internacoes por diarreia pelo SUS (por 100 mil hab.),2013,-
+60032,Internacoes por diarreia pelo SUS (por 100 mil hab.),2014,-
+60032,Internacoes por diarreia pelo SUS (por 100 mil hab.),2015,-
+60032,Internacoes por diarreia pelo SUS (por 100 mil hab.),2016,-
+60032,Internacoes por diarreia pelo SUS (por 100 mil hab.),2017,-
+60032,Internacoes por diarreia pelo SUS (por 100 mil hab.),2018,-
+60032,Internacoes por diarreia pelo SUS (por 100 mil hab.),2019,-
+60032,Internacoes por diarreia pelo SUS (por 100 mil hab.),2020,-
+60032,Internacoes por diarreia pelo SUS (por 100 mil hab.),2021,-
+60032,Internacoes por diarreia pelo SUS (por 100 mil hab.),2022,-
+60032,Internacoes por diarreia pelo SUS (por 100 mil hab.),2024,0.0
+60048,Transferencias correntes / receitas correntes (%),2025,94.31

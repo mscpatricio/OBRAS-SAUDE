@@ -1,0 +1,37 @@
+cod_ibge,municipio,ano,mes,variavel,categoria,valor,unidade
+1600212,Cutias (AP),2015,,tipo_entrada,CASO NOVO,1,casos_confirmados
+1600212,Cutias (AP),2015,,tipo_entrada,RECIDIVA,0,casos_confirmados
+1600212,Cutias (AP),2015,,tipo_entrada,TRANSFERÊNCIA,0,casos_confirmados
+1600212,Cutias (AP),2016,,tipo_entrada,CASO NOVO,0,casos_confirmados
+1600212,Cutias (AP),2016,,tipo_entrada,RECIDIVA,0,casos_confirmados
+1600212,Cutias (AP),2016,,tipo_entrada,TRANSFERÊNCIA,0,casos_confirmados
+1600212,Cutias (AP),2017,,tipo_entrada,CASO NOVO,2,casos_confirmados
+1600212,Cutias (AP),2017,,tipo_entrada,RECIDIVA,0,casos_confirmados
+1600212,Cutias (AP),2017,,tipo_entrada,TRANSFERÊNCIA,1,casos_confirmados
+1600212,Cutias (AP),2018,,tipo_entrada,CASO NOVO,1,casos_confirmados
+1600212,Cutias (AP),2018,,tipo_entrada,RECIDIVA,1,casos_confirmados
+1600212,Cutias (AP),2018,,tipo_entrada,TRANSFERÊNCIA,0,casos_confirmados
+1600212,Cutias (AP),2019,,tipo_entrada,CASO NOVO,2,casos_confirmados
+1600212,Cutias (AP),2019,,tipo_entrada,RECIDIVA,0,casos_confirmados
+1600212,Cutias (AP),2019,,tipo_entrada,TRANSFERÊNCIA,0,casos_confirmados
+1600212,Cutias (AP),2020,,tipo_entrada,CASO NOVO,2,casos_confirmados
+1600212,Cutias (AP),2020,,tipo_entrada,RECIDIVA,0,casos_confirmados
+1600212,Cutias (AP),2020,,tipo_entrada,TRANSFERÊNCIA,0,casos_confirmados
+1600212,Cutias (AP),2021,,tipo_entrada,CASO NOVO,0,casos_confirmados
+1600212,Cutias (AP),2021,,tipo_entrada,RECIDIVA,0,casos_confirmados
+1600212,Cutias (AP),2021,,tipo_entrada,TRANSFERÊNCIA,0,casos_confirmados
+1600212,Cutias (AP),2022,,tipo_entrada,CASO NOVO,0,casos_confirmados
+1600212,Cutias (AP),2022,,tipo_entrada,RECIDIVA,0,casos_confirmados
+1600212,Cutias (AP),2022,,tipo_entrada,TRANSFERÊNCIA,0,casos_confirmados
+1600212,Cutias (AP),2023,,tipo_entrada,CASO NOVO,3,casos_confirmados
+1600212,Cutias (AP),2023,,tipo_entrada,RECIDIVA,0,casos_confirmados
+1600212,Cutias (AP),2023,,tipo_entrada,TRANSFERÊNCIA,0,casos_confirmados
+1600212,Cutias (AP),2024,,tipo_entrada,CASO NOVO,3,casos_confirmados
+1600212,Cutias (AP),2024,,tipo_entrada,RECIDIVA,0,casos_confirmados
+1600212,Cutias (AP),2024,,tipo_entrada,TRANSFERÊNCIA,0,casos_confirmados
+1600212,Cutias (AP),2025,,tipo_entrada,CASO NOVO,2,casos_confirmados
+1600212,Cutias (AP),2025,,tipo_entrada,RECIDIVA,0,casos_confirmados
+1600212,Cutias (AP),2025,,tipo_entrada,TRANSFERÊNCIA,0,casos_confirmados
+1600212,Cutias (AP),2026,,tipo_entrada,CASO NOVO,1,casos_confirmados
+1600212,Cutias (AP),2026,,tipo_entrada,RECIDIVA,0,casos_confirmados
+1600212,Cutias (AP),2026,,tipo_entrada,TRANSFERÊNCIA,0,casos_confirmados

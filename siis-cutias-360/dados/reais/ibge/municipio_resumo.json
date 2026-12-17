@@ -1,0 +1,32 @@
+{
+ "codigo_ibge": 1600212,
+ "codigo_datasus": 160021,
+ "nome": "Cutias",
+ "uf": "AP",
+ "microrregiao": "Macapá",
+ "mesorregiao": "Sul do Amapá",
+ "regiao_imediata": "Oiapoque",
+ "regiao_intermediaria": "Oiapoque - Porto Grande",
+ "area_km2": 2179.114,
+ "centroide_poligono": {
+  "longitude": -50.4871,
+  "latitude": 1.0356
+ },
+ "censo2022": {
+  "populacao": 4461,
+  "variacao_absoluta_2010_2022": -235,
+  "taxa_crescimento_geometrico_aa": -0.43,
+  "densidade_hab_km2": 2.05,
+  "homens": 2291,
+  "mulheres": 2170,
+  "urbana": 2833,
+  "rural": 1628,
+  "domicilios_particulares_permanentes_ocupados": 1156,
+  "media_moradores_por_domicilio": 3.83
+ },
+ "estimativas": {
+  "2024": 4725,
+  "2025": 4723,
+  "2026": 4722
+ }
+}

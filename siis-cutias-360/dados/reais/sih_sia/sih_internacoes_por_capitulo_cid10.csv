@@ -1,0 +1,229 @@
+cod_ibge,municipio,ano,mes,variavel,categoria,valor,unidade
+1600212,Cutias (AP),2015,,capitulo_cid10,I.   Algumas doenças infecciosas e parasitárias,2,internacoes
+1600212,Cutias (AP),2015,,capitulo_cid10,II.  Neoplasias (tumores),1,internacoes
+1600212,Cutias (AP),2015,,capitulo_cid10,III. Doenças sangue órgãos hemat e transt imunitár,0,internacoes
+1600212,Cutias (AP),2015,,capitulo_cid10,IV.  Doenças endócrinas nutricionais e metabólicas,1,internacoes
+1600212,Cutias (AP),2015,,capitulo_cid10,V.   Transtornos mentais e comportamentais,0,internacoes
+1600212,Cutias (AP),2015,,capitulo_cid10,VI.  Doenças do sistema nervoso,2,internacoes
+1600212,Cutias (AP),2015,,capitulo_cid10,VIII.Doenças do ouvido e da apófise mastóide,0,internacoes
+1600212,Cutias (AP),2015,,capitulo_cid10,IX.  Doenças do aparelho circulatório,1,internacoes
+1600212,Cutias (AP),2015,,capitulo_cid10,X.   Doenças do aparelho respiratório,8,internacoes
+1600212,Cutias (AP),2015,,capitulo_cid10,XI.  Doenças do aparelho digestivo,4,internacoes
+1600212,Cutias (AP),2015,,capitulo_cid10,XII. Doenças da pele e do tecido subcutâneo,1,internacoes
+1600212,Cutias (AP),2015,,capitulo_cid10,XIII.Doenças sist osteomuscular e tec conjuntivo,1,internacoes
+1600212,Cutias (AP),2015,,capitulo_cid10,XIV. Doenças do aparelho geniturinário,3,internacoes
+1600212,Cutias (AP),2015,,capitulo_cid10,XV.  Gravidez parto e puerpério,60,internacoes
+1600212,Cutias (AP),2015,,capitulo_cid10,XVI. Algumas afec originadas no período perinatal,0,internacoes
+1600212,Cutias (AP),2015,,capitulo_cid10,XVII.Malf cong deformid e anomalias cromossômicas,0,internacoes
+1600212,Cutias (AP),2015,,capitulo_cid10,XVIII.Sint sinais e achad anorm ex clín e laborat,1,internacoes
+1600212,Cutias (AP),2015,,capitulo_cid10,XIX. Lesões enven e alg out conseq causas externas,3,internacoes
+1600212,Cutias (AP),2015,,capitulo_cid10,XXI. Contatos com serviços de saúde,0,internacoes
+1600212,Cutias (AP),2016,,capitulo_cid10,I.   Algumas doenças infecciosas e parasitárias,1,internacoes
+1600212,Cutias (AP),2016,,capitulo_cid10,II.  Neoplasias (tumores),0,internacoes
+1600212,Cutias (AP),2016,,capitulo_cid10,III. Doenças sangue órgãos hemat e transt imunitár,0,internacoes
+1600212,Cutias (AP),2016,,capitulo_cid10,IV.  Doenças endócrinas nutricionais e metabólicas,1,internacoes
+1600212,Cutias (AP),2016,,capitulo_cid10,V.   Transtornos mentais e comportamentais,0,internacoes
+1600212,Cutias (AP),2016,,capitulo_cid10,VI.  Doenças do sistema nervoso,0,internacoes
+1600212,Cutias (AP),2016,,capitulo_cid10,VIII.Doenças do ouvido e da apófise mastóide,0,internacoes
+1600212,Cutias (AP),2016,,capitulo_cid10,IX.  Doenças do aparelho circulatório,6,internacoes
+1600212,Cutias (AP),2016,,capitulo_cid10,X.   Doenças do aparelho respiratório,5,internacoes
+1600212,Cutias (AP),2016,,capitulo_cid10,XI.  Doenças do aparelho digestivo,6,internacoes
+1600212,Cutias (AP),2016,,capitulo_cid10,XII. Doenças da pele e do tecido subcutâneo,0,internacoes
+1600212,Cutias (AP),2016,,capitulo_cid10,XIII.Doenças sist osteomuscular e tec conjuntivo,1,internacoes
+1600212,Cutias (AP),2016,,capitulo_cid10,XIV. Doenças do aparelho geniturinário,4,internacoes
+1600212,Cutias (AP),2016,,capitulo_cid10,XV.  Gravidez parto e puerpério,61,internacoes
+1600212,Cutias (AP),2016,,capitulo_cid10,XVI. Algumas afec originadas no período perinatal,10,internacoes
+1600212,Cutias (AP),2016,,capitulo_cid10,XVII.Malf cong deformid e anomalias cromossômicas,0,internacoes
+1600212,Cutias (AP),2016,,capitulo_cid10,XVIII.Sint sinais e achad anorm ex clín e laborat,0,internacoes
+1600212,Cutias (AP),2016,,capitulo_cid10,XIX. Lesões enven e alg out conseq causas externas,1,internacoes
+1600212,Cutias (AP),2016,,capitulo_cid10,XXI. Contatos com serviços de saúde,0,internacoes
+1600212,Cutias (AP),2017,,capitulo_cid10,I.   Algumas doenças infecciosas e parasitárias,0,internacoes
+1600212,Cutias (AP),2017,,capitulo_cid10,II.  Neoplasias (tumores),4,internacoes
+1600212,Cutias (AP),2017,,capitulo_cid10,III. Doenças sangue órgãos hemat e transt imunitár,0,internacoes
+1600212,Cutias (AP),2017,,capitulo_cid10,IV.  Doenças endócrinas nutricionais e metabólicas,2,internacoes
+1600212,Cutias (AP),2017,,capitulo_cid10,V.   Transtornos mentais e comportamentais,1,internacoes
+1600212,Cutias (AP),2017,,capitulo_cid10,VI.  Doenças do sistema nervoso,0,internacoes
+1600212,Cutias (AP),2017,,capitulo_cid10,VIII.Doenças do ouvido e da apófise mastóide,0,internacoes
+1600212,Cutias (AP),2017,,capitulo_cid10,IX.  Doenças do aparelho circulatório,7,internacoes
+1600212,Cutias (AP),2017,,capitulo_cid10,X.   Doenças do aparelho respiratório,2,internacoes
+1600212,Cutias (AP),2017,,capitulo_cid10,XI.  Doenças do aparelho digestivo,6,internacoes
+1600212,Cutias (AP),2017,,capitulo_cid10,XII. Doenças da pele e do tecido subcutâneo,2,internacoes
+1600212,Cutias (AP),2017,,capitulo_cid10,XIII.Doenças sist osteomuscular e tec conjuntivo,0,internacoes
+1600212,Cutias (AP),2017,,capitulo_cid10,XIV. Doenças do aparelho geniturinário,1,internacoes
+1600212,Cutias (AP),2017,,capitulo_cid10,XV.  Gravidez parto e puerpério,57,internacoes
+1600212,Cutias (AP),2017,,capitulo_cid10,XVI. Algumas afec originadas no período perinatal,3,internacoes
+1600212,Cutias (AP),2017,,capitulo_cid10,XVII.Malf cong deformid e anomalias cromossômicas,0,internacoes
+1600212,Cutias (AP),2017,,capitulo_cid10,XVIII.Sint sinais e achad anorm ex clín e laborat,0,internacoes
+1600212,Cutias (AP),2017,,capitulo_cid10,XIX. Lesões enven e alg out conseq causas externas,2,internacoes
+1600212,Cutias (AP),2017,,capitulo_cid10,XXI. Contatos com serviços de saúde,0,internacoes
+1600212,Cutias (AP),2018,,capitulo_cid10,I.   Algumas doenças infecciosas e parasitárias,1,internacoes
+1600212,Cutias (AP),2018,,capitulo_cid10,II.  Neoplasias (tumores),9,internacoes
+1600212,Cutias (AP),2018,,capitulo_cid10,III. Doenças sangue órgãos hemat e transt imunitár,1,internacoes
+1600212,Cutias (AP),2018,,capitulo_cid10,IV.  Doenças endócrinas nutricionais e metabólicas,0,internacoes
+1600212,Cutias (AP),2018,,capitulo_cid10,V.   Transtornos mentais e comportamentais,0,internacoes
+1600212,Cutias (AP),2018,,capitulo_cid10,VI.  Doenças do sistema nervoso,0,internacoes
+1600212,Cutias (AP),2018,,capitulo_cid10,VIII.Doenças do ouvido e da apófise mastóide,0,internacoes
+1600212,Cutias (AP),2018,,capitulo_cid10,IX.  Doenças do aparelho circulatório,3,internacoes
+1600212,Cutias (AP),2018,,capitulo_cid10,X.   Doenças do aparelho respiratório,9,internacoes
+1600212,Cutias (AP),2018,,capitulo_cid10,XI.  Doenças do aparelho digestivo,14,internacoes
+1600212,Cutias (AP),2018,,capitulo_cid10,XII. Doenças da pele e do tecido subcutâneo,1,internacoes
+1600212,Cutias (AP),2018,,capitulo_cid10,XIII.Doenças sist osteomuscular e tec conjuntivo,3,internacoes
+1600212,Cutias (AP),2018,,capitulo_cid10,XIV. Doenças do aparelho geniturinário,5,internacoes
+1600212,Cutias (AP),2018,,capitulo_cid10,XV.  Gravidez parto e puerpério,55,internacoes
+1600212,Cutias (AP),2018,,capitulo_cid10,XVI. Algumas afec originadas no período perinatal,4,internacoes
+1600212,Cutias (AP),2018,,capitulo_cid10,XVII.Malf cong deformid e anomalias cromossômicas,0,internacoes
+1600212,Cutias (AP),2018,,capitulo_cid10,XVIII.Sint sinais e achad anorm ex clín e laborat,0,internacoes
+1600212,Cutias (AP),2018,,capitulo_cid10,XIX. Lesões enven e alg out conseq causas externas,2,internacoes
+1600212,Cutias (AP),2018,,capitulo_cid10,XXI. Contatos com serviços de saúde,2,internacoes
+1600212,Cutias (AP),2019,,capitulo_cid10,I.   Algumas doenças infecciosas e parasitárias,2,internacoes
+1600212,Cutias (AP),2019,,capitulo_cid10,II.  Neoplasias (tumores),0,internacoes
+1600212,Cutias (AP),2019,,capitulo_cid10,III. Doenças sangue órgãos hemat e transt imunitár,0,internacoes
+1600212,Cutias (AP),2019,,capitulo_cid10,IV.  Doenças endócrinas nutricionais e metabólicas,0,internacoes
+1600212,Cutias (AP),2019,,capitulo_cid10,V.   Transtornos mentais e comportamentais,1,internacoes
+1600212,Cutias (AP),2019,,capitulo_cid10,VI.  Doenças do sistema nervoso,0,internacoes
+1600212,Cutias (AP),2019,,capitulo_cid10,VIII.Doenças do ouvido e da apófise mastóide,0,internacoes
+1600212,Cutias (AP),2019,,capitulo_cid10,IX.  Doenças do aparelho circulatório,4,internacoes
+1600212,Cutias (AP),2019,,capitulo_cid10,X.   Doenças do aparelho respiratório,8,internacoes
+1600212,Cutias (AP),2019,,capitulo_cid10,XI.  Doenças do aparelho digestivo,7,internacoes
+1600212,Cutias (AP),2019,,capitulo_cid10,XII. Doenças da pele e do tecido subcutâneo,1,internacoes
+1600212,Cutias (AP),2019,,capitulo_cid10,XIII.Doenças sist osteomuscular e tec conjuntivo,0,internacoes
+1600212,Cutias (AP),2019,,capitulo_cid10,XIV. Doenças do aparelho geniturinário,3,internacoes
+1600212,Cutias (AP),2019,,capitulo_cid10,XV.  Gravidez parto e puerpério,48,internacoes
+1600212,Cutias (AP),2019,,capitulo_cid10,XVI. Algumas afec originadas no período perinatal,5,internacoes
+1600212,Cutias (AP),2019,,capitulo_cid10,XVII.Malf cong deformid e anomalias cromossômicas,2,internacoes
+1600212,Cutias (AP),2019,,capitulo_cid10,XVIII.Sint sinais e achad anorm ex clín e laborat,2,internacoes
+1600212,Cutias (AP),2019,,capitulo_cid10,XIX. Lesões enven e alg out conseq causas externas,5,internacoes
+1600212,Cutias (AP),2019,,capitulo_cid10,XXI. Contatos com serviços de saúde,0,internacoes
+1600212,Cutias (AP),2020,,capitulo_cid10,I.   Algumas doenças infecciosas e parasitárias,8,internacoes
+1600212,Cutias (AP),2020,,capitulo_cid10,II.  Neoplasias (tumores),2,internacoes
+1600212,Cutias (AP),2020,,capitulo_cid10,III. Doenças sangue órgãos hemat e transt imunitár,0,internacoes
+1600212,Cutias (AP),2020,,capitulo_cid10,IV.  Doenças endócrinas nutricionais e metabólicas,0,internacoes
+1600212,Cutias (AP),2020,,capitulo_cid10,V.   Transtornos mentais e comportamentais,0,internacoes
+1600212,Cutias (AP),2020,,capitulo_cid10,VI.  Doenças do sistema nervoso,2,internacoes
+1600212,Cutias (AP),2020,,capitulo_cid10,VIII.Doenças do ouvido e da apófise mastóide,0,internacoes
+1600212,Cutias (AP),2020,,capitulo_cid10,IX.  Doenças do aparelho circulatório,3,internacoes
+1600212,Cutias (AP),2020,,capitulo_cid10,X.   Doenças do aparelho respiratório,3,internacoes
+1600212,Cutias (AP),2020,,capitulo_cid10,XI.  Doenças do aparelho digestivo,1,internacoes
+1600212,Cutias (AP),2020,,capitulo_cid10,XII. Doenças da pele e do tecido subcutâneo,0,internacoes
+1600212,Cutias (AP),2020,,capitulo_cid10,XIII.Doenças sist osteomuscular e tec conjuntivo,0,internacoes
+1600212,Cutias (AP),2020,,capitulo_cid10,XIV. Doenças do aparelho geniturinário,3,internacoes
+1600212,Cutias (AP),2020,,capitulo_cid10,XV.  Gravidez parto e puerpério,36,internacoes
+1600212,Cutias (AP),2020,,capitulo_cid10,XVI. Algumas afec originadas no período perinatal,2,internacoes
+1600212,Cutias (AP),2020,,capitulo_cid10,XVII.Malf cong deformid e anomalias cromossômicas,0,internacoes
+1600212,Cutias (AP),2020,,capitulo_cid10,XVIII.Sint sinais e achad anorm ex clín e laborat,0,internacoes
+1600212,Cutias (AP),2020,,capitulo_cid10,XIX. Lesões enven e alg out conseq causas externas,3,internacoes
+1600212,Cutias (AP),2020,,capitulo_cid10,XXI. Contatos com serviços de saúde,0,internacoes
+1600212,Cutias (AP),2021,,capitulo_cid10,I.   Algumas doenças infecciosas e parasitárias,13,internacoes
+1600212,Cutias (AP),2021,,capitulo_cid10,II.  Neoplasias (tumores),6,internacoes
+1600212,Cutias (AP),2021,,capitulo_cid10,III. Doenças sangue órgãos hemat e transt imunitár,1,internacoes
+1600212,Cutias (AP),2021,,capitulo_cid10,IV.  Doenças endócrinas nutricionais e metabólicas,0,internacoes
+1600212,Cutias (AP),2021,,capitulo_cid10,V.   Transtornos mentais e comportamentais,0,internacoes
+1600212,Cutias (AP),2021,,capitulo_cid10,VI.  Doenças do sistema nervoso,2,internacoes
+1600212,Cutias (AP),2021,,capitulo_cid10,VIII.Doenças do ouvido e da apófise mastóide,0,internacoes
+1600212,Cutias (AP),2021,,capitulo_cid10,IX.  Doenças do aparelho circulatório,0,internacoes
+1600212,Cutias (AP),2021,,capitulo_cid10,X.   Doenças do aparelho respiratório,3,internacoes
+1600212,Cutias (AP),2021,,capitulo_cid10,XI.  Doenças do aparelho digestivo,2,internacoes
+1600212,Cutias (AP),2021,,capitulo_cid10,XII. Doenças da pele e do tecido subcutâneo,1,internacoes
+1600212,Cutias (AP),2021,,capitulo_cid10,XIII.Doenças sist osteomuscular e tec conjuntivo,1,internacoes
+1600212,Cutias (AP),2021,,capitulo_cid10,XIV. Doenças do aparelho geniturinário,4,internacoes
+1600212,Cutias (AP),2021,,capitulo_cid10,XV.  Gravidez parto e puerpério,67,internacoes
+1600212,Cutias (AP),2021,,capitulo_cid10,XVI. Algumas afec originadas no período perinatal,11,internacoes
+1600212,Cutias (AP),2021,,capitulo_cid10,XVII.Malf cong deformid e anomalias cromossômicas,0,internacoes
+1600212,Cutias (AP),2021,,capitulo_cid10,XVIII.Sint sinais e achad anorm ex clín e laborat,0,internacoes
+1600212,Cutias (AP),2021,,capitulo_cid10,XIX. Lesões enven e alg out conseq causas externas,2,internacoes
+1600212,Cutias (AP),2021,,capitulo_cid10,XXI. Contatos com serviços de saúde,0,internacoes
+1600212,Cutias (AP),2022,,capitulo_cid10,I.   Algumas doenças infecciosas e parasitárias,4,internacoes
+1600212,Cutias (AP),2022,,capitulo_cid10,II.  Neoplasias (tumores),8,internacoes
+1600212,Cutias (AP),2022,,capitulo_cid10,III. Doenças sangue órgãos hemat e transt imunitár,0,internacoes
+1600212,Cutias (AP),2022,,capitulo_cid10,IV.  Doenças endócrinas nutricionais e metabólicas,0,internacoes
+1600212,Cutias (AP),2022,,capitulo_cid10,V.   Transtornos mentais e comportamentais,0,internacoes
+1600212,Cutias (AP),2022,,capitulo_cid10,VI.  Doenças do sistema nervoso,1,internacoes
+1600212,Cutias (AP),2022,,capitulo_cid10,VIII.Doenças do ouvido e da apófise mastóide,0,internacoes
+1600212,Cutias (AP),2022,,capitulo_cid10,IX.  Doenças do aparelho circulatório,9,internacoes
+1600212,Cutias (AP),2022,,capitulo_cid10,X.   Doenças do aparelho respiratório,10,internacoes
+1600212,Cutias (AP),2022,,capitulo_cid10,XI.  Doenças do aparelho digestivo,9,internacoes
+1600212,Cutias (AP),2022,,capitulo_cid10,XII. Doenças da pele e do tecido subcutâneo,1,internacoes
+1600212,Cutias (AP),2022,,capitulo_cid10,XIII.Doenças sist osteomuscular e tec conjuntivo,1,internacoes
+1600212,Cutias (AP),2022,,capitulo_cid10,XIV. Doenças do aparelho geniturinário,6,internacoes
+1600212,Cutias (AP),2022,,capitulo_cid10,XV.  Gravidez parto e puerpério,88,internacoes
+1600212,Cutias (AP),2022,,capitulo_cid10,XVI. Algumas afec originadas no período perinatal,7,internacoes
+1600212,Cutias (AP),2022,,capitulo_cid10,XVII.Malf cong deformid e anomalias cromossômicas,1,internacoes
+1600212,Cutias (AP),2022,,capitulo_cid10,XVIII.Sint sinais e achad anorm ex clín e laborat,0,internacoes
+1600212,Cutias (AP),2022,,capitulo_cid10,XIX. Lesões enven e alg out conseq causas externas,6,internacoes
+1600212,Cutias (AP),2022,,capitulo_cid10,XXI. Contatos com serviços de saúde,1,internacoes
+1600212,Cutias (AP),2023,,capitulo_cid10,I.   Algumas doenças infecciosas e parasitárias,3,internacoes
+1600212,Cutias (AP),2023,,capitulo_cid10,II.  Neoplasias (tumores),3,internacoes
+1600212,Cutias (AP),2023,,capitulo_cid10,III. Doenças sangue órgãos hemat e transt imunitár,2,internacoes
+1600212,Cutias (AP),2023,,capitulo_cid10,IV.  Doenças endócrinas nutricionais e metabólicas,1,internacoes
+1600212,Cutias (AP),2023,,capitulo_cid10,V.   Transtornos mentais e comportamentais,0,internacoes
+1600212,Cutias (AP),2023,,capitulo_cid10,VI.  Doenças do sistema nervoso,0,internacoes
+1600212,Cutias (AP),2023,,capitulo_cid10,VIII.Doenças do ouvido e da apófise mastóide,0,internacoes
+1600212,Cutias (AP),2023,,capitulo_cid10,IX.  Doenças do aparelho circulatório,10,internacoes
+1600212,Cutias (AP),2023,,capitulo_cid10,X.   Doenças do aparelho respiratório,6,internacoes
+1600212,Cutias (AP),2023,,capitulo_cid10,XI.  Doenças do aparelho digestivo,6,internacoes
+1600212,Cutias (AP),2023,,capitulo_cid10,XII. Doenças da pele e do tecido subcutâneo,0,internacoes
+1600212,Cutias (AP),2023,,capitulo_cid10,XIII.Doenças sist osteomuscular e tec conjuntivo,0,internacoes
+1600212,Cutias (AP),2023,,capitulo_cid10,XIV. Doenças do aparelho geniturinário,6,internacoes
+1600212,Cutias (AP),2023,,capitulo_cid10,XV.  Gravidez parto e puerpério,59,internacoes
+1600212,Cutias (AP),2023,,capitulo_cid10,XVI. Algumas afec originadas no período perinatal,11,internacoes
+1600212,Cutias (AP),2023,,capitulo_cid10,XVII.Malf cong deformid e anomalias cromossômicas,1,internacoes
+1600212,Cutias (AP),2023,,capitulo_cid10,XVIII.Sint sinais e achad anorm ex clín e laborat,0,internacoes
+1600212,Cutias (AP),2023,,capitulo_cid10,XIX. Lesões enven e alg out conseq causas externas,7,internacoes
+1600212,Cutias (AP),2023,,capitulo_cid10,XXI. Contatos com serviços de saúde,0,internacoes
+1600212,Cutias (AP),2024,,capitulo_cid10,I.   Algumas doenças infecciosas e parasitárias,10,internacoes
+1600212,Cutias (AP),2024,,capitulo_cid10,II.  Neoplasias (tumores),4,internacoes
+1600212,Cutias (AP),2024,,capitulo_cid10,III. Doenças sangue órgãos hemat e transt imunitár,0,internacoes
+1600212,Cutias (AP),2024,,capitulo_cid10,IV.  Doenças endócrinas nutricionais e metabólicas,0,internacoes
+1600212,Cutias (AP),2024,,capitulo_cid10,V.   Transtornos mentais e comportamentais,0,internacoes
+1600212,Cutias (AP),2024,,capitulo_cid10,VI.  Doenças do sistema nervoso,0,internacoes
+1600212,Cutias (AP),2024,,capitulo_cid10,VIII.Doenças do ouvido e da apófise mastóide,0,internacoes
+1600212,Cutias (AP),2024,,capitulo_cid10,IX.  Doenças do aparelho circulatório,11,internacoes
+1600212,Cutias (AP),2024,,capitulo_cid10,X.   Doenças do aparelho respiratório,12,internacoes
+1600212,Cutias (AP),2024,,capitulo_cid10,XI.  Doenças do aparelho digestivo,21,internacoes
+1600212,Cutias (AP),2024,,capitulo_cid10,XII. Doenças da pele e do tecido subcutâneo,5,internacoes
+1600212,Cutias (AP),2024,,capitulo_cid10,XIII.Doenças sist osteomuscular e tec conjuntivo,2,internacoes
+1600212,Cutias (AP),2024,,capitulo_cid10,XIV. Doenças do aparelho geniturinário,6,internacoes
+1600212,Cutias (AP),2024,,capitulo_cid10,XV.  Gravidez parto e puerpério,69,internacoes
+1600212,Cutias (AP),2024,,capitulo_cid10,XVI. Algumas afec originadas no período perinatal,5,internacoes
+1600212,Cutias (AP),2024,,capitulo_cid10,XVII.Malf cong deformid e anomalias cromossômicas,2,internacoes
+1600212,Cutias (AP),2024,,capitulo_cid10,XVIII.Sint sinais e achad anorm ex clín e laborat,2,internacoes
+1600212,Cutias (AP),2024,,capitulo_cid10,XIX. Lesões enven e alg out conseq causas externas,14,internacoes
+1600212,Cutias (AP),2024,,capitulo_cid10,XXI. Contatos com serviços de saúde,0,internacoes
+1600212,Cutias (AP),2025,,capitulo_cid10,I.   Algumas doenças infecciosas e parasitárias,7,internacoes
+1600212,Cutias (AP),2025,,capitulo_cid10,II.  Neoplasias (tumores),7,internacoes
+1600212,Cutias (AP),2025,,capitulo_cid10,III. Doenças sangue órgãos hemat e transt imunitár,0,internacoes
+1600212,Cutias (AP),2025,,capitulo_cid10,IV.  Doenças endócrinas nutricionais e metabólicas,4,internacoes
+1600212,Cutias (AP),2025,,capitulo_cid10,V.   Transtornos mentais e comportamentais,0,internacoes
+1600212,Cutias (AP),2025,,capitulo_cid10,VI.  Doenças do sistema nervoso,1,internacoes
+1600212,Cutias (AP),2025,,capitulo_cid10,VIII.Doenças do ouvido e da apófise mastóide,0,internacoes
+1600212,Cutias (AP),2025,,capitulo_cid10,IX.  Doenças do aparelho circulatório,11,internacoes
+1600212,Cutias (AP),2025,,capitulo_cid10,X.   Doenças do aparelho respiratório,11,internacoes
+1600212,Cutias (AP),2025,,capitulo_cid10,XI.  Doenças do aparelho digestivo,13,internacoes
+1600212,Cutias (AP),2025,,capitulo_cid10,XII. Doenças da pele e do tecido subcutâneo,4,internacoes
+1600212,Cutias (AP),2025,,capitulo_cid10,XIII.Doenças sist osteomuscular e tec conjuntivo,2,internacoes
+1600212,Cutias (AP),2025,,capitulo_cid10,XIV. Doenças do aparelho geniturinário,5,internacoes
+1600212,Cutias (AP),2025,,capitulo_cid10,XV.  Gravidez parto e puerpério,67,internacoes
+1600212,Cutias (AP),2025,,capitulo_cid10,XVI. Algumas afec originadas no período perinatal,6,internacoes
+1600212,Cutias (AP),2025,,capitulo_cid10,XVII.Malf cong deformid e anomalias cromossômicas,2,internacoes
+1600212,Cutias (AP),2025,,capitulo_cid10,XVIII.Sint sinais e achad anorm ex clín e laborat,1,internacoes
+1600212,Cutias (AP),2025,,capitulo_cid10,XIX. Lesões enven e alg out conseq causas externas,9,internacoes
+1600212,Cutias (AP),2025,,capitulo_cid10,XXI. Contatos com serviços de saúde,0,internacoes
+1600212,Cutias (AP),2026,,capitulo_cid10,I.   Algumas doenças infecciosas e parasitárias,1,internacoes
+1600212,Cutias (AP),2026,,capitulo_cid10,II.  Neoplasias (tumores),7,internacoes
+1600212,Cutias (AP),2026,,capitulo_cid10,III. Doenças sangue órgãos hemat e transt imunitár,0,internacoes
+1600212,Cutias (AP),2026,,capitulo_cid10,IV.  Doenças endócrinas nutricionais e metabólicas,1,internacoes
+1600212,Cutias (AP),2026,,capitulo_cid10,V.   Transtornos mentais e comportamentais,0,internacoes
+1600212,Cutias (AP),2026,,capitulo_cid10,VI.  Doenças do sistema nervoso,3,internacoes
+1600212,Cutias (AP),2026,,capitulo_cid10,VIII.Doenças do ouvido e da apófise mastóide,1,internacoes
+1600212,Cutias (AP),2026,,capitulo_cid10,IX.  Doenças do aparelho circulatório,13,internacoes
+1600212,Cutias (AP),2026,,capitulo_cid10,X.   Doenças do aparelho respiratório,10,internacoes
+1600212,Cutias (AP),2026,,capitulo_cid10,XI.  Doenças do aparelho digestivo,18,internacoes
+1600212,Cutias (AP),2026,,capitulo_cid10,XII. Doenças da pele e do tecido subcutâneo,4,internacoes
+1600212,Cutias (AP),2026,,capitulo_cid10,XIII.Doenças sist osteomuscular e tec conjuntivo,2,internacoes
+1600212,Cutias (AP),2026,,capitulo_cid10,XIV. Doenças do aparelho geniturinário,10,internacoes
+1600212,Cutias (AP),2026,,capitulo_cid10,XV.  Gravidez parto e puerpério,64,internacoes
+1600212,Cutias (AP),2026,,capitulo_cid10,XVI. Algumas afec originadas no período perinatal,14,internacoes
+1600212,Cutias (AP),2026,,capitulo_cid10,XVII.Malf cong deformid e anomalias cromossômicas,0,internacoes
+1600212,Cutias (AP),2026,,capitulo_cid10,XVIII.Sint sinais e achad anorm ex clín e laborat,3,internacoes
+1600212,Cutias (AP),2026,,capitulo_cid10,XIX. Lesões enven e alg out conseq causas externas,12,internacoes
+1600212,Cutias (AP),2026,,capitulo_cid10,XXI. Contatos com serviços de saúde,1,internacoes

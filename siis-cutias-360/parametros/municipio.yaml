@@ -1,0 +1,15 @@
+# Dados do município (fonte: IBGE – Censo 2022)
+nome: Cutias
+uf: AP
+codigo_ibge: "1600212"
+codigo_datasus: "160021"   # 6 dígitos usado nos arquivos do DATASUS
+populacao_2022: 4461
+area_km2: 2179.114
+centro: {lat: 0.9706, lon: -50.8008}
+secretaria: Secretaria Municipal de Saúde de Cutias
+fundo: Fundo Municipal de Saúde de Cutias
+# Prazo (meses) para considerar um cadastro desatualizado – editável
+cadastro_desatualizado_meses: 24
+# Limiar de similaridade para o índice mestre do cidadão (0 a 1)
+limiar_ligacao_registros: 0.92
+limiar_revisao_humana: 0.80

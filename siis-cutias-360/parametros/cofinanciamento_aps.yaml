@@ -1,0 +1,37 @@
+# Cofinanciamento federal da APS – PARÂMETROS PARA CONFERÊNCIA
+# Base normativa: Portaria GM/MS nº 3.493/2024 e alterações.
+# ATENÇÃO: todos os valores marcados CONFERIR_NORMA devem ser preenchidos pelo
+# responsável técnico a partir da norma vigente. Os campos "valor_demo" existem
+# APENAS para a demonstração e NÃO são valores oficiais.
+situacao: CONFERIR_NORMA
+norma: "Portaria GM/MS nº 3.493/2024 (conferir alterações)"
+componentes:
+  - codigo: FIXO
+    nome: Componente fixo
+    descricao: Valor fixo por equipe credenciada e homologada.
+    valor_oficial: CONFERIR_NORMA
+  - codigo: VINCULO
+    nome: Vínculo e acompanhamento territorial
+    descricao: Depende do cadastro qualificado e do acompanhamento das pessoas do território.
+    valor_oficial: CONFERIR_NORMA
+    indicadores: [APS_CADASTRO_ATUALIZADO, APS_VISITA_ACS]
+  - codigo: QUALIDADE
+    nome: Qualidade
+    descricao: Depende do resultado dos indicadores de qualidade por equipe.
+    valor_oficial: CONFERIR_NORMA
+    indicadores: [APS_PRENATAL_6CONS, APS_PRENATAL_EXAMES, APS_HAS_PA, APS_DM_HBA1C, APS_VAC_POLIO_PENTA, APS_SAUDE_BUCAL_GEST]
+  - codigo: INCENTIVOS
+    nome: Demais incentivos e programas
+    descricao: Incentivos específicos (ex. saúde bucal, eMulti, equipes ribeirinhas).
+    valor_oficial: CONFERIR_NORMA
+# Valor máximo mensal por tipo de equipe e componente – DEMONSTRAÇÃO (não oficial)
+valores_mensais_demo:
+  eSF:   {FIXO: 18000, VINCULO: 8000, QUALIDADE: 8000}
+  eSB:   {FIXO: 3000, VINCULO: 0, QUALIDADE: 2000}
+  eMulti: {FIXO: 12000, VINCULO: 0, QUALIDADE: 3000}
+# Faixas de classificação da qualidade – DEMONSTRAÇÃO (não oficial)
+faixas_qualidade_demo:
+  - {nome: Ótimo, nota_min: 75, fator: 1.00}
+  - {nome: Bom, nota_min: 50, fator: 0.75}
+  - {nome: Suficiente, nota_min: 25, fator: 0.50}
+  - {nome: Regular, nota_min: 0, fator: 0.25}

@@ -1,0 +1,289 @@
+linha,coluna,valor
+Total,2015,7636.0
+Total,2016,6175.0
+Total,2017,9035.0
+Total,2018,5702.0
+Total,2019,3486.0
+Total,2020,2818.0
+Total,2021,2960.0
+Total,2022,2521.0
+Total, Total,40333.0
+BCG (BCG),2015,92.0
+BCG (BCG),2016,61.0
+BCG (BCG),2017,67.0
+BCG (BCG),2018,86.0
+BCG (BCG),2019,44.0
+BCG (BCG),2020,44.0
+BCG (BCG),2021,21.0
+BCG (BCG),2022,28.0
+BCG (BCG), Total,443.0
+Febre Amarela (FA),2015,1476.0
+Febre Amarela (FA),2016,758.0
+Febre Amarela (FA),2017,1121.0
+Febre Amarela (FA),2018,346.0
+Febre Amarela (FA),2019,146.0
+Febre Amarela (FA),2020,226.0
+Febre Amarela (FA),2021,199.0
+Febre Amarela (FA),2022,192.0
+Febre Amarela (FA), Total,4464.0
+Hepatite A (HA),2015,142.0
+Hepatite A (HA),2016,86.0
+Hepatite A (HA),2017,194.0
+Hepatite A (HA),2018,105.0
+Hepatite A (HA),2019,99.0
+Hepatite A (HA),2020,58.0
+Hepatite A (HA),2021,70.0
+Hepatite A (HA),2022,47.0
+Hepatite A (HA), Total,801.0
+Hepatite B (HB),2015,1097.0
+Hepatite B (HB),2016,531.0
+Hepatite B (HB),2017,1373.0
+Hepatite B (HB),2018,496.0
+Hepatite B (HB),2019,223.0
+Hepatite B (HB),2020,161.0
+Hepatite B (HB),2021,147.0
+Hepatite B (HB),2022,143.0
+Hepatite B (HB), Total,4171.0
+Influenza (INF),2015,0
+Influenza (INF),2016,0
+Influenza (INF),2017,4.0
+Influenza (INF),2018,0
+Influenza (INF),2019,0
+Influenza (INF),2020,0
+Influenza (INF),2021,0
+Influenza (INF),2022,0
+Influenza (INF), Total,4.0
+Influenza (Gestantes) (INF),2015,0
+Influenza (Gestantes) (INF),2016,0
+Influenza (Gestantes) (INF),2017,2.0
+Influenza (Gestantes) (INF),2018,0
+Influenza (Gestantes) (INF),2019,0
+Influenza (Gestantes) (INF),2020,0
+Influenza (Gestantes) (INF),2021,0
+Influenza (Gestantes) (INF),2022,0
+Influenza (Gestantes) (INF), Total,2.0
+Raiva - Cultivo Celular/Vero (RV),2015,0
+Raiva - Cultivo Celular/Vero (RV),2016,4.0
+Raiva - Cultivo Celular/Vero (RV),2017,6.0
+Raiva - Cultivo Celular/Vero (RV),2018,0
+Raiva - Cultivo Celular/Vero (RV),2019,0
+Raiva - Cultivo Celular/Vero (RV),2020,0
+Raiva - Cultivo Celular/Vero (RV),2021,1.0
+Raiva - Cultivo Celular/Vero (RV),2022,0
+Raiva - Cultivo Celular/Vero (RV), Total,11.0
+Varicela,2015,0
+Varicela,2016,0
+Varicela,2017,0
+Varicela,2018,148.0
+Varicela,2019,97.0
+Varicela,2020,83.0
+Varicela,2021,126.0
+Varicela,2022,137.0
+Varicela, Total,591.0
+Dupla Adulto (dT),2015,1535.0
+Dupla Adulto (dT),2016,385.0
+Dupla Adulto (dT),2017,801.0
+Dupla Adulto (dT),2018,223.0
+Dupla Adulto (dT),2019,92.0
+Dupla Adulto (dT),2020,98.0
+Dupla Adulto (dT),2021,150.0
+Dupla Adulto (dT),2022,101.0
+Dupla Adulto (dT), Total,3385.0
+Dupla Infantil (DT),2015,0
+Dupla Infantil (DT),2016,0
+Dupla Infantil (DT),2017,0
+Dupla Infantil (DT),2018,0
+Dupla Infantil (DT),2019,0
+Dupla Infantil (DT),2020,0
+Dupla Infantil (DT),2021,1.0
+Dupla Infantil (DT),2022,0
+Dupla Infantil (DT), Total,1.0
+Poliomielite inativada (VIP),2015,285.0
+Poliomielite inativada (VIP),2016,452.0
+Poliomielite inativada (VIP),2017,435.0
+Poliomielite inativada (VIP),2018,421.0
+Poliomielite inativada (VIP),2019,343.0
+Poliomielite inativada (VIP),2020,258.0
+Poliomielite inativada (VIP),2021,307.0
+Poliomielite inativada (VIP),2022,238.0
+Poliomielite inativada (VIP), Total,2739.0
+Meningocócica Conjugada - C (MncC),2015,349.0
+Meningocócica Conjugada - C (MncC),2016,461.0
+Meningocócica Conjugada - C (MncC),2017,776.0
+Meningocócica Conjugada - C (MncC),2018,589.0
+Meningocócica Conjugada - C (MncC),2019,421.0
+Meningocócica Conjugada - C (MncC),2020,239.0
+Meningocócica Conjugada - C (MncC),2021,297.0
+Meningocócica Conjugada - C (MncC),2022,232.0
+Meningocócica Conjugada - C (MncC), Total,3364.0
+Oral Poliomielite (VOP),2015,374.0
+Oral Poliomielite (VOP),2016,142.0
+Oral Poliomielite (VOP),2017,315.0
+Oral Poliomielite (VOP),2018,236.0
+Oral Poliomielite (VOP),2019,195.0
+Oral Poliomielite (VOP),2020,149.0
+Oral Poliomielite (VOP),2021,123.0
+Oral Poliomielite (VOP),2022,139.0
+Oral Poliomielite (VOP), Total,1673.0
+Oral de Rotavírus Humano (VORH),2015,231.0
+Oral de Rotavírus Humano (VORH),2016,271.0
+Oral de Rotavírus Humano (VORH),2017,218.0
+Oral de Rotavírus Humano (VORH),2018,263.0
+Oral de Rotavírus Humano (VORH),2019,213.0
+Oral de Rotavírus Humano (VORH),2020,163.0
+Oral de Rotavírus Humano (VORH),2021,165.0
+Oral de Rotavírus Humano (VORH),2022,116.0
+Oral de Rotavírus Humano (VORH), Total,1640.0
+Pentavalente (DTP+HB+Hib) (PENTA),2015,408.0
+Pentavalente (DTP+HB+Hib) (PENTA),2016,456.0
+Pentavalente (DTP+HB+Hib) (PENTA),2017,429.0
+Pentavalente (DTP+HB+Hib) (PENTA),2018,426.0
+Pentavalente (DTP+HB+Hib) (PENTA),2019,277.0
+Pentavalente (DTP+HB+Hib) (PENTA),2020,331.0
+Pentavalente (DTP+HB+Hib) (PENTA),2021,311.0
+Pentavalente (DTP+HB+Hib) (PENTA),2022,238.0
+Pentavalente (DTP+HB+Hib) (PENTA), Total,2876.0
+Pneumocócica 10valente,2015,414.0
+Pneumocócica 10valente,2016,497.0
+Pneumocócica 10valente,2017,380.0
+Pneumocócica 10valente,2018,375.0
+Pneumocócica 10valente,2019,350.0
+Pneumocócica 10valente,2020,219.0
+Pneumocócica 10valente,2021,294.0
+Pneumocócica 10valente,2022,213.0
+Pneumocócica 10valente, Total,2742.0
+Pneumocócica Polissacarídica 23 Valente (Pn23),2015,0
+Pneumocócica Polissacarídica 23 Valente (Pn23),2016,0
+Pneumocócica Polissacarídica 23 Valente (Pn23),2017,8.0
+Pneumocócica Polissacarídica 23 Valente (Pn23),2018,6.0
+Pneumocócica Polissacarídica 23 Valente (Pn23),2019,0
+Pneumocócica Polissacarídica 23 Valente (Pn23),2020,0
+Pneumocócica Polissacarídica 23 Valente (Pn23),2021,0
+Pneumocócica Polissacarídica 23 Valente (Pn23),2022,0
+Pneumocócica Polissacarídica 23 Valente (Pn23), Total,14.0
+Tríplice Acelular (DTPa),2015,143.0
+Tríplice Acelular (DTPa),2016,0
+Tríplice Acelular (DTPa),2017,0
+Tríplice Acelular (DTPa),2018,0
+Tríplice Acelular (DTPa),2019,0
+Tríplice Acelular (DTPa),2020,1.0
+Tríplice Acelular (DTPa),2021,0
+Tríplice Acelular (DTPa),2022,0
+Tríplice Acelular (DTPa), Total,144.0
+Tríplice Bacteriana (DTP),2015,288.0
+Tríplice Bacteriana (DTP),2016,253.0
+Tríplice Bacteriana (DTP),2017,229.0
+Tríplice Bacteriana (DTP),2018,224.0
+Tríplice Bacteriana (DTP),2019,142.0
+Tríplice Bacteriana (DTP),2020,164.0
+Tríplice Bacteriana (DTP),2021,158.0
+Tríplice Bacteriana (DTP),2022,171.0
+Tríplice Bacteriana (DTP), Total,1629.0
+Tríplice Viral (SCR),2015,307.0
+Tríplice Viral (SCR),2016,1423.0
+Tríplice Viral (SCR),2017,1544.0
+Tríplice Viral (SCR),2018,1045.0
+Tríplice Viral (SCR),2019,462.0
+Tríplice Viral (SCR),2020,342.0
+Tríplice Viral (SCR),2021,316.0
+Tríplice Viral (SCR),2022,292.0
+Tríplice Viral (SCR), Total,5731.0
+Imunoglobulina humana anti-Rábica (IGHR),2015,0
+Imunoglobulina humana anti-Rábica (IGHR),2016,0
+Imunoglobulina humana anti-Rábica (IGHR),2017,0
+Imunoglobulina humana anti-Rábica (IGHR),2018,0
+Imunoglobulina humana anti-Rábica (IGHR),2019,0
+Imunoglobulina humana anti-Rábica (IGHR),2020,0
+Imunoglobulina humana anti-Rábica (IGHR),2021,0
+Imunoglobulina humana anti-Rábica (IGHR),2022,2.0
+Imunoglobulina humana anti-Rábica (IGHR), Total,2.0
+Soro anti-Aracnídico (AC),2015,0
+Soro anti-Aracnídico (AC),2016,0
+Soro anti-Aracnídico (AC),2017,11.0
+Soro anti-Aracnídico (AC),2018,1.0
+Soro anti-Aracnídico (AC),2019,35.0
+Soro anti-Aracnídico (AC),2020,12.0
+Soro anti-Aracnídico (AC),2021,23.0
+Soro anti-Aracnídico (AC),2022,17.0
+Soro anti-Aracnídico (AC), Total,99.0
+Soro anti-Botrópico (BO),2015,0
+Soro anti-Botrópico (BO),2016,5.0
+Soro anti-Botrópico (BO),2017,4.0
+Soro anti-Botrópico (BO),2018,9.0
+Soro anti-Botrópico (BO),2019,14.0
+Soro anti-Botrópico (BO),2020,3.0
+Soro anti-Botrópico (BO),2021,7.0
+Soro anti-Botrópico (BO),2022,9.0
+Soro anti-Botrópico (BO), Total,51.0
+Soro anti-Botrópico-Laquético (BL),2015,0
+Soro anti-Botrópico-Laquético (BL),2016,0
+Soro anti-Botrópico-Laquético (BL),2017,0
+Soro anti-Botrópico-Laquético (BL),2018,0
+Soro anti-Botrópico-Laquético (BL),2019,0
+Soro anti-Botrópico-Laquético (BL),2020,1.0
+Soro anti-Botrópico-Laquético (BL),2021,0
+Soro anti-Botrópico-Laquético (BL),2022,0
+Soro anti-Botrópico-Laquético (BL), Total,1.0
+Soro anti-Escorpiônico (ES),2015,0
+Soro anti-Escorpiônico (ES),2016,4.0
+Soro anti-Escorpiônico (ES),2017,0
+Soro anti-Escorpiônico (ES),2018,0
+Soro anti-Escorpiônico (ES),2019,0
+Soro anti-Escorpiônico (ES),2020,0
+Soro anti-Escorpiônico (ES),2021,0
+Soro anti-Escorpiônico (ES),2022,0
+Soro anti-Escorpiônico (ES), Total,4.0
+"Tetraviral (sarampo, rubéola, caxumbae varicela)",2015,91.0
+"Tetraviral (sarampo, rubéola, caxumbae varicela)",2016,110.0
+"Tetraviral (sarampo, rubéola, caxumbae varicela)",2017,160.0
+"Tetraviral (sarampo, rubéola, caxumbae varicela)",2018,104.0
+"Tetraviral (sarampo, rubéola, caxumbae varicela)",2019,104.0
+"Tetraviral (sarampo, rubéola, caxumbae varicela)",2020,36.0
+"Tetraviral (sarampo, rubéola, caxumbae varicela)",2021,1.0
+"Tetraviral (sarampo, rubéola, caxumbae varicela)",2022,14.0
+"Tetraviral (sarampo, rubéola, caxumbae varicela)", Total,620.0
+HPV Quadrivalente - Feminino,2015,404.0
+HPV Quadrivalente - Feminino,2016,214.0
+HPV Quadrivalente - Feminino,2017,330.0
+HPV Quadrivalente - Feminino,2018,234.0
+HPV Quadrivalente - Feminino,2019,89.0
+HPV Quadrivalente - Feminino,2020,86.0
+HPV Quadrivalente - Feminino,2021,116.0
+HPV Quadrivalente - Feminino,2022,62.0
+HPV Quadrivalente - Feminino, Total,1535.0
+HPV Quadrivalente - Masculino,2015,0
+HPV Quadrivalente - Masculino,2016,1.0
+HPV Quadrivalente - Masculino,2017,524.0
+HPV Quadrivalente - Masculino,2018,283.0
+HPV Quadrivalente - Masculino,2019,83.0
+HPV Quadrivalente - Masculino,2020,43.0
+HPV Quadrivalente - Masculino,2021,31.0
+HPV Quadrivalente - Masculino,2022,36.0
+HPV Quadrivalente - Masculino, Total,1001.0
+dT/dTpa Gestante,2015,0
+dT/dTpa Gestante,2016,0
+dT/dTpa Gestante,2017,0
+dT/dTpa Gestante,2018,0
+dT/dTpa Gestante,2019,0
+dT/dTpa Gestante,2020,34.0
+dT/dTpa Gestante,2021,9.0
+dT/dTpa Gestante,2022,21.0
+dT/dTpa Gestante, Total,64.0
+Meningocócica ACWY135,2015,0
+Meningocócica ACWY135,2016,0
+Meningocócica ACWY135,2017,0
+Meningocócica ACWY135,2018,0
+Meningocócica ACWY135,2019,0
+Meningocócica ACWY135,2020,15.0
+Meningocócica ACWY135,2021,61.0
+Meningocócica ACWY135,2022,38.0
+Meningocócica ACWY135, Total,114.0
+dTpa,2015,0
+dTpa,2016,61.0
+dTpa,2017,104.0
+dTpa,2018,82.0
+dTpa,2019,57.0
+dTpa,2020,52.0
+dTpa,2021,26.0
+dTpa,2022,35.0
+dTpa, Total,417.0
