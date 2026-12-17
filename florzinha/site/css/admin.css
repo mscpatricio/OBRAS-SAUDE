@@ -6,7 +6,7 @@ body { overscroll-behavior-y: none; }
 /* Entrada */
 .auth { display: grid; place-items: start center; padding: calc(28px + var(--safe-t)) 20px calc(28px + var(--safe-b)); background: radial-gradient(120% 60% at 50% 0%, #FFE4EC 0%, var(--bg) 60%); min-height: 100dvh; }
 .auth-card { width: 100%; max-width: 400px; display: grid; gap: 14px; }
-.auth-logo { width: 210px; height: auto; margin: 8px auto 10px; }
+.auth-logo { width: 156px; height: auto; margin: 8px auto 10px; }
 .auth-card h1 { font-size: 1.55rem; }
 .auth-links { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
 .auth-back { display: inline-flex; align-items: center; gap: 6px; justify-self: center; margin-top: 8px; color: var(--muted); text-decoration: none; font-weight: 500; }
@@ -15,8 +15,7 @@ body { overscroll-behavior-y: none; }
 /* Casca */
 .shell { display: flex; flex-direction: column; min-height: 100dvh; }
 .app-head { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 10px; padding: calc(8px + var(--safe-t)) 10px 8px 16px; background: rgba(255, 249, 250, .9); -webkit-backdrop-filter: saturate(1.4) blur(14px); backdrop-filter: saturate(1.4) blur(14px); border-bottom: 1px solid var(--line); }
-.app-mark { width: 30px; height: 30px; color: var(--rose); flex: none; }
-.app-mark circle { fill: var(--gold); }
+.app-mark { width: 30px; height: 30px; flex: none; }
 .app-title { flex: 1; font-size: 1.3rem; }
 .app-main { flex: 1; width: 100%; max-width: 760px; margin: 0 auto; padding: 14px 14px calc(96px + var(--safe-b)); }
 .view { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-content: start; }

@@ -68,9 +68,9 @@ export function thumb(p, cls = 'thumb') {
   const [bg, fg] = TINTS[h % TINTS.length];
   return html`<span class="${cls} ph" style="background:${bg};color:${fg}" aria-hidden="true">${raw(FLOWER)}</span>`;
 }
-export const FLOWER = '<svg viewBox="-50 -50 100 100" width="100%" height="100%"><g fill="currentColor" fill-opacity=".85">'
-  + [0, 72, 144, 216, 288].map((a) => `<path transform="rotate(${a})" d="M0 2C-15-9-17.5-33 0-44C17.5-33 15-9 0 2Z"/>`).join('')
-  + '</g><circle r="7.5" fill="#fff"/></svg>';
+export const FLOWER = '<svg viewBox="-50 -50 100 100" width="100%" height="100%"><g fill="currentColor" fill-opacity=".88">'
+  + Array.from({ length: 12 }, (_, i) => `<path transform="rotate(${i * 30})" d="M0-10C-6.5-11-10.5-28-10-36C-9.5-43.5-4.5-47 0-47C4.5-47 9.5-43.5 10-36C10.5-28 6.5-11 0-10Z"/>`).join('')
+  + '</g><circle r="13.5" fill="#fff"/></svg>';
 
 // ---------- Ícones (traço) ----------
 const I = (d, extra = '') => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${extra}>${d}</svg>`;

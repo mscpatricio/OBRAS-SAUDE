@@ -10,7 +10,7 @@ a { color: var(--berry); }
 b { font-weight: 600; color: var(--plum); }
 
 .capa { text-align: center; padding: 48px 20px 36px; background: linear-gradient(160deg, #FFE3EC, #FFF6F0); }
-.capa img { width: 230px; height: auto; }
+.capa img { display: block; width: 180px; height: auto; margin: 0 auto; }
 .capa h1 { font-size: 2.2rem; margin: 18px 0 6px; color: var(--plum); }
 .capa p { max-width: 520px; margin: 0 auto; color: var(--muted); }
 .capa .links { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 22px; }
@@ -71,7 +71,7 @@ footer { color: var(--muted); font-size: .85rem; text-align: center; padding: 30
 @page { size: A4; margin: 13mm 13mm 14mm; }
 @media print {
   body { background: #fff; font-size: 10.5pt; }
-  .capa { min-height: 250mm; display: flex; flex-direction: column; justify-content: center; break-after: page; background: linear-gradient(160deg, #FFE3EC, #FFF6F0); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .capa { min-height: 250mm; display: flex; flex-direction: column; justify-content: center; align-items: center; break-after: page; background: linear-gradient(160deg, #FFE3EC, #FFF6F0); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .capa .links { display: none; }
   .indice { break-after: page; }
   .indice, main, footer { max-width: none; padding: 0; }

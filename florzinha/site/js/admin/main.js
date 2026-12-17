@@ -1,5 +1,5 @@
 // Entrada da gestão: login, primeiro acesso e navegação entre as telas.
-import { html, raw, $, icon, toast, busy, errMsg, FLOWER } from '../lib.js';
+import { html, raw, $, icon, toast, busy, errMsg } from '../lib.js';
 import { db, q, state, configured, isOwner, loadBase, loadProducts, onDataChange } from './core.js';
 import * as vender from './vender.js';
 import * as produtos from './produtos.js';
@@ -31,7 +31,7 @@ const ALL_TABS = [
 const tabs = () => ALL_TABS.filter(([k]) => k !== 'gestao' || isOwner());
 let current = null; let entering = false; let recovering = false;
 
-const logo = html`<img class="auth-logo" src="../img/logo-vertical.svg" alt="Florzinha" width="230" height="160">`;
+const logo = html`<img class="auth-logo" src="../img/logo-vertical.svg" alt="Florzinha Cosméticos" width="160" height="160">`;
 
 function screen(body) { current = null; app.className = 'auth'; app.innerHTML = html`<main class="auth-card">${logo}${body}</main>`.s; }
 
@@ -139,7 +139,7 @@ function showApp() {
   app.className = 'shell';
   app.innerHTML = html`
     <header class="app-head">
-      <span class="app-mark">${raw(FLOWER)}</span>
+      <img class="app-mark" src="../img/selo.svg" alt="" width="30" height="30">
       <h1 class="app-title"></h1>
       <button class="icon-btn" data-sync aria-label="Atualizar dados">${raw(icon.refresh)}</button>
     </header>

@@ -2,7 +2,7 @@
 html { scroll-behavior: smooth; scroll-padding-top: 76px; }
 .announce { padding: 8px 16px; background: var(--plum); color: #fff; text-align: center; font-size: .9rem; font-weight: 500; }
 .top { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: calc(8px + var(--safe-t)) max(16px, calc((100% - 1140px) / 2)) 8px; background: rgba(255, 249, 250, .9); -webkit-backdrop-filter: saturate(1.4) blur(14px); backdrop-filter: saturate(1.4) blur(14px); border-bottom: 1px solid var(--line); }
-.brand img { height: 44px; width: auto; }
+.brand img { height: 50px; width: auto; }
 .bag-btn { position: relative; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 0; border-radius: 99px; background: var(--plum); color: #fff; font-weight: 600; }
 .bag-btn b { min-width: 22px; height: 22px; padding: 0 6px; display: grid; place-items: center; border-radius: 99px; background: var(--rose); font-size: .8rem; }
 .bag-btn.bump { animation: bump .35s; }

@@ -12,8 +12,10 @@ Sistema da loja de maquiagem **Florzinha**, feito para ser usado no iPhone e no 
   pelo WhatsApp.
 - **Manual da dona** (`site/manual/`) — passo a passo ilustrado de todo o sistema, na web em
   `/manual/` e em PDF (`manual-florzinha.pdf`). A tela *Mais* da gestão tem o botão *Manual de uso*.
-- **Logo** (`site/img/`) — `logo.svg`, `logo-vertical.svg`, `logo-branca.svg`, `marca.svg`,
-  `icone.svg` e versões PNG.
+- **Logo** (`site/img/`) — selo "Florzinha Cosméticos" (círculo pink, margarida dourada com miolo
+  verde e o nome em volta) redesenhado em traço moderno: `emblema.svg`/`logo-vertical.svg` (selo
+  completo), `logo.svg` e `logo-branca.svg` (horizontal), `selo.svg` (selo sem texto), `marca.svg`
+  (margarida solta), `icone.svg`, `favicon.svg` e versões PNG. Gerados por `tools/build-logo.cjs`.
 
 ## Como funciona
 
