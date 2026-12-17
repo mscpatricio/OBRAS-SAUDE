@@ -1,0 +1,11 @@
+codigo: CRZ_ESTOQUE
+nome: Consumo previsto × estoque × prazo de compra
+modulos:
+- M3
+regra: estoque
+prioridade: 2
+fontes:
+- Estoque (demonstração)
+- Compras.gov.br
+saida: alerta + plano de compras
+parametros: {}

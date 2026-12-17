@@ -1,0 +1,20 @@
+codigo: MALARIA_AUTOCTONE
+nome: Casos autóctones de malária
+dimensao: Vigilância
+modulo: M1
+fonte:
+- Sivep-Malária
+formula: Casos com local provável de infecção em Cutias, publicados nas listas de
+  áreas de risco do MS.
+extrator: malaria
+unidade: casos
+periodicidade: conforme a fonte
+nivel:
+- municipio
+meta:
+  valor: 0
+  origem: Eliminação da transmissão local
+  situacao: referencia_local
+polaridade: menor_melhor
+explicacao_simples: Casos de malária pegos dentro do município. Os vizinhos do AP
+  têm transmissão alta.

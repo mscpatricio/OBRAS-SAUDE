@@ -1,0 +1,11 @@
+codigo: CRZ_APLICACAO_SAUDE
+nome: Aplicação mínima em saúde × projeção de fechamento
+modulos:
+- M6
+regra: aplicacao_saude
+prioridade: 1
+fontes:
+- SIOPS
+saida: alerta + previsão
+parametros:
+  margem_pp: 1.0

@@ -1,0 +1,20 @@
+codigo: PREV_CITOPATOLOGICO
+nome: Citopatológico em mulheres de 25 a 64 anos
+dimensao: Cuidado e qualidade
+modulo: M2
+fonte:
+- SISAB
+formula: Mulheres 25–64 com citopatológico em 3 anos ÷ mulheres 25–64 cadastradas
+  (SISAB).
+extrator: previne
+parametro: '40'
+unidade: '%'
+periodicidade: conforme a fonte
+nivel:
+- municipio
+meta:
+  valor: null
+  origem: 'Meta publicada no SISAB (Previne Brasil). Nova meta: CONFERIR_NORMA'
+  situacao: CONFERIR_NORMA
+polaridade: maior_melhor
+explicacao_simples: Exame preventivo do câncer do colo do útero.

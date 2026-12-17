@@ -1,0 +1,12 @@
+codigo: CRZ_VACINA
+nome: Cobertura vacinal × cobertura de ACS × faltosos por microárea
+modulos:
+- M1
+regra: vacina
+prioridade: 1
+fontes:
+- SI-PNI
+- e-Gestor AB
+- PEC (demonstração)
+saida: alerta + lista
+parametros: {}

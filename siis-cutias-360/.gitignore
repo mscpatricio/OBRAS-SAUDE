@@ -1,0 +1,13 @@
+.env
+entrada/*
+!entrada/processados/
+entrada/processados/*
+dados/*.sqlite
+dados/*.sqlite-journal
+*.dump
+__pycache__/
+.pytest_cache/
+.coverage
+node_modules/
+frontend/dist/
+frontend/public/snapshot/

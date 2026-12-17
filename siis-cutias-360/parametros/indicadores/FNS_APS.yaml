@@ -1,0 +1,17 @@
+codigo: FNS_APS
+nome: Repasses federais para Atenção Primária (custeio)
+dimensao: Recursos
+modulo: M2
+fonte:
+- FNS
+formula: Soma anual dos repasses fundo a fundo do grupo Atenção Primária (bloco Manutenção).
+extrator: fns_grupo
+parametro: Atenção Primária
+unidade: R$
+periodicidade: conforme a fonte
+nivel:
+- municipio
+meta: null
+polaridade: maior_melhor
+explicacao_simples: Dinheiro que o Ministério da Saúde mandou para manter a APS.
+usar_ano_corrente: true

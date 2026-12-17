@@ -1,0 +1,13 @@
+codigo: M3
+nome: Assistência Farmacêutica e Logística
+versao: 0.1.0
+descricao: Estoque, validade, ruptura e sugestão de compra com preço de referência.
+requer:
+- BASE
+conectores:
+- Hórus/BNAFAR
+- Almoxarifado
+telas:
+- farmacia
+rotas:
+- /api/m/m3/*

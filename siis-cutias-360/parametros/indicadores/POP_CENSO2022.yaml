@@ -1,0 +1,16 @@
+codigo: POP_CENSO2022
+nome: População residente
+dimensao: Acesso e cobertura
+modulo: BASE
+fonte:
+- IBGE
+formula: Contagem do Censo 2022; série com estimativas anuais do IBGE.
+extrator: pop_censo
+unidade: habitantes
+periodicidade: conforme a fonte
+nivel:
+- municipio
+meta: null
+polaridade: maior_melhor
+explicacao_simples: Quantas pessoas moram em Cutias segundo o IBGE. É a base de quase
+  todos os cálculos por habitante.

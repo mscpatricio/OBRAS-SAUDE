@@ -1,0 +1,15 @@
+codigo: OBITOS_EXTERNAS
+nome: Óbitos por causas externas
+dimensao: Vigilância
+modulo: M1
+fonte:
+- SIM
+formula: Óbitos de residentes no capítulo XX da CID-10 (SIM).
+extrator: obitos_externas
+unidade: óbitos
+periodicidade: conforme a fonte
+nivel:
+- municipio
+meta: null
+polaridade: menor_melhor
+explicacao_simples: Mortes por acidentes, violências, afogamentos.

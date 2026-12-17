@@ -1,0 +1,10 @@
+codigo: CRZ_PNCP_TRANSPARENCIA
+nome: Contratos × publicação no PNCP
+modulos:
+- M9
+regra: pncp
+prioridade: 3
+fontes:
+- PNCP
+saida: alerta
+parametros: {}

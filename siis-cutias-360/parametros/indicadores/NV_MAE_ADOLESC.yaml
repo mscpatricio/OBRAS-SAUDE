@@ -1,0 +1,19 @@
+codigo: NV_MAE_ADOLESC
+nome: Nascidos vivos de mães adolescentes (10–19)
+dimensao: Cuidado e qualidade
+modulo: M1
+fonte:
+- SINASC
+formula: Nascidos vivos de mães de 10 a 19 anos ÷ total de nascidos vivos (SINASC).
+extrator: nv_adolesc
+unidade: '%'
+periodicidade: conforme a fonte
+nivel:
+- municipio
+meta:
+  valor: null
+  origem: Sem meta oficial nesta ficha – definir com a gestão
+  situacao: definir
+polaridade: menor_melhor
+explicacao_simples: 'Gravidez na adolescência: tema de saúde, escola e assistência
+  social.'

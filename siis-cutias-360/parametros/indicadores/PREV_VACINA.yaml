@@ -1,0 +1,20 @@
+codigo: PREV_VACINA
+nome: Crianças de 1 ano com polio e penta
+dimensao: Cuidado e qualidade
+modulo: M2
+fonte:
+- SISAB
+formula: Crianças de 1 ano com 3ª dose de polio e penta ÷ crianças de 1 ano cadastradas
+  (SISAB).
+extrator: previne
+parametro: '50'
+unidade: '%'
+periodicidade: conforme a fonte
+nivel:
+- municipio
+meta:
+  valor: null
+  origem: 'Meta publicada no SISAB (Previne Brasil). Nova meta: CONFERIR_NORMA'
+  situacao: CONFERIR_NORMA
+polaridade: maior_melhor
+explicacao_simples: Vacinas básicas das crianças em dia.

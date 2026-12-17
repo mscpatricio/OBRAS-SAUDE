@@ -1,0 +1,15 @@
+codigo: M9
+nome: Compras, Contratos e Fornecedores
+versao: 0.1.0
+descricao: Preço pago × referência, transparência no PNCP e ficha do fornecedor.
+requer:
+- BASE
+conectores:
+- PNCP
+- Compras.gov.br
+- BPS
+- CEIS/CNEP
+telas:
+- compras
+rotas:
+- /api/m/m9/*

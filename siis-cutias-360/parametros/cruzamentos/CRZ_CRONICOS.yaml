@@ -1,0 +1,11 @@
+codigo: CRZ_CRONICOS
+nome: Indicadores de HAS/DM × crônicos sem acompanhamento
+modulos:
+- M2
+regra: cronicos
+prioridade: 2
+fontes:
+- SISAB
+- PEC (demonstração)
+saida: alerta + lista
+parametros: {}

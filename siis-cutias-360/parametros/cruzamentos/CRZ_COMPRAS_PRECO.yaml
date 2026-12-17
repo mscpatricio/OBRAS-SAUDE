@@ -1,0 +1,11 @@
+codigo: CRZ_COMPRAS_PRECO
+nome: Preço homologado × mediana de referência
+modulos:
+- M9
+regra: compras_preco
+prioridade: 2
+fontes:
+- PNCP
+- Compras.gov.br
+saida: alerta
+parametros: {}

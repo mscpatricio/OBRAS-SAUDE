@@ -1,0 +1,18 @@
+codigo: NV_BAIXO_PESO
+nome: Nascidos vivos com baixo peso (<2.500 g)
+dimensao: Cuidado e qualidade
+modulo: M1
+fonte:
+- SINASC
+formula: Nascidos vivos com menos de 2.500 g ÷ total de nascidos vivos (SINASC).
+extrator: nv_baixo_peso
+unidade: '%'
+periodicidade: conforme a fonte
+nivel:
+- municipio
+meta:
+  valor: null
+  origem: Sem meta oficial nesta ficha – definir com a gestão
+  situacao: definir
+polaridade: menor_melhor
+explicacao_simples: Baixo peso ao nascer aumenta o risco para o bebê.

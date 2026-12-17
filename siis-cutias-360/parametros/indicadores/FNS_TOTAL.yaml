@@ -1,0 +1,16 @@
+codigo: FNS_TOTAL
+nome: Repasses do Fundo Nacional de Saúde (total)
+dimensao: Recursos
+modulo: M6
+fonte:
+- FNS
+formula: Soma anual dos repasses fundo a fundo ao FMS de Cutias.
+extrator: fns_total
+unidade: R$
+periodicidade: conforme a fonte
+nivel:
+- municipio
+meta: null
+polaridade: maior_melhor
+explicacao_simples: Todo o dinheiro federal que chegou ao Fundo Municipal de Saúde.
+usar_ano_corrente: true

@@ -1,0 +1,15 @@
+codigo: M2
+nome: Financiamento da APS
+versao: 0.1.0
+descricao: Indicadores de qualidade, classificação no cofinanciamento, repasses da
+  APS e simulador.
+requer:
+- BASE
+conectores:
+- SIAPS/SISAB
+- e-Gestor AB
+- FNS
+telas:
+- financiamento
+rotas:
+- /api/m/m2/*

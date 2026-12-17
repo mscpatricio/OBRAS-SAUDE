@@ -1,0 +1,14 @@
+codigo: M6
+nome: Planejamento e Prestação de Contas
+versao: 0.1.0
+descricao: Aplicação mínima em saúde, repasses, situação de RDQA/RAG/PAS e minutas.
+requer:
+- BASE
+conectores:
+- SIOPS
+- DigiSUS Gestor
+- FNS
+telas:
+- planejamento
+rotas:
+- /api/m/m6/*

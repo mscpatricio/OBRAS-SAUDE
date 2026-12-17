@@ -1,0 +1,20 @@
+codigo: OBITOS_INFANTIS
+nome: Óbitos infantis (menores de 1 ano)
+dimensao: Vigilância
+modulo: M1
+fonte:
+- SIM
+formula: Contagem anual de óbitos de menores de 1 ano por residência (SIM).
+extrator: obitos
+parametro: obitos_infantis_menores_1_ano
+unidade: óbitos
+periodicidade: conforme a fonte
+nivel:
+- municipio
+meta:
+  valor: 0
+  origem: 'Referência de gestão: todo óbito infantil deve ser investigado'
+  situacao: referencia_local
+polaridade: menor_melhor
+explicacao_simples: Com cerca de 100 nascimentos por ano, cada óbito precisa de investigação;
+  a taxa oscila muito.

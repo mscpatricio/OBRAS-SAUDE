@@ -1,0 +1,20 @@
+codigo: PREV_DIABETES
+nome: Diabéticos com hemoglobina glicada
+dimensao: Cuidado e qualidade
+modulo: M2
+fonte:
+- SISAB
+formula: Diabéticos com consulta e HbA1c solicitada no semestre ÷ diabéticos estimados
+  (SISAB).
+extrator: previne
+parametro: '70'
+unidade: '%'
+periodicidade: conforme a fonte
+nivel:
+- municipio
+meta:
+  valor: null
+  origem: 'Meta publicada no SISAB (Previne Brasil). Nova meta: CONFERIR_NORMA'
+  situacao: CONFERIR_NORMA
+polaridade: maior_melhor
+explicacao_simples: Pessoas com diabetes que fizeram o exame de controle.

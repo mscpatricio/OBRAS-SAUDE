@@ -1,0 +1,13 @@
+codigo: CRZ_PRENATAL
+nome: Pré-natal (SISAB) × nascidos vivos (SINASC) × gestantes sem consulta
+modulos:
+- M1
+- M2
+regra: prenatal
+prioridade: 2
+fontes:
+- SISAB
+- SINASC
+- PEC (demonstração)
+saida: alerta + lista
+parametros: {}

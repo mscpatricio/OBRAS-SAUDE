@@ -1,0 +1,17 @@
+codigo: M1
+nome: Vigilância em Saúde
+versao: 0.1.0
+descricao: Nascimentos, óbitos, agravos, vacinação e malária, com alertas e risco
+  regional.
+requer:
+- BASE
+conectores:
+- SINAN
+- Sivep-Malária
+- SIM
+- SINASC
+- SI-PNI
+telas:
+- vigilancia
+rotas:
+- /api/m/m1/*

@@ -1,0 +1,15 @@
+codigo: APS_ATEND_INDIVIDUAL
+nome: Atendimentos individuais na APS (mês)
+dimensao: Acesso e cobertura
+modulo: BASE
+fonte:
+- SISAB
+formula: Soma mensal de atendimentos individuais registrados no SISAB.
+extrator: atend_individual
+unidade: atendimentos
+periodicidade: conforme a fonte
+nivel:
+- municipio
+meta: null
+polaridade: maior_melhor
+explicacao_simples: Quantas consultas as equipes registraram por mês.

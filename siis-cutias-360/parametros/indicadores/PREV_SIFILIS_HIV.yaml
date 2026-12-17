@@ -1,0 +1,19 @@
+codigo: PREV_SIFILIS_HIV
+nome: Gestantes com exame de sífilis e HIV
+dimensao: Cuidado e qualidade
+modulo: M2
+fonte:
+- SISAB
+formula: Gestantes com exames de sífilis e HIV ÷ gestantes do período (SISAB).
+extrator: previne
+parametro: '20'
+unidade: '%'
+periodicidade: conforme a fonte
+nivel:
+- municipio
+meta:
+  valor: null
+  origem: 'Meta publicada no SISAB (Previne Brasil). Nova meta: CONFERIR_NORMA'
+  situacao: CONFERIR_NORMA
+polaridade: maior_melhor
+explicacao_simples: Exames que evitam a transmissão de sífilis e HIV para o bebê.

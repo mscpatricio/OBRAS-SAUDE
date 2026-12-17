@@ -1,0 +1,20 @@
+codigo: PREV_HIPERTENSAO
+nome: Hipertensos com pressão aferida no semestre
+dimensao: Cuidado e qualidade
+modulo: M2
+fonte:
+- SISAB
+formula: Hipertensos com consulta e PA aferida no semestre ÷ hipertensos estimados
+  (SISAB).
+extrator: previne
+parametro: '60'
+unidade: '%'
+periodicidade: conforme a fonte
+nivel:
+- municipio
+meta:
+  valor: null
+  origem: 'Meta publicada no SISAB (Previne Brasil). Nova meta: CONFERIR_NORMA'
+  situacao: CONFERIR_NORMA
+polaridade: maior_melhor
+explicacao_simples: Pessoas com pressão alta que foram acompanhadas.

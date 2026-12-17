@@ -1,0 +1,16 @@
+codigo: OBITOS_TOTAL
+nome: Óbitos de residentes
+dimensao: Vigilância
+modulo: M1
+fonte:
+- SIM
+formula: Contagem anual de óbitos por residência (SIM).
+extrator: obitos
+parametro: obitos_totais_residentes
+unidade: óbitos
+periodicidade: conforme a fonte
+nivel:
+- municipio
+meta: null
+polaridade: menor_melhor
+explicacao_simples: Quantas pessoas de Cutias morreram no ano.

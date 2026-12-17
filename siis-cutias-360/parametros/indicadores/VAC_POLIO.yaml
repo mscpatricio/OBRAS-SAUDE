@@ -1,0 +1,19 @@
+codigo: VAC_POLIO
+nome: Cobertura vacinal – Poliomielite
+dimensao: Vigilância
+modulo: M1
+fonte:
+- SI-PNI
+formula: Doses aplicadas ÷ população alvo × 100 (SI-PNI).
+extrator: vacina
+parametro: Poliomielite
+unidade: '%'
+periodicidade: conforme a fonte
+nivel:
+- municipio
+meta:
+  valor: 95
+  origem: Meta do Programa Nacional de Imunizações
+  situacao: oficial
+polaridade: maior_melhor
+explicacao_simples: Proteção contra a paralisia infantil.

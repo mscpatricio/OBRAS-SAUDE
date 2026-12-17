@@ -1,0 +1,11 @@
+codigo: CRZ_CADASTRO
+nome: Cadastro na APS × população IBGE
+modulos:
+- BASE
+regra: cadastro
+prioridade: 2
+fontes:
+- SISAB
+- IBGE
+saida: alerta
+parametros: {}

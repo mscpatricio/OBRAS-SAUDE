@@ -1,0 +1,23 @@
+codigo: APS_CADASTRO_POP
+nome: Cadastros na APS em relação à população
+dimensao: Qualidade dos dados
+modulo: BASE
+fonte:
+- SISAB
+- IBGE
+formula: Cadastros individuais (SISAB) ÷ população estimada IBGE × 100.
+extrator: cadastro_pop
+unidade: '%'
+periodicidade: conforme a fonte
+nivel:
+- municipio
+meta:
+  valor:
+  - 90
+  - 105
+  origem: 'Faixa de referência do SIIS: acima de 105% sugere duplicidade ou cadastro
+    desatualizado'
+  situacao: referencia_local
+polaridade: faixa
+explicacao_simples: Se há mais cadastros do que moradores, provavelmente existem pessoas
+  cadastradas duas vezes ou que já se mudaram.

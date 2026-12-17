@@ -1,0 +1,12 @@
+codigo: CRZ_PECONHENTOS_SORO
+nome: Acidentes por animais peçonhentos × estoque de soro
+modulos:
+- M1
+- M3
+regra: peconhentos_soro
+prioridade: 2
+fontes:
+- SINAN
+- Estoque (demonstração)
+saida: alerta
+parametros: {}

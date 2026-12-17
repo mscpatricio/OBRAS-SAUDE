@@ -1,0 +1,10 @@
+codigo: CRZ_PRESTACAO_CONTAS
+nome: Prazos legais × situação no DigiSUS
+modulos:
+- M6
+regra: prestacao_contas
+prioridade: 1
+fontes:
+- DigiSUS Gestor
+saida: alerta
+parametros: {}

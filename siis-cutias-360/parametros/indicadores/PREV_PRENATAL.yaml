@@ -1,0 +1,22 @@
+codigo: PREV_PRENATAL
+nome: 'Pré-natal: 6+ consultas, 1ª até a 12ª semana'
+dimensao: Cuidado e qualidade
+modulo: M2
+fonte:
+- SISAB
+formula: Gestantes com ≥6 consultas e 1ª até 12ª semana ÷ gestantes com parto no período
+  (SISAB).
+extrator: previne
+parametro: '10'
+unidade: '%'
+periodicidade: conforme a fonte
+nivel:
+- municipio
+meta:
+  valor: null
+  origem: 'Meta publicada no SISAB (Previne Brasil). Nova meta do cofinanciamento:
+    CONFERIR_NORMA'
+  situacao: CONFERIR_NORMA
+polaridade: maior_melhor
+explicacao_simples: Das gestantes que tiveram bebê, quantas fizeram o pré-natal completo
+  e começaram cedo.

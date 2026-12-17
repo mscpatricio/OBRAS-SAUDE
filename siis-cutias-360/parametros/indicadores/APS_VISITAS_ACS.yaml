@@ -1,0 +1,15 @@
+codigo: APS_VISITAS_ACS
+nome: Visitas domiciliares (mês)
+dimensao: Acesso e cobertura
+modulo: BASE
+fonte:
+- SISAB
+formula: Soma mensal de visitas domiciliares registradas no SISAB.
+extrator: visitas
+unidade: visitas
+periodicidade: conforme a fonte
+nivel:
+- municipio
+meta: null
+polaridade: maior_melhor
+explicacao_simples: Quantas visitas os agentes comunitários registraram por mês.

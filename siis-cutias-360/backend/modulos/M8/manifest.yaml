@@ -1,0 +1,11 @@
+codigo: M8
+nome: Sala de Inteligência Integrada
+versao: 0.1.0
+descricao: Modo telão, pauta semanal automática, plano de ação e registro de decisões.
+requer:
+- BASE
+conectores: []
+telas:
+- sala
+rotas:
+- /api/m/m8/*

@@ -1,0 +1,21 @@
+codigo: FIN_ASPS
+nome: Recursos próprios aplicados em saúde
+dimensao: Gestão e controle social
+modulo: M6
+fonte:
+- SIOPS
+formula: Despesa com ações e serviços públicos de saúde ÷ receita de impostos e transferências
+  (SIOPS, indicador 3.2).
+extrator: asps
+unidade: '%'
+periodicidade: conforme a fonte
+nivel:
+- municipio
+meta:
+  valor: 15
+  origem: Mínimo legal – LC 141/2012, art. 7º
+  situacao: oficial
+polaridade: maior_melhor
+explicacao_simples: A lei manda o município aplicar pelo menos 15% da receita própria
+  em saúde.
+usar_ano_corrente: true

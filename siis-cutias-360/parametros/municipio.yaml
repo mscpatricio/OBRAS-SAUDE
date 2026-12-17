@@ -12,4 +12,4 @@ fundo: Fundo Municipal de Saúde de Cutias
 cadastro_desatualizado_meses: 24
 # Limiar de similaridade para o índice mestre do cidadão (0 a 1)
 limiar_ligacao_registros: 0.92
-limiar_revisao_humana: 0.80
+limiar_revisao_humana: 0.70

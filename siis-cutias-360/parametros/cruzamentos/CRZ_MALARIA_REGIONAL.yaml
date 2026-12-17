@@ -1,0 +1,10 @@
+codigo: CRZ_MALARIA_REGIONAL
+nome: Malária em Cutias × municípios vizinhos
+modulos:
+- M1
+regra: malaria
+prioridade: 3
+fontes:
+- Sivep-Malária (listas MS)
+saida: alerta
+parametros: {}

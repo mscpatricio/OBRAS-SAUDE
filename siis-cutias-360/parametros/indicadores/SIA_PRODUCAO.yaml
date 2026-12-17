@@ -1,0 +1,16 @@
+codigo: SIA_PRODUCAO
+nome: Produção ambulatorial aprovada
+dimensao: Rede e regulação
+modulo: M7
+fonte:
+- SIA
+formula: Quantidade aprovada no SIA para estabelecimentos de Cutias.
+extrator: sia
+unidade: procedimentos
+periodicidade: conforme a fonte
+nivel:
+- municipio
+meta: null
+polaridade: maior_melhor
+explicacao_simples: Procedimentos registrados no sistema ambulatorial. Queda brusca
+  pode ser falta de registro.

@@ -1,0 +1,18 @@
+codigo: APS_COBERTURA
+nome: Cobertura da Atenção Primária
+dimensao: Acesso e cobertura
+modulo: BASE
+fonte:
+- e-Gestor AB
+formula: Cobertura APS publicada no e-Gestor AB (metodologia do MS).
+extrator: cobertura_aps
+unidade: '%'
+periodicidade: conforme a fonte
+nivel:
+- municipio
+meta:
+  valor: 100
+  origem: 'Referência de gestão: 100% da população coberta'
+  situacao: referencia_local
+polaridade: maior_melhor
+explicacao_simples: Mostra se as equipes da APS dão conta de toda a população.

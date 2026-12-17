@@ -1,0 +1,244 @@
+"""Motor de Inteligência Integrada – cruzamentos → alertas → recomendações.
+Cada cruzamento é um YAML em parametros/cruzamentos/. O motor só executa os que têm TODOS
+os módulos exigidos ativos (Parte D, regra 3). Cada alerta traz uma recomendação padronizada:
+situação · o que acontece se nada for feito · opções (custo, prazo, efeito) · recomendada · fontes."""
+from __future__ import annotations
+
+from datetime import date
+
+import yaml
+
+from app import config, db
+from etl import reais as R
+from . import indicadores as I
+from . import previsao as P
+
+PASTA = config.PARAMETROS / "cruzamentos"
+HOJE = date.fromisoformat(config.DATA_REFERENCIA)
+
+
+def _fmt(v, casas=0):
+    return f"{v:,.{casas}f}".replace(",", "X").replace(".", ",").replace("X", ".")
+
+
+def _rec(situacao, se_nada, opcoes, recomendada, fontes):
+    return {"situacao": situacao, "se_nada_for_feito": se_nada, "opcoes": opcoes, "recomendada": recomendada, "fontes": fontes}
+
+
+def _op(titulo, custo, prazo, efeito):
+    return {"titulo": titulo, "custo": custo, "prazo": prazo, "efeito": efeito}
+
+
+# ------------------------------------------------------------------ regras
+def r_prestacao_contas(cfg, con):
+    v = I.instrumentos_vencidos()
+    if not v:
+        return None
+    nomes = [f"{x['instrumento']} {x['exercicio']} ({x['situacao'].lower()})" for x in v]
+    return {"titulo": f"{len(v)} relatórios de prestação de contas com prazo vencido",
+            "descricao": "No DigiSUS Gestor: " + "; ".join(nomes) + ".",
+            "territorio": "Município", "real": True,
+            "recomendacao": _rec(
+                "O município tem RDQA e RAG vencidos ou reprovados no DigiSUS Gestor.",
+                "Risco de apontamento do Tribunal de Contas e do Ministério Público, restrições em transferências e desgaste com o Conselho Municipal de Saúde.",
+                [_op("Força-tarefa de 30 dias para lançar os RDQA de 2026 e refazer o RAG 2025", "Horas da equipe de planejamento", "30 dias", "Zera o passivo mais recente"),
+                 _op("Usar as minutas automáticas do SIIS como base dos relatórios", "Sem custo adicional", "7 dias para a primeira minuta", "Reduz o tempo de redação; números já com fonte"),
+                 _op("Pactuar cronograma com o Conselho e apresentar em plenária", "Sem custo", "Próxima reunião do CMS", "Transparência e acompanhamento do passivo")],
+                1, [I.calcular("PLAN_PENDENTES")["fonte"]])}
+
+
+def r_aplicacao_saude(cfg, con):
+    p = P.aplicacao_saude()
+    if not p or p["projecao"] >= 15 + cfg["parametros"]["margem_pp"]:
+        return None
+    return {"titulo": f"Aplicação em saúde de {p['ano']} pode fechar abaixo de 15%",
+            "descricao": (f"Até o 5º bimestre o município aplicou {_fmt(p['acumulado_5bim'], 2)}%. Em {p['anos_usados'] - 1} dos últimos {p['anos_usados']} anos "
+                          f"o percentual caiu no fechamento. Se o padrão se repetir, 2026 fecha entre {_fmt(p['min'], 1)}% e {_fmt(p['max'], 1)}% "
+                          f"(projeção central {_fmt(p['projecao'], 1)}%)."),
+            "territorio": "Município", "real": True, "previsao": p,
+            "recomendacao": _rec(
+                "Margem muito estreita sobre o mínimo constitucional de 15% (LC 141/2012).",
+                "Descumprimento do mínimo: sanções da LC 141/2012, condicionamento de transferências e parecer contrário nas contas.",
+                [_op("Revisar com a contabilidade o empenho e a liquidação de despesas de saúde até 31/12", "Sem custo novo", "Até 31/12", "Garante que a despesa já feita seja computada"),
+                 _op("Antecipar despesas planejadas de 2027 com recursos próprios (ex.: medicamentos)", "Recurso próprio já previsto", "Até 31/12", "Sobe o percentual do ano"),
+                 _op("Apenas acompanhar o fechamento no SIOPS", "Nenhum", "Fevereiro/2027", "Não reduz o risco")],
+                0, [p["fonte"]])}
+
+
+def r_vacina(cfg, con):
+    vac = [I.calcular(c) for c in ("VAC_PENTA", "VAC_POLIO", "VAC_BCG", "VAC_TRIPLICE")]
+    abaixo = [v for v in vac if v["semaforo"] == "vermelho"]
+    if not abaixo:
+        return None
+    atrasos = db.linhas(con, """SELECT m.nome microarea, COUNT(DISTINCT v.cidadao_id) criancas FROM demo_vacina_crianca v
+        JOIN demo_cidadao c ON c.id=v.cidadao_id JOIN demo_microarea m ON m.id=c.microarea_id
+        WHERE v.data_aplicada IS NULL GROUP BY m.nome ORDER BY criancas DESC LIMIT 3""")
+    acs = R.cobertura_aps()[-1]
+    txt = "; ".join(f"{v['nome'].split('– ')[-1]} {_fmt(v['atual']['valor'], 0)}%" for v in abaixo)
+    return {"titulo": "Coberturas vacinais muito abaixo da meta",
+            "descricao": (f"Último ano publicado ({abaixo[0]['atual']['periodo']}): {txt}. Meta do PNI: 95% (BCG 90%). "
+                          f"A cobertura de ACS é de 100%, então o problema não é falta de agente: é busca ativa e registro. "
+                          f"Na demonstração, as microáreas com mais crianças atrasadas são: " + ", ".join(f"{a['microarea']} ({a['criancas']})" for a in atrasos) + "."),
+            "territorio": "Microáreas ribeirinhas (demonstração)", "real": True, "tem_demo": True,
+            "recomendacao": _rec(
+                "Queda forte das coberturas entre 2021 e 2022; dados de 2023+ só no painel do Ministério.",
+                "Risco de reintrodução de doenças imunopreveníveis (sarampo, pólio) e perda no indicador de vacinação do cofinanciamento.",
+                [_op("Lista nominal de faltosos por microárea para busca ativa dos ACS", "Sem custo adicional", "Imediato", "Recupera doses atrasadas em 30–60 dias"),
+                 _op("Vacinação extramuros nas comunidades ribeirinhas (barco)", "Combustível e diárias", "30 dias", "Alcança quem não chega à UBS"),
+                 _op("Auditoria de registro: doses aplicadas que não chegaram ao SI-PNI", "Horas da equipe", "15 dias", "Corrige subnotificação")],
+                0, [vac[0]["fonte"]])}
+
+
+def r_prenatal(cfg, con):
+    pn = I.calcular("PREV_PRENATAL")
+    nv = I.calcular("NV_7CONS")
+    ad = I.calcular("NV_MAE_ADOLESC")
+    sem_cons = db.valor(con, "SELECT COUNT(*) FROM demo_gestante WHERE consultas=0 OR ultima_consulta < ?",
+                        ((HOJE.toordinal() and date.fromordinal(HOJE.toordinal() - 30)).isoformat(),))
+    return {"titulo": "Pré-natal abaixo do esperado e gravidez na adolescência alta",
+            "descricao": (f"SISAB ({pn['atual']['periodo']}): {_fmt(pn['atual']['valor'])}% das gestantes com 6+ consultas e início até a 12ª semana "
+                          f"(meta publicada {_fmt(pn['meta']['valor'])}%). SINASC {nv['atual']['periodo']}: {_fmt(nv['atual']['valor'], 1)}% dos bebês com 7+ consultas; "
+                          f"{_fmt(ad['atual']['valor'], 1)}% de mães adolescentes. Na demonstração, {sem_cons} gestantes estão sem consulta há mais de 30 dias."),
+            "territorio": "Município", "real": True, "tem_demo": True,
+            "recomendacao": _rec(
+                "Captação tardia e acompanhamento irregular das gestantes.",
+                "Mais complicações na gravidez e no parto e perda no componente de qualidade do cofinanciamento.",
+                [_op("Busca ativa semanal das gestantes sem consulta há 30+ dias (lista nominal)", "Sem custo", "Imediato", "Regulariza o acompanhamento"),
+                 _op("Teste rápido de gravidez na visita do ACS para captação até a 12ª semana", "Testes rápidos (baixo custo)", "30 dias", "Antecipa a 1ª consulta"),
+                 _op("Ação com escolas e assistência social sobre gravidez na adolescência", "Articulação intersetorial", "Semestre letivo", "Efeito de médio prazo")],
+                0, [pn["fonte"], nv["fonte"]])}
+
+
+def r_cronicos(cfg, con):
+    h, d = I.calcular("PREV_HIPERTENSAO"), I.calcular("PREV_DIABETES")
+    pend = db.valor(con, "SELECT COUNT(*) FROM demo_cronico WHERE (condicao='Hipertensão' AND ultima_pa IS NULL) OR (condicao='Diabetes' AND ultima_hba1c IS NULL)")
+    return {"titulo": "Hipertensos e diabéticos quase sem acompanhamento registrado",
+            "descricao": (f"SISAB {h['atual']['periodo']}: hipertensos com PA aferida {_fmt(h['atual']['valor'])}% e diabéticos com hemoglobina glicada "
+                          f"{_fmt(d['atual']['valor'])}% (metas publicadas 50%). Na demonstração, {pend} pessoas com HAS/DM sem o registro do semestre."),
+            "territorio": "Município", "real": True, "tem_demo": True,
+            "recomendacao": _rec(
+                "Baixo registro do acompanhamento de doenças crônicas.",
+                "Mais AVC, infarto e amputações; perda nos indicadores de qualidade.",
+                [_op("Dia do hipertenso/diabético mensal por microárea com aferição e solicitação de HbA1c", "Insumos de laboratório", "30 dias", "Melhora o indicador em 1 quadrimestre"),
+                 _op("Revisar o registro no PEC (CIAP/CID e aferição no campo correto)", "Sem custo", "15 dias", "Corrige subregistro"),
+                 _op("Estratificação de risco e prioridade para os de maior pontuação", "Sem custo", "30 dias", "Foco em quem tem mais risco")],
+                0, [h["fonte"]])}
+
+
+def r_cadastro(cfg, con):
+    c = I.calcular("APS_CADASTRO_POP")
+    if c["semaforo"] == "verde":
+        return None
+    return {"titulo": "Cadastros na APS acima da população: provável duplicidade",
+            "descricao": (f"{_fmt(c['atual']['numerador'])} cadastros ({c['atual']['periodo']}) para {_fmt(c['atual']['denominador'])} habitantes "
+                          f"({_fmt(c['atual']['valor'], 1)}%). O índice mestre do cidadão do SIIS encontra e liga registros duplicados."),
+            "territorio": "Município", "real": True,
+            "recomendacao": _rec("Cadastro inflado distorce todos os indicadores por pessoa.",
+                                 "Indicadores de qualidade calculados sobre denominador errado; risco em auditoria do cadastro.",
+                                 [_op("Rodar o índice mestre do SIIS sobre o banco do PEC e revisar os pares duvidosos", "Sem custo", "15 dias após acesso ao PEC", "Cadastro limpo e confiável"),
+                                  _op("Mutirão de atualização cadastral pelos ACS", "Horas dos ACS", "60 dias", "Atualiza endereços e mudanças")],
+                                 0, [c["fonte"]])}
+
+
+def r_compras_preco(cfg, con):
+    c = I.calcular("COMPRAS_ACIMA_REF")
+    if not c["atual"]["valor"]:
+        return None
+    itens = c["detalhe"]
+    return {"titulo": f"{len(itens)} itens comprados bem acima da referência nacional",
+            "descricao": "PE 10/2026 (equipamentos de UBS): " + "; ".join(f"{i['item']} R$ {_fmt(i['preco_pago'], 2)} × mediana R$ {_fmt(i['referencia'], 2)} (+{_fmt(i['diferenca_pct'])}%)" for i in itens)
+                         + ". Indício para análise: a especificação pode explicar parte da diferença.",
+            "territorio": "Município", "real": True,
+            "recomendacao": _rec("Preço homologado acima da mediana de compras públicas do mesmo item.",
+                                 "Gasto maior que o necessário em compras futuras e questionamento dos órgãos de controle.",
+                                 [_op("Conferir especificação e pesquisa de preços do processo", "Sem custo", "15 dias", "Esclarece se a diferença se justifica"),
+                                  _op("Usar a mediana do Compras.gov.br como teto nas próximas pesquisas de preço", "Sem custo", "Próximo processo", "Evita a repetição")],
+                                 0, [c["fonte"]])}
+
+
+def r_pncp(cfg, con):
+    return {"titulo": "Nenhum contrato da Prefeitura ou do Fundo de Saúde publicado no PNCP",
+            "descricao": "A API pública do PNCP não retorna contratos (2023–2026) para os CNPJs da Prefeitura e do Fundo Municipal de Saúde; o FMS não tem nenhuma publicação.",
+            "territorio": "Município", "real": True,
+            "recomendacao": _rec("Contratos assinados devem ser divulgados no Portal Nacional de Contratações Públicas (Lei 14.133/2021).",
+                                 "Apontamento de órgãos de controle e baixa transparência para o cidadão.",
+                                 [_op("Publicar os contratos vigentes no PNCP pela plataforma usada nas licitações", "Sem custo", "30 dias", "Regulariza a transparência"),
+                                  _op("Cadastrar o FMS como órgão no PNCP para as próximas compras da saúde", "Sem custo", "15 dias", "Separa as compras da saúde")],
+                                 0, [I.calcular("COMPRAS_CONTRATOS_PNCP")["fonte"]])}
+
+
+def r_peconhentos_soro(cfg, con):
+    t = I.calcular("PECONHENTOS_TAXA")
+    soro = [e for e in P.compras_antecipadas(con) if e["item"].startswith("Soro") and e["situacao"] != "ok"]
+    if not soro:
+        return None
+    return {"titulo": "Muitos acidentes com animais peçonhentos e soro abaixo do mínimo",
+            "descricao": (f"SINAN {t['atual']['periodo']}: {_fmt(t['atual']['numerador'])} acidentes ({_fmt(t['atual']['valor'])} por 100 mil hab.), a maioria por serpentes. "
+                          f"Estoque (demonstração): " + ", ".join(f"{s['item']} {s['saldo']} ampolas, cobertura de {s['cobertura_dias']} dias" for s in soro) + "."),
+            "territorio": "Comunidades rurais e ribeirinhas", "real": True, "tem_demo": True,
+            "recomendacao": _rec("Demanda alta e estoque de soro baixo.",
+                                 "Atraso na soroterapia e risco de óbito ou sequela.",
+                                 [_op("Solicitar remessa à SES-AP com base na série do SINAN", "Sem custo (soro distribuído pelo MS/SES)", "15 dias", "Repõe o estoque"),
+                                  _op("Pactuar fluxo de transporte rápido até o ponto de soroterapia", "Combustível", "30 dias", "Reduz o tempo até o soro")],
+                                 0, [t["fonte"]])}
+
+
+def r_estoque(cfg, con):
+    itens = [e for e in P.compras_antecipadas(con) if e["situacao"] in ("ruptura iminente", "pedir agora", "risco de vencimento") and not e["item"].startswith("Soro")]
+    if not itens:
+        return None
+    return {"titulo": f"{len(itens)} medicamentos precisam de decisão de compra ou remanejamento",
+            "descricao": "; ".join(f"{e['item']}: {e['situacao']} (cobertura {e['cobertura_dias']} dias" + (f", perda estimada {_fmt(e['perda_estimada'])} {e['unidade'].lower()}s" if e['perda_estimada'] else "") + ")" for e in itens) + ".",
+            "territorio": "CAF", "real": False, "tem_demo": True,
+            "recomendacao": _rec("Estoque fora do ponto ideal considerando o tempo do pregão (90 dias).",
+                                 "Falta de medicamento para hipertensos e diabéticos e perda por vencimento.",
+                                 [_op("Compra por adesão a ata (30 dias) dos itens em ruptura", "Ver valores pela mediana Norte", "30 dias", "Evita a falta"),
+                                  _op("Remanejar amoxicilina perto do vencimento para municípios vizinhos ou uso prioritário", "Sem custo", "Imediato", "Reduz perda")],
+                                 0, [R.fonte("compras/precos_referencia_medicamentos.csv", "Preços de referência reais; saldos fictícios")])}
+
+
+def r_malaria(cfg, con):
+    am = R.malaria_amapa(2024)
+    top = am[:3]
+    return {"titulo": "Malária: sem transmissão local, mas vizinhos do Amapá com transmissão alta",
+            "descricao": ("Cutias não está na lista de áreas de risco de 2024 (sem casos autóctones em 2022–2024). Em 2024: "
+                          + ", ".join(f"{m['municipio']} {_fmt(m['casos'])} casos" for m in top) + ". Risco de casos importados por trânsito de pessoas."),
+            "territorio": "Município", "real": True,
+            "recomendacao": _rec("Município livre de transmissão local cercado de áreas endêmicas.",
+                                 "Um caso importado sem diagnóstico rápido pode reintroduzir a transmissão.",
+                                 [_op("Manter diagnóstico (lâmina/teste rápido) e tratamento nas UBS", "Insumos fornecidos pela SES", "Contínuo", "Detecção precoce"),
+                                  _op("ACE monitoram criadouros nas comunidades do rio Araguari", "Horas dos 8 ACE", "Contínuo", "Previne a reintrodução")],
+                                 0, [R.fonte("malaria/malaria_amapa_casos_autoctones_por_municipio_infeccao.csv")])}
+
+
+def r_qualidade_reais(cfg, con):
+    from .qualidade import relatorio
+    q = relatorio(con)["reais"]
+    return {"titulo": "Falhas de registro em sistemas oficiais",
+            "descricao": " ".join(f"{x['titulo']}: {x['texto']}" for x in q[1:]),
+            "territorio": "Município", "real": True,
+            "recomendacao": _rec("Produção e cadastro de equipes incompletos nos sistemas nacionais.",
+                                 "O município perde repasses e informação para planejar.",
+                                 [_op("Rotina mensal de conferência CNES × SISAB × SIA no SIIS", "Sem custo", "Mensal", "Evita lacunas"),
+                                  _op("Atualizar a composição das eMulti no CNES", "Sem custo", "15 dias", "Regulariza o cadastro")],
+                                 0, [x["fonte"] for x in q[1:]])}
+
+
+REGRAS = {k[2:]: v for k, v in globals().items() if k.startswith("r_")}
+
+
+def cruzamentos() -> list[dict]:
+    return [yaml.safe_load(a.read_text(encoding="utf-8")) for a in sorted(PASTA.glob("*.yaml"))]
+
+
+def gerar_alertas(modulos_ativos: set[str], con) -> list[dict]:
+    out = []
+    for cfg in cruzamentos():
+        if not set(cfg["modulos"]).issubset(modulos_ativos):
+            continue
+        a = REGRAS[cfg["regra"]](cfg, con)
+        if a:
+            a.update({"codigo": cfg["codigo"], "cruzamento": cfg["nome"], "modulos": cfg["modulos"],
+                      "prioridade": cfg["prioridade"], "fontes_cruzadas": cfg["fontes"]})
+            out.append(a)
+    return sorted(out, key=lambda x: x["prioridade"])

@@ -1,0 +1,11 @@
+codigo: M4
+nome: Pessoas e Produtividade
+versao: 0.1.0
+descricao: 'CNES × produção × folha: quem está cadastrado, quem produz e quanto custa.'
+requer:
+- BASE
+conectores:
+- Folha municipal
+telas: []
+rotas:
+- /api/m/m4/*

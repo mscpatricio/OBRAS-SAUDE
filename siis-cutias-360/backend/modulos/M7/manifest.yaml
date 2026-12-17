@@ -1,0 +1,15 @@
+codigo: M7
+nome: Regulação e Rede de Atenção
+versao: 0.1.0
+descricao: Internações de residentes, produção ambulatorial e fila de regulação.
+requer:
+- BASE
+conectores:
+- SISREG
+- SIA
+- SIH
+- SIGTAP
+telas:
+- regulacao
+rotas:
+- /api/m/m7/*

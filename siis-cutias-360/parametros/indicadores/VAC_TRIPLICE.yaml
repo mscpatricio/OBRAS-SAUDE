@@ -1,0 +1,19 @@
+codigo: VAC_TRIPLICE
+nome: Cobertura vacinal – Tríplice viral D1
+dimensao: Vigilância
+modulo: M1
+fonte:
+- SI-PNI
+formula: Doses aplicadas (D1) ÷ população de 1 ano × 100 (SI-PNI).
+extrator: vacina
+parametro: Tríplice Viral  D1
+unidade: '%'
+periodicidade: conforme a fonte
+nivel:
+- municipio
+meta:
+  valor: 95
+  origem: Meta do Programa Nacional de Imunizações
+  situacao: oficial
+polaridade: maior_melhor
+explicacao_simples: Proteção contra sarampo, caxumba e rubéola.

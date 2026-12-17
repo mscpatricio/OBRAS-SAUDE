@@ -1,0 +1,13 @@
+codigo: CRZ_QUALIDADE_REGISTRO
+nome: CNES × SISAB × SIA
+modulos:
+- BASE
+- M7
+regra: qualidade_reais
+prioridade: 3
+fontes:
+- CNES
+- SIA
+- SISAB
+saida: alerta
+parametros: {}

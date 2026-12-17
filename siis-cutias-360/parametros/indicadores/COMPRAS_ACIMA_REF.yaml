@@ -1,0 +1,21 @@
+codigo: COMPRAS_ACIMA_REF
+nome: Itens comprados acima da referência de preço
+dimensao: Recursos
+modulo: M9
+fonte:
+- PNCP
+- Compras.gov.br
+formula: Itens com preço homologado > mediana nacional (Compras.gov.br) + limite de
+  parametros/fornecedor_score.yaml.
+extrator: compras_acima
+unidade: itens
+periodicidade: conforme a fonte
+nivel:
+- municipio
+meta:
+  valor: 0
+  origem: Limite configurável (25%)
+  situacao: referencia_local
+polaridade: menor_melhor
+explicacao_simples: 'Indício para análise: o preço pago ficou bem acima do que outros
+  órgãos pagaram.'

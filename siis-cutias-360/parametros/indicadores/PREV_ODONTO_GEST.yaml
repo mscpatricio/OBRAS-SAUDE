@@ -1,0 +1,19 @@
+codigo: PREV_ODONTO_GEST
+nome: Gestantes com atendimento odontológico
+dimensao: Cuidado e qualidade
+modulo: M2
+fonte:
+- SISAB
+formula: Gestantes com atendimento odontológico ÷ gestantes do período (SISAB).
+extrator: previne
+parametro: '30'
+unidade: '%'
+periodicidade: conforme a fonte
+nivel:
+- municipio
+meta:
+  valor: null
+  origem: 'Meta publicada no SISAB (Previne Brasil). Nova meta: CONFERIR_NORMA'
+  situacao: CONFERIR_NORMA
+polaridade: maior_melhor
+explicacao_simples: Saúde bucal durante a gravidez.

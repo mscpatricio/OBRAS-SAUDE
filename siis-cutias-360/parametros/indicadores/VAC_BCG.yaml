@@ -1,0 +1,19 @@
+codigo: VAC_BCG
+nome: Cobertura vacinal – BCG
+dimensao: Vigilância
+modulo: M1
+fonte:
+- SI-PNI
+formula: Doses aplicadas ÷ nascidos vivos × 100 (SI-PNI).
+extrator: vacina
+parametro: BCG
+unidade: '%'
+periodicidade: conforme a fonte
+nivel:
+- municipio
+meta:
+  valor: 90
+  origem: Meta do Programa Nacional de Imunizações
+  situacao: oficial
+polaridade: maior_melhor
+explicacao_simples: Vacina dada ao nascer, contra formas graves de tuberculose.

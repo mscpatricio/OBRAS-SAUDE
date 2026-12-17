@@ -1,0 +1,426 @@
+"""API do SIIS Cutias 360 (FastAPI). Documentação automática em /docs."""
+from __future__ import annotations
+
+from datetime import date, datetime
+
+import yaml
+from fastapi import APIRouter, Depends, FastAPI, HTTPException, Request
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse, JSONResponse, Response
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel
+
+from etl import reais as R
+from inteligencia import alertas as A
+from inteligencia import indicadores as I
+from inteligencia import previsao as P
+from inteligencia import qualidade as Q
+from inteligencia import textos as T
+from relatorios import gerador as G
+
+from . import config, db, modulos as MOD, seguranca as S
+
+app = FastAPI(title="SIIS Cutias 360", version="0.1.0",
+              description="Sistema Integrado de Inteligência em Saúde – Secretaria Municipal de Saúde de Cutias (AP)")
+app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
+api = APIRouter(prefix="/api")
+HOJE = date.fromisoformat(config.DATA_REFERENCIA)
+DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+
+
+@app.middleware("http")
+async def bloqueio_modulo(request: Request, call_next):
+    """Módulo inativo = rotas respondem 403 'Módulo não contratado' (Parte D, regra 3)."""
+    partes = request.url.path.split("/")
+    if len(partes) > 3 and partes[1] == "api" and partes[2] == "m":
+        cod = partes[3].upper()
+        if cod not in MOD.ativos():
+            return JSONResponse({"detail": "Módulo não contratado"}, status_code=403)
+    return await call_next(request)
+
+
+def con_dep():
+    c = db.conectar()
+    try:
+        yield c
+    finally:
+        c.close()
+
+
+def ctx_ativos():
+    return MOD.ativos()
+
+
+# ------------------------------------------------------------------ básicos
+@api.get("/saude")
+def saude():
+    return {"status": "ok", "modo_demo": config.MODO_DEMO}
+
+
+class Entrar(BaseModel):
+    login: str
+    senha: str
+
+
+@api.post("/auth/entrar")
+def entrar(dados: Entrar, con=Depends(con_dep)):
+    u = db.um(con, "SELECT * FROM governanca_usuario WHERE login=?", (dados.login,))
+    if not u or u["senha_hash"] != S.hash_senha(dados.senha):
+        raise HTTPException(401, "Usuário ou senha incorretos. Na demonstração, a senha é demo.")
+    return {"token": S.criar_token(u), "usuario": {k: u[k] for k in ("login", "nome", "perfil", "equipe_ine")}}
+
+
+@api.get("/usuarios-demo")
+def usuarios_demo(con=Depends(con_dep)):
+    if not config.MODO_DEMO:
+        raise HTTPException(404)
+    return db.linhas(con, "SELECT login, nome, perfil FROM governanca_usuario ORDER BY id")
+
+
+@api.get("/meta")
+def meta(u=Depends(S.usuario_atual)):
+    ativos = MOD.ativos()
+    man = MOD.manifestos()
+    return {"municipio": {k: v for k, v in R.municipio().items() if k in ("nome", "uf", "codigo_ibge", "area_km2")},
+            "modo_demo": config.MODO_DEMO, "data_referencia": config.DATA_REFERENCIA, "data_extracao": R.DATA_EXTRACAO,
+            "ativos": sorted(ativos, key=MOD.ORDEM.index),
+            "telas": sorted({t for m in ativos for t in man[m]["telas"]}),
+            "usuario": u, "nominal": S.pode_ver_nominal(u)}
+
+
+# ------------------------------------------------------------------ módulos (vitrine)
+@api.get("/modulos")
+def listar_modulos(u=Depends(S.usuario_atual)):
+    ativos = MOD.ativos()
+    return [{**m, "ativo": c in ativos} for c, m in MOD.manifestos().items()]
+
+
+class Ativar(BaseModel):
+    ativo: bool
+
+
+@api.post("/modulos/{codigo}")
+def ativar_modulo(codigo: str, dados: Ativar, u=Depends(S.exigir_perfis("admin_ti", "gestor")), con=Depends(con_dep)):
+    if not config.MODO_DEMO:
+        raise HTTPException(403, "Fora do modo demonstração, a ativação vem do arquivo de licença assinado pelo fornecedor.")
+    return {"ativos": sorted(MOD.definir(codigo.upper(), dados.ativo, con), key=MOD.ORDEM.index)}
+
+
+# ------------------------------------------------------------------ indicadores, painel, alertas
+def _ind_dict(ativos):
+    return {i["codigo"]: i for i in I.calcular_todos(ativos)}
+
+
+@api.get("/indicadores")
+def indicadores(u=Depends(S.usuario_atual)):
+    return I.calcular_todos(MOD.ativos())
+
+
+@api.get("/indicadores/{codigo}")
+def indicador(codigo: str, u=Depends(S.usuario_atual)):
+    f = I.fichas().get(codigo)
+    if not f or f["modulo"] not in MOD.ativos():
+        raise HTTPException(404, "Indicador não encontrado ou módulo não contratado")
+    return {**I.calcular(codigo), "ficha_completa": f}
+
+
+@api.get("/alertas")
+def alertas(u=Depends(S.usuario_atual), con=Depends(con_dep)):
+    return A.gerar_alertas(MOD.ativos(), con)
+
+
+CARTOES = {  # cartões do Painel 360 por módulo (vêm do módulo ativo – Parte D, regra 7)
+    "BASE": ["POP_CENSO2022", "APS_COBERTURA", "APS_CADASTRO_POP", "APS_ATEND_INDIVIDUAL"],
+    "M1": ["VAC_PENTA", "NV_7CONS", "OBITOS_TOTAL"],
+    "M2": ["COFIN_QUALIDADE", "PREV_PRENATAL"],
+    "M6": ["FIN_ASPS", "PLAN_PENDENTES", "FNS_TOTAL"],
+    "M7": ["SIH_INTERNACOES"],
+    "M9": ["COMPRAS_ACIMA_REF"],
+}
+
+
+@api.get("/painel")
+def painel(u=Depends(S.usuario_atual), con=Depends(con_dep)):
+    ativos = MOD.ativos()
+    ind = _ind_dict(ativos)
+    al = A.gerar_alertas(ativos, con)
+    cartoes = [{"modulo": m, **ind[c]} for m in MOD.ORDEM if m in ativos for c in CARTOES.get(m, []) if c in ind]
+    return {"cartoes": cartoes, "alertas": al[:5], "total_alertas": len(al), "resumo": T.resumo_semana(al, ind),
+            "previsao_atendimentos": P.atendimentos()}
+
+
+@api.get("/territorio")
+def territorio(u=Depends(S.usuario_atual), con=Depends(con_dep)):
+    micro = db.linhas(con, """SELECT m.*, (SELECT COUNT(*) FROM demo_cidadao c WHERE c.microarea_id=m.id) cadastros,
+        (SELECT COUNT(DISTINCT v.cidadao_id) FROM demo_vacina_crianca v JOIN demo_cidadao c ON c.id=v.cidadao_id
+         WHERE c.microarea_id=m.id AND v.data_aplicada IS NULL) criancas_atrasadas,
+        (SELECT COUNT(*) FROM demo_gestante g JOIN demo_cidadao c ON c.id=g.cidadao_id WHERE c.microarea_id=m.id) gestantes
+        FROM demo_microarea m""")
+    if not S.pode_ver_nominal(u):
+        for m in micro:
+            m["acs"] = None
+    return {"limite": R.limite_geojson(), "unidades": [e for e in R.estabelecimentos() if e["lat"]],
+            "equipes": R.equipes(), "microareas": micro, "piramide": R.piramide(),
+            "censo": R.municipio()["censo2022"],
+            "fontes": [R.fonte("ibge/cutias_limite_municipal.geojson"), R.fonte("cnes/estabelecimentos_cutias.csv", "Coordenadas declaradas no CNES")]}
+
+
+# ------------------------------------------------------------------ cuidado (listas nominais – LGPD)
+def _lista_nominal(u, recurso, motivo, linhas):
+    if not S.pode_ver_nominal(u):
+        S.registrar_acesso(u, recurso, motivo or "consulta agregada", False)
+        return {"nominal": False, "total": len(linhas), "itens": [], "aviso": "Seu perfil vê apenas totais. Listas com nomes são restritas às equipes e à coordenação."}
+    if u["perfil"] == "equipe":
+        linhas = [x for x in linhas if x["equipe_ine"] == u.get("equipe")]
+    S.registrar_acesso(u, recurso, motivo or "não informado", True)
+    return {"nominal": True, "total": len(linhas), "itens": linhas}
+
+
+@api.get("/cuidado/gestantes")
+def gestantes(motivo: str = "", u=Depends(S.usuario_atual), con=Depends(con_dep)):
+    rows = db.linhas(con, """SELECT g.*, c.nome, c.cns, c.data_nasc, c.equipe_ine, m.nome microarea FROM demo_gestante g
+        JOIN demo_cidadao c ON c.id=g.cidadao_id LEFT JOIN demo_microarea m ON m.id=c.microarea_id""")
+    for r in rows:
+        r["semanas"] = (HOJE - date.fromisoformat(r["dum"])).days // 7
+        r["idade"] = (HOJE - date.fromisoformat(r["data_nasc"])).days // 365
+        r["dias_sem_consulta"] = (HOJE - date.fromisoformat(r["ultima_consulta"])).days if r["ultima_consulta"] else None
+        risco = (3 if r["consultas"] == 0 else 0) + (2 if (r["dias_sem_consulta"] or 0) > 30 else 0) + (2 if r["alto_risco"] else 0) \
+            + (1 if not r["exames_sifilis_hiv"] else 0) + (1 if (r["us_obstetrica_fila_dias"] or 0) > 30 else 0)
+        r["pontos_risco"] = risco
+    rows.sort(key=lambda r: -r["pontos_risco"])
+    return _lista_nominal(u, "gestantes", motivo, rows)
+
+
+@api.get("/cuidado/criancas")
+def criancas(motivo: str = "", u=Depends(S.usuario_atual), con=Depends(con_dep)):
+    rows = db.linhas(con, """SELECT c.id, c.nome, c.cns, c.data_nasc, c.equipe_ine, m.nome microarea,
+        GROUP_CONCAT(v.vacina || ' ' || v.dose, ', ') pendentes, MIN(v.data_prevista) desde
+        FROM demo_vacina_crianca v JOIN demo_cidadao c ON c.id=v.cidadao_id LEFT JOIN demo_microarea m ON m.id=c.microarea_id
+        WHERE v.data_aplicada IS NULL GROUP BY c.id ORDER BY desde""")
+    for r in rows:
+        r["dias_atraso"] = (HOJE - date.fromisoformat(r["desde"])).days
+    return _lista_nominal(u, "criancas_vacina", motivo, rows)
+
+
+@api.get("/cuidado/cronicos")
+def cronicos(motivo: str = "", u=Depends(S.usuario_atual), con=Depends(con_dep)):
+    rows = db.linhas(con, """SELECT k.*, c.nome, c.cns, c.equipe_ine, m.nome microarea FROM demo_cronico k
+        JOIN demo_cidadao c ON c.id=k.cidadao_id LEFT JOIN demo_microarea m ON m.id=c.microarea_id""")
+    for r in rows:
+        # estratificação simples e explicável
+        pts = (2 if r["idade"] >= 60 else 0) + (2 if not r["pa_controlada"] else 0) + (1 if r["fumante"] else 0) \
+            + (2 if (r["condicao"] == "Hipertensão" and not r["ultima_pa"]) or (r["condicao"] == "Diabetes" and not r["ultima_hba1c"]) else 0)
+        r["pontos_risco"] = pts
+        r["risco"] = "alto" if pts >= 5 else ("médio" if pts >= 3 else "baixo")
+    rows.sort(key=lambda r: -r["pontos_risco"])
+    return _lista_nominal(u, "cronicos", motivo, rows)
+
+
+@api.get("/qualidade")
+def qualidade(u=Depends(S.usuario_atual), con=Depends(con_dep)):
+    q = Q.relatorio(con)
+    if not S.pode_ver_nominal(u):
+        q["pares"] = [{**p, "nome_a": S.mascarar_nome(p["nome_a"]), "nome_b": S.mascarar_nome(p["nome_b"])} for p in q["pares"]]
+    q["etl"] = db.linhas(con, "SELECT * FROM governanca_execucao_etl ORDER BY id")
+    return q
+
+
+# ------------------------------------------------------------------ planos de ação
+class Plano(BaseModel):
+    alerta_codigo: str
+    titulo: str
+    acao: str
+    responsavel: str
+    prazo: str
+    indicador_codigo: str | None = None
+
+
+@api.get("/planos")
+def planos(u=Depends(S.usuario_atual), con=Depends(con_dep)):
+    out = db.linhas(con, "SELECT * FROM governanca_plano_acao ORDER BY id DESC")
+    for p in out:
+        if p["indicador_codigo"] and p["indicador_codigo"] in I.fichas():
+            atual = I.calcular(p["indicador_codigo"])["atual"]["valor"]
+            p["valor_atual"] = atual
+            if isinstance(atual, (int, float)) and p["valor_inicial"] is not None:
+                p["verificacao"] = "melhorou" if atual > p["valor_inicial"] else "ainda sem melhora"
+        p["vencido"] = p["prazo"] < HOJE.isoformat() and p["situacao"] != "concluído"
+    return out
+
+
+@api.post("/planos")
+def criar_plano(p: Plano, u=Depends(S.exigir_perfis("gestor", "coord_aps", "vigilancia", "farmacia", "planejamento")), con=Depends(con_dep)):
+    inicial = None
+    if p.indicador_codigo in I.fichas():
+        v = I.calcular(p.indicador_codigo)["atual"]["valor"]
+        inicial = v if isinstance(v, (int, float)) else None
+    cur = con.execute("INSERT INTO governanca_plano_acao (alerta_codigo,titulo,acao,responsavel,prazo,situacao,indicador_codigo,valor_inicial,criado_em) VALUES (?,?,?,?,?,?,?,?,?)",
+                      (p.alerta_codigo, p.titulo, p.acao, p.responsavel, p.prazo, "a iniciar", p.indicador_codigo, inicial, HOJE.isoformat()))
+    con.commit()
+    return {"id": cur.lastrowid}
+
+
+class Situacao(BaseModel):
+    situacao: str
+
+
+@api.patch("/planos/{pid}")
+def atualizar_plano(pid: int, s: Situacao, u=Depends(S.exigir_perfis("gestor", "coord_aps", "vigilancia", "farmacia", "planejamento")), con=Depends(con_dep)):
+    con.execute("UPDATE governanca_plano_acao SET situacao=? WHERE id=?", (s.situacao, pid))
+    con.commit()
+    return {"ok": True}
+
+
+# ------------------------------------------------------------------ módulos
+@api.get("/m/m1/vigilancia")
+def vigilancia(u=Depends(S.usuario_atual)):
+    ind = _ind_dict(MOD.ativos())
+    pec = R.tidy("sinan/acidentes_animais_peconhentos_por_tipo.csv")
+    tipos: dict[str, float] = {}
+    for r in pec:
+        if r["ano"] >= HOJE.year - 5 and r["categoria"] not in ("Ign/Branco",):
+            tipos[r["categoria"]] = tipos.get(r["categoria"], 0) + (r["valor"] or 0)
+    agravos = {"Dengue (prováveis)": R.sinan_ano("dengue_casos_provaveis_por_classificacao.csv"),
+               "Animais peçonhentos": R.sinan_ano("acidentes_animais_peconhentos_por_tipo.csv"),
+               "Tuberculose": R.sinan_ano("tuberculose_casos_por_tipo_entrada.csv"),
+               "Violência": R.sinan_ano("violencia_interpessoal_autoprovocada_notificacoes_por_sexo.csv"),
+               "Sífilis em gestante": R.sinan_ano("sifilis_em_gestante_casos.csv"),
+               "Sífilis congênita": R.sinan_ano("sifilis_congenita_casos.csv")}
+    return {"indicadores": [ind[c] for c in ("VAC_PENTA", "VAC_POLIO", "VAC_BCG", "VAC_TRIPLICE", "NV_7CONS", "NV_MAE_ADOLESC",
+                                             "NV_BAIXO_PESO", "OBITOS_TOTAL", "OBITOS_INFANTIS", "OBITOS_EXTERNAS", "PECONHENTOS_TAXA", "MALARIA_AUTOCTONE") if c in ind],
+            "agravos": [{"agravo": k, "serie": [{"ano": a, "valor": v} for a, v in s.items() if a >= 2015]} for k, s in agravos.items()],
+            "peconhentos_por_tipo": [{"tipo": k, "total": v} for k, v in sorted(tipos.items(), key=lambda x: -x[1])],
+            "malaria_amapa": R.malaria_amapa(2024), "nascimentos_previsao": P.nascimentos_proximo_ano(),
+            "fontes": [R.fonte("sinan/acidentes_animais_peconhentos_por_tipo.csv"), R.fonte("malaria/malaria_amapa_casos_autoctones_por_municipio_infeccao.csv")]}
+
+
+@api.get("/m/m2/financiamento")
+def financiamento(u=Depends(S.usuario_atual)):
+    ind = _ind_dict(MOD.ativos())
+    cofin = yaml.safe_load((config.PARAMETROS / "cofinanciamento_aps.yaml").read_text(encoding="utf-8"))
+    pag: dict[str, float] = {}
+    for p in R.pagamentos_aps():
+        pag[p["parcela"]] = pag.get(p["parcela"], 0) + p["valor"]
+    return {"indicadores": [ind[c] for c in ("PREV_PRENATAL", "PREV_SIFILIS_HIV", "PREV_ODONTO_GEST", "PREV_CITOPATOLOGICO",
+                                             "PREV_VACINA", "PREV_HIPERTENSAO", "PREV_DIABETES") if c in ind],
+            "classificacao": ind.get("COFIN_QUALIDADE"), "isf": R.isf(), "fns_aps": ind.get("FNS_APS"),
+            "pagamentos_parcela": [{"parcela": k, "valor": round(v, 2)} for k, v in sorted(pag.items())],
+            "equipes": [e for e in R.equipes()], "cadastro_equipes": R.cadastro_por_equipe()[-2:],
+            "parametros": cofin, "fonte_pagamentos": R.fonte("aps/egestor_financiamento_aps_por_plano_orcamentario_cutias.csv")}
+
+
+@api.get("/m/m3/farmacia")
+def farmacia(u=Depends(S.usuario_atual), con=Depends(con_dep)):
+    par = yaml.safe_load((config.PARAMETROS / "compras.yaml").read_text(encoding="utf-8"))
+    return {"itens": P.compras_antecipadas(con), "parametros": par, "referencia": R.compras_referencia_medicamentos(),
+            "fonte_referencia": R.fonte("compras/precos_referencia_medicamentos.csv")}
+
+
+@api.get("/m/m6/planejamento")
+def planejamento(u=Depends(S.usuario_atual)):
+    ind = _ind_dict(MOD.ativos())
+    prazos = yaml.safe_load((config.PARAMETROS / "prazos.yaml").read_text(encoding="utf-8"))
+    grupos: dict[str, dict] = {}
+    for r in R.fns_por_grupo():
+        grupos.setdefault(r["grupo"], {})[r["ano"]] = grupos.get(r["grupo"], {}).get(r["ano"], 0) + r["valor"]
+    return {"asps": ind.get("FIN_ASPS"), "projecao_asps": P.aplicacao_saude(), "fns_total": ind.get("FNS_TOTAL"),
+            "fns_grupos": [{"grupo": g, "serie": [{"ano": a, "valor": round(v, 2)} for a, v in sorted(s.items())]} for g, s in grupos.items()],
+            "instrumentos": R.digisus(), "vencidos": I.instrumentos_vencidos(), "prazos": prazos,
+            "fontes": [R.fonte("siops/digisus_instrumentos_planejamento_cutias.csv"), R.fonte("fns/fns_repasses_cutias_anual_por_bloco_grupo.csv")]}
+
+
+@api.get("/m/m7/regulacao")
+def regulacao(u=Depends(S.usuario_atual)):
+    ind = _ind_dict(MOD.ativos())
+    caps: dict[str, float] = {}
+    ano = max(r["ano"] for r in R.internacoes() if isinstance(r["ano"], int) and r["ano"] < HOJE.year)
+    for r in R.internacoes():
+        if r["ano"] == ano:
+            caps[r["categoria"]] = caps.get(r["categoria"], 0) + (r["valor"] or 0)
+    return {"internacoes": ind.get("SIH_INTERNACOES"), "producao": ind.get("SIA_PRODUCAO"), "ano_capitulos": ano,
+            "capitulos": [{"capitulo": k, "valor": v} for k, v in sorted(caps.items(), key=lambda x: -x[1]) if v][:8],
+            "fonte": R.fonte("sih_sia/sih_internacoes_por_capitulo_cid10.csv")}
+
+
+@api.get("/m/m9/compras")
+def compras(u=Depends(S.usuario_atual)):
+    ind = _ind_dict(MOD.ativos())
+    return {"precos": R.compras_precos_equipamentos(), "contratacoes": R.compras_contratacoes(), "fornecedores": R.compras_fornecedores(),
+            "acima_ref": ind.get("COMPRAS_ACIMA_REF"), "contratos_pncp": ind.get("COMPRAS_CONTRATOS_PNCP"),
+            "cnpjs": {"prefeitura": "34.925.198/0001-36", "fms": "12.008.067/0001-51"},
+            "fonte": R.fonte("compras/contratacoes_cutias_pncp.csv")}
+
+
+def _pauta(al, planos_):
+    p = [f"Alerta: {a['titulo']}" for a in al if a["prioridade"] == 1]
+    p += [f"Ação vencida: {x['titulo']} ({x['responsavel']})" for x in planos_ if x["vencido"]]
+    p += [f"Acompanhar: {x['titulo']} – {x['situacao']}" for x in planos_ if not x["vencido"]]
+    return p
+
+
+@api.get("/m/m8/sala")
+def sala(u=Depends(S.usuario_atual), con=Depends(con_dep)):
+    al = A.gerar_alertas(MOD.ativos(), con)
+    pl = planos(u, con)
+    return {"pauta": _pauta(al, pl), "alertas": al, "planos": pl,
+            "decisoes": db.linhas(con, "SELECT * FROM governanca_decisao ORDER BY id DESC"),
+            "indicadores": [i for i in I.calcular_todos(MOD.ativos()) if i["semaforo"] in ("vermelho", "verde")][:12]}
+
+
+class Decisao(BaseModel):
+    texto: str
+    responsavel: str
+
+
+@api.post("/m/m8/decisoes")
+def decidir(d: Decisao, u=Depends(S.exigir_perfis("gestor", "coord_aps", "vigilancia", "planejamento")), con=Depends(con_dep)):
+    con.execute("INSERT INTO governanca_decisao (data,texto,responsavel) VALUES (?,?,?)", (HOJE.isoformat(), d.texto, d.responsavel))
+    con.commit()
+    return {"ok": True}
+
+
+@api.get("/m/m8/ata.docx")
+def ata(u=Depends(S.usuario_atual), con=Depends(con_dep)):
+    s = sala(u, con)
+    return Response(G.ata(s["decisoes"], s["pauta"]), media_type=DOCX, headers={"Content-Disposition": 'attachment; filename="ata-sala-inteligencia.docx"'})
+
+
+# ------------------------------------------------------------------ relatórios
+@api.get("/relatorios")
+def relatorios(u=Depends(S.usuario_atual)):
+    ativos = MOD.ativos()
+    return [{"codigo": k, **v} for k, v in G.CATALOGO.items() if set(v["modulos"]).issubset(ativos)]
+
+
+@api.get("/relatorios/{codigo}.docx")
+def relatorio(codigo: str, u=Depends(S.usuario_atual), con=Depends(con_dep)):
+    ativos = MOD.ativos()
+    cat = G.CATALOGO.get(codigo)
+    if not cat or not set(cat["modulos"]).issubset(ativos):
+        raise HTTPException(403, "Relatório indisponível: módulo não contratado")
+    al = A.gerar_alertas(ativos, con)
+    ind = _ind_dict(ativos)
+    ctx = {"alertas": al, "indicadores": ind, "resumo": T.resumo_semana(al, ind), "compras": P.compras_antecipadas(con) if "M3" in ativos else []}
+    return Response(G.FUNCOES[codigo](ctx), media_type=DOCX, headers={"Content-Disposition": f'attachment; filename="{codigo}.docx"'})
+
+
+# ------------------------------------------------------------------ administração
+@api.get("/admin/logs")
+def logs(u=Depends(S.exigir_perfis("admin_ti", "gestor")), con=Depends(con_dep)):
+    return {"acessos": db.linhas(con, "SELECT * FROM governanca_log_acesso ORDER BY id DESC LIMIT 100"),
+            "ia": db.linhas(con, "SELECT * FROM governanca_log_ia ORDER BY id DESC LIMIT 50"),
+            "etl": db.linhas(con, "SELECT * FROM governanca_execucao_etl ORDER BY id")}
+
+
+app.include_router(api)
+
+# Frontend compilado (PWA) servido pela própria API
+if config.FRONT_DIST.exists():
+    app.mount("/assets", StaticFiles(directory=config.FRONT_DIST / "assets"), name="assets")
+
+    @app.get("/{caminho:path}", include_in_schema=False)
+    def spa(caminho: str):
+        arq = config.FRONT_DIST / caminho
+        if caminho and arq.is_file():
+            return FileResponse(arq)
+        return FileResponse(config.FRONT_DIST / "index.html")

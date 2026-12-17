@@ -1,0 +1,19 @@
+codigo: NV_7CONS
+nome: Nascidos vivos com 7+ consultas de pré-natal
+dimensao: Cuidado e qualidade
+modulo: M1
+fonte:
+- SINASC
+formula: Nascidos vivos de mães residentes com 7 ou mais consultas ÷ total de nascidos
+  vivos (SINASC).
+extrator: nv_7cons
+unidade: '%'
+periodicidade: conforme a fonte
+nivel:
+- municipio
+meta:
+  valor: null
+  origem: Sem meta oficial nesta ficha – definir com a gestão
+  situacao: definir
+polaridade: maior_melhor
+explicacao_simples: Bebês cujas mães fizeram o pré-natal recomendado.

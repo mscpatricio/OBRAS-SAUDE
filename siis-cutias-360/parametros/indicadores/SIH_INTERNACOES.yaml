@@ -1,0 +1,17 @@
+codigo: SIH_INTERNACOES
+nome: Internações de residentes
+dimensao: Rede e regulação
+modulo: M7
+fonte:
+- SIH
+formula: Autorizações de internação hospitalar de residentes, por ano de processamento
+  (SIH).
+extrator: sih
+unidade: internações
+periodicidade: conforme a fonte
+nivel:
+- municipio
+meta: null
+polaridade: menor_melhor
+explicacao_simples: Quantas vezes moradores de Cutias foram internados (fora do município,
+  pois não há leitos).

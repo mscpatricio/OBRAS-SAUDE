@@ -1,0 +1,19 @@
+codigo: COFIN_QUALIDADE
+nome: Classificação no componente de qualidade
+dimensao: Recursos
+modulo: M2
+fonte:
+- e-Gestor AB
+formula: Classificação publicada no relatório de financiamento da APS (e-Gestor),
+  por parcela.
+extrator: cofin_classificacao
+unidade: classificação
+periodicidade: conforme a fonte
+nivel:
+- municipio
+meta:
+  valor: null
+  origem: 'Portaria GM/MS 3.493/2024 – faixas: CONFERIR_NORMA'
+  situacao: CONFERIR_NORMA
+polaridade: maior_melhor
+explicacao_simples: Quanto melhor a classificação, maior o repasse federal de qualidade.

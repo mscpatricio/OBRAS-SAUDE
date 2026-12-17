@@ -1,0 +1,19 @@
+codigo: COMPRAS_CONTRATOS_PNCP
+nome: Contratos publicados no PNCP
+dimensao: Gestão e controle social
+modulo: M9
+fonte:
+- PNCP
+formula: Contratos encontrados na API pública do PNCP para os CNPJs da Prefeitura
+  e do FMS.
+extrator: contratos_pncp
+unidade: contratos
+periodicidade: conforme a fonte
+nivel:
+- municipio
+meta:
+  valor: 1
+  origem: Lei 14.133/2021 exige divulgação no PNCP
+  situacao: oficial
+polaridade: maior_melhor
+explicacao_simples: 'Transparência: contratos assinados devem aparecer no portal nacional.'

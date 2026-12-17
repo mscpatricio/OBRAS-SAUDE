@@ -1,0 +1,21 @@
+codigo: BASE
+nome: Plataforma Base
+versao: 0.1.0
+descricao: Lago de dados, cadastro único do cidadão, Painel 360, Qualidade dos Dados,
+  perfis e LGPD, Motor de Inteligência, previsões e Central de Relatórios.
+requer: []
+conectores:
+- PEC e-SUS APS
+- CNES
+- IBGE
+- SISAB (produção)
+telas:
+- painel
+- territorio
+- qualidade
+- cuidado
+- alertas
+- relatorios
+- indicadores
+rotas:
+- /api/*

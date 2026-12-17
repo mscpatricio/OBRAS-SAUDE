@@ -1,0 +1,19 @@
+codigo: PLAN_PENDENTES
+nome: Instrumentos de planejamento vencidos
+dimensao: Gestão e controle social
+modulo: M6
+fonte:
+- DigiSUS Gestor
+formula: RDQA e RAG (exercícios 2022+) com prazo vencido e situação diferente de Avaliado/Aprovado
+  no DigiSUS.
+extrator: instrumentos
+unidade: instrumentos
+periodicidade: conforme a fonte
+nivel:
+- municipio
+meta:
+  valor: 0
+  origem: LC 141/2012, art. 36 – prazos legais (conferir)
+  situacao: oficial
+polaridade: menor_melhor
+explicacao_simples: Relatórios de prestação de contas que já deveriam estar prontos.

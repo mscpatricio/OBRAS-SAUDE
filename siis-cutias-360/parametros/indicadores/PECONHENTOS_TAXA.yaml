@@ -1,0 +1,17 @@
+codigo: PECONHENTOS_TAXA
+nome: Acidentes por animais peçonhentos
+dimensao: Vigilância
+modulo: M1
+fonte:
+- SINAN
+- IBGE
+formula: Notificações SINAN ÷ população estimada × 100.000.
+extrator: peconhentos
+unidade: por 100 mil hab.
+periodicidade: conforme a fonte
+nivel:
+- municipio
+meta: null
+polaridade: menor_melhor
+explicacao_simples: 'Picadas de cobra e escorpião: exigem soro disponível e transporte
+  rápido.'

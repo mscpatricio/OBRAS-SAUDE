@@ -1,0 +1,13 @@
+codigo: M5
+nome: Custos, Frota e TFD
+versao: 0.1.0
+descricao: Custo por atendimento, combustível, viagens de TFD e gastos fora do padrão.
+requer:
+- BASE
+conectores:
+- Contabilidade
+- Contratos
+- Frota
+telas: []
+rotas:
+- /api/m/m5/*
