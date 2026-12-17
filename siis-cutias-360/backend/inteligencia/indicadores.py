@@ -126,7 +126,13 @@ def ext_obitos_externas(f):
 def ext_peconhentos(f):
     d = R.sinan_ano("acidentes_animais_peconhentos_por_tipo.csv")
     pop = R.populacao_estimada()
-    s = [{"periodo": str(a), "valor": round(v / (pop.get(a) or 4723) * 100000, 1), "numerador": v} for a, v in d.items()]
+    s = []
+    for a, v in d.items():
+        anos = [x for x in pop if x <= a]  # ano sem estimativa usa a mais recente publicada
+        if not anos:
+            continue
+        den = pop[max(anos)]
+        s.append({"periodo": str(a), "valor": round(v / den * 100000, 1), "numerador": v, "denominador": den})
     return {"serie": s, "fonte": R.fonte("sinan/acidentes_animais_peconhentos_por_tipo.csv", "Taxa por 100 mil hab. (estimativa IBGE)")}
 
 
@@ -184,7 +190,7 @@ def ext_contratos_pncp(f):
 def ext_gasto_atend(f):
     from .custos import gasto_saude_real
     g = gasto_saude_real()
-    s = [{"periodo": str(g["ano"]), "valor": g["por_atendimento_aps"], "numerador": g["despesa_liquidada"], "denominador": g["atendimentos_aps"]}] if g else []
+    s = [{"periodo": str(g["ano"]), "valor": g["por_atendimento_aps"], "numerador": g["despesa_atencao_basica"], "denominador": g["atendimentos_aps"]}] if g and g["por_atendimento_aps"] else []
     return {"serie": s, "fonte": g["fontes"][0] if g else R.fonte("siops/siconfi_rreo_anexo02_funcao_saude_cutias.csv")}
 
 
@@ -192,7 +198,9 @@ def ext_prod_enfermagem(f):
     from .custos import pessoas
     p = pessoas()
     c = next(x for x in p["categorias"] if x["categoria"] == "Enfermeiro")
-    s = [{"periodo": p["ano"], "valor": c["por_vinculo_mes"], "numerador": c["atendimentos_ano"], "denominador": c["vinculos_cnes"]}]
+    s = [{"periodo": p["ano"], "valor": c["por_vinculo_mes"], "numerador": c["atendimentos_ano"],
+          "denominador": c["vinculos_cnes"] * p["meses"],
+          "observacao": f'{c["vinculos_cnes"]} vínculos × {p["meses"]} meses'}]
     return {"serie": s, "fonte": p["fontes"][1]}
 
 

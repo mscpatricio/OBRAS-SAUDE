@@ -14,7 +14,7 @@ type Especialidade = { especialidade: string; viagens: number; custo: number; fr
 type Dados = {
   indicadores: Indicador[]
   gasto: {
-    ano: number; despesa_liquidada: number; populacao_siconfi: number; por_habitante: number; atendimentos_aps: number
+    ano: number; despesa_liquidada: number; despesa_atencao_basica: number | null; populacao_siconfi: number; por_habitante: number; atendimentos_aps: number
     por_atendimento_aps: number; producao: Record<string, number>; nota: string; fontes: Fonte[]
   } | null
   frota: { veiculos: Veiculo[]; parametros: { meses_base: number; desvios: number; preco_litro: Record<string, any> }; metodo: string }
@@ -107,11 +107,11 @@ export default function Custos() {
   return (
     <Pagina titulo="Custos, frota e TFD" intro="Quanto a saúde custa por habitante e por atendimento, se algum veículo está gastando combustível demais e para onde vão as viagens de tratamento fora do município.">
       {gasto && (
-        <Secao titulo={`Quanto a saúde custou em ${gasto.ano}`} descricao="Despesa liquidada na função Saúde, declarada pelo próprio município ao Tesouro Nacional. Dado real.">
+        <Secao titulo={`Quanto a saúde custou em ${gasto.ano}`} descricao="Despesa liquidada na função Saúde e na subfunção Atenção Básica, declarada pelo próprio município ao Tesouro Nacional. Dado real.">
           <div className="card grid sm:grid-cols-3 grade-kpi">
             <Cifra rotulo="Despesa liquidada com saúde" valor={gasto.despesa_liquidada} formato={(x) => moeda(x, true)} detalhe={`População usada: ${fmt(gasto.populacao_siconfi)} habitantes`} />
             <Cifra rotulo="Por habitante no ano" valor={gasto.por_habitante} formato={(x) => moeda(x)} />
-            <Cifra rotulo="Por atendimento registrado na APS" valor={gasto.por_atendimento_aps} formato={(x) => moeda(x)} detalhe={`${fmt(gasto.atendimentos_aps)} atendimentos individuais e odontológicos no SISAB`} />
+            <Cifra rotulo="Atenção Básica por atendimento" valor={gasto.por_atendimento_aps} formato={(x) => moeda(x)} detalhe={gasto.despesa_atencao_basica ? `${moeda(gasto.despesa_atencao_basica, true)} da Atenção Básica ÷ ${fmt(gasto.atendimentos_aps)} atendimentos individuais e odontológicos no SISAB` : 'Sem a subfunção Atenção Básica no RREO deste ano'} />
           </div>
           <p className="text-caption text-ink-2 mt-3 max-w-[70ch]">{gasto.nota}</p>
           <div className="mt-2 space-y-1">{gasto.fontes.map((f) => <NotaFonte key={f.arquivo} fonte={f} />)}</div>

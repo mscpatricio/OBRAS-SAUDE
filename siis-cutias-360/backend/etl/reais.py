@@ -182,6 +182,11 @@ def cobertura_aps() -> list[dict]:
     return out
 
 
+def cobertura_acs() -> list[dict]:
+    return [{"competencia": r["competencia"], "acs": _num(r["qtAcsAtivoAb"]), "cobertura": _num(r["pcCoberturaAcsAb"])}
+            for r in ler("aps/egestor_cobertura_acs_cutias.csv")]
+
+
 def cadastro_individual() -> list[dict]:
     return [{"competencia": r["competencia"], "cadastros": _num(r["qt_cadastros"])}
             for r in ler("aps/sisab_cadastro_individual_municipio_cutias.csv")]

@@ -20,11 +20,15 @@ def parametros() -> dict:
 
 # ------------------------------------------------------------------ M5: gasto real
 def gasto_saude_real() -> dict | None:
-    """Despesa liquidada na função Saúde no 6º bimestre (ano fechado) ÷ atendimentos da APS no ano."""
-    desp = {}
+    """Despesa liquidada no 6º bimestre (ano fechado): a função Saúde ÷ habitantes e a subfunção
+    Atenção Básica ÷ atendimentos registrados na APS no mesmo ano."""
+    desp, ab = {}, {}
     for r in R.ler("siops/siconfi_rreo_anexo02_funcao_saude_cutias.csv"):
-        if r["conta"] == "Saúde" and r["coluna"].startswith("DESPESAS LIQUIDADAS") and r["bimestre"] == "6":
-            desp[int(r["exercicio"])] = (float(r["valor"]), int(r["populacao_siconfi"]))
+        if r["coluna"].startswith("DESPESAS LIQUIDADAS") and r["bimestre"] == "6":
+            if r["conta"] == "Saúde":
+                desp[int(r["exercicio"])] = (float(r["valor"]), int(r["populacao_siconfi"]))
+            elif r["conta"] == "Atenção Básica":
+                ab[int(r["exercicio"])] = float(r["valor"])
     if not desp:
         return None
     ano = max(desp)
@@ -36,14 +40,15 @@ def gasto_saude_real() -> dict | None:
             prod[r["tipo_producao"]] += int(r["quantidade"])
             meses.add(r["competencia"])
     atend = prod.get("Atendimento Individual", 0) + prod.get("Atendimento Odontológico", 0)
-    return {"ano": ano, "despesa_liquidada": valor, "populacao_siconfi": pop,
+    aten_basica = ab.get(ano)
+    return {"ano": ano, "despesa_liquidada": valor, "populacao_siconfi": pop, "despesa_atencao_basica": aten_basica,
             "por_habitante": round(valor / pop, 2) if pop else None,
             "atendimentos_aps": atend, "meses_producao": len(meses),
-            "por_atendimento_aps": round(valor / atend, 2) if atend else None,
+            "por_atendimento_aps": round(aten_basica / atend, 2) if atend and aten_basica else None,
             "producao": dict(prod),
-            "nota": ("A despesa inclui toda a função Saúde (atenção primária, remoções, vigilância, gestão), "
-                     "não só a APS. O valor por atendimento é um indicador de ordem de grandeza, não o custo de uma consulta."),
-            "fontes": [R.fonte("siops/siconfi_rreo_anexo02_funcao_saude_cutias.csv", f"RREO, Anexo 2, função Saúde, {ano}, 6º bimestre"),
+            "nota": ("O valor por habitante usa toda a função Saúde. O valor por atendimento usa só a subfunção Atenção Básica, "
+                     "que também paga visitas, vacinação e ações coletivas; por isso é uma ordem de grandeza, não o custo de uma consulta."),
+            "fontes": [R.fonte("siops/siconfi_rreo_anexo02_funcao_saude_cutias.csv", f"RREO, Anexo 2, função Saúde e subfunção Atenção Básica, {ano}, 6º bimestre"),
                        R.fonte("aps/sisab_producao_mensal_por_tipo_cutias.csv", "Atendimentos individuais + odontológicos")]}
 
 

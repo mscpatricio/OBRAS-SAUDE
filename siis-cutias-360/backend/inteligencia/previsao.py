@@ -88,7 +88,7 @@ def aplicacao_saude() -> dict:
         r_med = r_min = r_max = 1.0
     return {"ano": HOJE.year, "acumulado_5bim": atual, "projecao": round(atual * r_med, 2),
             "min": round(atual * r_min, 2), "max": round(atual * r_max, 2), "minimo_legal": 15.0,
-            "anos_usados": len(razoes),
+            "anos_usados": len(razoes), "anos_queda": sum(1 for x in razoes if x < 1),
             "metodo": "Valor do 5º bimestre × razão histórica (6º ÷ 5º bimestre) de Cutias",
             "fonte": R.fonte("siops/siops_indicadores_cutias.csv")}
 

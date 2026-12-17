@@ -69,7 +69,8 @@ def agravos(ano_ref: int) -> dict:
         d = diagrama(serie, ano_fechado, p)
         saida.append({"agravo": "Malária (autóctone)", "fonte": R.fonte("malaria/malaria_cutias_casos_autoctones_anual.csv",
                       "Série incompleta: 2020–2021 sem dado público; 2022–2024 inferidos como zero"), **d,
-                      "nota": "Série com lacunas e anos inferidos; o diagrama só avalia anos com base suficiente."})
+                      "nota": ("2020 e 2021 sem dado público. Os zeros de 2022 a 2024 são inferidos: Cutias não aparece na lista de "
+                               "municípios em área de risco para malária do Ministério (referência 2024). O diagrama só avalia anos com base suficiente.")})
     return {"ano_avaliado": ano_fechado, "parametros": p, "agravos": saida,
             "metodo": (f"Cada ano é comparado com os {p['anos_base']} anos anteriores: fora do padrão quando passa da média "
                        f"mais {p['desvios']} desvios-padrão (mínimo de {p['limite_minimo_casos']} casos). "

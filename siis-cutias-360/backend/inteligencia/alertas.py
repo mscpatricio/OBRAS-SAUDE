@@ -52,8 +52,8 @@ def r_aplicacao_saude(cfg, con):
     if not p or p["projecao"] >= 15 + cfg["parametros"]["margem_pp"]:
         return None
     return {"titulo": f"Aplicação em saúde de {p['ano']} pode fechar abaixo de 15%",
-            "descricao": (f"Até o 5º bimestre o município aplicou {_fmt(p['acumulado_5bim'], 2)}%. Em {p['anos_usados'] - 1} dos últimos {p['anos_usados']} anos "
-                          f"o percentual caiu no fechamento. Se o padrão se repetir, 2026 fecha entre {_fmt(p['min'], 1)}% e {_fmt(p['max'], 1)}% "
+            "descricao": (f"Até o 5º bimestre o município aplicou {_fmt(p['acumulado_5bim'], 2)}%. Em {p['anos_queda']} dos {p['anos_usados']} anos com os dois bimestres publicados, "
+                          f"o percentual caiu no fechamento. Se o padrão se repetir, {p['ano']} fecha entre {_fmt(p['min'], 1)}% e {_fmt(p['max'], 1)}% "
                           f"(projeção central {_fmt(p['projecao'], 1)}%)."),
             "territorio": "Município", "real": True, "previsao": p,
             "recomendacao": _rec(
@@ -73,12 +73,16 @@ def r_vacina(cfg, con):
     atrasos = db.linhas(con, """SELECT m.nome microarea, COUNT(DISTINCT v.cidadao_id) criancas FROM demo_vacina_crianca v
         JOIN demo_cidadao c ON c.id=v.cidadao_id JOIN demo_microarea m ON m.id=c.microarea_id
         WHERE v.data_aplicada IS NULL GROUP BY m.nome ORDER BY criancas DESC LIMIT 3""")
-    acs = R.cobertura_aps()[-1]
+    acs = R.cobertura_acs()[-1]
+    if acs["cobertura"] is not None and acs["cobertura"] >= 95:
+        frase_acs = (f"A cobertura de ACS é de {_fmt(acs['cobertura'], 0)}% em {_mes_ano(acs['competencia'])}, "
+                     "então o problema não é falta de agente: é busca ativa e registro. ")
+    else:
+        frase_acs = f"A cobertura de ACS é de {_fmt(acs['cobertura'] or 0, 0)}% em {_mes_ano(acs['competencia'])}. "
     txt = "; ".join(f"{v['nome'].split('– ')[-1]} {_fmt(v['atual']['valor'], 0)}%" for v in abaixo)
     return {"titulo": "Coberturas vacinais muito abaixo da meta",
-            "descricao": (f"Último ano publicado ({abaixo[0]['atual']['periodo']}): {txt}. Meta do PNI: 95% (BCG 90%). "
-                          f"A cobertura de ACS é de 100%, então o problema não é falta de agente: é busca ativa e registro. "
-                          f"Na demonstração, as microáreas com mais crianças atrasadas são: " + ", ".join(f"{a['microarea']} ({a['criancas']})" for a in atrasos) + "."),
+            "descricao": (f"Último ano publicado ({abaixo[0]['atual']['periodo']}): {txt}. Meta do PNI: " + _metas_vacina(vac) + ". "
+                          + frase_acs +"Na demonstração, as microáreas com mais crianças atrasadas são: " + ", ".join(f"{a['microarea']} ({a['criancas']})" for a in atrasos) + "."),
             "territorio": "Microáreas ribeirinhas (demonstração)", "real": True, "tem_demo": True,
             "recomendacao": _rec(
                 "Queda forte das coberturas entre 2021 e 2022; dados de 2023+ só no painel do Ministério.",
@@ -114,7 +118,7 @@ def r_cronicos(cfg, con):
     pend = db.valor(con, "SELECT COUNT(*) FROM demo_cronico WHERE (condicao='Hipertensão' AND ultima_pa IS NULL) OR (condicao='Diabetes' AND ultima_hba1c IS NULL)")
     return {"titulo": "Hipertensos e diabéticos quase sem acompanhamento registrado",
             "descricao": (f"SISAB {h['atual']['periodo']}: hipertensos com PA aferida {_fmt(h['atual']['valor'])}% e diabéticos com hemoglobina glicada "
-                          f"{_fmt(d['atual']['valor'])}% (metas publicadas 50%). Na demonstração, {pend} pessoas com HAS/DM sem o registro do semestre."),
+                          f"{_fmt(d['atual']['valor'])}% ({_metas(h, d)}). Na demonstração, {pend} pessoas com HAS/DM sem o registro do semestre."),
             "territorio": "Município", "real": True, "tem_demo": True,
             "recomendacao": _rec(
                 "Baixo registro do acompanhamento de doenças crônicas.",
@@ -172,8 +176,11 @@ def r_peconhentos_soro(cfg, con):
     soro = [e for e in P.compras_antecipadas(con) if e["item"].startswith("Soro") and e["situacao"] != "ok"]
     if not soro:
         return None
+    ano = int(t["atual"]["periodo"])
+    serp = R.sinan_ano("acidentes_animais_peconhentos_por_tipo.csv", "Serpente").get(ano, 0)
     return {"titulo": "Muitos acidentes com animais peçonhentos e soro abaixo do mínimo",
-            "descricao": (f"SINAN {t['atual']['periodo']}: {_fmt(t['atual']['numerador'])} acidentes ({_fmt(t['atual']['valor'])} por 100 mil hab.), a maioria por serpentes. "
+            "descricao": (f"SINAN {ano}: {_fmt(t['atual']['numerador'])} acidentes ({_fmt(t['atual']['valor'])} por 100 mil hab.), "
+                          f"{_fmt(serp)} deles por serpentes. "
                           f"Estoque (demonstração): " + ", ".join(f"{s['item']} {s['saldo']} ampolas, cobertura de {s['cobertura_dias']} dias" for s in soro) + "."),
             "territorio": "Comunidades rurais e ribeirinhas", "real": True, "tem_demo": True,
             "recomendacao": _rec("Demanda alta e estoque de soro baixo.",
@@ -225,6 +232,22 @@ def r_qualidade_reais(cfg, con):
 
 
 _MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"]
+
+
+def _metas(*inds) -> str:
+    """Texto das metas das fichas: 'meta publicada de 50% para os dois' ou 'metas publicadas de 50% e 60%'."""
+    vals = [i["meta"]["valor"] for i in inds]
+    if len(set(vals)) == 1:
+        return f"meta publicada de {_fmt(vals[0])}% para os dois" if len(vals) == 2 else f"meta publicada de {_fmt(vals[0])}%"
+    return "metas publicadas de " + " e ".join(f"{_fmt(v)}%" for v in vals)
+
+
+def _metas_vacina(vac) -> str:
+    """'95% (BCG 90%)': a meta mais comum e as exceções, lidas das fichas."""
+    from collections import Counter
+    comum = Counter(v["meta"]["valor"] for v in vac).most_common(1)[0][0]
+    exc = [f"{v['nome'].split('– ')[-1]} {_fmt(v['meta']['valor'])}%" for v in vac if v["meta"]["valor"] != comum]
+    return f"{_fmt(comum)}%" + (f" ({'; '.join(exc)})" if exc else "")
 
 
 def _mes_ano(comp: str) -> str:
