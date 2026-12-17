@@ -22,7 +22,7 @@ export default function Entrar() {
   const [enviando, setEnviando] = useState(false)
   const nav = useNavigate()
   useEffect(() => {
-    document.title = 'Entrar · SIIS Cutias 360'
+    document.title = 'Entrar – SIIS Cutias 360'
     get<Demo[]>('/usuarios-demo').then(setUsuarios).catch(() => setUsuarios([]))
   }, [])
 

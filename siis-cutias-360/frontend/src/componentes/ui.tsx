@@ -40,7 +40,7 @@ export function Estado({ erro, carregando }: { erro: ErroApi | null; carregando:
 // ---------------------------------------------------------------- estrutura
 export function Pagina({ titulo, intro, acoes, children }: { titulo: string; intro?: ReactNode; acoes?: ReactNode; children: ReactNode }) {
   useEffect(() => {
-    document.title = `${titulo} · SIIS Cutias 360`
+    document.title = `${titulo} – SIIS Cutias 360`
   }, [titulo])
   return (
     <div className="mx-auto max-w-[1180px] px-4 sm:px-8 py-6 sm:py-8">
@@ -148,8 +148,8 @@ export function Kpi({ i, compacto }: { i: Indicador; compacto?: boolean }) {
       </p>
       <p className="text-caption text-ink-3 num">
         {String(i.atual.periodo ?? '')}
-        {meta !== null && meta !== undefined && !Array.isArray(meta) && <> · meta {fmt(meta)}{i.unidade === '%' ? '%' : ''}</>}
-        {Array.isArray(meta) && <> · faixa {meta[0]}–{meta[1]}%</>}
+        {meta !== null && meta !== undefined && !Array.isArray(meta) && <span className="ms-3">Meta {fmt(meta)}{i.unidade === '%' ? '%' : ''}</span>}
+        {Array.isArray(meta) && <span className="ms-3">Faixa {meta[0]}–{meta[1]}%</span>}
       </p>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <Semaforo s={i.semaforo} />

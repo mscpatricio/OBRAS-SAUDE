@@ -18,7 +18,7 @@ export default function Relatorios() {
         <ul className="grid gap-4 sm:grid-cols-2">{dados.map((r) => (
           <li key={r.codigo} className="card p-5 flex flex-col gap-2">
             <h2 className="text-section font-semibold">{r.nome}</h2>
-            <p className="text-caption text-ink-3">{r.periodicidade} · módulos {r.modulos.join(', ')}</p>
+            <p className="text-caption text-ink-3">{r.periodicidade}, módulos {r.modulos.join(', ')}</p>
             <p className="text-ink-2">{r.descricao}</p>
             <button className="btn mt-auto self-start" onClick={() => gerar(r)} disabled={!!gerando}>{gerando === r.codigo ? 'Gerando…' : 'Baixar em Word'}</button>
           </li>

@@ -24,7 +24,7 @@ export default function Modulos() {
         <ul className="grid gap-4 md:grid-cols-2">{dados.map((m) => (
           <li key={m.codigo} className={`card p-5 flex flex-col gap-2 ${m.ativo ? '' : 'bg-sunken'}`}>
             <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0"><p className="text-caption text-ink-3 num">{m.codigo} · versão {m.versao}</p><h2 className="text-section font-semibold leading-snug">{m.nome}</h2></div>
+              <div className="min-w-0"><p className="text-caption text-ink-3 num">{m.codigo}, versão {m.versao}</p><h2 className="text-section font-semibold leading-snug">{m.nome}</h2></div>
               <span className={`shrink-0 rounded-full px-2 py-0.5 text-caption font-medium ${m.ativo ? 'text-good bg-good-soft' : 'text-ink-3 bg-hover'}`}>{m.ativo ? 'Contratado' : 'Não contratado'}</span>
             </div>
             <p className="text-ink-2">{m.descricao}</p>

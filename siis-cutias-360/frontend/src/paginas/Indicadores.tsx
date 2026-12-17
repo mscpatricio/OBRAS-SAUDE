@@ -29,7 +29,7 @@ function Catalogo({ abrir }: { abrir: (c: string) => void }) {
           <ul className="card divide-y divide-line">{f.filter((i) => i.dimensao === g).map((i) => (
             <li key={i.codigo}>
               <button onClick={() => abrir(i.codigo)} className="w-full text-start flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 hover:bg-hover">
-                <span className="min-w-0 flex-1"><span className="font-medium">{i.nome}</span><br /><span className="text-caption text-ink-3">{i.codigo} · módulo {i.modulo}</span></span>
+                <span className="min-w-0 flex-1"><span className="font-medium">{i.nome}</span><br /><span className="text-caption text-ink-3">{i.codigo}, módulo {i.modulo}</span></span>
                 <span className="num font-semibold">{valorIndicador(i)}</span>
                 <Semaforo s={i.semaforo} />
               </button>
@@ -52,10 +52,10 @@ function Ficha({ codigo, voltar }: { codigo: string; voltar: () => void }) {
         <dl className="card p-5 space-y-3">
           <div><dt className="rotulo">Valor atual</dt><dd className="num text-figure font-semibold">{valorIndicador(i)} <span className="text-caption font-normal text-ink-3">{String(i.atual.periodo)}</span></dd><dd className="mt-1"><Semaforo s={i.semaforo} /></dd></div>
           <div><dt className="rotulo">Fórmula</dt><dd>{i.formula}</dd></div>
-          <div><dt className="rotulo">Meta</dt><dd>{meta === null || meta === undefined ? 'Sem meta definida' : Array.isArray(meta) ? `Entre ${meta[0]} e ${meta[1]}` : `${meta}${i.unidade === '%' ? '%' : ''}`}{i.meta.situacao && <> · {SITUACAO[i.meta.situacao] ?? i.meta.situacao}</>}</dd>{i.meta.origem && <dd className="text-caption text-ink-3">{i.meta.origem}</dd>}</div>
+          <div><dt className="rotulo">Meta</dt><dd>{meta === null || meta === undefined ? 'Sem meta definida' : Array.isArray(meta) ? `Entre ${meta[0]} e ${meta[1]}` : `${meta}${i.unidade === '%' ? '%' : ''}`}{i.meta.situacao && <><br /><span className="text-ink-2">{SITUACAO[i.meta.situacao] ?? i.meta.situacao}</span></>}</dd>{i.meta.origem && <dd className="text-caption text-ink-3">{i.meta.origem}</dd>}</div>
           <div><dt className="rotulo">Leitura</dt><dd>{POLARIDADE[i.polaridade] ?? i.polaridade}</dd></div>
           <div><dt className="rotulo">Periodicidade</dt><dd>{fc.periodicidade ?? '–'}</dd></div>
-          <div><dt className="rotulo">Código e ficha</dt><dd className="[overflow-wrap:anywhere]"><code className="text-caption">{i.codigo}</code> · <code className="text-caption">{i.ficha}</code></dd></div>
+          <div><dt className="rotulo">Código e ficha</dt><dd className="[overflow-wrap:anywhere]"><code className="text-caption">{i.codigo}</code><br /><code className="text-caption">{i.ficha}</code></dd></div>
           <div><NotaFonte fonte={i.fonte} /></div>
         </dl>
         <div className="card p-5">

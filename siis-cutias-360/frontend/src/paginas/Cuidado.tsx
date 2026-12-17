@@ -54,7 +54,7 @@ function Tabela({ aba, itens }: { aba: Aba; itens: any[] }) {
       { t: 'Sem consulta há', v: (i) => (i.dias_sem_consulta === null ? <span className="text-bad whitespace-nowrap">Nunca consultou</span> : `${i.dias_sem_consulta} dias`), n: true },
       { t: 'Exames sífilis e HIV', v: (i) => (i.exames_sifilis_hiv ? 'Feitos' : <span className="text-bad">Pendentes</span>) },
       { t: 'Dentista', v: (i) => (i.odonto ? 'Sim' : 'Não') },
-      { t: 'Atenção', v: (i) => [i.alto_risco ? 'Alto risco' : '', i.idade < 18 ? 'Adolescente' : '', i.us_obstetrica_fila_dias ? `Ultrassom na fila há ${i.us_obstetrica_fila_dias} dias` : ''].filter(Boolean).join(' · ') || '–' },
+      { t: 'Atenção', v: (i) => [i.alto_risco ? 'Alto risco' : '', i.idade < 18 ? 'Adolescente' : '', i.us_obstetrica_fila_dias ? `Ultrassom na fila há ${i.us_obstetrica_fila_dias} dias` : ''].filter(Boolean).join('; ') || '–' },
       { t: 'Microárea', v: (i) => i.microarea?.split(' – ')[0].replace('Microárea ', 'MA-') },
     ] : aba === 'criancas' ? [
       { t: 'Criança', v: (i) => <Nome i={i} extra={`nasceu em ${data(i.data_nasc)}`} /> },
@@ -82,7 +82,7 @@ function Tabela({ aba, itens }: { aba: Aba; itens: any[] }) {
             <option value="">Todas</option>{micros.map((m) => <option key={m} value={m}>{m.split(' – ')[0]}</option>)}
           </select>
         </div>
-        <p className="text-ink-2 ms-auto" aria-live="polite"><span className="num font-medium text-ink">{fmt(filtrados.length)}</span> de {fmt(itens.length)} pessoas · ordem: maior risco primeiro <SeloDemo /></p>
+        <p className="text-ink-2 ms-auto" aria-live="polite"><span className="num font-medium text-ink">{fmt(filtrados.length)}</span> de {fmt(itens.length)} pessoas, maior risco primeiro <SeloDemo /></p>
       </div>
       <Rolavel rotulo="Lista nominal">
         <table className="tabela demo-borda">
@@ -98,5 +98,5 @@ function Tabela({ aba, itens }: { aba: Aba; itens: any[] }) {
 }
 
 function Nome({ i, extra }: { i: any; extra: string }) {
-  return <><span className="font-medium">{i.nome}</span><br /><span className="text-caption text-ink-3 num">{extra} · CNS {i.cns}</span></>
+  return <><span className="font-medium">{i.nome}</span><br /><span className="text-caption text-ink-3 num">{extra}, CNS {i.cns}</span></>
 }

@@ -37,7 +37,7 @@ export default function Farmacia() {
             <thead><tr><th>Item</th><th>Situação</th><th className="text-end">Saldo</th><th className="text-end">Consumo por mês</th><th className="text-end">Dura</th><th>Validade do lote</th><th className="text-end">Comprar</th><th className="text-end">Valor estimado</th></tr></thead>
             <tbody>{itens.map((i) => (
               <tr key={i.item}>
-                <td><span className="font-medium">{i.item}</span><br /><span className="text-caption text-ink-3">{i.unidade} · {i.origem}</span></td>
+                <td><span className="font-medium">{i.item}</span><br /><span className="text-caption text-ink-3">{i.unidade}, {i.origem.toLowerCase()}</span></td>
                 <td><span className={`inline-flex rounded-full px-2 py-0.5 text-caption font-medium whitespace-nowrap ${ESTILO[i.situacao] ?? ''}`}>{i.situacao === 'ok' ? 'Estoque suficiente' : i.situacao[0].toUpperCase() + i.situacao.slice(1)}</span></td>
                 <td className="num text-end">{fmt(i.saldo)}</td>
                 <td className="num text-end">{fmt(i.consumo_mensal_previsto)}<br /><span className="text-caption text-ink-3">{fmt(i.faixa_consumo[0])} a {fmt(i.faixa_consumo[1])}</span></td>

@@ -23,7 +23,7 @@ export default function Compras() {
             <thead><tr><th>Item</th><th>Fornecedor</th><th className="text-end">Qtd.</th><th className="text-end">Preço pago</th><th className="text-end">Mediana nacional</th><th className="text-end">Diferença</th></tr></thead>
             <tbody>{dados.precos.map((p, k) => (
               <tr key={k}>
-                <td><span className="font-medium">{p.item}</span><br /><span className="text-caption text-ink-3 num">{p.compra} · {fmt(p.n_referencias)} compras comparadas</span></td>
+                <td><span className="font-medium">{p.item}</span><br /><span className="text-caption text-ink-3 num">{p.compra}, comparado com {fmt(p.n_referencias)} compras</span></td>
                 <td>{p.fornecedor}</td><td className="num text-end">{fmt(p.quantidade)}</td><td className="num text-end">{moeda(p.preco_pago)}</td><td className="num text-end">{moeda(p.referencia)}</td>
                 <td className={`num text-end font-medium ${p.diferenca_pct > 25 ? 'text-bad' : ''}`}>+{fmt(p.diferenca_pct, 0)}%</td>
               </tr>

@@ -1,8 +1,11 @@
 @import "tailwindcss";
-@import "@fontsource/ibm-plex-sans/400.css";
-@import "@fontsource/ibm-plex-sans/500.css";
-@import "@fontsource/ibm-plex-sans/600.css";
-@import "@fontsource/source-serif-4/600.css";
+/* Uma família só: Atkinson Hyperlegible Next (Braille Institute), feita para leitura
+   fácil – serve ao gestor no telão e ao agente comunitário no celular. */
+@import "@fontsource/atkinson-hyperlegible-next/latin-400.css";
+@import "@fontsource/atkinson-hyperlegible-next/latin-500.css";
+@import "@fontsource/atkinson-hyperlegible-next/latin-600.css";
+@import "@fontsource/atkinson-hyperlegible-next/latin-ext-400.css";
+@import "@fontsource/atkinson-hyperlegible-next/latin-ext-600.css";
 @import "leaflet/dist/leaflet.css";
 
 /* ---------------------------------------------------------------------------
@@ -10,19 +13,19 @@
    Paleta derivada dos símbolos oficiais de Cutias (AP) – ver docs/identidade_visual.md:
      verde da bandeira #00923F · verde da marca da Prefeitura #157A28
      azul do mapa da bandeira #017CBF · ouro do brasão #E5C24A
-   Uma rampa neutra quente, um acento (verde Cutias), um apoio (azul Araguari)
+   Uma rampa neutra cinza-sálvia, um acento (verde Cutias), um apoio (azul Araguari)
    para gráficos e mapa, e só os status usados.
    Componentes usam APENAS os tokens semânticos (bg-surface, text-ink-2 …).
 --------------------------------------------------------------------------- */
 :root {
-  --neutral-0: oklch(0.985 0.003 110);
-  --neutral-50: oklch(0.965 0.004 110);
-  --neutral-100: oklch(0.935 0.006 110);
-  --neutral-200: oklch(0.895 0.007 110);
-  --neutral-300: oklch(0.83 0.008 110);
-  --neutral-500: oklch(0.5 0.012 110);
-  --neutral-700: oklch(0.38 0.014 110);
-  --neutral-900: oklch(0.22 0.014 110);
+  --neutral-0: oklch(0.978 0.005 145);
+  --neutral-50: oklch(0.955 0.007 145);
+  --neutral-100: oklch(0.928 0.009 145);
+  --neutral-200: oklch(0.89 0.01 145);
+  --neutral-300: oklch(0.82 0.012 145);
+  --neutral-500: oklch(0.49 0.014 145);
+  --neutral-700: oklch(0.37 0.016 145);
+  --neutral-900: oklch(0.2 0.018 150);
   /* verde Cutias – matiz da bandeira (149) */
   --verde-50: oklch(0.962 0.025 149);
   --verde-100: oklch(0.915 0.05 149);
@@ -47,8 +50,8 @@
 }
 
 @theme {
-  --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-serif: "Source Serif 4", Georgia, serif;
+  --font-sans: "Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-serif: var(--font-sans);
 
   --color-bg: var(--neutral-0);
   --color-surface: oklch(1 0 0);
@@ -82,13 +85,13 @@
   /* escala tipográfica por função (tamanho + entrelinha) */
   --text-caption: 0.8125rem;
   --text-caption--line-height: 1.4;
-  --text-body: 0.9375rem;
+  --text-body: 1rem;
   --text-body--line-height: 1.5;
-  --text-section: 1.0625rem;
+  --text-section: 1.1875rem;
   --text-section--line-height: 1.3;
-  --text-title: 1.75rem;
-  --text-title--line-height: 1.2;
-  --text-figure: 1.75rem;
+  --text-title: 2rem;
+  --text-title--line-height: 1.1;
+  --text-figure: 2rem;
   --text-figure--line-height: 1.1;
   --text-wall: 3.25rem;
   --text-wall--line-height: 1.1;
@@ -120,20 +123,18 @@
 }
 
 @layer components {
+  /* Superfície plana com linha; sombra só para o que flutua (menus, dicas). */
   .card {
     background: var(--color-surface);
-    border: 1px solid transparent;
-    box-shadow: var(--shadow-card);
-    border-radius: 10px;
+    border: 1px solid var(--color-line);
+    border-radius: 8px;
   }
   .num { font-variant-numeric: tabular-nums; }
   .rotulo {
-    font-size: 0.75rem;
+    font-size: var(--text-caption);
     line-height: 1.3;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    font-weight: 500;
-    color: var(--color-ink-3);
+    font-weight: 600;
+    color: var(--color-ink-2);
   }
   .link {
     color: var(--color-accent-ink);

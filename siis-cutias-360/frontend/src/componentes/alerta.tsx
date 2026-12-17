@@ -19,7 +19,7 @@ export function CartaoAlerta({ a, aberto = false, podePlanejar, aoCriarPlano }: 
         <Prioridade p={a.prioridade} />
         {a.real && <span className="text-caption text-ink-3">Dados oficiais</span>}
         {(!a.real || a.tem_demo) && <SeloDemo texto={a.real ? 'Parte fictícia' : 'Dado fictício'} />}
-        <span className="text-caption text-ink-3">· {a.territorio}</span>
+        <span className="text-caption text-ink-3 ms-auto">{a.territorio}</span>
       </div>
       <h3 className="text-section font-semibold leading-snug [text-wrap:balance]">{a.titulo}</h3>
       <p className="text-ink-2 max-w-[75ch]">{a.descricao}</p>
@@ -39,7 +39,7 @@ export function CartaoAlerta({ a, aberto = false, podePlanejar, aoCriarPlano }: 
               {r.opcoes.map((o, k) => (
                 <li key={k} className={`rounded-lg p-3 ${k === r.recomendada ? 'bg-accent-soft' : 'bg-sunken'}`}>
                   <p className="font-medium">{k === r.recomendada && <span className="text-accent-ink">Recomendada: </span>}{o.titulo}</p>
-                  <p className="text-caption text-ink-2 mt-1">Custo: {o.custo} · Prazo: {o.prazo} · Efeito esperado: {o.efeito}</p>
+                  <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-0.5 text-caption text-ink-2 mt-1.5"><dt className="text-ink-3">Custo</dt><dd>{o.custo}</dd><dt className="text-ink-3">Prazo</dt><dd>{o.prazo}</dd><dt className="text-ink-3">Efeito</dt><dd>{o.efeito}</dd></dl>
                 </li>
               ))}
             </ol>

@@ -65,7 +65,7 @@ function Simulador({ d }: { d: Dados }) {
             <div key={i.codigo}>
               <div className="flex justify-between gap-3">
                 <label htmlFor={'s' + i.codigo} className="min-w-0">{i.nome}</label>
-                <span className="num whitespace-nowrap"><span className="font-semibold">{alvo[i.codigo]}%</span> <span className="text-ink-3 text-caption">hoje {fmt(i.atual.valor, 0)}% · meta {fmt(i.meta.valor as number)}%</span></span>
+                <span className="num whitespace-nowrap"><span className="font-semibold">{alvo[i.codigo]}%</span> <span className="text-ink-3 text-caption">hoje {fmt(i.atual.valor, 0)}%, meta {fmt(i.meta.valor as number)}%</span></span>
               </div>
               <input id={'s' + i.codigo} type="range" min={0} max={100} value={alvo[i.codigo]} onChange={(e) => setAlvo({ ...alvo, [i.codigo]: Number(e.target.value) })} className="w-full accent-[var(--color-accent)] h-8" />
             </div>

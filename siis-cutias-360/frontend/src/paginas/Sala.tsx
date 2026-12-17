@@ -35,11 +35,11 @@ function Reuniao({ d, recarregar }: { d: Dados; recarregar: () => void }) {
       </Secao>
       <Secao titulo="Planos de ação em andamento">
         <ul className="grid gap-3 sm:grid-cols-2">{d.planos.map((p) => (
-          <li key={p.id} className="card p-4"><p className="font-medium">{p.titulo}</p><p className="text-caption text-ink-2 mt-1">{p.responsavel} · prazo {data(p.prazo)} · {p.situacao}{p.verificacao ? ` · ${p.verificacao}` : ''}</p>{p.vencido && <p className="text-caption text-bad mt-1">Prazo vencido</p>}</li>
+          <li key={p.id} className="card p-4"><p className="font-medium">{p.titulo}</p><p className="text-caption text-ink-2 mt-1">{p.responsavel}, até {data(p.prazo)}. Situação: {p.situacao}{p.verificacao ? `; ${p.verificacao}` : ''}.</p>{p.vencido && <p className="text-caption text-bad mt-1">Prazo vencido</p>}</li>
         ))}</ul>
       </Secao>
       <Secao titulo="Decisões desta reunião" descricao="Entram na ata. Registre o que foi decidido e quem responde.">
-        {d.decisoes.length > 0 && <ul className="card divide-y divide-line mb-3">{d.decisoes.map((x, k) => <li key={k} className="px-4 py-3"><p>{x.texto}</p><p className="text-caption text-ink-3">{x.responsavel} · {data(x.data)}</p></li>)}</ul>}
+        {d.decisoes.length > 0 && <ul className="card divide-y divide-line mb-3">{d.decisoes.map((x, k) => <li key={k} className="px-4 py-3"><p>{x.texto}</p><p className="text-caption text-ink-3">{x.responsavel}, {data(x.data)}</p></li>)}</ul>}
         {PODE_DECIDIR.includes(meta!.usuario.perfil) ? (
           <form onSubmit={decidir} className="card p-4 grid sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_auto] gap-3 items-end">
             <div><label htmlFor="dec" className="rotulo block mb-1">Decisão</label><input id="dec" className="campo w-full" value={texto} onChange={(e) => setTexto(e.target.value)} required placeholder="Ex.: Fazer mutirão de vacinação no sábado" /></div>
@@ -61,7 +61,7 @@ function Telao({ d }: { d: Dados }) {
   const [i, setI] = useState(0)
   const [pausado, setPausado] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches)
   useEffect(() => {
-    document.title = 'Telão · SIIS Cutias 360'
+    document.title = 'Telão – SIIS Cutias 360'
     if (pausado) return
     const t = setInterval(() => setI((x) => (x + 1) % telas.length), 15000)
     return () => clearInterval(t)
@@ -79,7 +79,7 @@ function Telao({ d }: { d: Dados }) {
   return (
     <div className="sala-telao bg-sunken min-h-[calc(100dvh-30px)] flex flex-col px-[4vw] py-[3vh]">
       <header className="flex flex-wrap items-center justify-between gap-4 mb-[3vh]">
-        <h1 className="text-[1.25rem] font-semibold">SIIS Cutias 360 · Sala de inteligência</h1>
+        <h1 className="text-[1.25rem] font-semibold">Sala de inteligência</h1>
         <div className="flex flex-wrap items-center gap-2">
           <span className="num opacity-70 me-2" aria-live="polite">{i + 1} de {telas.length}</span>
           <button className="btn" onClick={() => setI((i - 1 + telas.length) % telas.length)} aria-label="Tela anterior">Anterior</button>

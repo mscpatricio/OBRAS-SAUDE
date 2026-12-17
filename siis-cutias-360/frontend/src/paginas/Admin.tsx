@@ -19,7 +19,7 @@ export default function Admin() {
         </Rolavel>
       </Secao>
       <Secao titulo="Uso do assistente de texto" descricao="Só números agregados são enviados. Sem chave configurada, o texto sai de modelos prontos e nada é enviado.">
-        {dados.ia.length ? <ul className="card divide-y divide-line">{dados.ia.map((x: any) => <li key={x.id} className="px-4 py-3 text-ink-2">{quando(x.quando)} · {x.provedor} · {x.finalidade}</li>)}</ul> : <p className="text-ink-3">Nenhum envio. O resumo da semana está sendo escrito pelo modelo pronto, sem serviço externo.</p>}
+        {dados.ia.length ? <ul className="card divide-y divide-line">{dados.ia.map((x: any) => <li key={x.id} className="px-4 py-3 text-ink-2">{quando(x.quando)}: {x.finalidade} ({x.provedor})</li>)}</ul> : <p className="text-ink-3">Nenhum envio. O resumo da semana está sendo escrito pelo modelo pronto, sem serviço externo.</p>}
       </Secao>
       <Secao titulo="Cargas">
         <Rolavel rotulo="Cargas">
