@@ -1,0 +1,171 @@
+@import "tailwindcss";
+@import "@fontsource/ibm-plex-sans/400.css";
+@import "@fontsource/ibm-plex-sans/500.css";
+@import "@fontsource/ibm-plex-sans/600.css";
+@import "@fontsource/source-serif-4/600.css";
+@import "leaflet/dist/leaflet.css";
+
+/* ---------------------------------------------------------------------------
+   Sistema de cores (OKLCH). Primitivas por matiz → tokens semânticos por função.
+   Paleta derivada dos símbolos oficiais de Cutias (AP) – ver docs/identidade_visual.md:
+     verde da bandeira #00923F · verde da marca da Prefeitura #157A28
+     azul do mapa da bandeira #017CBF · ouro do brasão #E5C24A
+   Uma rampa neutra quente, um acento (verde Cutias), um apoio (azul Araguari)
+   para gráficos e mapa, e só os status usados.
+   Componentes usam APENAS os tokens semânticos (bg-surface, text-ink-2 …).
+--------------------------------------------------------------------------- */
+:root {
+  --neutral-0: oklch(0.985 0.003 110);
+  --neutral-50: oklch(0.965 0.004 110);
+  --neutral-100: oklch(0.935 0.006 110);
+  --neutral-200: oklch(0.895 0.007 110);
+  --neutral-300: oklch(0.83 0.008 110);
+  --neutral-500: oklch(0.5 0.012 110);
+  --neutral-700: oklch(0.38 0.014 110);
+  --neutral-900: oklch(0.22 0.014 110);
+  /* verde Cutias – matiz da bandeira (149) */
+  --verde-50: oklch(0.962 0.025 149);
+  --verde-100: oklch(0.915 0.05 149);
+  --verde-500: oklch(0.576 0.161 149); /* #00923F, verde da bandeira */
+  --verde-600: oklch(0.5 0.14 149);    /* ≈ #157A28, verde da marca */
+  --verde-700: oklch(0.43 0.115 149);
+  --verde-800: oklch(0.37 0.095 149);
+  /* azul Araguari – mapa da bandeira (243) */
+  --azul-50: oklch(0.96 0.02 243);
+  --azul-500: oklch(0.564 0.137 243);  /* #017CBF */
+  --azul-700: oklch(0.45 0.11 243);
+  /* ouro – brasão (92); só detalhe de marca e 3ª série de gráfico */
+  --ouro-400: oklch(0.823 0.141 92);   /* #E5C24A */
+  --ouro-700: oklch(0.6 0.12 85);
+  --red-50: oklch(0.96 0.022 27);
+  --red-700: oklch(0.47 0.15 27);
+  --amber-50: oklch(0.965 0.04 85);
+  --amber-200: oklch(0.88 0.1 85);
+  --amber-800: oklch(0.45 0.1 65);
+  --green-50: oklch(0.96 0.025 168);
+  --green-700: oklch(0.46 0.085 168);
+}
+
+@theme {
+  --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-serif: "Source Serif 4", Georgia, serif;
+
+  --color-bg: var(--neutral-0);
+  --color-surface: oklch(1 0 0);
+  --color-sunken: var(--neutral-50);
+  --color-hover: var(--neutral-100);
+  --color-line: var(--neutral-200);
+  --color-line-strong: var(--neutral-300);
+  --color-ink: var(--neutral-900);
+  --color-ink-2: var(--neutral-700);
+  --color-ink-3: var(--neutral-500);
+  --color-accent: var(--verde-700);
+  --color-accent-hover: var(--verde-800);
+  --color-accent-ink: var(--verde-600);
+  --color-accent-soft: var(--verde-50);
+  --color-accent-line: var(--verde-100);
+  --color-apoio: var(--azul-500);
+  --color-apoio-ink: var(--azul-700);
+  --color-apoio-soft: var(--azul-50);
+  --color-ouro: var(--ouro-400);
+  --color-ouro-ink: var(--ouro-700);
+  --color-bandeira: var(--verde-500);
+  --color-on-accent: oklch(0.985 0.003 85);
+  --color-bad: var(--red-700);
+  --color-bad-soft: var(--red-50);
+  --color-warn: var(--amber-800);
+  --color-warn-soft: var(--amber-50);
+  --color-demo-line: var(--amber-200);
+  --color-good: var(--green-700);
+  --color-good-soft: var(--green-50);
+
+  /* escala tipográfica por função (tamanho + entrelinha) */
+  --text-caption: 0.8125rem;
+  --text-caption--line-height: 1.4;
+  --text-body: 0.9375rem;
+  --text-body--line-height: 1.5;
+  --text-section: 1.0625rem;
+  --text-section--line-height: 1.3;
+  --text-title: 1.75rem;
+  --text-title--line-height: 1.2;
+  --text-figure: 1.75rem;
+  --text-figure--line-height: 1.1;
+  --text-wall: 3.25rem;
+  --text-wall--line-height: 1.1;
+
+  --shadow-card: 0 0 0 1px oklch(0.22 0.012 85 / 0.06), 0 1px 2px oklch(0.22 0.012 85 / 0.05), 0 2px 6px -2px oklch(0.22 0.012 85 / 0.06);
+  --shadow-pop: 0 0 0 1px oklch(0.22 0.012 85 / 0.08), 0 8px 24px -6px oklch(0.22 0.012 85 / 0.18);
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-bg text-ink font-sans text-body;
+    -webkit-tap-highlight-color: transparent;
+  }
+  h1, h2, h3 { text-wrap: balance; }
+  p { text-wrap: pretty; }
+  :focus-visible {
+    outline: 2px solid var(--color-accent-ink);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  }
+}
+
+@layer components {
+  .card {
+    background: var(--color-surface);
+    border: 1px solid transparent;
+    box-shadow: var(--shadow-card);
+    border-radius: 10px;
+  }
+  .num { font-variant-numeric: tabular-nums; }
+  .rotulo {
+    font-size: 0.75rem;
+    line-height: 1.3;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    font-weight: 500;
+    color: var(--color-ink-3);
+  }
+  .link {
+    color: var(--color-accent-ink);
+    text-decoration: underline;
+    text-decoration-thickness: from-font;
+    text-underline-position: from-font;
+  }
+  .btn {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    min-height: 2.5rem; padding-inline: 1rem; border-radius: 8px;
+    font-weight: 500; white-space: nowrap;
+    border: 1px solid var(--color-line-strong); background: var(--color-surface); color: var(--color-ink);
+  }
+  .btn-primario { background: var(--color-accent); color: var(--color-on-accent); border-color: transparent; }
+  .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+  @media (hover: hover) {
+    .btn:hover:not(:disabled) { background: var(--color-hover); }
+    .btn-primario:hover:not(:disabled) { background: var(--color-accent-hover); }
+    .link:hover { text-decoration-thickness: 2px; }
+  }
+  .campo {
+    min-height: 2.5rem; padding-inline: 0.75rem; border-radius: 8px;
+    border: 1px solid var(--color-line-strong); background: var(--color-surface);
+    font-size: 1rem;
+  }
+  @media (min-width: 640px) { .campo { font-size: var(--text-body); } }
+  .tabela { width: 100%; border-collapse: collapse; }
+  .tabela th { text-align: start; font-weight: 500; color: var(--color-ink-3); font-size: var(--text-caption); padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--color-line); white-space: nowrap; }
+  .tabela td { padding: 0.625rem 0.75rem; border-bottom: 1px solid var(--color-line); vertical-align: top; }
+  .tabela tr:last-child td { border-bottom: 0; }
+  .demo-borda { border: 1px dashed var(--color-demo-line); }
+}
+
+.leaflet-container { font-family: var(--font-sans); background: var(--color-sunken); border-radius: 10px; }
+.sala-telao { font-size: 1.25rem; }

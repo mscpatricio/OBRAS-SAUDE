@@ -30,6 +30,17 @@ ORGAO = {
 }
 
 
+
+_SIGLAS = {"Ubs": "UBS", "Esb": "ESB", "Nasf": "NASF", "Esf": "ESF", "Ii": "II", "Iii": "III", "Iv": "IV", "Sus": "SUS", "Ltda": "Ltda",
+           "Me": "ME", "Epp": "EPP", "Ps": "PS", "Caf": "CAF", "Em": "em", "Na": "na", "No": "no", "Da": "da", "De": "de", "Do": "do", "Dos": "dos", "Das": "das", "E": "e"}
+
+
+def titulo(txt: str) -> str:
+    """Title case em português, preservando siglas e algarismos romanos."""
+    palavras = (txt or "").strip().title().split(" ")
+    return " ".join(_SIGLAS.get(w, w) if k else _SIGLAS.get(w, w).capitalize() if w in ("Da", "De", "Do", "Dos", "Das", "E") else _SIGLAS.get(w, w)
+                    for k, w in enumerate(palavras))
+
 def fonte(arquivo: str, obs: str = "") -> dict:
     pasta = arquivo.split("/")[0]
     return {"tipo": "real", "orgao": ORGAO.get(pasta, pasta), "arquivo": f"dados/reais/{arquivo}",
@@ -102,16 +113,16 @@ def piramide() -> list[dict]:
 def estabelecimentos() -> list[dict]:
     out = []
     for r in ler("cnes/estabelecimentos_cutias.csv"):
-        out.append({"cnes": r["cnes"], "nome": r["nome_fantasia"].replace("PM CUT ", "").title(),
-                    "tipo": r["tipo_unidade"].title(), "bairro": r["bairro"].title(),
+        out.append({"cnes": r["cnes"], "nome": titulo(r["nome_fantasia"].replace("PM CUT ", "")),
+                    "tipo": titulo(r["tipo_unidade"]), "bairro": titulo(r["bairro"]),
                     "lat": _num(r["latitude"]), "lon": _num(r["longitude"]),
                     "ativo": r.get("situacao") == "ATIVO", "atualizado_em": r.get("dt_atualizacao")})
     return out
 
 
 def equipes() -> list[dict]:
-    return [{"ine": r["ine"], "tipo": r["tipo"].split(" - ")[0], "nome": r["nome_equipe"].title(),
-             "unidade": r["estabelecimento"].replace("PM CUT ", "").title(),
+    return [{"ine": r["ine"], "tipo": r["tipo"].split(" - ")[0], "nome": titulo(r["nome_equipe"]),
+             "unidade": titulo(r["estabelecimento"].replace("PM CUT ", "")),
              "profissionais": int(r["n_profissionais"] or 0), "acs": int(r["n_acs"] or 0),
              "composicao": r["composicao"]} for r in ler("cnes/equipes_cutias.csv")]
 
@@ -291,7 +302,7 @@ def compras_precos_equipamentos() -> list[dict]:
     for r in ler("compras/precos_praticado_vs_referencia_equipamentos.csv"):
         pago, ref = _num(r["preco_unit_cutias_homologado"]), _num(r["preco_ref_mediana_brasil"])
         out.append({"item": r["item"], "compra": r["compra_cutias"], "quantidade": _num(r["quantidade_cutias"]),
-                    "preco_pago": pago, "referencia": ref, "fornecedor": r["fornecedor_cutias"].title(),
+                    "preco_pago": pago, "referencia": ref, "fornecedor": titulo(r["fornecedor_cutias"]),
                     "n_referencias": _num(r["n_ref_brasil_sem_outliers"]),
                     "diferenca_pct": round((pago / ref - 1) * 100, 1) if pago and ref else None})
     return out
@@ -316,6 +327,6 @@ def compras_contratacoes() -> list[dict]:
 
 
 def compras_fornecedores() -> list[dict]:
-    return [{"cnpj": r["fornecedor_ni"], "nome": r["fornecedor_nome"].title(), "porte": r["porte"],
+    return [{"cnpj": r["fornecedor_ni"], "nome": titulo(r["fornecedor_nome"]), "porte": r["porte"],
              "compras": int(r["n_compras"]), "itens": int(r["n_itens_vencidos"]), "valor": _num(r["valor_total_homologado"]),
              "valor_saude": _num(r["valor_em_compras_saude"])} for r in ler("compras/fornecedores_resumo_cutias.csv")]

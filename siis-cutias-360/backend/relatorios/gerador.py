@@ -23,7 +23,8 @@ except Exception:  # gráficos são opcionais
     plt = None
 
 HOJE = date.fromisoformat(config.DATA_REFERENCIA)
-TINTA = RGBColor(0x1F, 0x2A, 0x37)
+TINTA = RGBColor(0x1F, 0x2A, 0x22)
+VERDE = RGBColor(0x15, 0x7A, 0x28)  # verde da marca da Prefeitura
 CINZA = RGBColor(0x5B, 0x64, 0x70)
 VERMELHO = RGBColor(0x9F, 0x1D, 0x1D)
 
@@ -48,6 +49,8 @@ def _doc(titulo: str, subtitulo: str) -> Document:
     st.font.name = "Calibri"
     st.font.size = Pt(11)
     st.font.color.rgb = TINTA
+    for nome in ("Title", "Heading 1", "Heading 2"):
+        d.styles[nome].font.color.rgb = VERDE
     for s in d.sections:
         s.left_margin = s.right_margin = Cm(2.5)
         s.top_margin = s.bottom_margin = Cm(2)
@@ -113,7 +116,7 @@ def _grafico(d, series: dict[str, list[tuple]], titulo: str, meta=None, sufixo="
     if plt is None:
         return
     fig, ax = plt.subplots(figsize=(6.4, 2.6), dpi=150)
-    cores = ["#1f4e79", "#7a8a99", "#b45309", "#4d7c0f"]
+    cores = ["#157a28", "#017cbf", "#9a7a1c", "#6b6f66"]  # paleta de Cutias (docs/identidade_visual.md)
     for (nome, pts), c in zip(series.items(), cores):
         ax.plot([p[0] for p in pts], [p[1] for p in pts], marker="o", ms=3, lw=1.6, color=c, label=nome)
     if meta is not None:
