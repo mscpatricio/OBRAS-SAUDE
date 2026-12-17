@@ -73,10 +73,18 @@ def titulo(txt: str) -> str:
     return acentuar(" ".join(_SIGLAS.get(w, w) if k else _SIGLAS.get(w, w).capitalize() if w in ("Da", "De", "Do", "Dos", "Das", "E") else _SIGLAS.get(w, w)
                     for k, w in enumerate(palavras)))
 
+@lru_cache(maxsize=None)
+def hash_arquivo(arquivo: str) -> str | None:
+    """SHA-256 do arquivo de origem (regra 5: rastreabilidade). Muda se o arquivo for trocado."""
+    import hashlib
+    p = REAIS / arquivo
+    return hashlib.sha256(p.read_bytes()).hexdigest() if p.exists() else None
+
+
 def fonte(arquivo: str, obs: str = "") -> dict:
     pasta = arquivo.split("/")[0]
     return {"tipo": "real", "orgao": ORGAO.get(pasta, pasta), "arquivo": f"dados/reais/{arquivo}",
-            "data_extracao": DATA_EXTRACAO, "observacao": obs}
+            "data_extracao": DATA_EXTRACAO, "hash": hash_arquivo(arquivo), "observacao": obs}
 
 
 def _num(v):

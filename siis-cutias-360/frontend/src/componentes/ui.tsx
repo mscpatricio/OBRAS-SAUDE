@@ -115,6 +115,7 @@ export function NotaFonte({ fonte, extra }: { fonte: Fonte; extra?: ReactNode })
       <div className="mt-1.5 ms-4 space-y-0.5 text-ink-2 [overflow-wrap:anywhere]">
         <p>Arquivo: <code className="text-[0.75rem]">{fonte.arquivo}</code></p>
         <p>Extraído em {fonte.data_extracao.split('-').reverse().join('/')}</p>
+        {fonte.hash && <p title={`SHA-256 ${fonte.hash}`}>Impressão digital do arquivo (SHA-256): <code className="text-[0.75rem]">{fonte.hash.slice(0, 16)}…</code></p>}
         {fonte.observacao && <p>{fonte.observacao}</p>}
         {extra}
       </div>

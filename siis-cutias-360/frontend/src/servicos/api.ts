@@ -5,7 +5,7 @@
 
 export const ESTATICO = import.meta.env.VITE_ESTATICO === '1'
 
-export type Fonte = { tipo: string; orgao: string; arquivo: string; data_extracao: string; observacao?: string }
+export type Fonte = { tipo: string; orgao: string; arquivo: string; data_extracao: string; hash?: string | null; observacao?: string }
 export type Ponto = { periodo: string; valor: number | string | null; parcial?: boolean; numerador?: number; denominador?: number; observacao?: string }
 export type Indicador = {
   codigo: string; nome: string; dimensao: string; modulo: string; unidade: string
