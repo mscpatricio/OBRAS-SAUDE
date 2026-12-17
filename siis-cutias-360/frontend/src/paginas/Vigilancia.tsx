@@ -1,11 +1,60 @@
 import { useState } from 'react'
-import { Estado, GraficoBarras, GraficoSerie, Kpi, NotaFonte, Pagina, Secao, useDados } from '../componentes/ui'
+import { CartesianGrid, ComposedChart, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { Estado, GraficoBarras, GraficoSerie, Kpi, NotaFonte, Pagina, Rolavel, Secao, useDados } from '../componentes/ui'
 import { fmt, Fonte, Indicador } from '../servicos/api'
 
 type Dados = {
   indicadores: Indicador[]; agravos: { agravo: string; serie: { ano: number; valor: number }[] }[]
   peconhentos_por_tipo: { tipo: string; total: number }[]; malaria_amapa: { municipio: string; casos: number }[]
   nascimentos_previsao: { ano: number; valor: number; min: number; max: number; metodo: string; fonte: Fonte }; fontes: Fonte[]
+  diagrama: { ano_avaliado: number; metodo: string; agravos: Agravo[] }
+}
+type PontoD = { ano: number; valor: number | null; parcial: boolean; media: number | null; limite: number | null; fora: boolean | null; anos_na_base: number }
+type Agravo = {
+  agravo: string; fonte: Fonte; nota?: string; pontos: PontoD[]; ultimo: PontoD | null; situacao: string
+  anos_fora: { ano: number; valor: number; limite: number }[]
+}
+
+const SITUACAO: Record<string, string> = { 'acima do esperado': 'text-bad bg-bad-soft', 'dentro do esperado': 'text-ink-2 bg-sunken', 'sem base': 'text-ink-3 bg-sunken', 'sem dado': 'text-ink-3 bg-sunken' }
+
+function PontoAgravo(props: any) {
+  const { cx, cy, payload } = props
+  if (cx === undefined || cy === undefined || payload.valor === null) return null
+  if (payload.parcial) return <circle cx={cx} cy={cy} r={3.5} fill="var(--color-surface)" stroke="var(--color-accent-ink)" strokeWidth={1.5} />
+  return payload.fora
+    ? <circle cx={cx} cy={cy} r={5} fill="var(--color-bad)" stroke="var(--color-surface)" strokeWidth={2} />
+    : <circle cx={cx} cy={cy} r={2.5} fill="var(--color-accent-ink)" />
+}
+
+function Diagrama({ a }: { a: Agravo }) {
+  const dados = a.pontos.filter((p) => p.ano >= 2015)
+  const texto = (p: PontoD) => `${p.ano}${p.parcial ? ' (parcial, não avaliado)' : ''}: ${fmt(p.valor)} casos` + (p.limite !== null ? `, limite ${fmt(p.limite, 1)}` : '')
+  return (
+    <figure>
+      <div style={{ height: 240 }} role="img" aria-label={`Diagrama de controle de ${a.agravo}. ${dados.filter((p) => p.valor !== null).map(texto).join('; ')}`}>
+        <ResponsiveContainer width="100%" height="100%">
+          <ComposedChart data={dados} margin={{ top: 8, right: 12, bottom: 0, left: 0 }}>
+            <CartesianGrid vertical={false} stroke="var(--color-line)" />
+            <XAxis dataKey="ano" tick={{ fontSize: 12, fill: 'var(--color-ink-3)' }} tickLine={false} axisLine={{ stroke: 'var(--color-line-strong)' }} />
+            <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: 'var(--color-ink-3)' }} tickLine={false} axisLine={false} width={36} />
+            <Tooltip
+              formatter={(v: any, n: any) => [v === null ? '–' : fmt(v, n === 'Casos' ? 0 : 1), n]}
+              labelFormatter={(l, p: any) => { const x = p?.[0]?.payload; return `${l}${x?.parcial ? ' · ano em curso, parcial' : x?.fora ? ' · acima do limite' : ''}` }}
+              contentStyle={{ borderRadius: 8, border: 'none', boxShadow: 'var(--shadow-pop)', fontSize: 13 }} itemStyle={{ color: 'var(--color-ink)' }} />
+            <Line type="step" dataKey="limite" name="Limite" stroke="var(--color-bad)" strokeDasharray="4 3" strokeWidth={1.5} dot={false} connectNulls={false} isAnimationActive={false} />
+            <Line type="step" dataKey="media" name="Média da base" stroke="var(--color-ink-3)" strokeDasharray="2 3" strokeWidth={1} dot={false} connectNulls={false} isAnimationActive={false} />
+            <Line type="linear" dataKey="valor" name="Casos" stroke="var(--color-accent-ink)" strokeWidth={2} dot={<PontoAgravo />} activeDot={{ r: 5 }} connectNulls={false} isAnimationActive={false} />
+          </ComposedChart>
+        </ResponsiveContainer>
+      </div>
+      <figcaption className="flex flex-wrap gap-x-4 gap-y-1 mt-2 text-caption text-ink-2">
+        <span className="inline-flex items-center gap-1.5"><span className="inline-block w-3 h-0.5 bg-accent-ink" />Casos notificados</span>
+        <span className="inline-flex items-center gap-1.5"><span className="inline-block w-3 border-t-2 border-dashed border-bad" />Limite do ano (calculado com os anos anteriores)</span>
+        <span className="inline-flex items-center gap-1.5"><span className="inline-block w-2.5 h-2.5 rounded-full bg-bad" />Acima do limite</span>
+        <span className="inline-flex items-center gap-1.5"><span className="inline-block w-2.5 h-2.5 rounded-full border-[1.5px] border-accent-ink" />Ano em curso (parcial)</span>
+      </figcaption>
+    </figure>
+  )
 }
 
 export default function Vigilancia() {
@@ -14,7 +63,7 @@ export default function Vigilancia() {
   if (!dados) return <Pagina titulo="Vigilância em saúde"><Estado erro={erro} carregando /></Pagina>
   const vac = dados.indicadores.filter((i) => i.codigo.startsWith('VAC_'))
   const outros = dados.indicadores.filter((i) => !i.codigo.startsWith('VAC_'))
-  const ag = dados.agravos[agravo]
+  const ag = dados.diagrama.agravos[agravo]
   const n = dados.nascimentos_previsao
   return (
     <Pagina titulo="Vigilância em saúde" intro="Vacinação, nascimentos, óbitos e doenças de notificação, com dados oficiais do DATASUS. Vacinação por município só é publicada abertamente até 2022.">
@@ -36,14 +85,35 @@ export default function Vigilancia() {
         </div>
       </Secao>
 
-      <Secao titulo="Doenças e agravos notificados" descricao="Casos notificados no SINAN por ano de notificação.">
-        <div className="card p-5">
-          <label htmlFor="agravo" className="rotulo block mb-1">Agravo</label>
-          <select id="agravo" className="campo mb-4" value={agravo} onChange={(e) => setAgravo(Number(e.target.value))}>
-            {dados.agravos.map((a, k) => <option key={a.agravo} value={k}>{a.agravo}</option>)}
-          </select>
-          <GraficoSerie rotulo={`Casos de ${ag.agravo} por ano`} series={[{ nome: ag.agravo, pontos: ag.serie.map((p) => ({ periodo: String(p.ano), valor: p.valor })) }]} altura={220} />
-          <div className="mt-2">{dados.fontes.slice(0, 1).map((f, k) => <NotaFonte key={k} fonte={f} />)}</div>
+      <Secao titulo="Doenças e agravos: diagrama de controle" descricao={<>{dados.diagrama.metodo} Dados reais do SINAN e do SIVEP-Malária.</>}>
+        <Rolavel rotulo="Situação dos agravos">
+          <table className="tabela">
+            <thead><tr><th>Agravo</th><th className="text-end">Último ano fechado</th><th className="text-end">Casos</th><th className="text-end">Limite</th><th>Situação</th><th>Anos que passaram do limite</th></tr></thead>
+            <tbody>{dados.diagrama.agravos.map((a, k) => (
+              <tr key={a.agravo}>
+                <td><button type="button" className={`text-start font-medium underline-offset-2 hover:underline ${k === agravo ? 'text-accent-ink' : ''}`} aria-pressed={k === agravo} onClick={() => setAgravo(k)}>{a.agravo}</button></td>
+                <td className="num text-end">{a.ultimo?.ano ?? '–'}</td>
+                <td className="num text-end">{fmt(a.ultimo?.valor)}</td>
+                <td className="num text-end">{a.ultimo?.limite !== null && a.ultimo?.limite !== undefined ? fmt(a.ultimo.limite, 1) : '–'}</td>
+                <td><span className={`inline-flex rounded-full px-2 py-0.5 text-caption font-medium whitespace-nowrap ${SITUACAO[a.situacao] ?? ''}`}>{a.situacao[0].toUpperCase() + a.situacao.slice(1)}</span></td>
+                <td className="text-caption">{a.anos_fora.length ? a.anos_fora.map((x) => `${x.ano}: ${fmt(x.valor)} (limite ${fmt(x.limite, 1)})`).join('; ') : <span className="text-ink-3">Nenhum</span>}</td>
+              </tr>
+            ))}</tbody>
+          </table>
+        </Rolavel>
+        <div className="card p-5 mt-4">
+          <div className="flex flex-wrap items-end justify-between gap-3 mb-3">
+            <h3 className="font-semibold">{ag.agravo}</h3>
+            <div>
+              <label htmlFor="agravo" className="sr-only">Agravo</label>
+              <select id="agravo" className="campo" value={agravo} onChange={(e) => setAgravo(Number(e.target.value))}>
+                {dados.diagrama.agravos.map((a, k) => <option key={a.agravo} value={k}>{a.agravo}</option>)}
+              </select>
+            </div>
+          </div>
+          <Diagrama a={ag} />
+          {ag.nota && <p className="text-caption text-ink-2 mt-2">{ag.nota}</p>}
+          <div className="mt-2"><NotaFonte fonte={ag.fonte} /></div>
         </div>
       </Secao>
 

@@ -183,3 +183,33 @@ def test_m5_desligado_some_da_api_e_dos_alertas(cliente, entrar):
     codigos = {a["codigo"] for a in cliente.get("/api/alertas", headers=g).json()}
     assert not {"CRZ_COMBUSTIVEL", "CRZ_TFD"} & codigos
     cliente.post("/api/modulos/M5", json={"ativo": True}, headers=g)
+
+
+def test_diagrama_de_controle_acha_os_anos_fora_do_padrao():
+    """Dados reais do SINAN: dengue em 2024 e violência em 2022 passaram do limite da sua base."""
+    from inteligencia import vigilancia as VIG
+    d = {a["agravo"]: a for a in VIG.agravos(2026)["agravos"]}
+    assert d["Dengue (prováveis)"]["anos_fora"][0]["ano"] == 2024
+    assert 2022 in [x["ano"] for x in d["Violência"]["anos_fora"]]
+    assert all(p["fora"] is None for a in d.values() for p in a["pontos"] if p["parcial"])  # ano corrente não é avaliado
+    serie = {2015 + i: v for i, v in enumerate([1, 1, 1, 1, 1, 1, 1, 9])}
+    r = VIG.diagrama(serie, 2022, {"anos_base": 7, "minimo_anos": 4, "desvios": 2, "limite_minimo_casos": 2})
+    assert r["situacao"] == "acima do esperado" and r["ultimo"]["limite"] == 2  # desvio zero usa o mínimo
+    serie[2022] = 2
+    assert VIG.diagrama(serie, 2022, {"anos_base": 7, "minimo_anos": 4, "desvios": 2, "limite_minimo_casos": 2})["situacao"] == "dentro do esperado"
+
+
+def test_plano_marca_funcionou_ou_nao_funcionou(cliente, entrar):
+    planos = {p["indicador_codigo"]: p for p in cliente.get("/api/planos", headers=entrar("gestor")).json()}
+    assert planos["NV_7CONS"]["verificacao"] == "funcionou"
+    assert planos["PREV_HIPERTENSAO"]["verificacao"] == "não funcionou"
+    assert planos["OBITOS_EXTERNAS"]["verificacao"] == "ainda sem melhora"  # menor é melhor: 8 -> 8
+    assert planos["VAC_PENTA"]["verificacao"] == "aguardando dado novo"
+
+
+def test_plano_novo_guarda_periodo_inicial(cliente, entrar):
+    h = entrar("gestor")
+    r = cliente.post("/api/planos", json={"alerta_codigo": "CRZ_PRENATAL", "titulo": "Teste", "acao": "x", "responsavel": "y", "prazo": "2027-12-31", "indicador_codigo": "NV_7CONS"}, headers=h)
+    assert r.status_code == 200
+    p = next(x for x in cliente.get("/api/planos", headers=h).json() if x["id"] == r.json()["id"])
+    assert p["periodo_inicial"] == "2025" and p["verificacao"] == "aguardando dado novo"

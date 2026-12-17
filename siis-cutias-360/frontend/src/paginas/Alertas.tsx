@@ -4,9 +4,16 @@ import { CartaoAlerta, PODE_PLANEJAR } from '../componentes/alerta'
 import { Abas, Estado, Pagina, Rolavel, Secao, SeloDemo, useDados } from '../componentes/ui'
 import { Alerta, data, enviar, fmt } from '../servicos/api'
 
-type Plano = { id: number; alerta_codigo: string; titulo: string; acao: string; responsavel: string; prazo: string; situacao: string; indicador_codigo: string | null; valor_inicial: number | null; valor_atual?: number | null; verificacao?: string; vencido: boolean }
+type Plano = { id: number; alerta_codigo: string; titulo: string; acao: string; responsavel: string; prazo: string; situacao: string; indicador_codigo: string | null; valor_inicial: number | null; valor_atual?: number | null; verificacao?: string; vencido: boolean
+  acompanhamento?: { indicador: string; unidade?: string; periodo_inicial: string | null; valor_inicial: number; periodo_atual: string; valor_atual: number; resultado: string; texto: string }
+}
 type Filtro = 'todos' | '1' | '2' | '3'
 const SITUACOES = ['a iniciar', 'em andamento', 'concluído', 'cancelado']
+const RESULTADO: Record<string, [string, string]> = {
+  funcionou: ['Funcionou', 'text-good bg-good-soft'], 'não funcionou': ['Não funcionou', 'text-bad bg-bad-soft'],
+  'ainda sem melhora': ['Ainda sem melhora', 'text-warn bg-warn-soft'], 'aguardando dado novo': ['Aguardando dado novo', 'text-ink-2 bg-sunken'],
+  'sem critério': ['Sem critério', 'text-ink-2 bg-sunken'],
+}
 
 export default function Alertas() {
   const { meta } = useMeta()
@@ -23,11 +30,11 @@ export default function Alertas() {
   }
   return (
     <Pagina titulo="Alertas e planos de ação" intro="Cada alerta cruza duas ou mais fontes, explica o que acontece se nada for feito e sugere opções. A decisão é sempre da gestão; o plano criado passa a ser acompanhado pelo indicador.">
-      <Secao titulo="Planos de ação" descricao="Planos criados a partir dos alertas. O SIIS compara o indicador de hoje com o do dia da criação." acoes={<SeloDemo texto="Planos fictícios" />}>
+      <Secao titulo="Planos de ação" descricao="Os planos são fictícios; os indicadores que os acompanham são reais. Quando sai um período novo do indicador, o SIIS compara com o valor do início do plano e marca se funcionou." acoes={<SeloDemo texto="Planos fictícios" />}>
         {!pl.dados ? <Estado erro={pl.erro} carregando /> : pl.dados.length === 0 ? <p className="text-ink-3">Nenhum plano ainda. Abra a recomendação de um alerta abaixo e crie o primeiro.</p> : (
           <Rolavel rotulo="Planos de ação">
             <table className="tabela demo-borda">
-              <thead><tr><th>Plano</th><th>Responsável</th><th>Prazo</th><th>Situação</th><th>Efeito no indicador</th></tr></thead>
+              <thead><tr><th>Plano</th><th>Responsável</th><th>Prazo</th><th>Situação</th><th>Funcionou?</th></tr></thead>
               <tbody>{pl.dados.map((p) => (
                 <tr key={p.id}>
                   <td><span className="font-medium">{p.titulo}</span><br /><span className="text-caption text-ink-3">{p.acao}</span></td>
@@ -36,7 +43,17 @@ export default function Alertas() {
                   <td>{pode ? (
                     <select aria-label={`Situação do plano ${p.titulo}`} className="campo" value={p.situacao} onChange={(e) => mudar(p.id, e.target.value)}>{SITUACOES.map((s) => <option key={s}>{s}</option>)}</select>
                   ) : p.situacao}</td>
-                  <td className="text-caption">{p.indicador_codigo ? <>{p.indicador_codigo}: <span className="num">{fmt(p.valor_inicial, 1)} → {fmt(p.valor_atual ?? p.valor_inicial, 1)}</span><br /><span className="text-ink-3">{p.verificacao ?? 'aguardando nova carga de dados'}</span></> : '–'}</td>
+                  <td className="text-caption min-w-[16rem]">{p.acompanhamento ? (() => {
+                    const c = p.acompanhamento!
+                    const [rot, cor] = RESULTADO[c.resultado] ?? [c.resultado, 'text-ink-2 bg-sunken']
+                    return <>
+                      <span className={`inline-flex rounded-full px-2 py-0.5 font-medium whitespace-nowrap ${cor}`}>{rot}</span>
+                      <p className="mt-1 text-ink-2">{c.indicador}: {c.resultado === 'aguardando dado novo'
+                        ? <span className="num whitespace-nowrap">{fmt(c.valor_inicial, 1)}{c.periodo_inicial ? ` (${c.periodo_inicial})` : ''} no início</span>
+                        : <span className="num whitespace-nowrap">{fmt(c.valor_inicial, 1)}{c.periodo_inicial ? ` (${c.periodo_inicial})` : ''} → {fmt(c.valor_atual, 1)} ({c.periodo_atual})</span>}</p>
+                      <p className="text-ink-3">{c.texto}</p>
+                    </>
+                  })() : p.indicador_codigo ? <span className="text-ink-3">{p.indicador_codigo}: aguardando dado novo</span> : '–'}</td>
                 </tr>
               ))}</tbody>
             </table>

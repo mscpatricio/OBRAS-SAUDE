@@ -20,6 +20,10 @@ def conectar(caminho=None) -> sqlite3.Connection:
 
 def criar_esquema(con):
     con.executescript(ESQUEMA.read_text(encoding="utf-8"))
+    # bancos criados antes da coluna existir
+    cols = {r[1] for r in con.execute("PRAGMA table_info(governanca_plano_acao)")}
+    if "periodo_inicial" not in cols:
+        con.execute("ALTER TABLE governanca_plano_acao ADD COLUMN periodo_inicial TEXT")
     con.commit()
 
 

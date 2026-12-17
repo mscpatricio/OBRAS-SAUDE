@@ -17,7 +17,7 @@ CREATE TABLE IF NOT EXISTS governanca_usuario (id INTEGER PRIMARY KEY, login TEX
 CREATE TABLE IF NOT EXISTS governanca_licenca (municipio TEXT, modulo TEXT, ativo INTEGER, inicio TEXT, fim TEXT, assinatura TEXT, PRIMARY KEY (municipio, modulo));
 CREATE TABLE IF NOT EXISTS governanca_log_acesso (id INTEGER PRIMARY KEY, quando TEXT, usuario TEXT, perfil TEXT, recurso TEXT, motivo TEXT, nominal INTEGER);
 CREATE TABLE IF NOT EXISTS governanca_log_ia (id INTEGER PRIMARY KEY, quando TEXT, usuario TEXT, provedor TEXT, finalidade TEXT, dados_enviados TEXT);
-CREATE TABLE IF NOT EXISTS governanca_plano_acao (id INTEGER PRIMARY KEY, alerta_codigo TEXT, titulo TEXT, acao TEXT, responsavel TEXT, prazo TEXT, situacao TEXT, indicador_codigo TEXT, valor_inicial REAL, resultado TEXT, criado_em TEXT);
+CREATE TABLE IF NOT EXISTS governanca_plano_acao (id INTEGER PRIMARY KEY, alerta_codigo TEXT, titulo TEXT, acao TEXT, responsavel TEXT, prazo TEXT, situacao TEXT, indicador_codigo TEXT, valor_inicial REAL, resultado TEXT, criado_em TEXT, periodo_inicial TEXT);
 CREATE TABLE IF NOT EXISTS governanca_decisao (id INTEGER PRIMARY KEY, data TEXT, texto TEXT, responsavel TEXT);
 CREATE TABLE IF NOT EXISTS governanca_revisao_ligacao (id INTEGER PRIMARY KEY, cidadao_a INTEGER, cidadao_b INTEGER, similaridade REAL, motivo TEXT, situacao TEXT DEFAULT 'pendente');
 CREATE TABLE IF NOT EXISTS governanca_execucao_etl (id INTEGER PRIMARY KEY, fonte TEXT, inicio TEXT, fim TEXT, situacao TEXT, registros INTEGER, mensagem TEXT);

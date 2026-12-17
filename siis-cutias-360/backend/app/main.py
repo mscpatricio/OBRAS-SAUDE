@@ -17,6 +17,8 @@ from inteligencia import indicadores as I
 from inteligencia import previsao as P
 from inteligencia import qualidade as Q
 from inteligencia import textos as T
+from inteligencia import vigilancia as VIG
+from inteligencia import planos as PL
 from relatorios import gerador as G
 
 from . import config, db, modulos as MOD, seguranca as S
@@ -248,23 +250,24 @@ class Plano(BaseModel):
 def planos(u=Depends(S.usuario_atual), con=Depends(con_dep)):
     out = db.linhas(con, "SELECT * FROM governanca_plano_acao ORDER BY id DESC")
     for p in out:
-        if p["indicador_codigo"] and p["indicador_codigo"] in I.fichas():
-            atual = I.calcular(p["indicador_codigo"])["atual"]["valor"]
-            p["valor_atual"] = atual
-            if isinstance(atual, (int, float)) and p["valor_inicial"] is not None:
-                p["verificacao"] = "melhorou" if atual > p["valor_inicial"] else "ainda sem melhora"
+        acomp = PL.verificar(p, HOJE.isoformat())
+        if acomp:
+            p["acompanhamento"] = acomp
+            p["valor_atual"] = acomp["valor_atual"]
+            p["verificacao"] = acomp["resultado"]
         p["vencido"] = p["prazo"] < HOJE.isoformat() and p["situacao"] != "concluído"
     return out
 
 
 @api.post("/planos")
 def criar_plano(p: Plano, u=Depends(S.exigir_perfis("gestor", "coord_aps", "vigilancia", "farmacia", "planejamento")), con=Depends(con_dep)):
-    inicial = None
+    inicial = periodo = None
     if p.indicador_codigo in I.fichas():
-        v = I.calcular(p.indicador_codigo)["atual"]["valor"]
-        inicial = v if isinstance(v, (int, float)) else None
-    cur = con.execute("INSERT INTO governanca_plano_acao (alerta_codigo,titulo,acao,responsavel,prazo,situacao,indicador_codigo,valor_inicial,criado_em) VALUES (?,?,?,?,?,?,?,?,?)",
-                      (p.alerta_codigo, p.titulo, p.acao, p.responsavel, p.prazo, "a iniciar", p.indicador_codigo, inicial, HOJE.isoformat()))
+        atual = I.calcular(p.indicador_codigo)["atual"] or {}
+        if isinstance(atual.get("valor"), (int, float)):
+            inicial, periodo = atual["valor"], atual["periodo"]
+    cur = con.execute("INSERT INTO governanca_plano_acao (alerta_codigo,titulo,acao,responsavel,prazo,situacao,indicador_codigo,valor_inicial,criado_em,periodo_inicial) VALUES (?,?,?,?,?,?,?,?,?,?)",
+                      (p.alerta_codigo, p.titulo, p.acao, p.responsavel, p.prazo, "a iniciar", p.indicador_codigo, inicial, HOJE.isoformat(), periodo))
     con.commit()
     return {"id": cur.lastrowid}
 
@@ -298,6 +301,7 @@ def vigilancia(u=Depends(S.usuario_atual)):
     return {"indicadores": [ind[c] for c in ("VAC_PENTA", "VAC_POLIO", "VAC_BCG", "VAC_TRIPLICE", "NV_7CONS", "NV_MAE_ADOLESC",
                                              "NV_BAIXO_PESO", "OBITOS_TOTAL", "OBITOS_INFANTIS", "OBITOS_EXTERNAS", "PECONHENTOS_TAXA", "MALARIA_AUTOCTONE") if c in ind],
             "agravos": [{"agravo": k, "serie": [{"ano": a, "valor": v} for a, v in s.items() if a >= 2015]} for k, s in agravos.items()],
+            "diagrama": VIG.agravos(HOJE.year),
             "peconhentos_por_tipo": [{"tipo": k, "total": v} for k, v in sorted(tipos.items(), key=lambda x: -x[1])],
             "malaria_amapa": R.malaria_amapa(2024), "nascimentos_previsao": P.nascimentos_proximo_ano(),
             "fontes": [R.fonte("sinan/acidentes_animais_peconhentos_por_tipo.csv"), R.fonte("malaria/malaria_amapa_casos_autoctones_por_municipio_infeccao.csv")]}

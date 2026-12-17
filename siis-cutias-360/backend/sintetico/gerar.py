@@ -274,9 +274,18 @@ def gerar(caminho=None) -> dict:
         con.execute("INSERT INTO governanca_execucao_etl (fonte,inicio,fim,situacao,registros,mensagem) VALUES (?,?,?,?,?,?)",
                     (f, "2026-12-17T02:00", "2026-12-17T02:07", s, r,
                      "Aguardando usuário somente-leitura da TI municipal" if s != "ok" else "Carga concluída"))
-    con.execute("INSERT INTO governanca_plano_acao (alerta_codigo,titulo,acao,responsavel,prazo,situacao,indicador_codigo,valor_inicial,resultado,criado_em) VALUES (?,?,?,?,?,?,?,?,?,?)",
-                ("CRZ_VACINA", "Busca ativa de crianças com vacina atrasada", "ACS das microáreas ribeirinhas visitam as famílias da lista e agendam vacinação na UBS Gurupora",
-                 "Coordenação da APS", "2027-01-31", "em andamento", "VAC_PENTA", 45.1, None, "2026-12-10"))
+    # Planos FICTÍCIOS acompanhados por indicadores REAIS: o valor inicial é o do período em que o plano começou.
+    planos = [
+        ("CRZ_VACINA", "Busca ativa de crianças com vacina atrasada", "ACS das microáreas ribeirinhas visitam as famílias da lista e agendam vacinação na UBS Gurupora",
+         "Coordenação da APS", "2027-01-31", "em andamento", "VAC_PENTA", 45.1, "2026-12-10", "2022"),
+        (None, "Pré-natal com 7 consultas ou mais", "Agenda fixa de pré-natal na sede e busca de gestantes faltosas pelos ACS",
+         "Coordenação da APS", "2025-12-31", "concluído", "NV_7CONS", 45.5, "2025-01-15", "2024"),
+        (None, "Acompanhamento de hipertensos", "Aferição de pressão nas visitas e consulta semestral registrada no e-SUS",
+         "Coordenação da APS", "2025-06-30", "concluído", "PREV_HIPERTENSAO", 14.0, "2024-10-20", "2024-Q3"),
+        (None, "Prevenção de mortes por causas externas", "Campanha com a Polícia Militar e o Conselho Tutelar sobre afogamento e trânsito nos ramais",
+         "Vigilância em Saúde", "2027-06-30", "em andamento", "OBITOS_EXTERNAS", 8.0, "2025-02-01", "2024"),
+    ]
+    con.executemany("INSERT INTO governanca_plano_acao (alerta_codigo,titulo,acao,responsavel,prazo,situacao,indicador_codigo,valor_inicial,criado_em,periodo_inicial) VALUES (?,?,?,?,?,?,?,?,?,?)", planos)
     con.commit()
     cont = {t: db.valor(con, f"SELECT COUNT(*) FROM {t}") for t in
             ["demo_microarea", "demo_cidadao", "demo_gestante", "demo_vacina_crianca", "demo_cronico", "demo_estoque",

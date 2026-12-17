@@ -1,0 +1,10 @@
+# Diagrama de controle dos agravos (roteiro: "média ± 2 DP ou quartis").
+# Cada ano é comparado com os anos anteriores a ele (janela móvel), então o limite muda de um ano para outro.
+diagrama:
+  anos_base: 7          # quantos anos anteriores formam a base
+  minimo_anos: 4        # com menos anos que isso na base (ex.: série com lacunas), não se avalia
+  desvios: 2            # limite = média + desvios × desvio-padrão
+  ano_fechado_defasagem: 1   # o ano corrente é parcial: avalia-se até o ano anterior
+  # Com contagens pequenas o desvio-padrão pode ser zero (anos todos iguais). Para não acusar
+  # um único caso como "fora do padrão", o limite superior nunca fica abaixo deste mínimo.
+  limite_minimo_casos: 2
