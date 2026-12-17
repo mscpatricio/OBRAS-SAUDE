@@ -81,7 +81,7 @@ async function suggestFromBarcode(code) {
 
 export function openProductForm(initial = {}) {
   const isNew = !initial.id;
-  const p = { barcode: '', name: '', brand: '', shade: '', description: '', category_id: '', cost_price: 0, sale_price: 0, promo_price: null, min_stock: 1, image_url: null, show_in_catalog: true, featured: false, active: true, stock_qty: 0, ...initial };
+  const p = { barcode: '', name: '', brand: '', shade: '', description: '', category_id: '', cost_price: 0, sale_price: 0, promo_price: null, min_stock: 1, supplier: '', supplier_code: '', pack_size: 1, image_url: null, show_in_catalog: true, featured: false, active: true, stock_qty: 0, ...initial };
   const original = (p.images?.length ? p.images : [p.image_url]).filter(Boolean);
   // cada foto: { src (para mostrar), url (já enviada) ou file (a enviar) }
   let photos = original.map((url) => ({ src: url, url }));
@@ -126,6 +126,15 @@ export function openProductForm(initial = {}) {
         <button type="button" class="btn soft sm grow" data-action="mv" data-kind="ajuste">${raw(icon.sliders)} Contagem</button>
         <button type="button" class="btn soft sm grow" data-action="labels">${raw(icon.tag)} Etiqueta</button>
       </div>`}
+      <details class="buy-box" ${p.supplier || p.supplier_code || (p.pack_size || 1) > 1 ? 'open' : ''}><summary>Compra e fornecedor <small class="muted">usado nas sugestões de compra</small></summary>
+        <div class="grid-2">
+          <label class="field"><span>Fornecedor</span><input name="supplier" maxlength="80" value="${p.supplier || ''}" list="suppliers" autocomplete="off" placeholder="Ex.: Tom Vivo"></label>
+          <label class="field"><span>Cód. no fornecedor</span><input name="supplier_code" maxlength="40" value="${p.supplier_code || ''}" autocomplete="off"></label>
+        </div>
+        <label class="field"><span>Vem em caixa/pacote com</span><span class="with-btn"><input name="pack_size" inputmode="numeric" value="${p.pack_size || 1}" class="grow"><span class="unit">un.</span></span>
+          <span class="hint">As sugestões de compra arredondam para caixas fechadas.</span></label>
+        <datalist id="suppliers">${[...new Set(state.products.map((x) => x.supplier).filter(Boolean))].sort().map((b) => html`<option value="${b}">`)}</datalist>
+      </details>
       <label class="field"><span>Descrição (aparece na vitrine)</span><textarea name="description" maxlength="600" placeholder="Acabamento, benefícios, modo de usar…">${p.description}</textarea></label>
       <div class="card pad" style="padding-block:4px">
         <label class="switch"><span>Mostrar na vitrine<small>Aparece no site enquanto houver estoque</small></span><input type="checkbox" name="show_in_catalog" ${p.show_in_catalog ? 'checked' : ''}></label>
@@ -266,7 +275,9 @@ export function openProductForm(initial = {}) {
         name, barcode: f.barcode.value.trim() || null, brand: f.brand.value.trim(), shade: f.shade.value.trim(),
         description: f.description.value.trim(), category_id: f.category_id.value || null,
         cost_price: parseMoney(f.cost_price.value) || 0, sale_price: price, promo_price: promo || null,
-        min_stock: parseQty(f.min_stock.value) ?? 1, images, image_url: images[0] || null,
+        min_stock: parseQty(f.min_stock.value) ?? 1,
+        supplier: f.supplier.value.trim(), supplier_code: f.supplier_code.value.trim(),
+        pack_size: Math.min(1000, Math.max(1, parseQty(f.pack_size.value) || 1)), images, image_url: images[0] || null,
         show_in_catalog: f.show_in_catalog.checked, featured: f.featured.checked, active: isNew ? true : f.active.checked,
       };
       let saved;

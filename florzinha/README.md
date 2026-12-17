@@ -5,6 +5,9 @@ Sistema da loja de maquiagem **Florzinha**, feito para ser usado no iPhone e no 
 - **Gestão** (`site/admin/`) — vender lendo o código de barras pela câmera ou por leitor USB/Bluetooth,
   cadastro de produtos com fotos, entradas, saídas e contagem de estoque, caixa (abertura, sangria,
   suprimento e fechamento), comprovante e etiquetas impressos, resumo de vendas e exportação para planilha.
+- **Gestão inteligente** (aba *Gestão*, só a dona) — lucro e projeções, alertas, compras sugeridas
+  por fornecedor com orçamento e caixas fechadas, pedidos de compra (WhatsApp, impressão e
+  recebimento), curva ABC, margens, encalhados, excesso, kits e a **Consultora IA**.
 - **Vitrine** (`site/`) — página pública que mostra só o que está em estoque e monta o pedido
   pelo WhatsApp.
 - **Manual da dona** (`site/manual/`) — passo a passo ilustrado de todo o sistema, na web em
@@ -20,7 +23,7 @@ Sistema da loja de maquiagem **Florzinha**, feito para ser usado no iPhone e no 
 | Dados | Supabase (Postgres + login + armazenamento das fotos) |
 | Leitor | `BarcodeDetector` nativo quando existe; no Safari do iPhone usa ZXing em WebAssembly (`site/vendor/`) |
 
-Regras importantes do banco (`supabase/migrations/`, rodar na ordem 0001 → 0002 → 0003 → 0004):
+Regras importantes do banco (`supabase/migrations/`, rodar na ordem 0001 → 0005):
 
 - O visitante da vitrine lê apenas nome, marca, cor, descrição, preço, foto e a situação
   (`disponivel`, `ultimas`, `esgotado`). **Custo e quantidade exata nunca saem do banco.**
@@ -35,6 +38,34 @@ Regras importantes do banco (`supabase/migrations/`, rodar na ordem 0001 → 000
   Só a equipe envia ou apaga fotos no armazenamento.
 - O celular-leitor conversa com o balcão por canais privados do Supabase Realtime
   (`leitor:<código>`); a regra em `realtime.messages` deixa só a equipe entrar, ler e enviar.
+
+## Gestão inteligente
+
+Os cálculos rodam no navegador da dona (`site/js/admin/analise.js`), com as vendas de 180 dias,
+as entradas de 365 dias e os pedidos de compra:
+
+- **Giro**: média de unidades por dia, com peso maior nos últimos 30 dias (25% · 7 dias,
+  45% · 30 dias, 30% · 90 dias), sem contar os dias antes de o produto existir.
+- **Ponto de reposição** = giro × prazo de entrega + estoque mínimo. **Compra sugerida** cobre
+  prazo + dias de cobertura, desconta o que já foi pedido (pedidos *enviados*) e arredonda para
+  caixas fechadas (`pack_size`). Com orçamento, entra primeiro o que está esgotado, depois a
+  curva A e o maior lucro por dia.
+- **Curva ABC** pelo lucro de 90 dias (80% / 95%); **preço sugerido** = custo ÷ (1 − meta de
+  margem), terminado em ,90; **encalhado** = sem venda há N dias, com promoção de ~20% (nunca
+  abaixo do custo + 10%); **excesso** = estoque para mais de 90 dias; **kits** = pares que saem
+  juntos em 2+ vendas; aviso quando o custo sobe 5% ou mais entre duas entradas.
+- Parâmetros em `analysis_settings` (meta de margem, prazo, dias de cobertura, dias para
+  encalhado): a equipe lê, só a dona altera. Fornecedor, código no fornecedor e caixa ficam
+  em `products` e não são lidos pela vitrine.
+- Pedidos de compra: `purchase_save`, `purchase_set_status` e `purchase_receive` (o recebimento
+  lança a entrada de estoque com custo médio em uma transação).
+
+**Consultora IA** (`supabase/functions/consultora/`): a página monta um resumo só com números da
+loja (cerca de 6 KB; nenhum dado de cliente) e chama a função, que confere se quem chamou é a
+dona, lê a chave da API da Anthropic guardada em `private.ai_config` (nunca volta para o
+navegador), chama o Claude com saída em JSON estruturado e grava o relatório em `ai_reports`.
+Limite de 30 consultas a cada 24 h. A dona cola a própria chave em *Gestão › Consultora IA*
+(criada em console.anthropic.com › API Keys); o uso é cobrado na conta Anthropic dela.
 
 ## Colocar no ar
 
@@ -53,7 +84,11 @@ Regras importantes do banco (`supabase/migrations/`, rodar na ordem 0001 → 000
 4. **Supabase › Authentication › URL Configuration**: coloque o endereço da gestão
    (`https://…/admin/`) em *Site URL*, para os links de confirmação de e-mail e de troca de
    senha voltarem ao lugar certo. Mantenha *Confirm email* ligado.
-5. **Primeiro acesso**: abra `…/admin/`, toque em *Criar conta*, confirme o e-mail, entre e
+5. **Consultora IA** (opcional): publique a função com
+   `supabase functions deploy consultora` (verificação de JWT ligada). Ela usa as variáveis
+   padrão do Supabase (`SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`);
+   a chave da Anthropic é colada pela dona dentro do sistema.
+6. **Primeiro acesso**: abra `…/admin/`, toque em *Criar conta*, confirme o e-mail, entre e
    informe o código de instalação. Essa pessoa vira a dona da loja; as demais entram por
    convite em *Mais › Equipe*.
 
@@ -107,7 +142,9 @@ ter o ícone da Florzinha como aplicativo.
 florzinha/
 ├── site/               páginas publicadas (vitrine em /, gestão em /admin/, manual em /manual/)
 │   ├── css/  js/  img/  fonts/  vendor/
-├── supabase/migrations esquema do banco
+│   └── js/admin/       gestao.js (aba Gestão), analise.js (cálculos), compras.js (pedidos), ia.js (consultora)
+├── supabase/migrations esquema do banco (0005 = gestão inteligente)
+├── supabase/functions/consultora  função da Consultora IA (Deno)
 └── tools/build-logo.cjs gera os SVGs da logo (texto convertido em curvas)
 ```
 

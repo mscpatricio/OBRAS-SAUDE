@@ -1,11 +1,12 @@
 // Entrada da gestão: login, primeiro acesso e navegação entre as telas.
 import { html, raw, $, icon, toast, busy, errMsg, FLOWER } from '../lib.js';
-import { db, q, state, configured, loadBase, loadProducts, onDataChange } from './core.js';
+import { db, q, state, configured, isOwner, loadBase, loadProducts, onDataChange } from './core.js';
 import * as vender from './vender.js';
 import * as produtos from './produtos.js';
 import * as estoque from './estoque.js';
 import * as resumo from './resumo.js';
 import * as mais from './mais.js';
+import * as gestao from './gestao.js';
 import { startRemote, stopCounter } from './leitor.js';
 
 /** Link do QR do balcão (…/admin/#leitor=CÓDIGO): este aparelho vira o leitor. */
@@ -19,13 +20,15 @@ function leitorFromHash() {
 }
 
 const app = document.getElementById('app');
-const TABS = [
+const ALL_TABS = [
   ['vender', 'Vender', icon.bag, vender],
   ['produtos', 'Produtos', icon.tag, produtos],
   ['estoque', 'Estoque', icon.box, estoque],
   ['resumo', 'Resumo', icon.chart, resumo],
+  ['gestao', 'Gestão', icon.spark, gestao], // só a dona
   ['mais', 'Mais', icon.more, mais],
 ];
+const tabs = () => ALL_TABS.filter(([k]) => k !== 'gestao' || isOwner());
 let current = null; let entering = false; let recovering = false;
 
 const logo = html`<img class="auth-logo" src="../img/logo-vertical.svg" alt="Florzinha" width="230" height="160">`;
@@ -120,10 +123,10 @@ async function logout() { try { await db.auth.signOut(); } catch { /* segue */ }
 // ---------------------------------------------------------------------
 // Aplicativo
 // ---------------------------------------------------------------------
-function tabFromHash() { const h = location.hash.slice(1); return TABS.some(([k]) => k === h) ? h : 'vender'; }
+function tabFromHash() { const h = location.hash.slice(1); return tabs().some(([k]) => k === h) ? h : 'vender'; }
 
 function showTab(key) {
-  const tab = TABS.find(([k]) => k === key) || TABS[0];
+  const tab = tabs().find(([k]) => k === key) || tabs()[0];
   current = tab;
   app.querySelectorAll('.tabbar a').forEach((a) => a.setAttribute('aria-current', a.dataset.tab === tab[0] ? 'page' : 'false'));
   $('.app-title', app).textContent = tab[1];
@@ -141,9 +144,10 @@ function showApp() {
       <button class="icon-btn" data-sync aria-label="Atualizar dados">${raw(icon.refresh)}</button>
     </header>
     <main class="app-main"></main>
-    <nav class="tabbar" aria-label="Seções">${TABS.map(([k, n, ic]) => html`<a href="#${k}" data-tab="${k}">${raw(ic)}<span>${n}</span></a>`)}</nav>`.s;
+    <nav class="tabbar" aria-label="Seções">${tabs().map(([k, n, ic]) => html`<a href="#${k}" data-tab="${k}">${raw(ic)}<span>${n}</span>${k === 'gestao' ? html`<b class="tab-badge" hidden></b>` : ''}</a>`)}</nav>`.s;
   $('[data-sync]', app).addEventListener('click', (e) => busy(e.currentTarget, async () => { await loadBase(); current?.[3].refresh?.(); toast('Dados atualizados'); }));
   showTab(tabFromHash());
+  if (isOwner() && current?.[0] !== 'gestao') gestao.prefetch().catch(() => {}); // selo de alertas
 }
 
 async function enter() {
