@@ -1,0 +1,251 @@
+# Layouts aceitos na importação assistida (Etapa 5 do roteiro).
+#
+# Cada layout descreve o arquivo que o próprio gestor exporta de um sistema sem API aberta ao município.
+# O SIIS só lê o arquivo: não entra no sistema de origem, não automatiza login e não raspa telas.
+#
+# Campos:
+#   colunas: nome canônico -> {obrigatoria, tipo (texto|data|numero|competencia|codigo), sinonimos}
+#            Os nomes são comparados sem acento, sem diferença de maiúsculas e com espaço = "_".
+#   descartar: colunas que identificam pessoas (nome, CPF, CNS, endereço, telefone).
+#            Elas são apagadas na leitura e nunca chegam ao banco nem à prévia (LGPD).
+#   conferencia: "conferido" quando as colunas foram tiradas de um arquivo público real;
+#            "CONFERIR_LAYOUT" quando o nome das colunas precisa ser confirmado com um arquivo
+#            exportado pelo município. Ajustar aqui, sem mexer no código.
+#   municipio: coluna que traz o código do município, para avisar linhas de outros municípios.
+
+# Padrões (expressões regulares sobre o título normalizado) que identificam pessoas em QUALQUER layout.
+# Valem além da lista "descartar" de cada layout: na dúvida, a coluna é apagada.
+identificacao_padroes:
+  - "^NM_"
+  - "^NOME"
+  - "_NOME$"
+  - "CPF"
+  - "CNS"
+  - "CARTAO_SUS"
+  - "TELEF"
+  - "CELULAR"
+  - "ENDERECO"
+  - "LOGRAD"
+  - "^EMAIL"
+  - "^RG$"
+  - "^PIS"
+  - "MAE"
+
+layouts:
+  - codigo: sinan
+    fonte: SINAN
+    nome: Notificações do SINAN
+    arquivo: Exportação DBF ou CSV da base municipal ou estadual (SINAN Net)
+    modulo: M1
+    formatos: [dbf, csv]
+    conferencia: CONFERIR_LAYOUT
+    nota: Nomes de campo do dicionário de dados do SINAN Net. Conferir com uma exportação do município.
+    municipio: ID_MUNICIP
+    colunas:
+      NU_NOTIFIC: {obrigatoria: true, tipo: codigo}
+      ID_AGRAVO: {obrigatoria: true, tipo: codigo}
+      DT_NOTIFIC: {obrigatoria: true, tipo: data}
+      ID_MUNICIP: {obrigatoria: true, tipo: codigo}
+      DT_SIN_PRI: {tipo: data}
+      ID_UNIDADE: {tipo: codigo}
+      NU_IDADE_N: {tipo: codigo}
+      CS_SEXO: {tipo: texto}
+      CLASSI_FIN: {tipo: codigo}
+      EVOLUCAO: {tipo: codigo}
+    descartar: [NM_PACIENT, NM_MAE_PAC, ID_CNS_SUS, NU_CPF, DT_NASC, NM_LOGRADO, NU_NUMERO, NM_COMPLEM, NM_REFEREN, NU_CEP, NU_DDD_TEL, NU_TELEFON]
+
+  - codigo: sivep_malaria
+    fonte: SIVEP-Malária
+    nome: Notificações de malária
+    arquivo: Exportação da base (DBF ou CSV)
+    modulo: M1
+    formatos: [dbf, csv]
+    conferencia: CONFERIR_LAYOUT
+    nota: Nomes de campo usados nas bases de microdados do SIVEP-Malária. Conferir com a exportação do município.
+    municipio: MUN_NOTI
+    colunas:
+      DT_NOTIF: {obrigatoria: true, tipo: data}
+      MUN_NOTI: {obrigatoria: true, tipo: codigo}
+      DT_EXAME: {obrigatoria: true, tipo: data}
+      RES_EXAM: {obrigatoria: true, tipo: codigo}
+      MUN_INFE: {tipo: codigo}
+      SEXO: {tipo: texto}
+      ID_PACIE: {tipo: codigo}
+      TIPO_LAM: {tipo: codigo}
+    descartar: [NOME, NM_PACIEN, NM_PACIENT, NOME_MAE, CPF, CNS, ENDERECO, TELEFONE]
+
+  - codigo: siaps_producao
+    fonte: SIAPS (antigo SISAB)
+    nome: Produção da Atenção Primária
+    arquivo: Relatório de produção por competência e tipo de produção
+    modulo: BASE
+    formatos: [csv, xlsx]
+    conferencia: CONFERIR_LAYOUT
+    nota: O relatório público vem com linhas de cabeçalho antes da tabela; o importador procura a linha de títulos.
+    colunas:
+      competencia: {obrigatoria: true, tipo: competencia, sinonimos: [COMPETENCIA, MES_ANO, "COMPETÊNCIA"]}
+      tipo_producao: {obrigatoria: true, tipo: texto, sinonimos: [TIPO_DE_PRODUCAO, TIPO]}
+      quantidade: {obrigatoria: true, tipo: numero, sinonimos: [QTD, TOTAL, QUANTIDADE]}
+      ine: {tipo: codigo, sinonimos: [EQUIPE, CODIGO_DA_EQUIPE]}
+
+  - codigo: egestor_repasses
+    fonte: e-Gestor AB
+    nome: Financiamento da APS por plano orçamentário
+    arquivo: Relatório de pagamento da APS (CSV)
+    modulo: M2
+    formatos: [csv, xlsx]
+    conferencia: conferido
+    nota: Colunas iguais às do relatório público do e-Gestor AB baixado para Cutias (dados/reais/aps).
+    municipio: coMunicipioIbge
+    colunas:
+      coMunicipioIbge: {obrigatoria: true, tipo: codigo}
+      nuCompCnes: {obrigatoria: true, tipo: competencia}
+      dsPlanoOrcamentario: {obrigatoria: true, tipo: texto}
+      vlEfetivoRepasse: {obrigatoria: true, tipo: numero}
+      nuParcela: {tipo: codigo}
+      vlIntegral: {tipo: numero}
+      vlDesconto: {tipo: numero}
+
+  - codigo: pni_doses
+    fonte: SI-PNI
+    nome: Doses aplicadas
+    arquivo: Relatório de doses por imunobiológico, dose e faixa etária
+    modulo: M1
+    formatos: [csv, xlsx]
+    conferencia: CONFERIR_LAYOUT
+    colunas:
+      competencia: {obrigatoria: true, tipo: competencia, sinonimos: [MES, DATA_APLICACAO, PERIODO]}
+      imunobiologico: {obrigatoria: true, tipo: texto, sinonimos: [VACINA, IMUNO]}
+      dose: {obrigatoria: true, tipo: texto, sinonimos: [DOSE_APLICADA, TIPO_DOSE]}
+      quantidade: {obrigatoria: true, tipo: numero, sinonimos: [DOSES, TOTAL]}
+      faixa_etaria: {tipo: texto, sinonimos: [IDADE, FAIXA]}
+      estabelecimento_cnes: {tipo: codigo, sinonimos: [CNES, ESTABELECIMENTO]}
+    descartar: [NOME, NOME_PACIENTE, CPF, CNS, ENDERECO, TELEFONE]
+
+  - codigo: sisreg_fila
+    fonte: SISREG
+    nome: Fila de regulação
+    arquivo: Relatório de fila do perfil municipal
+    modulo: M7
+    formatos: [csv, xlsx]
+    conferencia: CONFERIR_LAYOUT
+    colunas:
+      codigo_solicitacao: {obrigatoria: true, tipo: codigo, sinonimos: [SOLICITACAO, COD_SOLICITACAO, NUMERO_SOLICITACAO]}
+      data_solicitacao: {obrigatoria: true, tipo: data, sinonimos: [DT_SOLICITACAO, DATA]}
+      procedimento: {obrigatoria: true, tipo: texto, sinonimos: [PROCEDIMENTO_SOLICITADO, DESCRICAO_PROCEDIMENTO]}
+      situacao: {obrigatoria: true, tipo: texto, sinonimos: [STATUS, SITUACAO_SOLICITACAO]}
+      classificacao_risco: {tipo: texto, sinonimos: [RISCO, PRIORIDADE, COR_RISCO, CLASSIFICACAO_DE_RISCO]}
+      unidade_solicitante: {tipo: texto, sinonimos: [UNIDADE, CNES_SOLICITANTE]}
+    descartar: [NOME, NOME_PACIENTE, PACIENTE, CPF, CNS, CARTAO_SUS, TELEFONE, ENDERECO, NOME_MAE]
+
+  - codigo: horus_estoque
+    fonte: Hórus / BNAFAR
+    nome: Estoque de medicamentos
+    arquivo: Exportação de estoque e movimentação
+    modulo: M3
+    formatos: [csv, xlsx]
+    conferencia: CONFERIR_LAYOUT
+    colunas:
+      produto: {obrigatoria: true, tipo: texto, sinonimos: [MEDICAMENTO, DESCRICAO, ITEM]}
+      lote: {obrigatoria: true, tipo: codigo}
+      validade: {obrigatoria: true, tipo: data, sinonimos: [DATA_VALIDADE, DT_VALIDADE]}
+      quantidade: {obrigatoria: true, tipo: numero, sinonimos: [SALDO, QTD, ESTOQUE]}
+      codigo_catmat: {tipo: codigo, sinonimos: [CATMAT, CODIGO]}
+      unidade: {tipo: texto, sinonimos: [ESTABELECIMENTO, FARMACIA]}
+
+  - codigo: siops_rreo
+    fonte: SIOPS / Siconfi
+    nome: Despesa com saúde (RREO)
+    arquivo: Demonstrativo do RREO, Anexo 2 (CSV baixado do Siconfi)
+    modulo: M6
+    formatos: [csv]
+    conferencia: conferido
+    nota: Colunas iguais às dos dados abertos do Siconfi usados no SIIS (dados/reais/siops).
+    municipio: cod_ibge
+    colunas:
+      exercicio: {obrigatoria: true, tipo: codigo}
+      periodo: {obrigatoria: true, tipo: codigo, sinonimos: [BIMESTRE]}
+      conta: {obrigatoria: true, tipo: texto}
+      coluna: {obrigatoria: true, tipo: texto}
+      valor: {obrigatoria: true, tipo: numero}
+      cod_ibge: {tipo: codigo}
+      rotulo: {tipo: texto}
+
+  - codigo: digisus_planejamento
+    fonte: DigiSUS Gestor – Módulo Planejamento
+    nome: Instrumentos de planejamento
+    arquivo: Situação dos instrumentos (PMS, PAS, RDQA, RAG)
+    modulo: M6
+    formatos: [csv]
+    conferencia: conferido
+    nota: Colunas iguais às dos dados abertos do DigiSUS baixados para Cutias (dados/reais/siops).
+    municipio: IBGE
+    colunas:
+      TIPO_INSTRUMENTO: {obrigatoria: true, tipo: texto}
+      EXERCICIO: {obrigatoria: true, tipo: codigo}
+      SITUACAO: {obrigatoria: true, tipo: texto}
+      IBGE: {tipo: codigo}
+      FASE: {tipo: texto}
+      DATA: {tipo: data}
+
+  - codigo: fns_repasses
+    fonte: FNS / InvestSUS
+    nome: Repasses fundo a fundo
+    arquivo: Consulta de repasses (CSV)
+    modulo: M6
+    formatos: [csv, xlsx]
+    conferencia: CONFERIR_LAYOUT
+    colunas:
+      competencia: {obrigatoria: true, tipo: competencia, sinonimos: [MES_ANO, DATA, DATA_PAGAMENTO]}
+      bloco: {obrigatoria: true, tipo: texto}
+      acao: {obrigatoria: true, tipo: texto, sinonimos: [ACAO_PROGRAMA, ACAO_SERVICO_ESTRATEGIA, ACAO_DETALHADA]}
+      valor: {obrigatoria: true, tipo: numero, sinonimos: [VALOR_LIQUIDO, VALOR_TOTAL]}
+      grupo: {tipo: texto}
+
+  - codigo: prefeitura_folha
+    fonte: Prefeitura
+    nome: Folha de pagamento da saúde
+    arquivo: Folha por cargo e lotação (CSV ou XLSX)
+    modulo: M4
+    formatos: [csv, xlsx]
+    conferencia: CONFERIR_LAYOUT
+    nota: Cada prefeitura usa um sistema de folha; ajustar os sinônimos na implantação.
+    colunas:
+      competencia: {obrigatoria: true, tipo: competencia, sinonimos: [MES, REFERENCIA]}
+      cargo: {obrigatoria: true, tipo: texto, sinonimos: [FUNCAO, OCUPACAO]}
+      lotacao: {obrigatoria: true, tipo: texto, sinonimos: [UNIDADE, SETOR]}
+      valor_bruto: {obrigatoria: true, tipo: numero, sinonimos: [BRUTO, REMUNERACAO, TOTAL_PROVENTOS]}
+      vinculo: {tipo: texto, sinonimos: [TIPO_VINCULO, REGIME]}
+      matricula: {tipo: codigo}
+    descartar: [NOME, NOME_SERVIDOR, SERVIDOR, CPF, RG, PIS, ENDERECO, TELEFONE, CONTA, AGENCIA]
+
+  - codigo: prefeitura_almoxarifado
+    fonte: Prefeitura
+    nome: Almoxarifado da saúde
+    arquivo: Movimentação de entradas e saídas
+    modulo: M3
+    formatos: [csv, xlsx]
+    conferencia: CONFERIR_LAYOUT
+    colunas:
+      data: {obrigatoria: true, tipo: data, sinonimos: [DATA_MOVIMENTO, DT_MOVIMENTO]}
+      item: {obrigatoria: true, tipo: texto, sinonimos: [MATERIAL, PRODUTO, DESCRICAO]}
+      tipo_movimento: {obrigatoria: true, tipo: texto, sinonimos: [MOVIMENTO, TIPO, ENTRADA_SAIDA]}
+      quantidade: {obrigatoria: true, tipo: numero, sinonimos: [QTD]}
+      valor_unitario: {tipo: numero, sinonimos: [PRECO_UNITARIO, VL_UNITARIO]}
+      destino: {tipo: texto, sinonimos: [UNIDADE, SETOR]}
+
+  - codigo: prefeitura_contratos
+    fonte: Prefeitura
+    nome: Contratos da saúde
+    arquivo: Lista de contratos (CSV ou XLSX)
+    modulo: M9
+    formatos: [csv, xlsx]
+    conferencia: CONFERIR_LAYOUT
+    colunas:
+      numero_contrato: {obrigatoria: true, tipo: codigo, sinonimos: [CONTRATO, NUMERO]}
+      fornecedor_cnpj: {obrigatoria: true, tipo: codigo, sinonimos: [CNPJ, CNPJ_FORNECEDOR]}
+      objeto: {obrigatoria: true, tipo: texto}
+      valor: {obrigatoria: true, tipo: numero, sinonimos: [VALOR_GLOBAL, VALOR_TOTAL]}
+      vigencia_inicio: {tipo: data, sinonimos: [INICIO, DATA_INICIO]}
+      vigencia_fim: {tipo: data, sinonimos: [FIM, DATA_FIM, TERMINO]}
+      fornecedor: {tipo: texto, sinonimos: [RAZAO_SOCIAL, CONTRATADO]}

@@ -10,6 +10,7 @@ from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
+from etl import importar as IMP
 from etl import reais as R
 from inteligencia import alertas as A
 from inteligencia import indicadores as I
@@ -426,6 +427,63 @@ def relatorio(codigo: str, u=Depends(S.usuario_atual), con=Depends(con_dep)):
     ind = _ind_dict(ativos)
     ctx = {"alertas": al, "indicadores": ind, "resumo": T.resumo_semana(al, ind), "compras": P.compras_antecipadas(con) if "M3" in ativos else []}
     return Response(G.FUNCOES[codigo](ctx), media_type=DOCX, headers={"Content-Disposition": f'attachment; filename="{codigo}.docx"'})
+
+
+# ------------------------------------------------------------------ importação assistida (Etapa 5)
+IMPORTA = ("admin_ti", "gestor", "coord_aps", "vigilancia", "farmacia", "planejamento")
+EXEMPLOS = config.RAIZ / "exemplos" / "importacao"
+
+
+def _sem_registros(r: dict) -> dict:
+    return {k: v for k, v in r.items() if not k.startswith("_")}
+
+
+@api.get("/importacao")
+def importacao(u=Depends(S.exigir_perfis(*IMPORTA)), con=Depends(con_dep)):
+    return {"layouts": IMP.layouts_publicos(), "padroes_identificacao": IMP.padroes_identificacao(),
+            "limite_mb": IMP.LIMITE_BYTES // (1024 * 1024), "municipio_ibge6": str(R.municipio()["codigo_ibge"])[:6],
+            "historico": db.linhas(con, "SELECT * FROM governanca_execucao_etl WHERE fonte LIKE 'Importação:%' ORDER BY id DESC LIMIT 30"),
+            "pendentes": [p.name for p in IMP.pendentes()],
+            "exemplos": sorted(p.name for p in EXEMPLOS.iterdir() if p.suffix.lower() in IMP.TIPOS_ACEITOS) if EXEMPLOS.exists() else []}
+
+
+@api.get("/importacao/exemplo/{nome}")
+def importacao_exemplo(nome: str, u=Depends(S.exigir_perfis(*IMPORTA))):
+    arq = EXEMPLOS / nome
+    if "/" in nome or ".." in nome or not arq.is_file() or arq.suffix.lower() not in IMP.TIPOS_ACEITOS:
+        raise HTTPException(404, "Exemplo não encontrado.")
+    return Response(arq.read_bytes(), media_type="application/octet-stream")
+
+
+@api.post("/importacao/previa")
+async def importacao_previa(request: Request, nome: str, layout: str | None = None, u=Depends(S.exigir_perfis(*IMPORTA)), con=Depends(con_dep)):
+    conteudo = await request.body()
+    try:
+        r = IMP.analisar(nome, conteudo, layout)
+    except IMP.ErroImportacao as e:
+        raise HTTPException(422, str(e))
+    r["ja_carregado_em"] = IMP.ja_carregado(con, r["hash"])
+    if r["reconhecido"] and r["validas"] and not r["ja_carregado_em"]:
+        IMP.guardar_na_entrada(nome, conteudo)
+    return _sem_registros(r)
+
+
+@api.post("/importacao/carregar/{hash_arq}")
+def importacao_carregar(hash_arq: str, layout: str | None = None, u=Depends(S.exigir_perfis(*IMPORTA)), con=Depends(con_dep)):
+    pasta = config.ENTRADA / ".previa"
+    arq = next((p for p in pasta.glob(f"{hash_arq[:12]}_*")), None) if pasta.exists() and hash_arq.isalnum() else None
+    if not arq:
+        raise HTTPException(404, "A prévia deste arquivo expirou. Envie o arquivo de novo.")
+    nome = arq.name.split("_", 1)[1]
+    try:
+        return _sem_registros(IMP.carregar(con, nome, arq.read_bytes(), u["sub"], layout, origem=arq))
+    except IMP.ErroImportacao as e:
+        raise HTTPException(422, str(e))
+
+
+@api.post("/importacao/pasta")
+def importacao_pasta(u=Depends(S.exigir_perfis("admin_ti", "gestor")), con=Depends(con_dep)):
+    return {"resultado": IMP.processar_pasta(con, u["sub"])}
 
 
 # ------------------------------------------------------------------ administração

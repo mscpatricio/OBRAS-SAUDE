@@ -1,0 +1,4 @@
+exercicio,periodo,cod_ibge,rotulo,conta,coluna,valor
+2026,5,1600212,Total das Despesas Exceto Intra-Orçamentárias,Saúde,DOTAÇÃO ATUALIZADA (a),8100000.00
+2026,5,1600212,Total das Despesas Exceto Intra-Orçamentárias,Saúde,DESPESAS EMPENHADAS ATÉ O BIMESTRE (b),6900000.00
+2026,5,1600212,Total das Despesas Exceto Intra-Orçamentárias,Saúde,DESPESAS LIQUIDADAS ATÉ O BIMESTRE (d),6200000.00

@@ -52,11 +52,17 @@ def main():
     g = entrar("gestor")
     gerais = ["/meta", "/painel", "/rede", "/alertas", "/indicadores", "/planos", "/modulos", "/relatorios", "/admin/logs",
               "/m/m1/vigilancia", "/m/m2/financiamento", "/m/m3/farmacia", "/m/m6/planejamento", "/m/m7/regulacao",
-              "/m/m8/sala", "/m/m9/compras", "/m/m4/pessoas", "/m/m5/custos"]
+              "/m/m8/sala", "/m/m9/compras", "/m/m4/pessoas", "/m/m5/custos", "/importacao"]
     for p in gerais:
         salvar(p, g)
     for i in c.get("/api/indicadores", headers=g).json():
         salvar("/indicadores/" + i["codigo"], g)
+    # exemplos da importação em base64, para a tela testar no navegador sem servidor
+    import base64
+    from app import config as _cfg
+    ex = _cfg.RAIZ / "exemplos" / "importacao"
+    (DESTINO / "importacao__exemplos.json").write_text(json.dumps(
+        {p.name: base64.b64encode(p.read_bytes()).decode() for p in sorted(ex.iterdir()) if p.suffix.lower() in (".csv", ".dbf", ".xlsx")}))
     (DESTINO / "usuarios-demo.json").write_text(json.dumps(c.get("/api/usuarios-demo").json(), ensure_ascii=False))
     # telas que mudam com o perfil (LGPD): gestor (nominal), conselho (só totais), equipe (só a própria equipe)
     nominais = ["/cuidado/gestantes", "/cuidado/criancas", "/cuidado/cronicos", "/qualidade", "/territorio"]

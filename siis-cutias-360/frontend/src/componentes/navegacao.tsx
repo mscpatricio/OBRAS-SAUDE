@@ -17,6 +17,7 @@ const P: Record<string, ReactNode> = {
   compras: <><path d="M3 4h2l1.6 8.5h8.9L17 6.5H6" /><circle cx="8" cy="15.5" r="1.1" /><circle cx="14" cy="15.5" r="1.1" /></>,
   combustivel: <><path d="M4 17V4.5A1.5 1.5 0 0 1 5.5 3h5A1.5 1.5 0 0 1 12 4.5V17M3 17h10M5.5 7.5h5" /><path d="M12 9h1.5a1.5 1.5 0 0 1 1.5 1.5V14a1.2 1.2 0 0 0 2.4 0V7.5L15 5" /></>,
   pessoas: <><circle cx="7.5" cy="7" r="2.6" /><path d="M2.5 16.5c.6-2.6 2.6-4 5-4s4.4 1.4 5 4" /><path d="M12.8 4.6a2.6 2.6 0 0 1 0 4.8M14.5 12.7c1.5.5 2.6 1.8 3 3.8" /></>,
+  importar: <><path d="M10 12.5V3.5M10 3.5 6.5 7M10 3.5 13.5 7" /><path d="M3.5 12v3a1.5 1.5 0 0 0 1.5 1.5h10a1.5 1.5 0 0 0 1.5-1.5v-3" /></>,
   contas: <><path d="M5.5 3h6.5l3 3v11h-9.5z" /><path d="M12 3v3h3M8 10h5M8 13h5" /></>,
   relatorio: <><path d="M4 16V9M8.5 16V4.5M13 16v-5M17 16H3" /></>,
   qualidade: <><path d="M10 3 4 5.5v4c0 3.5 2.6 6 6 7.5 3.4-1.5 6-4 6-7.5v-4z" /><path d="m7.5 10 1.8 1.8L12.8 8.3" /></>,
@@ -57,6 +58,7 @@ export const GRUPOS: { grupo: string; itens: Item[] }[] = [
     { to: '/planejamento', nome: 'Planejamento e contas', icone: 'contas', tela: 'planejamento', descricao: 'Mínimo de 15%, RDQA, RAG e repasses do FNS' }] },
   { grupo: 'Gestão do sistema', itens: [
     { to: '/relatorios', nome: 'Relatórios', icone: 'relatorio', descricao: 'Minutas em Word para revisar e assinar' },
+    { to: '/importar', nome: 'Importar dados', icone: 'importar', perfis: ['admin_ti', 'gestor', 'coord_aps', 'vigilancia', 'farmacia', 'planejamento'], descricao: 'Arquivos exportados do SINAN, SISREG, Hórus e outros' },
     { to: '/qualidade', nome: 'Qualidade dos dados', icone: 'qualidade', descricao: 'Problemas nas fontes, cadastro único, cargas' },
     { to: '/indicadores', nome: 'Fichas de indicadores', icone: 'ficha', descricao: 'Fórmula, fonte e meta de cada número' },
     { to: '/modulos', nome: 'Módulos', icone: 'modulos', descricao: 'O que está contratado' },

@@ -66,7 +66,7 @@ function filtrarEstatico(caminho: string, dados: any): any {
   const ativo = (mods: string[]) => mods.every((m) => !off.has(m))
   if (caminho === '/meta') {
     const ativos = dados.ativos.filter((m: string) => !off.has(m))
-    const telasPorModulo: Record<string, string[]> = { M1: ['vigilancia'], M2: ['financiamento'], M3: ['farmacia'], M6: ['planejamento'], M7: ['regulacao'], M8: ['sala'], M9: ['compras'] }
+    const telasPorModulo: Record<string, string[]> = { M1: ['vigilancia'], M4: ['pessoas'], M5: ['custos'], M2: ['financiamento'], M3: ['farmacia'], M6: ['planejamento'], M7: ['regulacao'], M8: ['sala'], M9: ['compras'] }
     const telas = dados.telas.filter((t: string) => !Object.entries(telasPorModulo).some(([m, ts]) => off.has(m) && ts.includes(t)))
     return { ...dados, ativos, telas }
   }
@@ -110,7 +110,6 @@ async function enviarEstatico(caminho: string, corpo: any): Promise<any> {
     const cod = m[1].toUpperCase()
     const s = new Set(l.desligados)
     if (corpo.ativo) {
-      if (['M4', 'M5'].includes(cod)) throw new ErroApi(409, 'Este módulo ainda não tem dados nesta apresentação.')
       s.delete(cod)
     } else s.add(cod)
     l.desligados = [...s]
@@ -165,6 +164,23 @@ export async function enviar<T = any>(caminho: string, corpo: any, metodo = 'POS
   })
   if (!r.ok) throw new ErroApi(r.status, (await r.json().catch(() => ({}))).detail || 'Não foi possível salvar. Tente de novo.')
   return r.json()
+}
+
+// Envia um arquivo cru (sem multipart) para a importação assistida.
+export async function enviarArquivo<T = any>(caminho: string, dados?: Uint8Array): Promise<T> {
+  const r = await fetch('/api' + caminho, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/octet-stream', Authorization: 'Bearer ' + (armazem.getItem(CHAVE_TOKEN) || '') },
+    body: dados as BodyInit | undefined,
+  })
+  if (!r.ok) throw new ErroApi(r.status, (await r.json().catch(() => ({}))).detail || 'Não foi possível enviar o arquivo. Tente de novo.')
+  return r.json()
+}
+
+export async function baixarBytes(caminho: string): Promise<Uint8Array> {
+  const r = await fetch('/api' + caminho, { headers: { Authorization: 'Bearer ' + (armazem.getItem(CHAVE_TOKEN) || '') } })
+  if (!r.ok) throw new ErroApi(r.status, 'Exemplo não encontrado.')
+  return new Uint8Array(await r.arrayBuffer())
 }
 
 export async function entrar(login: string, senha: string): Promise<Usuario> {
