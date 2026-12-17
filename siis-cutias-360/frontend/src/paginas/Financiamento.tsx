@@ -21,7 +21,7 @@ export default function Financiamento() {
   return (
     <Pagina titulo="Financiamento da Atenção Primária" intro="Quanto o Ministério da Saúde repassa para a Atenção Primária de Cutias e quais indicadores mexem nesse valor.">
       <Secao titulo="Repasses">
-        <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,250px),1fr))] gap-4">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,250px),1fr))] grade-kpi">
           <Kpi i={dados.fns_aps} />
           <Kpi i={dados.classificacao} compacto />
         </div>
@@ -33,7 +33,7 @@ export default function Financiamento() {
       </Secao>
 
       <Secao titulo="Indicadores de qualidade" descricao="Últimos resultados publicados no SISAB (modelo Previne Brasil, encerrado em 2024). As metas do novo modelo de cofinanciamento ainda precisam ser conferidas na norma.">
-        <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,250px),1fr))] gap-4">{dados.indicadores.map((i) => <Kpi key={i.codigo} i={i} />)}</div>
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,250px),1fr))] grade-kpi">{dados.indicadores.map((i) => <Kpi key={i.codigo} i={i} />)}</div>
       </Secao>
 
       <Simulador d={dados} />

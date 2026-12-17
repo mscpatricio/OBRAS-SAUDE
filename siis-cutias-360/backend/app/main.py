@@ -165,6 +165,12 @@ def territorio(u=Depends(S.usuario_atual), con=Depends(con_dep)):
             "fontes": [R.fonte("ibge/cutias_limite_municipal.geojson"), R.fonte("cnes/estabelecimentos_cutias.csv", "Coordenadas declaradas no CNES")]}
 
 
+@api.get("/rede")
+def rede(u=Depends(S.usuario_atual)):
+    """Rede de saúde no mapa: só dados públicos e agregados (CNES, IBGE). Não tem dado de pessoa."""
+    return R.rede()
+
+
 # ------------------------------------------------------------------ cuidado (listas nominais – LGPD)
 def _lista_nominal(u, recurso, motivo, linhas):
     if not S.pode_ver_nominal(u):

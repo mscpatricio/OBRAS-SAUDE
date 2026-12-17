@@ -1,0 +1,899 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "osm3s": {
+    "timestamp_osm_base": "2026-07-28T02:16:18Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+
+{
+  "type": "node",
+  "id": 4753110921,
+  "lat": 0.9966815,
+  "lon": -50.8945118,
+  "tags": {
+    "addr:city": "Tartarugalzinho",
+    "addr:postcode": "68990-000",
+    "addr:street": "Comunidade Guanabara do Araguari",
+    "addr:suburb": "Tartarugalzinho",
+    "amenity": "school",
+    "education": "school",
+    "isced:level": "1;2",
+    "name": "Escola Estadual Guanabara do Araguari",
+    "operator": "Secretaria de Estado de Educação do Amapá",
+    "operator:type": "public",
+    "operator:wikidata": "Q136702058",
+    "phone": "+55 96 9 84001180",
+    "ref:INEP": "16000978"
+  }
+},
+{
+  "type": "node",
+  "id": 5029733178,
+  "lat": 0.9724829,
+  "lon": -50.7996232,
+  "tags": {
+    "amenity": "townhall",
+    "name": "Prefeitura Municipal de Cutias"
+  }
+},
+{
+  "type": "node",
+  "id": 5029745034,
+  "lat": 0.9689188,
+  "lon": -50.7988629,
+  "tags": {
+    "amenity": "school",
+    "name": "Escola Alice Pimentel"
+  }
+},
+{
+  "type": "node",
+  "id": 13285209090,
+  "lat": 1.2653278,
+  "lon": -50.6593395,
+  "tags": {
+    "addr:city": "Tartarugalzinho",
+    "addr:housenumber": "545",
+    "addr:postcode": "68990-000",
+    "addr:street": "Vila de Terra Firme",
+    "addr:suburb": "Centro",
+    "amenity": "school",
+    "education": "school",
+    "isced:level": "1;2;3",
+    "name": "Escola Estadual Uapezal",
+    "operator": "Secretaria de Estado de Educação do Amapá",
+    "operator:type": "public",
+    "operator:wikidata": "Q136702058",
+    "phone": "+55 96 9 99075991",
+    "ref:INEP": "16001125"
+  }
+},
+{
+  "type": "node",
+  "id": 13285229076,
+  "lat": 1.0930177,
+  "lon": -50.7665406,
+  "tags": {
+    "addr:city": "Tartarugalzinho",
+    "addr:housenumber": "250",
+    "addr:postcode": "68994-000",
+    "addr:street": "Comunidade Livramento do Aporé",
+    "addr:suburb": "Distrito Aporé",
+    "amenity": "school",
+    "education": "school",
+    "isced:level": "1;2",
+    "name": "Escola Estadual Basílio Pereira de Souza Filho",
+    "operator": "Secretaria de Estado de Educação do Amapá",
+    "operator:type": "public",
+    "operator:wikidata": "Q136702058",
+    "phone": "+55 96 9 91761922",
+    "ref:INEP": "16000927"
+  }
+},
+{
+  "type": "node",
+  "id": 13285336653,
+  "lat": 1.1106195,
+  "lon": -50.8334745,
+  "tags": {
+    "addr:city": "Tartarugalzinho",
+    "addr:postcode": "68994-000",
+    "addr:street": "Comunidade São Tomé do Aporé",
+    "amenity": "school",
+    "education": "school",
+    "isced:level": "1;2;3",
+    "name": "Escola Quilombola Estadual São Tomé do Aporé",
+    "operator": "Secretaria de Estado de Educação do Amapá",
+    "operator:type": "public",
+    "operator:wikidata": "Q136702058",
+    "phone": "+55 96 9 88014328",
+    "ref:INEP": "16001095"
+  }
+},
+{
+  "type": "node",
+  "id": 13285345585,
+  "lat": 1.0855897,
+  "lon": -50.8928848,
+  "tags": {
+    "addr:city": "Tartarugalzinho",
+    "addr:housenumber": "SN",
+    "addr:postcode": "68990-000",
+    "addr:street": "Comunidade Florestal",
+    "addr:suburb": "Distrito do Aporé",
+    "amenity": "school",
+    "education": "school",
+    "isced:level": "1;2",
+    "name": "Escola Estadual Santa Fé do Florestal",
+    "operator": "Secretaria de Estado de Educação do Amapá",
+    "operator:type": "public",
+    "operator:wikidata": "Q136702058",
+    "phone": "+55 96 9 99124554",
+    "ref:INEP": "16001052"
+  }
+},
+{
+  "type": "node",
+  "id": 13285350591,
+  "lat": 1.1530342,
+  "lon": -50.8313788,
+  "tags": {
+    "addr:city": "Tartarugalzinho",
+    "addr:postcode": "68990-000",
+    "addr:street": "Comunidade de Bonito do Aporé",
+    "amenity": "school",
+    "education": "school",
+    "isced:level": "1;2",
+    "name": "Escola Estadual Raimundo dos Santos Maciel",
+    "operator": "Secretaria de Estado de Educação do Amapá",
+    "operator:type": "public",
+    "operator:wikidata": "Q136702058",
+    "ref:INEP": "16001176"
+  }
+},
+{
+  "type": "node",
+  "id": 13285380203,
+  "lat": 1.2265126,
+  "lon": -50.8967131,
+  "tags": {
+    "addr:city": "Tartarugalzinho",
+    "addr:postcode": "68990-000",
+    "addr:street": "Distrito do Aporé",
+    "addr:suburb": "Vila Nova Esperança",
+    "amenity": "school",
+    "education": "school",
+    "isced:level": "0;1;2",
+    "name": "Escola Municipal José Jocelyn Guimarães Collares",
+    "operator": "Secretaria Municipal de Educação",
+    "operator:type": "public",
+    "ref:INEP": "16015401"
+  }
+},
+{
+  "type": "node",
+  "id": 13285403013,
+  "lat": 0.8843196,
+  "lon": -50.7002536,
+  "tags": {
+    "addr:city": "Cutias",
+    "addr:housenumber": "514",
+    "addr:postcode": "68973-000",
+    "addr:street": "Rua Livramento",
+    "addr:suburb": "Centro",
+    "amenity": "school",
+    "education": "school",
+    "isced:level": "1;2",
+    "name": "Escola Estadual Mário Alves Meira",
+    "operator": "Secretaria de Estado de Educação do Amapá",
+    "operator:type": "public",
+    "operator:wikidata": "Q136702058",
+    "phone": "+55 96 99161 2418",
+    "ref:INEP": "16001478"
+  }
+},
+{
+  "type": "node",
+  "id": 13287048346,
+  "lat": 0.8072565,
+  "lon": -50.7529467,
+  "tags": {
+    "addr:city": "Macapá",
+    "addr:housenumber": "476",
+    "addr:postcode": "68912-500",
+    "addr:street": "Rua Marco Botta",
+    "addr:suburb": "Centro",
+    "amenity": "school",
+    "education": "school",
+    "isced:level": "1;2;3",
+    "name": "Escola Estadual São Joaquim do Pacuí",
+    "operator": "Secretaria de Estado de Educação do Amapá",
+    "operator:type": "public",
+    "operator:wikidata": "Q136702058",
+    "ref:INEP": "16004000"
+  }
+},
+{
+  "type": "node",
+  "id": 13287048347,
+  "lat": 0.8045632,
+  "lon": -50.7529981,
+  "tags": {
+    "addr:city": "Macapá",
+    "addr:housenumber": "111",
+    "addr:postcode": "68912-500",
+    "addr:street": "Comunidade de São Joaquim do Pacuí",
+    "addr:suburb": "Centro",
+    "amenity": "school",
+    "education": "school",
+    "isced:level": "0;1;2",
+    "name": "Escola Municipal Aurino Ramos Cordeiro",
+    "operator": "Secretaria Municipal de Educação",
+    "operator:type": "public",
+    "phone": "+55 96 9 91222577",
+    "ref:INEP": "16012178"
+  }
+},
+{
+  "type": "node",
+  "id": 13287302260,
+  "lat": 1.0075918,
+  "lon": -50.1146760,
+  "tags": {
+    "addr:city": "Macapá",
+    "addr:housenumber": "SN",
+    "addr:postcode": "68913-000",
+    "addr:street": "Comunidade do Arraiol",
+    "addr:suburb": "Bailique",
+    "amenity": "school",
+    "education": "school",
+    "isced:level": "1;2",
+    "name": "Escola Estadual Rosa dos Santos Sarges",
+    "operator": "Secretaria de Estado de Educação do Amapá",
+    "operator:type": "public",
+    "operator:wikidata": "Q136702058",
+    "phone": "+55 96 9 91269803",
+    "ref:INEP": "16003594"
+  }
+},
+{
+  "type": "node",
+  "id": 13294243592,
+  "lat": 1.2200029,
+  "lon": -50.2757559,
+  "tags": {
+    "addr:city": "Cutias",
+    "addr:housenumber": "SN",
+    "addr:postcode": "68973-000",
+    "addr:street": "Comunidade São Paulo do Rio Araguari",
+    "addr:suburb": "Comunidade São Paulo do Araguari",
+    "amenity": "school",
+    "education": "school",
+    "isced:level": "1;2",
+    "name": "Escola Estadual Orlando Mendes Dias",
+    "operator": "Secretaria de Estado de Educação do Amapá",
+    "operator:type": "public",
+    "operator:wikidata": "Q136702058",
+    "ref:INEP": "16001486"
+  }
+},
+{
+  "type": "node",
+  "id": 13294287078,
+  "lat": 0.8754138,
+  "lon": -50.4685436,
+  "tags": {
+    "addr:city": "Macapá",
+    "addr:housenumber": "907",
+    "addr:postcode": "68913-000",
+    "addr:street": "Vila Palestina",
+    "addr:suburb": "Rio Gurijuba",
+    "amenity": "school",
+    "education": "school",
+    "isced:level": "1;2",
+    "name": "Escola Estadual Manoel dos Reis",
+    "operator": "Secretaria de Estado de Educação do Amapá",
+    "operator:type": "public",
+    "operator:wikidata": "Q136702058",
+    "phone": "+55 96 9 99136570",
+    "ref:INEP": "16003616"
+  }
+},
+{
+  "type": "node",
+  "id": 13294293699,
+  "lat": 1.1153773,
+  "lon": -50.4723396,
+  "tags": {
+    "addr:city": "Tartarugalzinho",
+    "addr:housenumber": "SN",
+    "addr:postcode": "68990-000",
+    "addr:street": "Comunidade Santa Rosa do Araguari",
+    "amenity": "school",
+    "education": "school",
+    "isced:level": "1;2",
+    "name": "Escola Estadual Luciana Rabelo Leite",
+    "operator": "Secretaria de Estado de Educação do Amapá",
+    "operator:type": "public",
+    "operator:wikidata": "Q136702058",
+    "phone": "+55 96 44007810",
+    "ref:INEP": "16001060"
+  }
+},
+{
+  "type": "node",
+  "id": 13294298050,
+  "lat": 1.0482842,
+  "lon": -50.5105034,
+  "tags": {
+    "addr:city": "Cutias",
+    "addr:housenumber": "SN",
+    "addr:postcode": "68973-000",
+    "addr:street": "Comunidade Pracuuba do Araguari",
+    "addr:suburb": "Cutias",
+    "amenity": "school",
+    "education": "school",
+    "isced:level": "1;2",
+    "name": "Escola Estadual Pracuúba do Araguari",
+    "operator": "Secretaria de Estado de Educação do Amapá",
+    "operator:type": "public",
+    "operator:wikidata": "Q136702058",
+    "phone": "+55 96 9 99127039",
+    "ref:INEP": "16001494"
+  }
+},
+{
+  "type": "node",
+  "id": 13294461344,
+  "lat": 0.8554042,
+  "lon": -50.2426423,
+  "tags": {
+    "addr:city": "Macapá",
+    "addr:postcode": "68913-000",
+    "addr:street": "Jaburuzinho",
+    "amenity": "school",
+    "education": "school",
+    "isced:level": "1;2",
+    "name": "Escola Estadual Manoel Pereira Herculano",
+    "operator": "Secretaria de Estado de Educação do Amapá",
+    "operator:type": "public",
+    "operator:wikidata": "Q136702058",
+    "phone": "+55 96 9 91756591",
+    "ref:INEP": "16003780"
+  }
+},
+{
+  "type": "node",
+  "id": 13294472961,
+  "lat": 0.9074439,
+  "lon": -50.0759943,
+  "tags": {
+    "addr:city": "Macapá",
+    "addr:housenumber": "SN",
+    "addr:postcode": "68913-000",
+    "addr:street": "Comunidade do Igarapé do Meio",
+    "amenity": "school",
+    "isced:level": "1;2",
+    "name": "Escola Estadual Canal do Guimarães",
+    "operator": "Secretaria de Estado de Educação do Amapá",
+    "operator:type": "public",
+    "operator:wikidata": "Q136702058",
+    "phone": "+55 96 9 81148480",
+    "ref:INEP": "16003667"
+  }
+},
+{
+  "type": "node",
+  "id": 13294484034,
+  "lat": 0.9072465,
+  "lon": -50.0757721,
+  "tags": {
+    "addr:city": "Macapá",
+    "addr:housenumber": "SN",
+    "addr:postcode": "68913-000",
+    "addr:street": "Escola Municipal Canal dos Guimarães",
+    "addr:suburb": "Zona Rural",
+    "amenity": "school",
+    "education": "school",
+    "isced:level": "0;1;2",
+    "name": "Escola Municipal Canal dos Guimarães",
+    "operator": "Secretaria Municipal de Educação",
+    "operator:type": "public",
+    "phone": "+55 96 9 81341556",
+    "ref:INEP": "16003896"
+  }
+},
+{
+  "type": "node",
+  "id": 13294486189,
+  "lat": 0.8703140,
+  "lon": -50.1399433,
+  "tags": {
+    "addr:city": "Macapá",
+    "addr:housenumber": "872",
+    "addr:postcode": "68913-000",
+    "addr:street": "Comunidade de Igarapé do Carneiro",
+    "addr:suburb": "Centro",
+    "amenity": "school",
+    "education": "school",
+    "isced:level": "1;2;3",
+    "name": "Escola Estadual Igarapé do Carneiro",
+    "operator": "Secretaria de Estado de Educação do Amapá",
+    "operator:type": "public",
+    "operator:wikidata": "Q136702058",
+    "phone": "+55 96 9 88087037",
+    "ref:INEP": "16006267"
+  }
+},
+{
+  "type": "node",
+  "id": 13294487145,
+  "lat": 0.8823831,
+  "lon": -50.0648432,
+  "tags": {
+    "addr:city": "Macapá",
+    "addr:housenumber": "SN",
+    "addr:postcode": "68913-000",
+    "addr:street": "Distrito de Bailique",
+    "addr:suburb": "Distrito de Bailique",
+    "amenity": "school",
+    "education": "school",
+    "isced:level": "0;1;2",
+    "name": "Escola Municipal Jaranduba do Bailique",
+    "operator": "Secretaria Municipal de Educação",
+    "operator:type": "public",
+    "phone": "+55 96 9 84261381",
+    "ref:INEP": "16003861"
+  }
+},
+{
+  "type": "way",
+  "id": 773910752,
+  "center": {
+    "lat": 0.9703577,
+    "lon": -50.8004276
+  },
+  "tags": {
+    "addr:street": "Avenida Manoel Raimundo Pereira",
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "denomination": "roman_catholic",
+    "religion": "christian"
+  }
+},
+{
+  "type": "way",
+  "id": 773910753,
+  "center": {
+    "lat": 0.9708484,
+    "lon": -50.8008533
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "denomination": "pentecostal",
+    "name": "Assembléia de Deus",
+    "religion": "christian"
+  }
+},
+{
+  "type": "way",
+  "id": 1447967604,
+  "center": {
+    "lat": 1.2652457,
+    "lon": -50.6594185
+  },
+  "tags": {
+    "addr:city": "Tartarugalzinho",
+    "addr:housenumber": "SN",
+    "addr:postcode": "68990-000",
+    "addr:street": "Uapezal Terra Firme",
+    "addr:suburb": "Centro",
+    "amenity": "school",
+    "education": "school",
+    "isced:level": "0;1;2",
+    "name": "Escola Municipal Jonadabe Leite Dias",
+    "operator": "Secretaria Municipal de Educação",
+    "operator:type": "public",
+    "ref:INEP": "16023005"
+  }
+},
+{
+  "type": "way",
+  "id": 1447968356,
+  "center": {
+    "lat": 1.2121817,
+    "lon": -50.6670395
+  },
+  "tags": {
+    "addr:city": "Tartarugalzinho",
+    "addr:housenumber": "SN",
+    "addr:postcode": "68990-000",
+    "addr:street": "Comunidade São Sebastião",
+    "addr:suburb": "Ponta do Socorro",
+    "amenity": "school",
+    "education": "school",
+    "isced:level": "1;2;3",
+    "name": "Escola Estadual São Sebastião da Terra Firme",
+    "operator": "Secretaria de Estado de Educação do Amapá",
+    "operator:type": "public",
+    "operator:wikidata": "Q136702058",
+    "phone": "+55 96 9 88077429",
+    "ref:INEP": "16001087"
+  }
+},
+{
+  "type": "way",
+  "id": 1447982132,
+  "center": {
+    "lat": 1.2309203,
+    "lon": -50.8466753
+  },
+  "tags": {
+    "addr:city": "Tartarugalzinho",
+    "addr:housenumber": "1238",
+    "addr:postcode": "68994-000",
+    "addr:street": "Comunidade Nazaré do Aporé",
+    "amenity": "school",
+    "education": "school",
+    "isced:level": "1;2",
+    "name": "Escola Estadual Nazaré do Aporé",
+    "operator": "Secretaria de Estado de Educação do Amapá",
+    "operator:type": "public",
+    "operator:wikidata": "Q136702058",
+    "phone": "+55 96 9 91037782",
+    "ref:INEP": "16001001"
+  }
+},
+{
+  "type": "way",
+  "id": 1447983633,
+  "center": {
+    "lat": 1.2258315,
+    "lon": -50.8961621
+  },
+  "tags": {
+    "addr:city": "Tartarugalzinho",
+    "addr:housenumber": "SN",
+    "addr:postcode": "68990-000",
+    "addr:street": "Fazenda Modelo do Aporé",
+    "addr:suburb": "Distrito do Aporé",
+    "amenity": "school",
+    "education": "school",
+    "isced:level": "1;2;3",
+    "name": "Escola Estadual João Brazão da Silva",
+    "operator": "Secretaria de Estado de Educação do Amapá",
+    "operator:type": "public",
+    "operator:wikidata": "Q136702058",
+    "phone": "+55 96 34221433",
+    "ref:INEP": "16000960"
+  }
+},
+{
+  "type": "way",
+  "id": 1447985617,
+  "center": {
+    "lat": 0.9699207,
+    "lon": -50.7980913
+  },
+  "tags": {
+    "addr:city": "Cutias",
+    "addr:housenumber": "624",
+    "addr:postcode": "68973-000",
+    "addr:street": "Rua Leovérgio Tolosa Soares",
+    "addr:suburb": "Centro",
+    "amenity": "school",
+    "education": "school",
+    "isced:level": "1;2;3",
+    "name": "Escola Estadual Lourimar Simões Paes",
+    "operator": "Secretaria de Estado de Educação do Amapá",
+    "operator:type": "public",
+    "operator:wikidata": "Q136702058",
+    "phone": "+55 96 9 84017741",
+    "ref:INEP": "16001451"
+  }
+},
+{
+  "type": "way",
+  "id": 1447986771,
+  "center": {
+    "lat": 0.8980219,
+    "lon": -50.7826967
+  },
+  "tags": {
+    "addr:city": "Cutias",
+    "addr:housenumber": "1141",
+    "addr:postcode": "68973-000",
+    "addr:street": "Rua Pedro Quaresma de Alencar",
+    "addr:suburb": "Centro",
+    "amenity": "school",
+    "education": "school",
+    "isced:level": "0;1;2",
+    "name": "Escola Municipal Professora Regina Telma Soares dos Santos",
+    "operator": "Secretaria Municipal de Educação",
+    "operator:type": "public",
+    "phone": "+55 96 9 88094587",
+    "ref:INEP": "16009304"
+  }
+},
+{
+  "type": "way",
+  "id": 1447986774,
+  "center": {
+    "lat": 0.8971572,
+    "lon": -50.7824859
+  },
+  "tags": {
+    "addr:city": "Cutias",
+    "addr:housenumber": "1085",
+    "addr:postcode": "68973-000",
+    "addr:street": "Rua Rio Gurupora",
+    "addr:suburb": "Centro",
+    "amenity": "school",
+    "education": "school",
+    "isced:level": "1;2;3",
+    "name": "Escola Estadual Professor José Ribeiro Pontes",
+    "operator": "Secretaria de Estado de Educação do Amapá",
+    "operator:type": "public",
+    "operator:wikidata": "Q136702058",
+    "ref:INEP": "16001400"
+  }
+},
+{
+  "type": "way",
+  "id": 1448173163,
+  "center": {
+    "lat": 0.8476230,
+    "lon": -50.6620673
+  },
+  "tags": {
+    "addr:city": "Macapá",
+    "addr:housenumber": "1092",
+    "addr:postcode": "68912-530",
+    "addr:street": "Avenida Cabralzinho",
+    "addr:suburb": "Distrito de Santa Luzia do Pacuí",
+    "amenity": "school",
+    "education": "school",
+    "isced:level": "1;2;3",
+    "name": "Escola Estadual Júlio Gonçalves da Costa",
+    "operator": "Secretaria de Estado de Educação do Amapá",
+    "operator:type": "public",
+    "operator:wikidata": "Q136702058",
+    "phone": "+55 96 9 84346237",
+    "ref:INEP": "16003969"
+  }
+},
+{
+  "type": "way",
+  "id": 1448173165,
+  "center": {
+    "lat": 0.8453334,
+    "lon": -50.6600315
+  },
+  "tags": {
+    "addr:city": "Macapá",
+    "addr:housenumber": "SN",
+    "addr:postcode": "68912-530",
+    "addr:street": "Avenida Murici",
+    "addr:suburb": "Santa Luzia do Pacuí",
+    "amenity": "school",
+    "education": "school",
+    "isced:level": "0;1;2",
+    "name": "Escola Municipal Professor Sebastião Rocha Santos",
+    "operator": "Secretaria Municipal de Educação",
+    "operator:type": "public",
+    "phone": "+55 96 9 84101229",
+    "ref:INEP": "16033000"
+  }
+},
+{
+  "type": "way",
+  "id": 1448174495,
+  "center": {
+    "lat": 0.8268846,
+    "lon": -50.6284194
+  },
+  "tags": {
+    "addr:city": "Macapá",
+    "addr:housenumber": "1095",
+    "addr:postcode": "68912-700",
+    "addr:street": "Rua João Freitas",
+    "addr:suburb": "Vila de São Tomé",
+    "amenity": "school",
+    "education": "school",
+    "isced:level": "1;2",
+    "name": "Escola Estadual São Tomé do Pacuí",
+    "operator": "Secretaria de Estado de Educação do Amapá",
+    "operator:type": "public",
+    "operator:wikidata": "Q136702058",
+    "phone": "+55 96 9 91170277",
+    "ref:INEP": "16004035"
+  }
+},
+{
+  "type": "way",
+  "id": 1448174751,
+  "center": {
+    "lat": 0.8099298,
+    "lon": -50.6343058
+  },
+  "tags": {
+    "addr:city": "Macapá",
+    "addr:housenumber": "670",
+    "addr:postcode": "68912-000",
+    "addr:street": "Comunidade de São Benedito do Pacuí",
+    "addr:suburb": "Vila de São Benedito do Pacuí",
+    "amenity": "school",
+    "education": "school",
+    "isced:level": "1;2;3",
+    "name": "Escola Estadual José Oliveira Coelho",
+    "operator": "Secretaria de Estado de Educação do Amapá",
+    "operator:type": "public",
+    "operator:wikidata": "Q136702058",
+    "phone": "+55 96 9 84364536",
+    "ref:INEP": "16003977"
+  }
+},
+{
+  "type": "way",
+  "id": 1448175033,
+  "center": {
+    "lat": 0.7953913,
+    "lon": -50.6458102
+  },
+  "tags": {
+    "addr:city": "Macapá",
+    "addr:housenumber": "1101",
+    "addr:postcode": "68912-500",
+    "addr:street": "São Sebastião da Boa Vista",
+    "addr:suburb": "Centro",
+    "amenity": "school",
+    "education": "school",
+    "isced:level": "1;2",
+    "name": "Escola Estadual São Sebastião da Boa Vista",
+    "operator": "Secretaria de Estado de Educação do Amapá",
+    "operator:type": "public",
+    "operator:wikidata": "Q136702058",
+    "phone": "+55 96 9 81465161",
+    "ref:INEP": "16004027"
+  }
+},
+{
+  "type": "way",
+  "id": 1448176892,
+  "center": {
+    "lat": 0.8031826,
+    "lon": -50.6889578
+  },
+  "tags": {
+    "addr:city": "Macapá",
+    "addr:housenumber": "404",
+    "addr:postcode": "68912-500",
+    "addr:street": "Rodovia AP 70",
+    "addr:suburb": "Rural",
+    "amenity": "school",
+    "education": "school",
+    "isced:level": "0;1;2",
+    "name": "Escola Municipal Benedita Neves Tavaes",
+    "operator": "Secretaria Municipal de Educação",
+    "operator:type": "public",
+    "phone": "+55 96 9 84060596",
+    "ref:INEP": "16032004"
+  }
+},
+{
+  "type": "way",
+  "id": 1448177835,
+  "center": {
+    "lat": 0.8141130,
+    "lon": -50.7188678
+  },
+  "tags": {
+    "addr:city": "Macapá",
+    "addr:housenumber": "91",
+    "addr:postcode": "68912-500",
+    "addr:street": "Rua Amado Mendes",
+    "addr:suburb": "Centro",
+    "amenity": "school",
+    "education": "school",
+    "isced:level": "0;1;2",
+    "name": "Escola Municipal Liberdade do Pacuí",
+    "operator": "Secretaria Municipal de Educação",
+    "operator:type": "public",
+    "phone": "+55 96 9 84026729",
+    "ref:INEP": "16003055"
+  }
+},
+{
+  "type": "way",
+  "id": 1448178442,
+  "center": {
+    "lat": 0.7941405,
+    "lon": -50.7680124
+  },
+  "tags": {
+    "addr:city": "Macapá",
+    "addr:housenumber": "123",
+    "addr:postcode": "68912-500",
+    "addr:street": "Rodovia Macapá - Cutias",
+    "amenity": "school",
+    "education": "school",
+    "isced:level": "3;4",
+    "name": "Escola Família Agrícola do Pacuí",
+    "operator:type": "private",
+    "ref:INEP": "16004051"
+  }
+},
+{
+  "type": "way",
+  "id": 1448204473,
+  "center": {
+    "lat": 1.0482118,
+    "lon": -50.0748337
+  },
+  "tags": {
+    "addr:city": "Macapá",
+    "addr:postcode": "68913-000",
+    "addr:street": "Comunidade do Santo Antônio do Bailique",
+    "addr:suburb": "Bailique",
+    "amenity": "school",
+    "education": "school",
+    "isced:level": "1;2",
+    "name": "Escola Estadual Erivaldo Ferreira dos Santos",
+    "operator": "Secretaria de Estado de Educação do Amapá",
+    "operator:type": "public",
+    "operator:wikidata": "Q136702058",
+    "phone": "+55 96 9 91484950",
+    "ref:INEP": "16003837"
+  }
+},
+{
+  "type": "way",
+  "id": 1448204693,
+  "center": {
+    "lat": 1.0323754,
+    "lon": -50.0673106
+  },
+  "tags": {
+    "addr:city": "Macapá",
+    "addr:postcode": "68913-000",
+    "addr:street": "Comunidade Livramento do Bailique",
+    "addr:suburb": "Bailique",
+    "amenity": "school",
+    "education": "school",
+    "isced:level": "1;2;3",
+    "name": "Escola Estadual Professora Nair Cordeiro Marques",
+    "operator": "Secretaria de Estado de Educação do Amapá",
+    "operator:type": "public",
+    "operator:wikidata": "Q136702058",
+    "ref:INEP": "16003802"
+  }
+},
+{
+  "type": "way",
+  "id": 1449379592,
+  "center": {
+    "lat": 0.8714880,
+    "lon": -50.0937807
+  },
+  "tags": {
+    "addr:city": "Macapá",
+    "addr:postcode": "68913-000",
+    "addr:street": "Igarapé do Buritizal",
+    "addr:suburb": "Bailique",
+    "amenity": "school",
+    "education": "school",
+    "isced:level": "1;2",
+    "name": "Escola Estadual Igarapé do Buritizal",
+    "operator": "Secretaria de Estado de Educação do Amapá",
+    "operator:type": "public",
+    "operator:wikidata": "Q136702058",
+    "phone": "+55 96 31172785",
+    "ref:INEP": "16003730"
+  }
+}
+
+  ]
+}

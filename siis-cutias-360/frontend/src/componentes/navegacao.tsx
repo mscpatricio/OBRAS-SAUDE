@@ -159,50 +159,160 @@ export function Busca({ meta, aberta, fechar }: { meta: Meta; aberta: boolean; f
   )
 }
 
-// ---------------------------------------------------------------- moldura
+// ---------------------------------------------------------------- moldura: faixa institucional + barra de menus
+// Desenho de sistema de gestão pública: faixa verde com a identificação, barra de menus suspensos
+// agrupados por tarefa e trilha "onde estou". No celular: barra inferior com as 4 telas do dia a dia.
+const CURTO: Record<string, string> = {
+  'Esta semana': 'Esta semana', 'Território e cuidado': 'Território', 'Situação de saúde': 'Saúde',
+  'Dinheiro e insumos': 'Recursos', 'Gestão do sistema': 'Sistema',
+}
+
+function BarraMenus({ meta, urgentes }: { meta: Meta; urgentes: number }) {
+  const [aberto, setAberto] = useState<string | null>(null)
+  const loc = useLocation()
+  const ref = useRef<HTMLUListElement>(null)
+  useEffect(() => setAberto(null), [loc.pathname])
+  useEffect(() => {
+    if (!aberto) return
+    const fora = (e: PointerEvent) => { if (!ref.current?.contains(e.target as Node)) setAberto(null) }
+    const esc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        const g = aberto
+        setAberto(null)
+        ;(document.getElementById(`menu-btn-${g}`) as HTMLButtonElement | null)?.focus()
+      }
+    }
+    addEventListener('pointerdown', fora); addEventListener('keydown', esc)
+    return () => { removeEventListener('pointerdown', fora); removeEventListener('keydown', esc) }
+  }, [aberto])
+  const grupos = itensVisiveis(meta)
+  return (
+    <nav aria-label="Principal" className="hidden lg:block bg-surface border-b border-line">
+      <ul ref={ref} className="mx-auto max-w-[1180px] px-8 flex items-stretch gap-1">
+        <li>
+          <NavLink to="/" end className={({ isActive }) => `menu-topo ${isActive ? 'ativo' : ''}`}>Início</NavLink>
+        </li>
+        {grupos.map((g, gi) => {
+          const id = String(gi)
+          const ativo = g.itens.some((i) => i.to === loc.pathname && i.to !== '/')
+          const itens = g.itens.filter((i) => i.to !== '/')
+          if (!itens.length) return null
+          return (
+            <li key={g.grupo} className="relative"
+              onKeyDown={(e) => {
+                if (!['ArrowDown', 'ArrowUp'].includes(e.key)) return
+                e.preventDefault()
+                if (aberto !== id) setAberto(id)
+                requestAnimationFrame(() => {
+                  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>(`#menu-${id} a`))
+                  const k = links.indexOf(document.activeElement as HTMLAnchorElement)
+                  const prox = e.key === 'ArrowDown' ? (k + 1) % links.length : (k <= 0 ? links.length - 1 : k - 1)
+                  links[prox]?.focus()
+                })
+              }}>
+              <button id={`menu-btn-${id}`} className={`menu-topo ${ativo ? 'ativo' : ''}`} aria-expanded={aberto === id} aria-controls={`menu-${id}`}
+                onClick={() => setAberto(aberto === id ? null : id)}>
+                {CURTO[g.grupo] ?? g.grupo}
+                {g.grupo === 'Esta semana' && urgentes > 0 && <span className="num text-[0.75rem] font-semibold rounded-full px-1.5 leading-5 bg-bad text-on-accent" aria-label={`${urgentes} alertas de prioridade alta`}>{urgentes}</span>}
+                <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true" className={`text-ink-3 transition-[rotate] duration-150 ${aberto === id ? 'rotate-180' : ''}`}><path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
+              </button>
+              <div id={`menu-${id}`} hidden={aberto !== id}
+                className="menu-painel absolute start-0 top-full z-[960] mt-px w-[22rem] bg-surface border border-line-strong rounded-b-lg shadow-[var(--shadow-pop)] p-1.5">
+                <p className="px-3 pt-2 pb-1 text-caption text-ink-3">{g.grupo}</p>
+                <ul>
+                  {itens.map((i) => (
+                    <li key={i.to}>
+                      <NavLink to={i.to} end className={({ isActive }) => `flex gap-3 rounded-md px-3 py-2.5 ${isActive ? 'bg-accent-soft' : 'hover:bg-hover focus-visible:bg-hover'}`}>
+                        <Icone n={i.icone} className="mt-0.5 text-accent-ink" />
+                        <span className="min-w-0">
+                          <span className="flex items-center gap-2 font-medium text-ink">{i.nome}{i.to === '/alertas' && <Contador n={urgentes} />}</span>
+                          <span className="block text-caption text-ink-3">{i.descricao}</span>
+                        </span>
+                      </NavLink>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </li>
+          )
+        })}
+      </ul>
+    </nav>
+  )
+}
+
+function Trilha() {
+  const loc = useLocation()
+  const g = GRUPOS.find((x) => x.itens.some((i) => i.to === loc.pathname))
+  const i = g?.itens.find((x) => x.to === loc.pathname)
+  if (!g || !i || i.to === '/') return null
+  return (
+    <nav aria-label="Você está em" className="hidden lg:block w-full mx-auto max-w-[1180px] px-8 pt-5 -mb-2 text-caption text-ink-3">
+      <ol className="flex items-center gap-2">
+        <li><a className="hover:text-ink hover:underline" href="#/">Início</a></li>
+        <li aria-hidden="true">/</li>
+        <li>{g.grupo}</li>
+        <li aria-hidden="true">/</li>
+        <li aria-current="page" className="text-ink-2">{i.nome}</li>
+      </ol>
+    </nav>
+  )
+}
+
 export function Moldura({ meta, children, aviso }: { meta: Meta; children: ReactNode; aviso: ReactNode }) {
   const [menu, setMenu] = useState(false)
   const [busca, setBusca] = useState(false)
+  const [perfil, setPerfil] = useState(false)
   const [urgentes, setUrgentes] = useState(0)
   const loc = useLocation()
   const nav = useNavigate()
-  useEffect(() => setMenu(false), [loc.pathname])
+  useEffect(() => { setMenu(false); setPerfil(false) }, [loc.pathname])
   useEffect(() => { get<any[]>('/alertas').then((a) => setUrgentes(a.filter((x) => x.prioridade === 1).length)).catch(() => {}) }, [meta])
   useEffect(() => {
     const k = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setBusca(true) } }
     addEventListener('keydown', k)
     return () => removeEventListener('keydown', k)
   }, [])
-  const atual = GRUPOS.flatMap((g) => g.itens).find((i) => i.to === loc.pathname)
   const RODAPE = [
-    { to: '/', nome: 'Painel', icone: 'painel' as const },
+    { to: '/', nome: 'Início', icone: 'painel' as const },
     { to: '/alertas', nome: 'Alertas', icone: 'alerta' as const },
     { to: '/territorio', nome: 'Mapa', icone: 'mapa' as const },
     { to: '/cuidado', nome: 'Cuidado', icone: 'lista' as const },
   ]
+  const deslogar = () => { sair(); nav('/entrar') }
   return (
-    <div className="lg:grid lg:grid-cols-[260px_minmax(0,1fr)] min-h-dvh">
-      <aside className="hidden lg:block border-e border-line bg-surface">
-        <div className="sticky top-0 h-dvh overflow-y-auto overscroll-contain px-3 py-4 flex flex-col gap-5">
-          <Marca meta={meta} />
-          <Menu meta={meta} urgentes={urgentes} />
-          <Perfil meta={meta} sair={() => { sair(); nav('/entrar') }} />
-        </div>
-      </aside>
-      <div className="min-w-0 flex flex-col">
-        {aviso}
-        <header className="sticky top-0 z-[900] bg-surface/95 backdrop-blur border-b border-line">
-          <div className="flex items-center gap-3 px-4 sm:px-8 h-14">
-            <div className="lg:hidden min-w-0"><Marca meta={meta} compacta /></div>
-            <p className="hidden lg:block text-ink-3 min-w-0 truncate">{atual ? GRUPOS.find((g) => g.itens.includes(atual))!.grupo : ''}</p>
-            <button onClick={() => setBusca(true)} className="ms-auto inline-flex items-center gap-2 min-h-10 px-3 rounded-md border border-line-strong bg-surface text-ink-3 hover:text-ink sm:w-72"
-              aria-label="Buscar tela, indicador ou alerta" aria-keyshortcuts="Control+K">
-              <Icone n="busca" /><span className="hidden sm:inline">Buscar</span><kbd className="hidden sm:inline ms-auto text-caption font-sans">Ctrl K</kbd>
+    <div className="min-h-dvh flex flex-col">
+      {aviso}
+      <header className="sticky top-0 z-[950]">
+        <div className="faixa-institucional text-on-accent">
+          <div className="mx-auto max-w-[1180px] px-4 lg:px-8 h-14 flex items-center gap-3">
+            <Marca meta={meta} />
+            <button onClick={() => setBusca(true)} aria-label="Buscar tela, indicador ou alerta" aria-keyshortcuts="Control+K"
+              className="ms-auto inline-flex items-center gap-2 min-h-9 px-3 rounded-md bg-white/10 hover:bg-white/15 text-white/85 hover:text-white lg:w-64">
+              <Icone n="busca" /><span className="hidden lg:inline">Buscar</span><kbd className="hidden lg:inline ms-auto text-caption font-sans text-white/90">Ctrl K</kbd>
             </button>
+            <div className="relative hidden lg:block">
+              <button className="inline-flex items-center gap-2 min-h-9 px-2.5 rounded-md hover:bg-white/10" aria-expanded={perfil} aria-controls="menu-perfil" onClick={() => setPerfil(!perfil)}>
+                <span className="grid place-items-center size-7 rounded-full bg-white/15 text-caption font-semibold" aria-hidden="true">{meta.usuario.nome.split(' ').map((p) => p[0]).slice(0, 2).join('')}</span>
+                <span className="text-caption text-start leading-tight"><span className="block font-semibold">{meta.usuario.nome}</span><span className="block text-white/75">{PERFIL_NOME[meta.usuario.perfil] ?? meta.usuario.perfil}</span></span>
+              </button>
+              <div id="menu-perfil" hidden={!perfil} className="absolute end-0 top-full mt-1 w-64 bg-surface text-ink border border-line-strong rounded-lg shadow-[var(--shadow-pop)] p-1.5 z-[960]">
+                <Perfil meta={meta} sair={deslogar} />
+              </div>
+            </div>
           </div>
-        </header>
-        <main id="conteudo" className="flex-1 pb-20 lg:pb-0">{children}</main>
-      </div>
+        </div>
+        <BarraMenus meta={meta} urgentes={urgentes} />
+      </header>
+      <Trilha />
+      <main id="conteudo" className="flex-1 pb-20 lg:pb-0">{children}</main>
+      <footer className="hidden lg:block border-t border-line bg-surface">
+        <div className="mx-auto max-w-[1180px] px-8 py-4 flex flex-wrap gap-x-6 gap-y-1 text-caption text-ink-3">
+          <span>SIIS Cutias 360. O sistema só lê as bases oficiais; não altera nada nelas.</span>
+          <span>Dados públicos lidos em {meta.data_extracao.split('-').reverse().join('/')}</span>
+          <a className="hover:underline ms-auto" href="#/indicadores">Como cada número é calculado</a>
+        </div>
+      </footer>
 
       {/* barra inferior no celular: as quatro telas de uso diário + o menu completo */}
       <nav aria-label="Atalhos" className="lg:hidden fixed inset-x-0 bottom-0 z-[950] bg-surface border-t border-line pb-[env(safe-area-inset-bottom)]">
@@ -225,11 +335,11 @@ export function Moldura({ meta, children, aviso }: { meta: Meta; children: React
       {menu && (
         <div id="menu-movel" role="dialog" aria-modal="true" aria-label="Menu" className="lg:hidden fixed inset-0 z-[1000] bg-surface overflow-y-auto overscroll-contain px-3 pt-3 pb-8">
           <div className="flex items-center justify-between mb-4 px-1">
-            <Marca meta={meta} compacta />
+            <span className="font-semibold">Menu</span>
             <button className="btn" onClick={() => setMenu(false)} autoFocus><Icone n="fechar" />Fechar</button>
           </div>
           <Menu meta={meta} urgentes={urgentes} aoNavegar={() => setMenu(false)} />
-          <div className="mt-6"><Perfil meta={meta} sair={() => { sair(); nav('/entrar') }} /></div>
+          <div className="mt-6 border-t border-line pt-2"><Perfil meta={meta} sair={deslogar} /></div>
         </div>
       )}
       <Busca meta={meta} aberta={busca} fechar={() => setBusca(false)} />
@@ -237,13 +347,13 @@ export function Moldura({ meta, children, aviso }: { meta: Meta; children: React
   )
 }
 
-function Marca({ meta, compacta }: { meta: Meta; compacta?: boolean }) {
+function Marca({ meta }: { meta: Meta }) {
   return (
-    <a href="#/" className="flex items-center gap-2.5 px-1 min-w-0">
-      <img src="icone.svg" alt="" width={compacta ? 28 : 34} height={compacta ? 28 : 34} className="shrink-0 rounded-[8px]" />
-      <span className="min-w-0">
-        <span className="block font-semibold leading-tight">SIIS Cutias 360</span>
-        {!compacta && <span className="block text-caption text-ink-3 leading-tight">Secretaria de Saúde de {meta.municipio.nome} ({meta.municipio.uf})</span>}
+    <a href="#/" className="flex items-center gap-3 min-w-0">
+      <img src="icone.svg" alt="" width={32} height={32} className="shrink-0 rounded-[7px] ring-1 ring-white/25" />
+      <span className="min-w-0 leading-tight">
+        <span className="block font-semibold">SIIS Cutias 360</span>
+        <span className="hidden sm:block text-caption text-white/75 truncate">Secretaria Municipal de Saúde de {meta.municipio.nome} ({meta.municipio.uf})</span>
       </span>
     </a>
   )
@@ -253,7 +363,7 @@ const PERFIL_NOME: Record<string, string> = { gestor: 'Gestão', coord_aps: 'Coo
 
 function Perfil({ meta, sair }: { meta: Meta; sair: () => void }) {
   return (
-    <div className="mt-auto px-3 pt-4 border-t border-line text-caption space-y-1">
+    <div className="px-3 py-2 text-caption space-y-1">
       <p className="font-semibold text-ink text-body">{meta.usuario.nome}</p>
       <p className="text-ink-3">Perfil: {PERFIL_NOME[meta.usuario.perfil] ?? meta.usuario.perfil}</p>
       <p className="text-ink-3">Dados públicos lidos em {meta.data_extracao.split('-').reverse().join('/')}</p>

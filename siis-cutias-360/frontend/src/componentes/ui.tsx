@@ -46,12 +46,12 @@ export function Pagina({ titulo, intro, acoes, children }: { titulo: string; int
     <div className="mx-auto max-w-[1180px] px-4 sm:px-8 py-6 sm:py-8">
       <header className="flex flex-wrap items-end justify-between gap-4 mb-6">
         <div className="min-w-0 max-w-[68ch]">
-          <h1 className="font-serif text-title font-semibold tracking-[-0.01em]">{titulo}</h1>
-          {intro && <p className="text-ink-2 mt-2">{intro}</p>}
+          <h1 className="chega font-serif text-title font-semibold tracking-[-0.01em]">{titulo}</h1>
+          {intro && <p className="chega text-ink-2 mt-2" style={{ ['--i' as any]: 1 }}>{intro}</p>}
         </div>
-        {acoes && <div className="flex flex-wrap gap-3">{acoes}</div>}
+        {acoes && <div className="chega flex flex-wrap gap-3" style={{ ['--i' as any]: 1 }}>{acoes}</div>}
       </header>
-      <div className="space-y-8">{children}</div>
+      <div className="chega-filhos space-y-8">{children}</div>
     </div>
   )
 }
@@ -137,13 +137,16 @@ export function Variacao({ v, polaridade, neutra }: { v: number | null; polarida
 
 export function Kpi({ i, compacto }: { i: Indicador; compacto?: boolean }) {
   const meta = i.meta?.valor
+  const numerico = typeof i.atual.valor === 'number' ? i.atual.valor : null
+  const contado = useContagem(numerico)
+  const mostrado = numerico === null ? valorIndicador(i) : valorIndicador({ ...i, atual: { ...i.atual, valor: contado === numerico ? numerico : Math.round((contado ?? 0) * 10) / 10 } })
   return (
     <article className="card p-4 flex flex-col gap-2 min-w-0">
       <div className="flex items-start justify-between gap-2">
         <h3 className="text-ink-2 font-medium leading-snug min-w-0">{i.nome}</h3>
       </div>
       <p className="num text-figure font-semibold tracking-[-0.01em]">
-        {valorIndicador(i)}
+        <span aria-hidden="true">{mostrado}</span><span className="sr-only">{valorIndicador(i)}</span>
         {i.unidade && !['%', 'R$', 'classificação'].includes(i.unidade) && <span className="text-caption font-normal text-ink-3 ms-1.5">{i.unidade}</span>}
       </p>
       <p className="text-caption text-ink-3 num">
@@ -167,7 +170,7 @@ function Mini({ serie }: { serie: Ponto[] }) {
     <div className="h-10 -mx-1" aria-hidden="true">
       <ResponsiveContainer width="100%" height="100%">
         <LineChart data={d} margin={{ top: 4, right: 4, bottom: 4, left: 4 }}>
-          <Line type="monotone" dataKey="v" stroke="var(--color-accent-ink)" strokeWidth={1.5} dot={false} isAnimationActive={false} />
+          <Line type="monotone" dataKey="v" stroke="var(--color-accent-ink)" strokeWidth={1.5} dot={false} {...ANIM} animationBegin={500} />
         </LineChart>
       </ResponsiveContainer>
     </div>
@@ -175,6 +178,28 @@ function Mini({ serie }: { serie: Ponto[] }) {
 }
 
 // ---------------------------------------------------------------- gráficos
+// Animação de entrada dos gráficos: desenha a linha / cresce a barra uma vez ao abrir a tela.
+// Respeita "reduzir movimento" do sistema operacional.
+export const SEM_MOVIMENTO = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
+export const ANIM = { isAnimationActive: !SEM_MOVIMENTO, animationDuration: 900, animationEasing: 'ease-out' as const, animationBegin: 250 }
+
+/** Número que sobe até o valor final ao aparecer (600 ms, ease-out). */
+export function useContagem(alvo: number | null, ms = 600) {
+  const [v, setV] = useState(SEM_MOVIMENTO || alvo === null ? alvo : 0)
+  useEffect(() => {
+    if (alvo === null || SEM_MOVIMENTO) { setV(alvo); return }
+    let raf = 0
+    const t0 = performance.now()
+    const passo = (t: number) => {
+      const k = Math.min(1, (t - t0) / ms)
+      setV(alvo * (1 - Math.pow(1 - k, 3)))
+      if (k < 1) raf = requestAnimationFrame(passo)
+    }
+    raf = requestAnimationFrame(passo)
+    return () => cancelAnimationFrame(raf)
+  }, [alvo])
+  return v
+}
 // Séries: verde Cutias, azul Araguari, ouro do brasão (escurecido p/ 3:1), neutro
 const CORES = ['var(--color-accent-ink)', 'var(--color-apoio)', 'var(--color-ouro-ink)', 'var(--color-ink-3)']
 
@@ -203,7 +228,7 @@ export function GraficoSerie({ series, meta, unidade, altura = 240, rotulo }: {
             <Tooltip formatter={(v: any) => fmtV(v)} labelFormatter={(l) => competencia(String(l))} contentStyle={{ borderRadius: 8, border: 'none', boxShadow: 'var(--shadow-pop)', fontSize: 13 }} itemStyle={{ color: 'var(--color-ink)' }} />
             {meta !== null && meta !== undefined && <ReferenceLine y={meta} stroke="var(--color-ink-3)" strokeDasharray="4 4" label={{ value: `Meta ${fmtV(meta)}`, position: 'insideTopRight', fontSize: 12, fill: 'var(--color-ink-2)' }} />}
             {series.map((s, k) => (
-              <Line key={s.nome} type="monotone" dataKey={s.nome} stroke={CORES[k % CORES.length]} strokeWidth={2} dot={{ r: 2.5 }} connectNulls isAnimationActive={false} />
+              <Line key={s.nome} type="monotone" dataKey={s.nome} stroke={CORES[k % CORES.length]} strokeWidth={2} dot={{ r: 2.5 }} connectNulls {...ANIM} animationBegin={ANIM.animationBegin + k * 150} />
             ))}
           </LineChart>
         </ResponsiveContainer>
@@ -228,7 +253,7 @@ export function GraficoBarras({ dados, chave, valor, rotulo, altura = 260, forma
           <XAxis type="number" tick={{ fontSize: 12, fill: 'var(--color-ink-3)' }} tickLine={false} axisLine={false} tickFormatter={(v) => (formato ? formato(v) : fmt(v))} />
           <YAxis type="category" dataKey={chave} width={170} tick={{ fontSize: 12, fill: 'var(--color-ink-2)' }} tickLine={false} axisLine={false} />
           <Tooltip formatter={(v: any) => (formato ? formato(v) : fmt(v))} contentStyle={{ borderRadius: 8, border: 'none', boxShadow: 'var(--shadow-pop)', fontSize: 13 }} itemStyle={{ color: 'var(--color-ink)' }} cursor={{ fill: 'var(--color-hover)' }} />
-          <Bar dataKey={valor} fill="var(--color-accent-ink)" radius={[0, 4, 4, 0]} isAnimationActive={false} />
+          <Bar dataKey={valor} fill="var(--color-accent-ink)" radius={[0, 4, 4, 0]} {...ANIM} />
         </BarChart>
       </ResponsiveContainer>
     </div>

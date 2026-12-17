@@ -12,3 +12,6 @@ node_modules/
 frontend/dist/
 frontend/public/snapshot/
 *.tsbuildinfo
+
+# brutos grandes do IBGE: baixar de novo pelas URLs em dados/reais/ibge/FONTES.md
+dados/reais/*/raw/*.zip

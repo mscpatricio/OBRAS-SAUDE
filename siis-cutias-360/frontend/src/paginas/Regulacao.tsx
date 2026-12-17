@@ -9,7 +9,7 @@ export default function Regulacao() {
   const caps = dados.capitulos.map((c) => ({ ...c, capitulo: c.capitulo.replace(/^[IVXL]+\.\s+/, '') }))
   return (
     <Pagina titulo="Rede e regulação" intro="Internações de moradores de Cutias e produção ambulatorial registrada. Fila de regulação (SISREG) entra quando o município liberar o acesso.">
-      <Secao titulo="Resumo"><div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,250px),1fr))] gap-4">
+      <Secao titulo="Resumo"><div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,250px),1fr))] grade-kpi">
         <Kpi i={dados.internacoes} compacto /><Kpi i={dados.producao} compacto />
       </div></Secao>
       <div className="grid lg:grid-cols-2 gap-6">

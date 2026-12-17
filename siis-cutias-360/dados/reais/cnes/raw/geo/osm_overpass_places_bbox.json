@@ -1,0 +1,1775 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "osm3s": {
+    "timestamp_osm_base": "2026-05-31T22:37:44Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+
+{
+  "type": "node",
+  "id": 95182674,
+  "lat": 0.9353064,
+  "lon": -50.1033130,
+  "tags": {
+    "alt_name": "Ponta da Esperança",
+    "is_in:country": "Brasil",
+    "name": "Boa Esperança",
+    "place": "hamlet",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 339722651,
+  "lat": 0.9708625,
+  "lon": -50.8000608,
+  "tags": {
+    "alt_name": "Cutias do Araguari",
+    "name": "Cutias",
+    "place": "village",
+    "population": "4461",
+    "population:date": "2023-08-31",
+    "source": "IBGE",
+    "source:population": "IBGE, DOU de 31/08/2023"
+  }
+},
+{
+  "type": "node",
+  "id": 416647272,
+  "lat": 0.8140120,
+  "lon": -50.7445270,
+  "tags": {
+    "name": "São Joaquim do Pacuí",
+    "place": "village",
+    "population": "797",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 416652580,
+  "lat": 0.8483062,
+  "lon": -50.6623118,
+  "tags": {
+    "is_in:municipality": "Macapá",
+    "is_in:state": "Amapá",
+    "is_in:state_code": "AP",
+    "name": "Santa Luzia do Pacuí",
+    "place": "village",
+    "population": "573",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 416652584,
+  "lat": 1.1308560,
+  "lon": -50.4776500,
+  "tags": {
+    "is_in:country": "Brasil",
+    "is_in:country_code": "BR",
+    "is_in:municipality": "Tartarugalzinho",
+    "is_in:state": "Amapá",
+    "is_in:state_code": "AP",
+    "name": "Santa Rosa",
+    "place": "hamlet",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 416652587,
+  "lat": 0.9153744,
+  "lon": -50.0757345,
+  "tags": {
+    "is_in:country": "Brasil",
+    "is_in:country_code": "BR",
+    "is_in:municipality": "Macapá",
+    "is_in:state": "Amapá",
+    "is_in:state_code": "AP",
+    "name": "Povoado Rural Guimarães",
+    "place": "hamlet",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 416652588,
+  "lat": 1.3329110,
+  "lon": -50.2789620,
+  "tags": {
+    "alt_name": "Tabaco",
+    "is_in:country": "Brasil",
+    "is_in:country_code": "BR",
+    "is_in:municipality": "Amapá",
+    "is_in:state": "Amapá",
+    "is_in:state_code": "AP",
+    "name": "Bom Jesus",
+    "place": "hamlet",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 416767304,
+  "lat": 1.2411540,
+  "lon": -50.8225580,
+  "tags": {
+    "is_in:country": "Brasil",
+    "is_in:country_code": "BR",
+    "is_in:municipality": "Tartarugalzinho",
+    "is_in:state": "Amapá",
+    "is_in:state_code": "AP",
+    "name": "Aporema",
+    "place": "hamlet",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 416767305,
+  "lat": 1.2351860,
+  "lon": -50.8924790,
+  "tags": {
+    "is_in:country": "Brasil",
+    "is_in:country_code": "BR",
+    "is_in:municipality": "Tartarugalzinho",
+    "is_in:state": "Amapá",
+    "is_in:state_code": "AP",
+    "name": "Espírito Santo",
+    "place": "hamlet",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 416767306,
+  "lat": 1.2661261,
+  "lon": -50.6593497,
+  "tags": {
+    "is_in:country": "Brasil",
+    "is_in:country_code": "BR",
+    "is_in:municipality": "Tartarugalzinho",
+    "is_in:state": "Amapá",
+    "is_in:state_code": "AP",
+    "name": "Terra Firme",
+    "place": "village",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 416767307,
+  "lat": 1.2723180,
+  "lon": -50.7915890,
+  "tags": {
+    "is_in:country": "Brasil",
+    "is_in:country_code": "BR",
+    "is_in:municipality": "Tartarugalzinho",
+    "is_in:state": "Amapá",
+    "is_in:state_code": "AP",
+    "name": "São Bento",
+    "place": "hamlet",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 416767309,
+  "lat": 1.2549510,
+  "lon": -50.6490560,
+  "tags": {
+    "is_in:country": "Brasil",
+    "is_in:country_code": "BR",
+    "is_in:municipality": "Tartarugalzinho",
+    "is_in:state": "Amapá",
+    "is_in:state_code": "AP",
+    "name": "Apezal",
+    "place": "hamlet",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 416767322,
+  "lat": 1.1445290,
+  "lon": -50.8396380,
+  "tags": {
+    "is_in:country": "Brasil",
+    "is_in:country_code": "BR",
+    "is_in:municipality": "Tartarugalzinho",
+    "is_in:state": "Amapá",
+    "is_in:state_code": "AP",
+    "name": "Santa Cruz",
+    "place": "hamlet",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 416767323,
+  "lat": 1.0973050,
+  "lon": -50.7924050,
+  "tags": {
+    "is_in:country": "Brasil",
+    "is_in:country_code": "BR",
+    "is_in:municipality": "Tartarugalzinho",
+    "is_in:state": "Amapá",
+    "is_in:state_code": "AP",
+    "name": "Livramento",
+    "place": "hamlet",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 416767324,
+  "lat": 1.0613770,
+  "lon": -50.9244940,
+  "tags": {
+    "is_in:country": "Brasil",
+    "is_in:country_code": "BR",
+    "is_in:municipality": "Tartarugalzinho",
+    "is_in:state": "Amapá",
+    "is_in:state_code": "AP",
+    "name": "Campina Grande",
+    "place": "hamlet",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 416767326,
+  "lat": 1.1676100,
+  "lon": -50.8154420,
+  "tags": {
+    "is_in:country": "Brasil",
+    "is_in:country_code": "BR",
+    "is_in:municipality": "Tartarugalzinho",
+    "is_in:state": "Amapá",
+    "is_in:state_code": "AP",
+    "name": "São Benedito",
+    "place": "hamlet",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 416767327,
+  "lat": 0.9682810,
+  "lon": -50.8399810,
+  "tags": {
+    "is_in:country": "Brasil",
+    "is_in:country_code": "BR",
+    "is_in:municipality": "Tartarugalzinho",
+    "is_in:state": "Amapá",
+    "is_in:state_code": "AP",
+    "name": "Califórnia",
+    "place": "hamlet",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 416767328,
+  "lat": 1.0677250,
+  "lon": -50.7003160,
+  "tags": {
+    "is_in:country": "Brasil",
+    "is_in:country_code": "BR",
+    "is_in:municipality": "Tartarugalzinho",
+    "is_in:state": "Amapá",
+    "is_in:state_code": "AP",
+    "name": "Redenção",
+    "place": "hamlet",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 416767330,
+  "lat": 1.0493560,
+  "lon": -50.7725640,
+  "tags": {
+    "is_in:country": "Brasil",
+    "is_in:country_code": "BR",
+    "is_in:municipality": "Tartarugalzinho",
+    "is_in:state": "Amapá",
+    "is_in:state_code": "AP",
+    "name": "Santa Rosa",
+    "place": "hamlet",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 416767332,
+  "lat": 1.1059050,
+  "lon": -50.5407290,
+  "tags": {
+    "is_in:country": "Brasil",
+    "is_in:country_code": "BR",
+    "is_in:municipality": "Tartarugalzinho",
+    "is_in:state": "Amapá",
+    "is_in:state_code": "AP",
+    "name": "Boa Vista",
+    "place": "hamlet",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 416767334,
+  "lat": 1.0988780,
+  "lon": -50.6479110,
+  "tags": {
+    "is_in:country": "Brasil",
+    "is_in:country_code": "BR",
+    "is_in:municipality": "Tartarugalzinho",
+    "is_in:state": "Amapá",
+    "is_in:state_code": "AP",
+    "name": "Restauração",
+    "place": "hamlet",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 416767337,
+  "lat": 1.0421330,
+  "lon": -50.5324110,
+  "tags": {
+    "is_in:municipality": "Cutias",
+    "is_in:state": "Amapá",
+    "is_in:state_code": "AP",
+    "name": "Campo Verde",
+    "place": "hamlet",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 416767338,
+  "lat": 0.8976015,
+  "lon": -50.7844012,
+  "tags": {
+    "is_in:country": "Brasil",
+    "is_in:country_code": "BR",
+    "is_in:municipality": "Cutias",
+    "is_in:state": "Amapá",
+    "is_in:state_code": "AP",
+    "name": "Gurupora",
+    "place": "village",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 416767341,
+  "lat": 0.8756283,
+  "lon": -50.7240107,
+  "tags": {
+    "is_in:country": "Brasil",
+    "is_in:country_code": "BR",
+    "is_in:municipality": "Cutias",
+    "is_in:state": "Amapá",
+    "is_in:state_code": "AP",
+    "name": "São Sebastião",
+    "place": "village",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 416767344,
+  "lat": 0.8113640,
+  "lon": -50.6015930,
+  "tags": {
+    "is_in:country": "Brasil",
+    "is_in:country_code": "BR",
+    "is_in:municipality": "Macapá",
+    "is_in:state": "Amapá",
+    "is_in:state_code": "AP",
+    "name": "São Tomé",
+    "place": "hamlet",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 416767357,
+  "lat": 1.3147280,
+  "lon": -50.2409470,
+  "tags": {
+    "is_in:country": "Brasil",
+    "is_in:country_code": "BR",
+    "is_in:municipality": "Cutias",
+    "is_in:state": "Amapá",
+    "is_in:state_code": "AP",
+    "name": "Sossego",
+    "place": "hamlet",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 416767358,
+  "lat": 1.2271850,
+  "lon": -50.2703060,
+  "tags": {
+    "is_in:country": "Brasil",
+    "is_in:country_code": "BR",
+    "is_in:municipality": "Cutias",
+    "is_in:state": "Amapá",
+    "is_in:state_code": "AP",
+    "name": "São Paulo",
+    "place": "hamlet",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 416767363,
+  "lat": 1.0563820,
+  "lon": -50.0742590,
+  "tags": {
+    "is_in:country": "Brasil",
+    "is_in:country_code": "BR",
+    "is_in:municipality": "Macapá",
+    "is_in:state": "Amapá",
+    "is_in:state_code": "AP",
+    "name": "Santo Antônio",
+    "place": "hamlet",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 416767365,
+  "lat": 0.8781356,
+  "lon": -50.0947445,
+  "tags": {
+    "is_in:country": "Brasil",
+    "is_in:country_code": "BR",
+    "is_in:municipality": "Macapá",
+    "is_in:state": "Amapá",
+    "is_in:state_code": "AP",
+    "name": "Buritizal",
+    "place": "village",
+    "population": "151",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 416767367,
+  "lat": 1.2477237,
+  "lon": -50.1521505,
+  "tags": {
+    "is_in:country": "Brasil",
+    "is_in:country_code": "BR",
+    "is_in:municipality": "Cutias",
+    "is_in:state": "Amapá",
+    "is_in:state_code": "AP",
+    "name": "Mundo Novo",
+    "place": "hamlet",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 416767369,
+  "lat": 1.1924590,
+  "lon": -50.0702220,
+  "tags": {
+    "name": "Bom Amigo",
+    "place": "hamlet",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 416767370,
+  "lat": 1.0865810,
+  "lon": -50.4607080,
+  "tags": {
+    "is_in:municipality": "Cutias",
+    "is_in:state": "Amapá",
+    "is_in:state_code": "AP",
+    "name": "Uruguaiana",
+    "place": "hamlet",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 3277073643,
+  "lat": 1.0042591,
+  "lon": -50.1049617,
+  "tags": {
+    "is_in:country": "Brasil",
+    "is_in:municipality": "Macapá",
+    "is_in:state": "Amapá",
+    "name": "Arraiol",
+    "place": "hamlet",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 3277073644,
+  "lat": 0.9835531,
+  "lon": -50.0745281,
+  "tags": {
+    "name": "Bailique",
+    "place": "hamlet",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 3277073645,
+  "lat": 0.9101250,
+  "lon": -50.1159761,
+  "tags": {
+    "is_in:country": "Brasil",
+    "is_in:municipality": "Macapá",
+    "is_in:state": "Amapá",
+    "name": "Bom Jardim",
+    "place": "hamlet",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 3277073646,
+  "lat": 0.8793703,
+  "lon": -50.0787663,
+  "tags": {
+    "is_in:country": "Brasil",
+    "is_in:municipality": "Macapá",
+    "is_in:state": "Amapá",
+    "name": "Buritizal",
+    "place": "hamlet",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 3277073648,
+  "lat": 0.8759051,
+  "lon": -50.1499984,
+  "tags": {
+    "is_in:country": "Brasil",
+    "is_in:municipality": "Macapá",
+    "is_in:state": "Amapá",
+    "name": "Cubana",
+    "place": "hamlet",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 3277073649,
+  "lat": 0.8928054,
+  "lon": -50.1479409,
+  "tags": {
+    "is_in:country": "Brasil",
+    "is_in:municipality": "Macapá",
+    "is_in:state": "Amapá",
+    "name": "Deus-Me-Ama",
+    "place": "hamlet",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 3277073651,
+  "lat": 0.8726885,
+  "lon": -50.2858315,
+  "tags": {
+    "is_in:country": "Brasil",
+    "is_in:municipality": "Macapá",
+    "is_in:state": "Amapá",
+    "name": "Foz do Gurijuba",
+    "place": "hamlet",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 3277073653,
+  "lat": 0.9453866,
+  "lon": -50.0705147,
+  "tags": {
+    "is_in:country": "Brasil",
+    "is_in:municipality": "Macapá",
+    "is_in:state": "Amapá",
+    "name": "Franquinho",
+    "place": "hamlet",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 3277073655,
+  "lat": 0.8176614,
+  "lon": -50.0669431,
+  "tags": {
+    "name": "Grande",
+    "place": "hamlet",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 3277073656,
+  "lat": 0.8749176,
+  "lon": -50.1695257,
+  "tags": {
+    "is_in:country": "Brasil",
+    "is_in:municipality": "Macapá",
+    "is_in:state": "Amapá",
+    "name": "Guimarães",
+    "place": "hamlet",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 3277073659,
+  "lat": 0.8690873,
+  "lon": -50.1398967,
+  "tags": {
+    "is_in:country": "Brasil",
+    "is_in:municipality": "Macapá",
+    "is_in:state": "Amapá",
+    "name": "Igarapé do Carneiro",
+    "place": "hamlet",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 3277073660,
+  "lat": 0.9074462,
+  "lon": -50.0743606,
+  "tags": {
+    "is_in:country": "Brasil",
+    "is_in:municipality": "Macapá",
+    "is_in:state": "Amapá",
+    "name": "Igarapé do Meio",
+    "place": "village",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 3277075463,
+  "lat": 0.7914472,
+  "lon": -50.2908572,
+  "tags": {
+    "is_in:country": "Brasil",
+    "is_in:municipality": "Macapá",
+    "is_in:state": "Amapá",
+    "name": "Ilhinha",
+    "place": "hamlet",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 3277075465,
+  "lat": 0.8524214,
+  "lon": -50.2442217,
+  "tags": {
+    "is_in:country": "Brasil",
+    "is_in:municipality": "Macapá",
+    "is_in:state": "Amapá",
+    "name": "Jaburuzinho",
+    "place": "hamlet",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 3277075466,
+  "lat": 0.8646014,
+  "lon": -50.2332486,
+  "tags": {
+    "is_in:country": "Brasil",
+    "is_in:municipality": "Macapá",
+    "is_in:state": "Amapá",
+    "name": "Jangada",
+    "place": "hamlet",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 3277075467,
+  "lat": 0.8828488,
+  "lon": -50.0634541,
+  "tags": {
+    "is_in:country": "Brasil",
+    "is_in:municipality": "Macapá",
+    "is_in:state": "Amapá",
+    "name": "Jaranduba",
+    "place": "hamlet",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 3277075468,
+  "lat": 0.8968231,
+  "lon": -50.2327899,
+  "tags": {
+    "is_in:country": "Brasil",
+    "is_in:municipality": "Macapá",
+    "is_in:state": "Amapá",
+    "name": "Junco",
+    "place": "hamlet",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 3277075469,
+  "lat": 1.0323889,
+  "lon": -50.0670441,
+  "tags": {
+    "is_in:country": "Brasil",
+    "is_in:municipality": "Macapá",
+    "is_in:state": "Amapá",
+    "name": "Livramento do Bailique",
+    "place": "hamlet",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 3277075472,
+  "lat": 1.0616600,
+  "lon": -50.0991755,
+  "tags": {
+    "is_in:country": "Brasil",
+    "is_in:municipality": "Macapá",
+    "is_in:state": "Amapá",
+    "name": "Monte das Oliveiras",
+    "place": "hamlet",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 3277075473,
+  "lat": 0.8892159,
+  "lon": -50.0838456,
+  "tags": {
+    "is_in:country": "Brasil",
+    "is_in:municipality": "Macapá",
+    "is_in:state": "Amapá",
+    "name": "Nossa Senhora Aparecida",
+    "place": "hamlet",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 3277075475,
+  "lat": 0.8359077,
+  "lon": -50.2660354,
+  "tags": {
+    "is_in:country": "Brasil",
+    "is_in:municipality": "Macapá",
+    "is_in:state": "Amapá",
+    "name": "Rio Palmas",
+    "place": "hamlet",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 3746208891,
+  "lat": 0.8268723,
+  "lon": -50.6286800,
+  "tags": {
+    "is_in:country": "Brasil",
+    "is_in:municipality": "Macapá",
+    "is_in:state": "Amapá",
+    "name": "São Tomé do Pacui",
+    "place": "village",
+    "population": "274",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 3888715604,
+  "lat": 1.3234577,
+  "lon": -50.2795697,
+  "tags": {
+    "name": "Bom Jesus do Araguari",
+    "place": "hamlet",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 3888715605,
+  "lat": 1.1936728,
+  "lon": -50.4173872,
+  "tags": {
+    "name": "Curupita",
+    "place": "hamlet",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 3888715608,
+  "lat": 1.2062712,
+  "lon": -50.2895721,
+  "tags": {
+    "name": "Nossa Senhora de Nazare",
+    "place": "hamlet",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 3888715609,
+  "lat": 1.2946566,
+  "lon": -50.3033012,
+  "tags": {
+    "name": "Nova Tatiana",
+    "place": "hamlet",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 3888715610,
+  "lat": 1.3336825,
+  "lon": -50.1274662,
+  "tags": {
+    "is_in:country": "Brasil",
+    "is_in:municipality": "Amapá",
+    "is_in:state": "Amapá",
+    "name": "Paraizo",
+    "place": "hamlet",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 3888715611,
+  "lat": 1.2923636,
+  "lon": -50.1163362,
+  "tags": {
+    "is_in:country": "Brasil",
+    "is_in:municipality": "Amapá",
+    "is_in:state": "Amapá",
+    "name": "Princesa",
+    "place": "hamlet",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 3888715612,
+  "lat": 1.3301240,
+  "lon": -50.2616473,
+  "tags": {
+    "is_in:country": "Brasil",
+    "is_in:municipality": "Amapá",
+    "is_in:state": "Amapá",
+    "name": "Retiro Alvorada",
+    "place": "hamlet",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 3888715613,
+  "lat": 1.3362867,
+  "lon": -50.1604247,
+  "tags": {
+    "is_in:country": "Brasil",
+    "is_in:municipality": "Amapá",
+    "is_in:state": "Amapá",
+    "name": "Retiro Amor de Jesus",
+    "place": "hamlet",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 3888715614,
+  "lat": 1.2756361,
+  "lon": -50.3113836,
+  "tags": {
+    "is_in:country": "Brasil",
+    "is_in:municipality": "Amapá",
+    "is_in:state": "Amapá",
+    "name": "Retiro As Piranhas",
+    "place": "hamlet",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 3888715617,
+  "lat": 1.3019473,
+  "lon": -50.3010888,
+  "tags": {
+    "name": "Retiro Boa Vista",
+    "place": "hamlet",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 3888715618,
+  "lat": 1.2868431,
+  "lon": -50.3076402,
+  "tags": {
+    "is_in:country": "Brasil",
+    "is_in:municipality": "Amapá",
+    "is_in:state": "Amapá",
+    "name": "Retiro Bom Jardim",
+    "place": "hamlet",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 3888715619,
+  "lat": 1.3219160,
+  "lon": -50.1217797,
+  "tags": {
+    "is_in:country": "Brasil",
+    "is_in:municipality": "Amapá",
+    "is_in:state": "Amapá",
+    "name": "Retiro Campinho",
+    "place": "hamlet",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 3888715623,
+  "lat": 1.3049229,
+  "lon": -50.2989444,
+  "tags": {
+    "name": "Retiro Maracaja",
+    "place": "hamlet",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 3888715624,
+  "lat": 1.3005654,
+  "lon": -50.1172217,
+  "tags": {
+    "is_in:country": "Brasil",
+    "is_in:municipality": "Amapá",
+    "is_in:state": "Amapá",
+    "name": "Retiro Princezinha",
+    "place": "hamlet",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 3888715625,
+  "lat": 1.2683407,
+  "lon": -50.1165655,
+  "tags": {
+    "is_in:country": "Brasil",
+    "is_in:municipality": "Amapá",
+    "is_in:state": "Amapá",
+    "name": "Retiro Rocinha",
+    "place": "hamlet",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 3888715626,
+  "lat": 1.3296383,
+  "lon": -50.2665703,
+  "tags": {
+    "is_in:country": "Brasil",
+    "is_in:municipality": "Amapá",
+    "is_in:state": "Amapá",
+    "name": "Retiro Santa Margarida",
+    "place": "hamlet",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 3888715627,
+  "lat": 1.2224950,
+  "lon": -50.0937392,
+  "tags": {
+    "name": "Retiro Santo Expedito",
+    "place": "hamlet",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 3888715628,
+  "lat": 1.3059715,
+  "lon": -50.1171291,
+  "tags": {
+    "is_in:country": "Brasil",
+    "is_in:municipality": "Amapá",
+    "is_in:state": "Amapá",
+    "name": "Retiro São Vicenti",
+    "place": "hamlet",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 3888715629,
+  "lat": 1.3315411,
+  "lon": -50.2587416,
+  "tags": {
+    "is_in:country": "Brasil",
+    "is_in:municipality": "Amapá",
+    "is_in:state": "Amapá",
+    "name": "Santa Cruz",
+    "place": "hamlet",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 3889963660,
+  "lat": 1.1535237,
+  "lon": -50.8307980,
+  "tags": {
+    "is_in:country": "Brasil",
+    "is_in:municipality": "Tartarugalzinho",
+    "is_in:state": "Amapá",
+    "name": "Bonito do Aporema",
+    "place": "hamlet",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 3889963662,
+  "lat": 1.2247987,
+  "lon": -50.8960335,
+  "tags": {
+    "is_in:country": "Brasil",
+    "is_in:municipality": "Tartarugalzinho",
+    "is_in:state": "Amapá",
+    "name": "Fazenda Modelo",
+    "place": "hamlet",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 3889963663,
+  "lat": 0.9967904,
+  "lon": -50.8916543,
+  "tags": {
+    "is_in:state": "Amapá",
+    "name": "Guanabara",
+    "place": "hamlet",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 3889963667,
+  "lat": 1.2309149,
+  "lon": -50.8459100,
+  "tags": {
+    "is_in:country": "Brasil",
+    "is_in:municipality": "Tartarugalzinho",
+    "is_in:state": "Amapá",
+    "name": "Nazare",
+    "place": "hamlet",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 3889963668,
+  "lat": 1.1284019,
+  "lon": -50.8338650,
+  "tags": {
+    "is_in:country": "Brasil",
+    "is_in:municipality": "Tartarugalzinho",
+    "is_in:state": "Amapá",
+    "name": "Nova Canaã",
+    "place": "hamlet",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 3889963669,
+  "lat": 1.2124603,
+  "lon": -50.6670734,
+  "tags": {
+    "is_in:country": "Brasil",
+    "is_in:municipality": "Tartarugalzinho",
+    "is_in:state": "Amapá",
+    "name": "Ponta do Socorro",
+    "place": "hamlet",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 3889963670,
+  "lat": 1.2015812,
+  "lon": -50.8312431,
+  "tags": {
+    "is_in:country": "Brasil",
+    "is_in:municipality": "Tartarugalzinho",
+    "is_in:state": "Amapá",
+    "name": "Rocinha",
+    "place": "hamlet",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 3889963671,
+  "lat": 1.0914113,
+  "lon": -50.9128427,
+  "tags": {
+    "is_in:country": "Brasil",
+    "is_in:municipality": "Tartarugalzinho",
+    "is_in:state": "Amapá",
+    "name": "São Benedito do Aporema",
+    "place": "hamlet",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 3889963672,
+  "lat": 1.1112775,
+  "lon": -50.8333356,
+  "tags": {
+    "is_in:country": "Brasil",
+    "is_in:municipality": "Tartarugalzinho",
+    "is_in:state": "Amapá",
+    "name": "São Tome do Aporema",
+    "place": "hamlet",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 3890044200,
+  "lat": 0.8899157,
+  "lon": -50.8569537,
+  "tags": {
+    "is_in:municipality": "Cutias",
+    "is_in:state": "Amapá",
+    "name": "Alta Floresta",
+    "place": "hamlet"
+  }
+},
+{
+  "type": "node",
+  "id": 3890044201,
+  "lat": 1.1746186,
+  "lon": -50.2963421,
+  "tags": {
+    "name": "Boa Sorte",
+    "place": "hamlet"
+  }
+},
+{
+  "type": "node",
+  "id": 3890044202,
+  "lat": 0.9743150,
+  "lon": -50.4118118,
+  "tags": {
+    "is_in:municipality": "Cutias",
+    "is_in:state": "Amapá",
+    "name": "Bom Amigo",
+    "place": "hamlet"
+  }
+},
+{
+  "type": "node",
+  "id": 3890044203,
+  "lat": 0.8893848,
+  "lon": -50.7334051,
+  "tags": {
+    "is_in:municipality": "Cutias",
+    "is_in:state": "Amapá",
+    "name": "Bom Destino",
+    "place": "hamlet"
+  }
+},
+{
+  "type": "node",
+  "id": 3890044204,
+  "lat": 1.0266748,
+  "lon": -50.6665207,
+  "tags": {
+    "name": "Capinal",
+    "place": "hamlet"
+  }
+},
+{
+  "type": "node",
+  "id": 3890044205,
+  "lat": 0.9538684,
+  "lon": -50.8668238,
+  "tags": {
+    "is_in:municipality": "Cutias",
+    "is_in:state": "Amapá",
+    "name": "Capoeira dos Reis",
+    "place": "hamlet"
+  }
+},
+{
+  "type": "node",
+  "id": 3890044206,
+  "lat": 0.9766192,
+  "lon": -50.4015599,
+  "tags": {
+    "is_in:municipality": "Cutias",
+    "is_in:state": "Amapá",
+    "name": "Garape Novo",
+    "place": "hamlet"
+  }
+},
+{
+  "type": "node",
+  "id": 3890044207,
+  "lat": 1.1612207,
+  "lon": -50.3813586,
+  "tags": {
+    "is_in:municipality": "Cutias",
+    "is_in:state": "Amapá",
+    "name": "Ilha Nova",
+    "place": "hamlet"
+  }
+},
+{
+  "type": "node",
+  "id": 3890044208,
+  "lat": 0.9442544,
+  "lon": -50.7571111,
+  "tags": {
+    "is_in:municipality": "Cutias",
+    "is_in:state": "Amapá",
+    "name": "Jacamin",
+    "place": "hamlet"
+  }
+},
+{
+  "type": "node",
+  "id": 3890044209,
+  "lat": 1.1542667,
+  "lon": -50.3321581,
+  "tags": {
+    "is_in:municipality": "Cutias",
+    "is_in:state": "Amapá",
+    "name": "Jacitara",
+    "place": "hamlet"
+  }
+},
+{
+  "type": "node",
+  "id": 3890044210,
+  "lat": 1.2085967,
+  "lon": -50.1606449,
+  "tags": {
+    "is_in:municipality": "Cutias",
+    "is_in:state": "Amapá",
+    "name": "Jeruzalem",
+    "place": "hamlet"
+  }
+},
+{
+  "type": "node",
+  "id": 3890044211,
+  "lat": 0.8832366,
+  "lon": -50.7005562,
+  "tags": {
+    "is_in:municipality": "Cutias",
+    "is_in:state": "Amapá",
+    "name": "Livramento",
+    "place": "village"
+  }
+},
+{
+  "type": "node",
+  "id": 3890044212,
+  "lat": 1.0299589,
+  "lon": -50.6688010,
+  "tags": {
+    "name": "Mira Cruz",
+    "place": "hamlet"
+  }
+},
+{
+  "type": "node",
+  "id": 3890044213,
+  "lat": 1.0471000,
+  "lon": -50.6807550,
+  "tags": {
+    "name": "Mirasselva",
+    "place": "hamlet"
+  }
+},
+{
+  "type": "node",
+  "id": 3890044214,
+  "lat": 1.1624386,
+  "lon": -50.3823981,
+  "tags": {
+    "is_in:municipality": "Cutias",
+    "is_in:state": "Amapá",
+    "name": "Nova Zelandia",
+    "place": "hamlet"
+  }
+},
+{
+  "type": "node",
+  "id": 3890044215,
+  "lat": 1.0525804,
+  "lon": -50.5452368,
+  "tags": {
+    "name": "Rana",
+    "place": "hamlet"
+  }
+},
+{
+  "type": "node",
+  "id": 3890044216,
+  "lat": 1.3184457,
+  "lon": -50.1840651,
+  "tags": {
+    "is_in:municipality": "Cutias",
+    "is_in:state": "Amapá",
+    "name": "Redentor",
+    "place": "hamlet"
+  }
+},
+{
+  "type": "node",
+  "id": 3890044217,
+  "lat": 0.9120066,
+  "lon": -50.8195011,
+  "tags": {
+    "is_in:municipality": "Cutias",
+    "is_in:state": "Amapá",
+    "name": "Sagrado Coração de Maria",
+    "place": "village"
+  }
+},
+{
+  "type": "node",
+  "id": 3890044218,
+  "lat": 1.1559846,
+  "lon": -50.3321076,
+  "tags": {
+    "is_in:municipality": "Cutias",
+    "is_in:state": "Amapá",
+    "name": "Santa Izabel",
+    "place": "hamlet"
+  }
+},
+{
+  "type": "node",
+  "id": 3890044219,
+  "lat": 0.8268912,
+  "lon": -50.7544870,
+  "tags": {
+    "name": "Sao Raimundo",
+    "place": "hamlet"
+  }
+},
+{
+  "type": "node",
+  "id": 3890044220,
+  "lat": 1.3222490,
+  "lon": -50.1553878,
+  "tags": {
+    "name": "São Benedito",
+    "place": "hamlet"
+  }
+},
+{
+  "type": "node",
+  "id": 3890044221,
+  "lat": 0.9790365,
+  "lon": -50.4237580,
+  "tags": {
+    "is_in:municipality": "Cutias",
+    "is_in:state": "Amapá",
+    "name": "São Marcos",
+    "place": "hamlet"
+  }
+},
+{
+  "type": "node",
+  "id": 3900950568,
+  "lat": 0.8758482,
+  "lon": -50.2097289,
+  "tags": {
+    "is_in:country": "Brasil",
+    "is_in:municipality": "Macapá",
+    "is_in:state": "Amapá",
+    "name": "Andiroba",
+    "place": "hamlet",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 3900950570,
+  "lat": 0.9369950,
+  "lon": -50.1058817,
+  "tags": {
+    "is_in:country": "Brasil",
+    "is_in:municipality": "Macapá",
+    "is_in:state": "Amapá",
+    "name": "Canal Guimaraes",
+    "place": "hamlet",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 3900950571,
+  "lat": 0.9685640,
+  "lon": -50.0936520,
+  "tags": {
+    "is_in:country": "Brasil",
+    "is_in:municipality": "Macapá",
+    "is_in:state": "Amapá",
+    "name": "Capinal",
+    "place": "hamlet",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 3900950572,
+  "lat": 0.8433170,
+  "lon": -50.2574214,
+  "tags": {
+    "is_in:country": "Brasil",
+    "is_in:municipality": "Macapá",
+    "is_in:state": "Amapá",
+    "name": "Eduardo",
+    "place": "hamlet",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 3900950575,
+  "lat": 0.8789437,
+  "lon": -50.1261692,
+  "tags": {
+    "is_in:country": "Brasil",
+    "is_in:municipality": "Macapá",
+    "is_in:state": "Amapá",
+    "name": "Igarape Mauba",
+    "place": "hamlet",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 3900950576,
+  "lat": 0.8790662,
+  "lon": -50.1420509,
+  "tags": {
+    "is_in:country": "Brasil",
+    "is_in:municipality": "Macapá",
+    "is_in:state": "Amapá",
+    "name": "Igarape do Baiano",
+    "place": "hamlet",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 3900950577,
+  "lat": 0.8503975,
+  "lon": -50.2591764,
+  "tags": {
+    "is_in:country": "Brasil",
+    "is_in:municipality": "Macapá",
+    "is_in:state": "Amapá",
+    "name": "Ilha do Piaui",
+    "place": "hamlet",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 3900950578,
+  "lat": 0.8705467,
+  "lon": -50.2274857,
+  "tags": {
+    "is_in:country": "Brasil",
+    "is_in:municipality": "Macapá",
+    "is_in:state": "Amapá",
+    "name": "Jangadinha",
+    "place": "hamlet",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 3901000003,
+  "lat": 0.9113350,
+  "lon": -50.2257850,
+  "tags": {
+    "is_in:country": "Brasil",
+    "is_in:municipality": "Macapá",
+    "is_in:state": "Amapá",
+    "name": "Fermino",
+    "place": "hamlet",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 3901000008,
+  "lat": 0.9431717,
+  "lon": -50.2456900,
+  "tags": {
+    "is_in:country": "Brasil",
+    "is_in:municipality": "Macapá",
+    "is_in:state": "Amapá",
+    "name": "Urucurituba",
+    "place": "hamlet",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 3901000010,
+  "lat": 1.1441683,
+  "lon": -50.0720083,
+  "tags": {
+    "is_in:country": "Brasil",
+    "is_in:municipality": "Macapá",
+    "is_in:state": "Amapá",
+    "name": "Vitoria Regia",
+    "place": "hamlet",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 3901213051,
+  "lat": 0.8193138,
+  "lon": -50.7455980,
+  "tags": {
+    "is_in:state": "Amapá",
+    "name": "Boa Vista",
+    "place": "hamlet",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 3901213054,
+  "lat": 0.8150895,
+  "lon": -50.7192793,
+  "tags": {
+    "is_in:state": "Amapá",
+    "name": "Liberdade do Pacuí",
+    "place": "hamlet",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 4471486525,
+  "lat": 0.8112258,
+  "lon": -50.6329166,
+  "tags": {
+    "is_in:state": "Amapá",
+    "name": "São Benedito",
+    "place": "village"
+  }
+},
+{
+  "type": "node",
+  "id": 4768429030,
+  "lat": 0.9701599,
+  "lon": -50.7975853,
+  "tags": {
+    "amenity": "hospital",
+    "name": "Unidade Básica de Saúde",
+    "name:pt": "Unidade Básica de Saúde"
+  }
+},
+{
+  "type": "node",
+  "id": 10036331187,
+  "lat": 0.9744693,
+  "lon": -50.8071730,
+  "tags": {
+    "name": "Beira Rio",
+    "place": "suburb"
+  }
+},
+{
+  "type": "node",
+  "id": 10036331188,
+  "lat": 0.9737613,
+  "lon": -50.8044773,
+  "tags": {
+    "name": "Centro",
+    "place": "suburb"
+  }
+},
+{
+  "type": "node",
+  "id": 10036331189,
+  "lat": 0.9678130,
+  "lon": -50.7956046,
+  "tags": {
+    "name": "Novo Paraíso",
+    "place": "hamlet"
+  }
+},
+{
+  "type": "node",
+  "id": 10036331190,
+  "lat": 0.9668395,
+  "lon": -50.7970369,
+  "tags": {
+    "name": "Paraíso",
+    "place": "hamlet"
+  }
+},
+{
+  "type": "way",
+  "id": 10716683,
+  "center": {
+    "lat": 1.1179636,
+    "lon": -50.4618922
+  },
+  "tags": {
+    "name": "Ilha Jacitara",
+    "place": "island",
+    "wikidata": "Q22021229"
+  }
+},
+{
+  "type": "way",
+  "id": 10717039,
+  "center": {
+    "lat": 0.9039610,
+    "lon": -50.1434201
+  },
+  "tags": {
+    "name": "Ilha do Faustino",
+    "place": "island",
+    "wikidata": "Q22020078"
+  }
+},
+{
+  "type": "way",
+  "id": 10717215,
+  "center": {
+    "lat": 1.0837691,
+    "lon": -50.5444747
+  },
+  "tags": {
+    "place": "island"
+  }
+},
+{
+  "type": "way",
+  "id": 10717469,
+  "center": {
+    "lat": 1.3049588,
+    "lon": -50.1302841
+  },
+  "tags": {
+    "place": "islet"
+  }
+},
+{
+  "type": "way",
+  "id": 10717722,
+  "center": {
+    "lat": 0.8562687,
+    "lon": -50.2552629
+  },
+  "tags": {
+    "place": "island"
+  }
+},
+{
+  "type": "way",
+  "id": 10718147,
+  "center": {
+    "lat": 0.8983342,
+    "lon": -50.0741964
+  },
+  "tags": {
+    "name": "Ilha do Brigue",
+    "place": "island"
+  }
+},
+{
+  "type": "way",
+  "id": 471803064,
+  "center": {
+    "lat": 1.0487002,
+    "lon": -50.6671068
+  },
+  "tags": {
+    "place": "islet"
+  }
+},
+{
+  "type": "way",
+  "id": 689911781,
+  "center": {
+    "lat": 1.3120058,
+    "lon": -50.3314799
+  },
+  "tags": {
+    "place": "islet"
+  }
+},
+{
+  "type": "way",
+  "id": 1448173166,
+  "center": {
+    "lat": 0.8499369,
+    "lon": -50.6597421
+  },
+  "tags": {
+    "amenity": "clinic",
+    "healthcare": "clinic"
+  }
+}
+
+  ]
+}

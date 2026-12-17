@@ -13,7 +13,7 @@ export default function Compras() {
   if (!dados) return <Pagina titulo="Compras e fornecedores"><Estado erro={erro} carregando /></Pagina>
   return (
     <Pagina titulo="Compras e fornecedores" intro={<>Compras da Prefeitura ({dados.cnpjs.prefeitura}) e do Fundo Municipal de Saúde ({dados.cnpjs.fms}) publicadas no Portal Nacional de Contratações Públicas, comparadas com preços pagos por outros órgãos.</>}>
-      <Secao titulo="Resumo"><div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,250px),1fr))] gap-4">
+      <Secao titulo="Resumo"><div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,250px),1fr))] grade-kpi">
         <Kpi i={dados.acima_ref} compacto /><Kpi i={dados.contratos_pncp} compacto />
       </div></Secao>
 

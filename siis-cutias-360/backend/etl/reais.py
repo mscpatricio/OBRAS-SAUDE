@@ -35,11 +35,43 @@ _SIGLAS = {"Ubs": "UBS", "Esb": "ESB", "Nasf": "NASF", "Esf": "ESF", "Ii": "II",
            "Me": "ME", "Epp": "EPP", "Ps": "PS", "Caf": "CAF", "Em": "em", "Na": "na", "No": "no", "Da": "da", "De": "de", "Do": "do", "Dos": "dos", "Das": "das", "E": "e"}
 
 
+# O CNES grava nomes sem acento. Para leitura, devolvemos os acentos das palavras mais comuns
+# (só ortografia: o código CNES continua sendo a chave de cada unidade).
+_ACENTOS = {
+    "saude": "saúde", "coordenacao": "coordenação", "assistencia": "assistência", "farmaceutica": "farmacêutica",
+    "vigilancia": "vigilância", "americo": "Américo", "pracuuba": "Pracuúba", "coracao": "Coração", "pacui": "Pacuí",
+    "gestao": "gestão", "basica": "básica", "movel": "móvel", "sao": "São", "divisao": "divisão", "atencao": "atenção",
+    "familia": "família", "reabilitacao": "reabilitação", "imunizacao": "imunização", "medico": "médico",
+    "tecnico": "técnico", "farmacia": "farmácia", "servico": "serviço", "servicos": "serviços", "saude/unidade": "saúde/Unidade", "uom": "UOM",
+    "primaria": "primária", "clinico": "clínico", "comunitario": "comunitário", "odontologico": "odontológico",
+    "cirurgiao-dentista": "cirurgião-dentista", "auxiliar": "auxiliar", "agente": "agente", "endemias": "endemias",
+    "nutricionista": "nutricionista", "psicologo": "psicólogo", "fisioterapeuta": "fisioterapeuta", "administracao": "administração",
+    "estrategia": "estratégia", "higiene": "higiene", "bucal": "bucal", "atendente": "atendente", "farmaceutico": "farmacêutico",
+    "multiprofissional": "multiprofissional", "diagnostico": "diagnóstico", "laboratorio": "laboratório", "clinica": "clínica",
+    "eletrocardiografo": "eletrocardiógrafo", "ecg": "ECG", "odontologia": "odontologia", "terrestre": "terrestre",
+    "nutricao": "nutrição", "ambulatorio": "ambulatório", "imunizacoes": "imunizações", "tabagismo": "tabagismo",
+    "fumante": "fumante", "atencao": "atenção", "obstetrico": "obstétrico", "ginecologico": "ginecológico",
+    "condicionado": "condicionado", "estomatologia": "estomatologia", "protese": "prótese", "pediatrico": "pediátrico",
+    "medica": "médica", "academia": "academia", "polo": "polo", "familia": "família", "orgao": "órgão", "gerencia": "gerência",
+}
+
+
+def acentuar(txt: str) -> str:
+    def troca(w: str) -> str:
+        a = _ACENTOS.get(w.lower())
+        if not a:
+            return w
+        if w.isupper() and len(w) > 1:
+            return a.upper()
+        return a[0].upper() + a[1:] if w[:1].isupper() else a
+    return " ".join(troca(w) for w in (txt or "").split(" "))
+
+
 def titulo(txt: str) -> str:
     """Title case em português, preservando siglas e algarismos romanos."""
-    palavras = (txt or "").strip().title().split(" ")
-    return " ".join(_SIGLAS.get(w, w) if k else _SIGLAS.get(w, w).capitalize() if w in ("Da", "De", "Do", "Dos", "Das", "E") else _SIGLAS.get(w, w)
-                    for k, w in enumerate(palavras))
+    palavras = (txt or "").strip().replace(" B ARAGUARI", " BAIXO ARAGUARI").replace("SECRETARIA M SAUDE", "SECRETARIA MUNICIPAL DE SAUDE").title().split(" ")
+    return acentuar(" ".join(_SIGLAS.get(w, w) if k else _SIGLAS.get(w, w).capitalize() if w in ("Da", "De", "Do", "Dos", "Das", "E") else _SIGLAS.get(w, w)
+                    for k, w in enumerate(palavras)))
 
 def fonte(arquivo: str, obs: str = "") -> dict:
     pasta = arquivo.split("/")[0]
@@ -330,3 +362,150 @@ def compras_fornecedores() -> list[dict]:
     return [{"cnpj": r["fornecedor_ni"], "nome": titulo(r["fornecedor_nome"]), "porte": r["porte"],
              "compras": int(r["n_compras"]), "itens": int(r["n_itens_vencidos"]), "valor": _num(r["valor_total_homologado"]),
              "valor_saude": _num(r["valor_em_compras_saude"])} for r in ler("compras/fornecedores_resumo_cutias.csv")]
+
+
+# ---------------------------------------------------------------- rede de saúde no mapa (georreferenciamento)
+def _km(a_lat, a_lon, b_lat, b_lon) -> float:
+    """Distância em linha reta (haversine), em km."""
+    import math
+    r = 6371.0
+    p1, p2 = math.radians(a_lat), math.radians(b_lat)
+    dp, dl = p2 - p1, math.radians(b_lon - a_lon)
+    h = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
+    return 2 * r * math.asin(math.sqrt(h))
+
+
+def _geo(arquivo: str) -> dict | None:
+    p = REAIS / arquivo
+    return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
+
+
+def _centroide(geom: dict) -> tuple[float, float]:
+    """Centroide da área do polígono (fórmula do polígono; suficiente para setores pequenos)."""
+    anel = geom["coordinates"][0] if geom["type"] == "Polygon" else max((p[0] for p in geom["coordinates"]), key=len)
+    a = cx = cy = 0.0
+    for (x0, y0), (x1, y1) in zip(anel, anel[1:]):
+        f = x0 * y1 - x1 * y0
+        a += f; cx += (x0 + x1) * f; cy += (y0 + y1) * f
+    if not a:
+        xs, ys = zip(*anel)
+        return sum(ys) / len(ys), sum(xs) / len(xs)
+    return cy / (3 * a), cx / (3 * a)
+
+
+FAIXAS_DISTANCIA_KM = (5, 20)  # parâmetro de apresentação: até 5 km, 5–20 km, mais de 20 km
+
+
+@lru_cache(maxsize=None)
+def rede() -> dict:
+    """Une CNES (unidades, salas de vacina, equipes, profissionais, equipamentos, serviços),
+    IBGE (setores do Censo 2022, localidades, hidrografia) e a checagem de coordenadas."""
+    sala = {r["cnes"]: r for r in ler("cnes/salas_vacina_cutias.csv")}
+    coord = {r["cnes"]: r for r in ler("cnes/coordenadas_validacao.csv")}
+    eq_por: dict[str, list] = {}
+    for e in ler("cnes/equipes_cutias.csv"):
+        eq_por.setdefault(e["estabelecimento_cnes"], []).append(
+            {"ine": e["ine"], "tipo": e["tipo"].split(" - ")[0], "tipo_nome": titulo(e["tipo"].split(" - ", 1)[-1]),
+             "nome": titulo(e["nome_equipe"]), "profissionais": int(e["n_profissionais"] or 0), "acs": int(e["n_acs"] or 0)})
+    prof: dict[str, list] = {}
+    for p in ler("cnes/profissionais_por_estabelecimento_cbo.csv"):
+        prof.setdefault(p["cnes"], []).append({"ocupacao": acentuar(p["ocupacao"].capitalize()), "vinculos": int(p["vinculos"])})
+    equip: dict[str, list] = {}
+    for q in ler("cnes/equipamentos_cutias.csv"):
+        equip.setdefault(q["cnes"], []).append({"equipamento": acentuar(q["equipamento"][:1].upper() + q["equipamento"][1:].lower()),
+                                                "existentes": int(q["qt_existente"] or 0), "em_uso": int(q["qt_em_uso"] or 0)})
+    serv: dict[str, list] = {}
+    for s in ler("cnes/servicos_cutias.csv"):
+        nome = acentuar(s["servico"].capitalize())
+        if nome.startswith("Nenhum"):
+            continue
+        if nome not in serv.setdefault(s["cnes"], []):
+            serv[s["cnes"]].append(nome)
+
+    unidades = []
+    for r in ler("cnes/estabelecimentos_cutias.csv"):
+        c, sv, cv = r["cnes"], sala.get(r["cnes"], {}), coord.get(r["cnes"], {})
+        nome = titulo(r["nome_fantasia"].replace("PM CUT ", ""))
+        unidades.append({
+            "cnes": c, "nome": nome, "tipo": titulo(r["tipo_unidade"]), "bairro": titulo(r["bairro"]),
+            "ativo": r.get("situacao") == "ATIVO", "atualizado_em": r.get("dt_atualizacao"),
+            "lat": _num(r["latitude"]), "lon": _num(r["longitude"]),
+            "sala_vacina": sv.get("tem_sala_vacina") == "S", "salas": int(sv.get("qtd_salas") or 0),
+            "servico_imunizacao": sv.get("servico_174_imunizacao") == "S",
+            "atividade_imunizacao": sv.get("atividade_secundaria_imunizacao") == "S",
+            "equipes": eq_por.get(c, []), "profissionais": sorted(prof.get(c, []), key=lambda x: -x["vinculos"]),
+            "vinculos": sum(x["vinculos"] for x in prof.get(c, [])),
+            "equipamentos": equip.get(c, []), "servicos": serv.get(c, []),
+            "coordenada": {"situacao": cv.get("situacao") or "sem_checagem", "distancia_km": _num(cv.get("distancia_km")),
+                           "referencia": cv.get("localidade_referencia"), "fonte_ref": cv.get("fonte_ref"),
+                           "lat_ref": _num(cv.get("lat_ref")), "lon_ref": _num(cv.get("lon_ref")),
+                           "observacao": cv.get("observacao")},
+        })
+
+    # localidades: IBGE (oficial) + OpenStreetMap (complementar)
+    localidades = [{"nome": r["nome"], "tipo": r["tipo"], "lat": _num(r["lat"]), "lon": _num(r["lon"]),
+                    "setor": r["cd_setor_contem"], "fonte": "IBGE"} for r in ler("ibge/localidades_ibge_cutias.csv")]
+    nomes_ibge = {x["nome"].lower() for x in localidades}
+    for r in ler("cnes/localidades_cutias.csv"):
+        if r["fonte"].startswith("OpenStreetMap") and r["localidade"].lower() not in nomes_ibge:
+            localidades.append({"nome": r["localidade"], "tipo": "Lugar (OSM)", "lat": _num(r["latitude"]),
+                                "lon": _num(r["longitude"]), "setor": None, "fonte": "OpenStreetMap"})
+
+    setores = _geo("ibge/setores_cutias_2022.geojson") or {"type": "FeatureCollection", "features": []}
+
+    # acesso à sala de vacina: ponto que representa onde o povo do setor mora
+    def ponto_setor(f):
+        locs = [x for x in localidades if x["setor"] == f["properties"]["cd_setor"]]
+        if locs:
+            return sum(x["lat"] for x in locs) / len(locs), sum(x["lon"] for x in locs) / len(locs), "localidades do IBGE no setor"
+        la, lo = _centroide(f["geometry"])
+        return la, lo, "centro do setor"
+
+    salas = [u for u in unidades if u["sala_vacina"] and u["ativo"] and u["lat"] is not None]
+
+    def cenario(conferida: bool):
+        pts = []
+        for u in salas:
+            cv = u["coordenada"]
+            usa_ref = conferida and cv["situacao"] == "suspeita" and cv["lat_ref"] is not None
+            pts.append((u["nome"], cv["lat_ref"] if usa_ref else u["lat"], cv["lon_ref"] if usa_ref else u["lon"]))
+        linhas, faixas = [], {"ate_5": 0, "de_5_a_20": 0, "acima_20": 0}
+        for f in setores["features"]:
+            la, lo, metodo = ponto_setor(f)
+            d, nome = min((_km(la, lo, p[1], p[2]), p[0]) for p in pts)
+            pop = f["properties"]["populacao"]
+            faixas["ate_5" if d <= FAIXAS_DISTANCIA_KM[0] else "de_5_a_20" if d <= FAIXAS_DISTANCIA_KM[1] else "acima_20"] += pop
+            linhas.append({"setor": f["properties"]["cd_setor"], "populacao": pop, "distancia_km": round(d, 1),
+                           "sala_mais_proxima": nome, "ponto": [round(la, 5), round(lo, 5)], "ponto_metodo": metodo})
+        return {"setores": linhas, "faixas": faixas}
+
+    for f in setores["features"]:
+        p = f["properties"]
+        p["rotulo"] = p.get("nm_aglomerado") or (("Sede, " if p["situacao"] == "Urbana" else "Área rural, ") + "setor " + p["cd_setor"][-3:])
+
+    ativos = [u for u in unidades if u["ativo"]]
+    return {
+        "limite": limite_geojson(), "setores": setores, "hidrografia": _geo("ibge/hidrografia_massas_dagua_cutias_bc250.geojson"),
+        "rios": _geo("ibge/hidrografia_rios_cutias_bc250.geojson"),
+        "localidades": localidades, "unidades": unidades,
+        "resumo": {
+            "unidades_ativas": len(ativos), "salas_vacina": sum(u["salas"] for u in ativos),
+            "unidades_com_sala": len([u for u in ativos if u["sala_vacina"]]),
+            "equipes_esf": sum(1 for u in ativos for e in u["equipes"] if e["tipo"] == "ESF"),
+            "equipes_total": sum(len(u["equipes"]) for u in ativos),
+            "acs": sum(e["acs"] for u in ativos for e in u["equipes"]),
+            "coordenadas_suspeitas": len([u for u in ativos if u["coordenada"]["situacao"] in ("suspeita", "sem_coordenada")]),
+            "populacao": sum(f["properties"]["populacao"] for f in setores["features"]),
+        },
+        "acesso_vacina": {"cnes": cenario(False), "conferida": cenario(True),
+                          "faixas_km": list(FAIXAS_DISTANCIA_KM),
+                          "nota": "Distância em linha reta do ponto que representa o setor até a sala de vacina mais próxima. "
+                                  "Em área de várzea o caminho real é por rio e costuma ser mais longo."},
+        "fontes": [fonte("cnes/estabelecimentos_cutias.csv", "Coordenadas declaradas no CNES"),
+                   fonte("cnes/salas_vacina_cutias.csv", "Instalação física 'sala de imunização' e serviço 174 no CNES"),
+                   fonte("cnes/equipes_cutias.csv"), fonte("cnes/profissionais_por_estabelecimento_cbo.csv"),
+                   fonte("ibge/setores_cutias_2022.geojson", "Setores censitários e população do Censo 2022"),
+                   fonte("ibge/localidades_ibge_cutias.csv", "Localidades 2022"),
+                   fonte("cnes/localidades_cutias.csv", "Lugares do OpenStreetMap (complementar, não oficial)"),
+                   fonte("cnes/coordenadas_validacao.csv", "Checagem das coordenadas do CNES contra IBGE e OpenStreetMap")],
+    }

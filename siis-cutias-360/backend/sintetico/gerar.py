@@ -72,7 +72,9 @@ def gerar(caminho=None) -> dict:
     Path(caminho).unlink(missing_ok=True)
     con = db.conectar(caminho)
     db.criar_esquema(con)
-    unidades = {e["nome"].lower(): e for e in R.estabelecimentos() if e["lat"]}
+    import unicodedata
+    _n = lambda t: unicodedata.normalize("NFD", t.lower()).encode("ascii", "ignore").decode().replace(" do b araguari", " do baixo araguari")
+    unidades = {_n(e["nome"]): e for e in R.estabelecimentos() if e["lat"]}
 
     # --- microáreas (fictícias, ancoradas nas unidades reais)
     micro = []
@@ -80,7 +82,7 @@ def gerar(caminho=None) -> dict:
     for ine, (enome, qtd, locais) in EQUIPES.items():
         for i in range(qtd):
             n += 1
-            u = unidades[locais[i % len(locais)].lower()]
+            u = unidades[_n(locais[i % len(locais)])]
             lat = u["lat"] + RNG.uniform(-0.012, 0.012)
             lon = u["lon"] + RNG.uniform(-0.012, 0.012)
             micro.append((n, f"MA-{n:02d}", f"Microárea {n:02d} – {u['nome'].replace('PS ', 'Posto ')}",

@@ -19,14 +19,14 @@ export default function Vigilancia() {
   return (
     <Pagina titulo="Vigilância em saúde" intro="Vacinação, nascimentos, óbitos e doenças de notificação, com dados oficiais do DATASUS. Vacinação por município só é publicada abertamente até 2022.">
       <Secao titulo="Vacinação" descricao="Meta do Programa Nacional de Imunizações: 95% (BCG: 90%).">
-        <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,230px),1fr))] gap-4">{vac.map((i) => <Kpi key={i.codigo} i={i} />)}</div>
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,230px),1fr))] grade-kpi">{vac.map((i) => <Kpi key={i.codigo} i={i} />)}</div>
         <div className="card p-5 mt-4">
           <GraficoSerie rotulo="Cobertura vacinal por ano e vacina" unidade="%" meta={95} series={vac.map((i) => ({ nome: i.nome.replace('Cobertura vacinal – ', ''), pontos: i.serie }))} />
         </div>
       </Secao>
 
       <Secao titulo="Nascimentos, óbitos e acidentes">
-        <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,230px),1fr))] gap-4">{outros.map((i) => <Kpi key={i.codigo} i={i} />)}</div>
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,230px),1fr))] grade-kpi">{outros.map((i) => <Kpi key={i.codigo} i={i} />)}</div>
       </Secao>
 
       <Secao titulo="Nascimentos esperados" descricao="Ajuda a planejar pré-natal, vacinas e leitos de parto.">

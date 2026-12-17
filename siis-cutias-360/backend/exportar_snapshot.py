@@ -50,7 +50,7 @@ def main():
     for f in DESTINO.iterdir():
         f.unlink()
     g = entrar("gestor")
-    gerais = ["/meta", "/painel", "/alertas", "/indicadores", "/planos", "/modulos", "/relatorios", "/admin/logs",
+    gerais = ["/meta", "/painel", "/rede", "/alertas", "/indicadores", "/planos", "/modulos", "/relatorios", "/admin/logs",
               "/m/m1/vigilancia", "/m/m2/financiamento", "/m/m3/farmacia", "/m/m6/planejamento", "/m/m7/regulacao",
               "/m/m8/sala", "/m/m9/compras"]
     for p in gerais:
