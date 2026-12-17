@@ -21,3 +21,7 @@ CREATE TABLE IF NOT EXISTS governanca_plano_acao (id INTEGER PRIMARY KEY, alerta
 CREATE TABLE IF NOT EXISTS governanca_decisao (id INTEGER PRIMARY KEY, data TEXT, texto TEXT, responsavel TEXT);
 CREATE TABLE IF NOT EXISTS governanca_revisao_ligacao (id INTEGER PRIMARY KEY, cidadao_a INTEGER, cidadao_b INTEGER, similaridade REAL, motivo TEXT, situacao TEXT DEFAULT 'pendente');
 CREATE TABLE IF NOT EXISTS governanca_execucao_etl (id INTEGER PRIMARY KEY, fonte TEXT, inicio TEXT, fim TEXT, situacao TEXT, registros INTEGER, mensagem TEXT);
+-- M5 Custos, Frota e TFD (FICTÍCIO – demonstração)
+CREATE TABLE IF NOT EXISTS demo_frota_veiculo (id INTEGER PRIMARY KEY, identificacao TEXT, tipo TEXT, uso TEXT, combustivel TEXT, medida TEXT);
+CREATE TABLE IF NOT EXISTS demo_frota_mes (veiculo_id INTEGER, competencia TEXT, litros REAL, uso REAL, PRIMARY KEY (veiculo_id, competencia));
+CREATE TABLE IF NOT EXISTS demo_tfd_mes (competencia TEXT, destino TEXT, especialidade TEXT, viagens INTEGER, PRIMARY KEY (competencia, destino, especialidade));

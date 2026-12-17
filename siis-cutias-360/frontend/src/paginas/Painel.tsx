@@ -7,7 +7,7 @@ import { Alerta, competencia, data, fmt, Indicador } from '../servicos/api'
 
 const MapaMini = lazy(() => import('../componentes/mapa-mini'))
 
-const DIMENSAO: Record<string, string> = { BASE: 'População e Atenção Primária', M1: 'Vigilância', M2: 'Financiamento da APS', M6: 'Planejamento e contas', M7: 'Rede e regulação', M9: 'Compras' }
+const DIMENSAO: Record<string, string> = { BASE: 'População e Atenção Primária', M1: 'Vigilância', M2: 'Financiamento da APS', M4: 'Equipes e produtividade', M5: 'Custos, frota e TFD', M6: 'Planejamento e contas', M7: 'Rede e regulação', M9: 'Compras' }
 
 type Painel = {
   cartoes: (Indicador & { modulo: string })[]; alertas: Alerta[]; total_alertas: number

@@ -216,6 +216,44 @@ def gerar(caminho=None) -> dict:
                 json.dumps([RNG.choice([0, 0, 2, 3]) for _ in range(12)]), "Distribuído pela SES-AP", None])
     con.executemany("INSERT INTO demo_estoque VALUES (?,?,?,?,?,?,?,?,?,?)", est)
 
+    # --- M5: frota (terrestre e fluvial) e TFD – FICTÍCIO, agregado, sem nomes
+    veiculos = [(1, "Ambulância 01", "Ambulância", "Remoção de pacientes até Macapá", "diesel", "km", 0.125, 2600),
+                (2, "Caminhonete 4x4", "Caminhonete", "Equipes e insumos nos ramais", "diesel", "km", 0.105, 1500),
+                (3, "Ambulancha", "Lancha", "Remoção pelo rio Araguari", "gasolina", "hora", 14.0, 48),
+                (4, "Voadeira eSF ribeirinha", "Voadeira", "Visitas das equipes às comunidades", "gasolina", "hora", 6.5, 70)]
+    con.executemany("INSERT INTO demo_frota_veiculo VALUES (?,?,?,?,?,?)", [v[:6] for v in veiculos])
+    meses = []
+    a, m = HOJE.year, HOJE.month - 1  # último mês fechado
+    for _ in range(24):
+        meses.append(f"{a}-{m:02d}")
+        m -= 1
+        if m == 0:
+            a, m = a - 1, 12
+    meses.reverse()
+    frota = []
+    for vid, _, _, _, _, _, taxa, uso_medio in veiculos:
+        for k, comp in enumerate(meses):
+            chuva = comp[5:] in ("02", "03", "04", "05")  # cheia: mais uso fluvial, menos terrestre
+            uso = uso_medio * RNG.uniform(0.8, 1.2) * ((1.25 if chuva else 0.9) if vid >= 3 else (0.9 if chuva else 1.05))
+            t = taxa * RNG.uniform(0.94, 1.06)
+            if vid == 4 and k == len(meses) - 1:
+                t = taxa * 1.48  # PLANTADO: consumo fora do padrão no último mês, sem aumento de horas
+            frota.append((vid, comp, round(uso * t, 1), round(uso, 1)))
+    con.executemany("INSERT INTO demo_frota_mes VALUES (?,?,?,?)", frota)
+    tfd = []
+    espec = [("Oftalmologia", 0.34), ("Oncologia", 0.12), ("Ortopedia", 0.14), ("Cardiologia", 0.12),
+             ("Gestação de alto risco", 0.16), ("Nefrologia/hemodiálise", 0.12)]
+    for comp in meses:
+        total = RNG.randint(26, 40)
+        for e, p in espec:
+            n = max(0, round(total * p * RNG.uniform(0.7, 1.3)))
+            belem = round(n * (0.5 if e == "Oncologia" else 0.0))
+            if n - belem:
+                tfd.append((comp, "Macapá", e, n - belem))
+            if belem:
+                tfd.append((comp, "Belém", e, belem))
+    con.executemany("INSERT INTO demo_tfd_mes VALUES (?,?,?,?)", tfd)
+
     # --- governança: usuários de demonstração, licenças assinadas, execuções de ETL
     usuarios = [("gestor", "Secretário(a) de Saúde", "gestor", None), ("coord_aps", "Coordenação da APS", "coord_aps", None),
                 ("vigilancia", "Vigilância em Saúde", "vigilancia", None), ("farmacia", "Assistência Farmacêutica", "farmacia", None),
@@ -224,7 +262,7 @@ def gerar(caminho=None) -> dict:
                 ("ti", "Administração de TI", "admin_ti", None)]
     con.executemany("INSERT INTO governanca_usuario (login,nome,perfil,equipe_ine,senha_hash) VALUES (?,?,?,?,?)",
                     [(u[0], u[1], u[2], u[3], hash_senha("demo")) for u in usuarios])
-    ativos = {"BASE", "M1", "M2", "M3", "M6", "M7", "M8", "M9"}
+    ativos = {"BASE", "M1", "M2", "M3", "M4", "M5", "M6", "M7", "M8", "M9"}
     for m in CATALOGO:
         a = int(m in ativos)
         con.execute("INSERT INTO governanca_licenca VALUES (?,?,?,?,?,?)",
@@ -242,7 +280,7 @@ def gerar(caminho=None) -> dict:
     con.commit()
     cont = {t: db.valor(con, f"SELECT COUNT(*) FROM {t}") for t in
             ["demo_microarea", "demo_cidadao", "demo_gestante", "demo_vacina_crianca", "demo_cronico", "demo_estoque",
-             "governanca_usuario", "governanca_licenca"]}
+             "demo_frota_mes", "demo_tfd_mes", "governanca_usuario", "governanca_licenca"]}
     con.close()
     cont["segundos"] = round(time.time() - t0, 2)
     return cont

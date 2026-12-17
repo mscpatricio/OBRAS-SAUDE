@@ -1,0 +1,33 @@
+# Parâmetros dos módulos M4 (Pessoas) e M5 (Custos, Frota e TFD).
+# Regra 11: parâmetros, não código fixo. Mudou o valor aqui, muda o cálculo.
+# ATENÇÃO: os valores marcados "demonstracao: true" são FICTÍCIOS. Substituir pelos
+# valores da contabilidade e dos contratos do município antes de usar com dados reais.
+
+frota:
+  # Diagrama de controle do consumo (litros por km ou por hora de motor)
+  meses_base: 12          # janela usada para calcular a média e o desvio-padrão
+  desvios: 2              # alerta quando o consumo passa de média + N desvios-padrão
+  preco_litro:            # R$ por litro – FICTÍCIO
+    demonstracao: true
+    diesel: 6.40
+    gasolina: 6.90
+
+tfd:
+  # Tratamento Fora do Domicílio: custo médio por viagem (ida e volta), FICTÍCIO
+  demonstracao: true
+  custo_viagem:
+    Macapá: 380.0         # combustível/passagem + ajuda de custo do paciente
+    Belém: 1450.0         # passagem aérea/fluvial + diárias
+  # Uma especialidade concentra viagens demais quando passa desta fração do total
+  limite_concentracao: 0.30
+
+pessoas:
+  # Custo mensal médio por categoria, com encargos – FICTÍCIO
+  demonstracao: true
+  custo_mensal:
+    Médico: 18500.0
+    Enfermeiro: 5200.0
+    Cirurgião-dentista: 6800.0
+  # Abaixo desta média mensal de atendimentos por vínculo, a categoria entra como
+  # "possível sub-registro" (não é meta oficial; é um gatilho de conferência local)
+  gatilho_sub_registro_mes: 40

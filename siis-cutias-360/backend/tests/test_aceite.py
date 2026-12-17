@@ -70,7 +70,13 @@ def test_ativar_m3_com_m1_liga_cruzamento_peconhentos_soro(cliente, entrar):
 def test_licenca_adulterada_nao_ativa(cliente, entrar):
     from app import db, modulos
     con = db.conectar()
-    con.execute("UPDATE governanca_licenca SET ativo=1 WHERE modulo='M4'")  # sem assinatura válida
+    # licença legítima de M4 DESLIGADO (assinada pelo fornecedor)...
+    con.execute("UPDATE governanca_licenca SET ativo=0, assinatura=? WHERE modulo='M4'",
+                (modulos.assinar("1600212", "M4", 0, "2026-12-01", "2027-11-30"),))
+    con.commit()
+    assert "M4" not in modulos.ativos(con)
+    # ...e alguém liga direto no banco, sem nova assinatura: continua desligado
+    con.execute("UPDATE governanca_licenca SET ativo=1 WHERE modulo='M4'")
     con.commit()
     assert "M4" not in modulos.ativos(con)
 
@@ -119,7 +125,8 @@ def test_alterar_parametro_muda_calculo_sem_codigo():
 # --- Motor de inteligência e relatórios (Etapa 11)
 def test_motor_detecta_cenarios(cliente, entrar):
     codigos = {a["codigo"] for a in cliente.get("/api/alertas", headers=entrar("gestor")).json()}
-    for c in ("CRZ_APLICACAO_SAUDE", "CRZ_PRESTACAO_CONTAS", "CRZ_VACINA", "CRZ_ESTOQUE", "CRZ_COMPRAS_PRECO"):
+    for c in ("CRZ_APLICACAO_SAUDE", "CRZ_PRESTACAO_CONTAS", "CRZ_VACINA", "CRZ_ESTOQUE", "CRZ_COMPRAS_PRECO",
+              "CRZ_COMBUSTIVEL", "CRZ_TFD", "CRZ_SUB_REGISTRO"):
         assert c in codigos
 
 
@@ -161,3 +168,18 @@ def test_sintetico_nunca_escreve_em_producao(tmp_path):
     from sintetico.gerar import gerar
     with pytest.raises(SystemExit):
         gerar(tmp_path / "producao.sqlite")
+
+
+def test_combustivel_fora_do_padrao_so_no_veiculo_plantado(cliente, entrar):
+    f = cliente.get("/api/m/m5/custos", headers=entrar("gestor")).json()["frota"]["veiculos"]
+    fora = [v["identificacao"] for v in f if v["fora_do_padrao"]]
+    assert fora == ["Voadeira eSF ribeirinha"]
+
+
+def test_m5_desligado_some_da_api_e_dos_alertas(cliente, entrar):
+    g = entrar("gestor")
+    assert cliente.post("/api/modulos/M5", json={"ativo": False}, headers=g).status_code == 200
+    assert cliente.get("/api/m/m5/custos", headers=g).status_code == 403
+    codigos = {a["codigo"] for a in cliente.get("/api/alertas", headers=g).json()}
+    assert not {"CRZ_COMBUSTIVEL", "CRZ_TFD"} & codigos
+    cliente.post("/api/modulos/M5", json={"ativo": True}, headers=g)

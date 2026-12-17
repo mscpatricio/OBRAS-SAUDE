@@ -14,6 +14,8 @@ const Planejamento = lazy(() => import('./paginas/Planejamento'))
 const Regulacao = lazy(() => import('./paginas/Regulacao'))
 const Sala = lazy(() => import('./paginas/Sala'))
 const Compras = lazy(() => import('./paginas/Compras'))
+const Custos = lazy(() => import('./paginas/Custos'))
+const Pessoas = lazy(() => import('./paginas/Pessoas'))
 const Qualidade = lazy(() => import('./paginas/Qualidade'))
 const Alertas = lazy(() => import('./paginas/Alertas'))
 const Relatorios = lazy(() => import('./paginas/Relatorios'))
@@ -86,6 +88,8 @@ export default function App() {
         <Route path="/regulacao" element={<Protegido><Regulacao /></Protegido>} />
         <Route path="/sala" element={<Protegido><Sala /></Protegido>} />
         <Route path="/compras" element={<Protegido><Compras /></Protegido>} />
+        <Route path="/custos" element={<Protegido><Custos /></Protegido>} />
+        <Route path="/pessoas" element={<Protegido><Pessoas /></Protegido>} />
         <Route path="/qualidade" element={<Protegido><Qualidade /></Protegido>} />
         <Route path="/alertas" element={<Protegido><Alertas /></Protegido>} />
         <Route path="/relatorios" element={<Protegido><Relatorios /></Protegido>} />

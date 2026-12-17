@@ -1,0 +1,10 @@
+codigo: CRZ_COMBUSTIVEL
+nome: Consumo de combustível × uso do veículo (diagrama de controle)
+modulos:
+- M5
+regra: combustivel
+prioridade: 2
+fontes:
+- Frota (demonstração)
+saida: alerta
+parametros: {}

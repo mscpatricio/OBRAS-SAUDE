@@ -15,6 +15,8 @@ const P: Record<string, ReactNode> = {
   dinheiro: <><rect x="2.5" y="5" width="15" height="10" rx="1.5" /><circle cx="10" cy="10" r="2.2" /></>,
   farmacia: <><rect x="4" y="7" width="12" height="9.5" rx="1.5" /><path d="M6.5 7V4.5h7V7M10 9.5v4.5M7.75 11.75h4.5" /></>,
   compras: <><path d="M3 4h2l1.6 8.5h8.9L17 6.5H6" /><circle cx="8" cy="15.5" r="1.1" /><circle cx="14" cy="15.5" r="1.1" /></>,
+  combustivel: <><path d="M4 17V4.5A1.5 1.5 0 0 1 5.5 3h5A1.5 1.5 0 0 1 12 4.5V17M3 17h10M5.5 7.5h5" /><path d="M12 9h1.5a1.5 1.5 0 0 1 1.5 1.5V14a1.2 1.2 0 0 0 2.4 0V7.5L15 5" /></>,
+  pessoas: <><circle cx="7.5" cy="7" r="2.6" /><path d="M2.5 16.5c.6-2.6 2.6-4 5-4s4.4 1.4 5 4" /><path d="M12.8 4.6a2.6 2.6 0 0 1 0 4.8M14.5 12.7c1.5.5 2.6 1.8 3 3.8" /></>,
   contas: <><path d="M5.5 3h6.5l3 3v11h-9.5z" /><path d="M12 3v3h3M8 10h5M8 13h5" /></>,
   relatorio: <><path d="M4 16V9M8.5 16V4.5M13 16v-5M17 16H3" /></>,
   qualidade: <><path d="M10 3 4 5.5v4c0 3.5 2.6 6 6 7.5 3.4-1.5 6-4 6-7.5v-4z" /><path d="m7.5 10 1.8 1.8L12.8 8.3" /></>,
@@ -42,7 +44,8 @@ export const GRUPOS: { grupo: string; itens: Item[] }[] = [
     { to: '/sala', nome: 'Sala de inteligência', icone: 'sala', tela: 'sala', descricao: 'Pauta da reunião, decisões, ata e telão' }] },
   { grupo: 'Território e cuidado', itens: [
     { to: '/territorio', nome: 'Rede no mapa', icone: 'mapa', descricao: 'Unidades, salas de vacina, equipes e população por setor' },
-    { to: '/cuidado', nome: 'Listas de cuidado', icone: 'lista', descricao: 'Gestantes, crianças com vacina atrasada, crônicos' }] },
+    { to: '/cuidado', nome: 'Listas de cuidado', icone: 'lista', descricao: 'Gestantes, crianças com vacina atrasada, crônicos' },
+    { to: '/pessoas', nome: 'Equipes e produtividade', icone: 'pessoas', tela: 'pessoas', descricao: 'Profissionais no CNES × atendimentos no SISAB' }] },
   { grupo: 'Situação de saúde', itens: [
     { to: '/vigilancia', nome: 'Vigilância', icone: 'vigilancia', tela: 'vigilancia', descricao: 'Vacinação, nascimentos, óbitos e agravos' },
     { to: '/regulacao', nome: 'Rede e regulação', icone: 'rede', tela: 'regulacao', descricao: 'Internações e produção ambulatorial' }] },
@@ -50,6 +53,7 @@ export const GRUPOS: { grupo: string; itens: Item[] }[] = [
     { to: '/financiamento', nome: 'Financiamento da APS', icone: 'dinheiro', tela: 'financiamento', descricao: 'Repasses, indicadores de qualidade e simulador' },
     { to: '/farmacia', nome: 'Farmácia', icone: 'farmacia', tela: 'farmacia', descricao: 'Estoque, previsão de consumo e compra sugerida' },
     { to: '/compras', nome: 'Compras e fornecedores', icone: 'compras', tela: 'compras', descricao: 'Preço pago × referência, contratos no PNCP' },
+    { to: '/custos', nome: 'Custos, frota e TFD', icone: 'combustivel', tela: 'custos', descricao: 'Gasto por habitante, combustível e viagens de tratamento' },
     { to: '/planejamento', nome: 'Planejamento e contas', icone: 'contas', tela: 'planejamento', descricao: 'Mínimo de 15%, RDQA, RAG e repasses do FNS' }] },
   { grupo: 'Gestão do sistema', itens: [
     { to: '/relatorios', nome: 'Relatórios', icone: 'relatorio', descricao: 'Minutas em Word para revisar e assinar' },

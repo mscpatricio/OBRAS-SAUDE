@@ -6,6 +6,7 @@ requer:
 - BASE
 conectores:
 - Folha municipal
-telas: []
+telas:
+- pessoas
 rotas:
 - /api/m/m4/*

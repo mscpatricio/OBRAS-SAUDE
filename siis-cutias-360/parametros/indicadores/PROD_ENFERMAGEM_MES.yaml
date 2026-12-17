@@ -1,0 +1,20 @@
+codigo: PROD_ENFERMAGEM_MES
+nome: Atendimentos de enfermagem por vínculo por mês
+dimensao: Pessoas
+modulo: M4
+fonte:
+- SISAB
+- CNES
+formula: Atendimentos individuais de enfermeiros no SISAB no último ano fechado ÷ vínculos de
+  enfermeiro no CNES ÷ meses com produção.
+extrator: prod_enfermagem
+unidade: atendimentos
+periodicidade: anual
+nivel:
+- municipio
+meta:
+  valor: null
+  origem: Sem meta oficial. O gatilho de conferência local fica em parametros/custos.yaml.
+polaridade: maior_melhor
+explicacao_simples: Mostra se o trabalho da enfermagem está sendo registrado. Número muito baixo
+  costuma ser falta de registro no PEC, não falta de trabalho.

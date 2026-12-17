@@ -134,6 +134,8 @@ CARTOES = {  # cartões do Painel 360 por módulo (vêm do módulo ativo – Par
     "M1": ["VAC_PENTA", "NV_7CONS", "OBITOS_TOTAL"],
     "M2": ["COFIN_QUALIDADE", "PREV_PRENATAL"],
     "M6": ["FIN_ASPS", "PLAN_PENDENTES", "FNS_TOTAL"],
+    "M4": ["PROD_ENFERMAGEM_MES"],
+    "M5": ["GASTO_SAUDE_ATEND"],
     "M7": ["SIH_INTERNACOES"],
     "M9": ["COMPRAS_ACIMA_REF"],
 }
@@ -320,6 +322,22 @@ def farmacia(u=Depends(S.usuario_atual), con=Depends(con_dep)):
     par = yaml.safe_load((config.PARAMETROS / "compras.yaml").read_text(encoding="utf-8"))
     return {"itens": P.compras_antecipadas(con), "parametros": par, "referencia": R.compras_referencia_medicamentos(),
             "fonte_referencia": R.fonte("compras/precos_referencia_medicamentos.csv")}
+
+
+@api.get("/m/m4/pessoas")
+def m4_pessoas(u=Depends(S.usuario_atual), con=Depends(con_dep)):
+    from inteligencia import custos as C
+    ativos = MOD.ativos()
+    return {"indicadores": [I.calcular("PROD_ENFERMAGEM_MES")], "pessoas": C.pessoas(con),
+            "alertas": [a for a in A.gerar_alertas(ativos, con) if "M4" in a["modulos"]]}
+
+
+@api.get("/m/m5/custos")
+def m5_custos(u=Depends(S.usuario_atual), con=Depends(con_dep)):
+    from inteligencia import custos as C
+    ativos = MOD.ativos()
+    return {"indicadores": [I.calcular("GASTO_SAUDE_ATEND")], "gasto": C.gasto_saude_real(), "frota": C.frota(con), "tfd": C.tfd(con),
+            "alertas": [a for a in A.gerar_alertas(ativos, con) if "M5" in a["modulos"]]}
 
 
 @api.get("/m/m6/planejamento")

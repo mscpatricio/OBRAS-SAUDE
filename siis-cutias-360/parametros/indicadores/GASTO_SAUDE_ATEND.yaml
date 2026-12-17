@@ -1,0 +1,20 @@
+codigo: GASTO_SAUDE_ATEND
+nome: Despesa com saúde por atendimento registrado na APS
+dimensao: Recursos
+modulo: M5
+fonte:
+- Siconfi (RREO, Anexo 2)
+- SISAB
+formula: Despesa liquidada na função Saúde no ano (RREO, 6º bimestre) ÷ atendimentos individuais
+  e odontológicos registrados no SISAB no mesmo ano.
+extrator: gasto_atend
+unidade: R$
+periodicidade: anual
+nivel:
+- municipio
+meta:
+  valor: null
+  origem: Sem meta oficial. Serve para comparar anos e municípios parecidos.
+polaridade: menor_melhor
+explicacao_simples: Quanto o município gastou com saúde, no ano, para cada atendimento registrado na
+  Atenção Primária. A despesa inclui tudo (remoções, vigilância, gestão), então é uma ordem de grandeza.

@@ -1,0 +1,11 @@
+codigo: CRZ_SUB_REGISTRO
+nome: Profissionais no CNES × atendimentos registrados no SISAB
+modulos:
+- M4
+regra: sub_registro
+prioridade: 2
+fontes:
+- CNES
+- SISAB
+saida: alerta
+parametros: {}

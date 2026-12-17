@@ -1,0 +1,10 @@
+codigo: CRZ_TFD
+nome: Viagens de TFD por especialidade × custo
+modulos:
+- M5
+regra: tfd
+prioridade: 3
+fontes:
+- TFD (demonstração)
+saida: alerta
+parametros: {}

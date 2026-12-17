@@ -52,7 +52,7 @@ def main():
     g = entrar("gestor")
     gerais = ["/meta", "/painel", "/rede", "/alertas", "/indicadores", "/planos", "/modulos", "/relatorios", "/admin/logs",
               "/m/m1/vigilancia", "/m/m2/financiamento", "/m/m3/farmacia", "/m/m6/planejamento", "/m/m7/regulacao",
-              "/m/m8/sala", "/m/m9/compras"]
+              "/m/m8/sala", "/m/m9/compras", "/m/m4/pessoas", "/m/m5/custos"]
     for p in gerais:
         salvar(p, g)
     for i in c.get("/api/indicadores", headers=g).json():

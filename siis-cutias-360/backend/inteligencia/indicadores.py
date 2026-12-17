@@ -181,6 +181,21 @@ def ext_contratos_pncp(f):
             "fonte": R.fonte("compras/contratacoes_cutias_pncp.csv", "Consulta /v1/contratos para os CNPJs da Prefeitura e do FMS retornou vazio")}
 
 
+def ext_gasto_atend(f):
+    from .custos import gasto_saude_real
+    g = gasto_saude_real()
+    s = [{"periodo": str(g["ano"]), "valor": g["por_atendimento_aps"], "numerador": g["despesa_liquidada"], "denominador": g["atendimentos_aps"]}] if g else []
+    return {"serie": s, "fonte": g["fontes"][0] if g else R.fonte("siops/siconfi_rreo_anexo02_funcao_saude_cutias.csv")}
+
+
+def ext_prod_enfermagem(f):
+    from .custos import pessoas
+    p = pessoas()
+    c = next(x for x in p["categorias"] if x["categoria"] == "Enfermeiro")
+    s = [{"periodo": p["ano"], "valor": c["por_vinculo_mes"], "numerador": c["atendimentos_ano"], "denominador": c["vinculos_cnes"]}]
+    return {"serie": s, "fonte": p["fontes"][1]}
+
+
 EXTRATORES = {k[4:]: v for k, v in globals().items() if k.startswith("ext_")}
 
 

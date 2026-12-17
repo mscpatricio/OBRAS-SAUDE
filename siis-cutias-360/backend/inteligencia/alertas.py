@@ -224,6 +224,72 @@ def r_qualidade_reais(cfg, con):
                                  0, [x["fonte"] for x in q[1:]])}
 
 
+_MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"]
+
+
+def _mes_ano(comp: str) -> str:
+    a, m = comp.split("-")
+    return f"{_MESES[int(m) - 1]} de {a}"
+
+
+def r_combustivel(cfg, con):
+    from .custos import frota
+    f = frota(con)
+    fora = [v for v in f["veiculos"] if v["fora_do_padrao"]]
+    if not fora:
+        return None
+    v = fora[0]
+    med = "hora de motor" if v["medida"] == "hora" else "km"
+    return {"titulo": f"Consumo de combustível fora do padrão: {v['identificacao']}",
+            "descricao": (f"Em {_mes_ano(v['ultimo']['competencia'])}, {v['identificacao']} gastou {_fmt(v['ultimo']['taxa'], 1)} litros por {med}, "
+                          f"{_fmt(v['variacao_pct'], 0)}% acima da média dos 12 meses anteriores ({_fmt(v['media'], 1)}), sem aumento das {'horas' if v['medida'] == 'hora' else 'distâncias'} rodadas. "
+                          f"Excesso estimado: {_fmt(v['excesso_litros'])} litros (R$ {_fmt(v['excesso_reais'], 2)})."),
+            "territorio": "Frota", "real": False, "tem_demo": True,
+            "recomendacao": _rec("Consumo acima do limite do diagrama de controle (média + 2 desvios-padrão).",
+                                 "Se for vazamento, motor desregulado ou abastecimento sem uso, o gasto continua todo mês.",
+                                 [_op("Conferir as notas de abastecimento e o diário de bordo do mês", "Sem custo", "7 dias", "Confirma se o litro abastecido foi usado"),
+                                  _op("Revisão do motor e do casco pela oficina contratada", "Conforme contrato de manutenção", "15 dias", "Corrige falha mecânica"),
+                                  _op("Exigir hodômetro/horímetro no abastecimento (controle por cartão)", "Baixo", "30 dias", "Evita que o problema volte")],
+                                 0, [R.fonte("cnes/estabelecimentos_cutias.csv", "Frota e consumo são dados fictícios de demonstração")])}
+
+
+def r_tfd(cfg, con):
+    from .custos import tfd
+    t = tfd(con)
+    if not t["concentrada"]:
+        return None
+    e = t["concentrada"][0]
+    return {"titulo": f"{e['especialidade']} concentra {_fmt(e['fracao'] * 100, 0)}% das viagens de TFD",
+            "descricao": (f"Nos últimos 12 meses foram {_fmt(e['viagens'])} viagens de {e['especialidade'].lower()} "
+                          f"(R$ {_fmt(e['custo'], 2)}), de {_fmt(t['total_viagens_12m'])} viagens de TFD no total."),
+            "territorio": "Município", "real": False, "tem_demo": True,
+            "recomendacao": _rec("Uma única especialidade responde por boa parte das viagens e do gasto com TFD.",
+                                 "O custo segue alto e os pacientes continuam viajando para consultas que poderiam ser feitas perto.",
+                                 [_op(f"Mutirão de {e['especialidade'].lower()} no município, com a SES-AP ou consórcio", "Custo do mutirão (orçar)", "60 a 90 dias", "Reduz viagens da fila acumulada"),
+                                  _op("Teleconsulta/telediagnóstico para triagem antes da viagem", "Baixo (programas federais)", "30 a 60 dias", "Só viaja quem precisa"),
+                                  _op("Manter o fluxo atual", "Nenhum", "—", "Não reduz o gasto")],
+                                 0, [R.fonte("cnes/estabelecimentos_cutias.csv", "Viagens e custos de TFD são dados fictícios de demonstração")])}
+
+
+def r_sub_registro(cfg, con):
+    from .custos import pessoas
+    p = pessoas()
+    sub = [c for c in p["categorias"] if c["possivel_sub_registro"]]
+    if not sub:
+        return None
+    txt = "; ".join(f"{c['categoria'].lower()}: {_fmt(c['atendimentos_ano'])} atendimentos para {c['vinculos_cnes']} vínculos no CNES "
+                    f"({_fmt(c['por_vinculo_mes'], 1)} por vínculo por mês)" for c in sub)
+    return {"titulo": "Produção registrada muito abaixo do número de profissionais",
+            "descricao": f"Em {p['ano']}, {txt}. Médicos registraram {_fmt(p['categorias'][0]['por_vinculo_mes'], 0)} por vínculo por mês.",
+            "territorio": "Município", "real": True,
+            "recomendacao": _rec("Há profissionais cadastrados no CNES com pouca produção registrada no SISAB.",
+                                 "O município perde repasses do componente de qualidade e não sabe quanto atende de verdade.",
+                                 [_op("Conferir no PEC se enfermeiros e dentistas estão registrando o atendimento com o próprio CNS", "Sem custo", "15 dias", "Mostra se é falta de registro ou de atendimento"),
+                                  _op("Atualizar o CNES (vínculos encerrados, carga horária)", "Sem custo", "30 dias", "Ajusta o denominador"),
+                                  _op("Capacitar as equipes no registro de consultas de enfermagem e odontologia", "Horas da coordenação", "30 dias", "Aumenta a produção registrada")],
+                                 0, p["fontes"])}
+
+
 REGRAS = {k[2:]: v for k, v in globals().items() if k.startswith("r_")}
 
 
