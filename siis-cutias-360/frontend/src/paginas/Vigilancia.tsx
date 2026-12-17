@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { CartesianGrid, ComposedChart, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { Estado, GraficoBarras, GraficoSerie, Kpi, NotaFonte, Pagina, Rolavel, Secao, useDados } from '../componentes/ui'
+import { ANIM, AoAparecer, Estado, GraficoBarras, GraficoSerie, Kpi, NotaFonte, Pagina, Rolavel, Secao, useDados } from '../componentes/ui'
 import { fmt, Fonte, Indicador } from '../servicos/api'
 
 type Dados = {
@@ -22,7 +22,7 @@ function PontoAgravo(props: any) {
   if (cx === undefined || cy === undefined || payload.valor === null) return null
   if (payload.parcial) return <circle cx={cx} cy={cy} r={3.5} fill="var(--color-surface)" stroke="var(--color-accent-ink)" strokeWidth={1.5} />
   return payload.fora
-    ? <circle cx={cx} cy={cy} r={5} fill="var(--color-bad)" stroke="var(--color-surface)" strokeWidth={2} />
+    ? <g><circle className="pulso-fora" cx={cx} cy={cy} r={5} fill="none" stroke="var(--color-bad)" strokeWidth={2} /><circle cx={cx} cy={cy} r={5} fill="var(--color-bad)" stroke="var(--color-surface)" strokeWidth={2} /></g>
     : <circle cx={cx} cy={cy} r={2.5} fill="var(--color-accent-ink)" />
 }
 
@@ -31,7 +31,8 @@ function Diagrama({ a }: { a: Agravo }) {
   const texto = (p: PontoD) => `${p.ano}${p.parcial ? ' (parcial, não avaliado)' : ''}: ${fmt(p.valor)} casos` + (p.limite !== null ? `, limite ${fmt(p.limite, 1)}` : '')
   return (
     <figure>
-      <div style={{ height: 240 }} role="img" aria-label={`Diagrama de controle de ${a.agravo}. ${dados.filter((p) => p.valor !== null).map(texto).join('; ')}`}>
+      <div role="img" aria-label={`Diagrama de controle de ${a.agravo}. ${dados.filter((p) => p.valor !== null).map(texto).join('; ')}`}>
+        <AoAparecer altura={240}>
         <ResponsiveContainer width="100%" height="100%">
           <ComposedChart data={dados} margin={{ top: 8, right: 12, bottom: 0, left: 0 }}>
             <CartesianGrid vertical={false} stroke="var(--color-line)" />
@@ -41,11 +42,12 @@ function Diagrama({ a }: { a: Agravo }) {
               formatter={(v: any, n: any) => [v === null ? '–' : fmt(v, n === 'Casos' ? 0 : 1), n]}
               labelFormatter={(l, p: any) => { const x = p?.[0]?.payload; return `${l}${x?.parcial ? ' · ano em curso, parcial' : x?.fora ? ' · acima do limite' : ''}` }}
               contentStyle={{ borderRadius: 8, border: 'none', boxShadow: 'var(--shadow-pop)', fontSize: 13 }} itemStyle={{ color: 'var(--color-ink)' }} />
-            <Line type="step" dataKey="limite" name="Limite" stroke="var(--color-bad)" strokeDasharray="4 3" strokeWidth={1.5} dot={false} connectNulls={false} isAnimationActive={false} />
-            <Line type="step" dataKey="media" name="Média da base" stroke="var(--color-ink-3)" strokeDasharray="2 3" strokeWidth={1} dot={false} connectNulls={false} isAnimationActive={false} />
-            <Line type="linear" dataKey="valor" name="Casos" stroke="var(--color-accent-ink)" strokeWidth={2} dot={<PontoAgravo />} activeDot={{ r: 5 }} connectNulls={false} isAnimationActive={false} />
+            <Line type="step" dataKey="limite" name="Limite" stroke="var(--color-bad)" strokeDasharray="4 3" strokeWidth={1.5} dot={false} connectNulls={false} isAnimationActive={false} className="linha-ref" />
+            <Line type="step" dataKey="media" name="Média da base" stroke="var(--color-ink-3)" strokeDasharray="2 3" strokeWidth={1} dot={false} connectNulls={false} isAnimationActive={false} className="linha-ref" />
+            <Line type="linear" dataKey="valor" name="Casos" stroke="var(--color-accent-ink)" strokeWidth={2} dot={<PontoAgravo />} activeDot={{ r: 5 }} connectNulls={false} {...ANIM} />
           </ComposedChart>
         </ResponsiveContainer>
+        </AoAparecer>
       </div>
       <figcaption className="flex flex-wrap gap-x-4 gap-y-1 mt-2 text-caption text-ink-2">
         <span className="inline-flex items-center gap-1.5"><span className="inline-block w-3 h-0.5 bg-accent-ink" />Casos notificados</span>
@@ -111,7 +113,7 @@ export default function Vigilancia() {
               </select>
             </div>
           </div>
-          <Diagrama a={ag} />
+          <Diagrama key={ag.agravo} a={ag} />
           {ag.nota && <p className="text-caption text-ink-2 mt-2">{ag.nota}</p>}
           <div className="mt-2"><NotaFonte fonte={ag.fonte} /></div>
         </div>

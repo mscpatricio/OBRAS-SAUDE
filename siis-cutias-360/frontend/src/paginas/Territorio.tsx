@@ -1,7 +1,7 @@
 import { Fragment, useMemo, useState } from 'react'
 import L from 'leaflet'
 import { CircleMarker, GeoJSON, MapContainer, Marker, Polyline, TileLayer, Tooltip as Dica, useMap } from 'react-leaflet'
-import { Estado, Pagina, Rolavel, Secao, SeloDemo, useDados } from '../componentes/ui'
+import { Estado, Pagina, Revelar, Rolavel, Secao, SeloDemo, useDados } from '../componentes/ui'
 import { ESTATICO, fmt, Fonte } from '../servicos/api'
 
 // ---------------------------------------------------------------- tipos (resposta de /rede)
@@ -290,9 +290,9 @@ function PainelAcesso({ acesso, conferida, setConferida, nota, faixas, total }: 
       </div>
       <figure>
         <figcaption className="sr-only">Moradores por distância em linha reta até a sala de vacina mais próxima</figcaption>
-        <div className="flex h-4 rounded overflow-hidden gap-[2px]" aria-hidden="true">
-          {partes.map((p) => <span key={p.k} className="barra-cresce h-full" style={{ width: `${(acesso.faixas[p.k] / total) * 100}%`, background: p.cor }} />)}
-        </div>
+        <Revelar className="flex h-4 rounded overflow-hidden gap-[2px]">
+          {partes.map((p) => <span key={p.k} className="barra-cresce h-full" aria-hidden="true" style={{ width: `${(acesso.faixas[p.k] / total) * 100}%`, background: p.cor }} />)}
+        </Revelar>
         <dl className="mt-3 space-y-1.5">
           {partes.map((p) => (
             <div key={p.k} className="flex items-center gap-2">
@@ -394,6 +394,7 @@ function Populacao({ terr }: { terr: Territorio }) {
         <figure className="card p-5">
           <figcaption className="font-medium mb-3">Pirâmide etária</figcaption>
           <table className="sr-only"><caption>Pirâmide etária por sexo</caption><thead><tr><th>Idade</th><th>Homens</th><th>Mulheres</th></tr></thead><tbody>{terr.piramide.map((p) => <tr key={p.faixa}><td>{p.faixa}</td><td>{p.homens}</td><td>{p.mulheres}</td></tr>)}</tbody></table>
+          <Revelar>
           <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] gap-x-2 gap-y-[3px] text-caption" aria-hidden="true">
             <span className="text-end text-ink-3 pb-1">Homens</span><span className="text-ink-3 pb-1 text-center">Idade</span><span className="text-ink-3 pb-1">Mulheres</span>
             {[...terr.piramide].reverse().map((p, k) => (
@@ -404,6 +405,7 @@ function Populacao({ terr }: { terr: Territorio }) {
               </div>
             ))}
           </div>
+          </Revelar>
         </figure>
       </div>
     </Secao>

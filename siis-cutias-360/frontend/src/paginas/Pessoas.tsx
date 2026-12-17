@@ -1,6 +1,6 @@
 import { useMeta } from '../App'
 import { CartaoAlerta, PODE_PLANEJAR } from '../componentes/alerta'
-import { Estado, NotaFonte, Pagina, Rolavel, Secao, SeloDemo, useDados } from '../componentes/ui'
+import { Estado, NotaFonte, Pagina, Revelar, Rolavel, Secao, SeloDemo, useDados } from '../componentes/ui'
 import { Alerta, fmt, Fonte, Indicador, moeda } from '../servicos/api'
 
 type Categoria = {
@@ -37,6 +37,7 @@ export default function Pessoas() {
           <span className="relative h-4"><span className="absolute -translate-x-1/2 whitespace-nowrap" style={{ insetInlineStart: `${(gatilho / escala) * 100}%` }}>gatilho {gatilho}</span></span>
           <span />
         </div>
+        <Revelar>
         <ul className="space-y-4" aria-label="Atendimentos por vínculo por mês, por categoria">
           {p.categorias.map((c, k) => (
             <li key={c.categoria} className="grid grid-cols-[1fr_auto] sm:grid-cols-[11rem_1fr_11rem] gap-x-4 gap-y-1 items-center">
@@ -56,6 +57,7 @@ export default function Pessoas() {
             </li>
           ))}
         </ul>
+        </Revelar>
         <p className="text-caption text-ink-2 mt-4 max-w-[70ch]">{p.nota}</p>
         <div className="mt-2 space-y-1">{p.fontes.map((f) => <NotaFonte key={f.arquivo} fonte={f} />)}</div>
       </Secao>

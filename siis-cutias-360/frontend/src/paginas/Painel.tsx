@@ -1,7 +1,7 @@
 import { Area, CartesianGrid, ComposedChart, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { useMeta } from '../App'
 import { CartaoAlerta, PODE_PLANEJAR } from '../componentes/alerta'
-import { ANIM, Estado, Kpi, NotaFonte, Pagina, Secao, useDados } from '../componentes/ui'
+import { ANIM, AoAparecer, Estado, Kpi, NotaFonte, Pagina, Secao, useDados } from '../componentes/ui'
 import { lazy, Suspense } from 'react'
 import { Alerta, competencia, data, fmt, Indicador } from '../servicos/api'
 
@@ -77,18 +77,20 @@ function Previsao({ p }: { p: Painel['previsao_atendimentos'] }) {
     <Secao titulo="Atendimentos na Atenção Primária: próximos 6 meses" descricao={`Previsão em faixa, não em número exato. Nos testes com meses passados, a previsão errou em média ${fmt(p.erro_medio_pct, 0)}%.`}>
       <div className="card p-5">
         <p className="text-ink-2 mb-3">Para {competencia(prox.periodo)}, o esperado é entre <strong className="num font-semibold text-ink">{fmt(prox.min)}</strong> e <strong className="num font-semibold text-ink">{fmt(prox.max)}</strong> atendimentos individuais.</p>
-        <div className="h-[260px]" role="img" aria-label={`Atendimentos mensais dos últimos 18 meses e previsão para os próximos 6, entre ${fmt(prox.min)} e ${fmt(prox.max)} no primeiro mês`}>
+        <div role="img" aria-label={`Atendimentos mensais dos últimos 18 meses e previsão para os próximos 6, entre ${fmt(prox.min)} e ${fmt(prox.max)} no primeiro mês`}>
+          <AoAparecer altura={260}>
           <ResponsiveContainer width="100%" height="100%">
             <ComposedChart data={d} margin={{ top: 8, right: 12, bottom: 0, left: 0 }}>
               <CartesianGrid vertical={false} stroke="var(--color-line)" />
               <XAxis dataKey="periodo" tickFormatter={competencia} tick={{ fontSize: 12, fill: 'var(--color-ink-3)' }} tickLine={false} axisLine={{ stroke: 'var(--color-line-strong)' }} minTickGap={16} />
               <YAxis tick={{ fontSize: 12, fill: 'var(--color-ink-3)' }} tickLine={false} axisLine={false} width={48} />
               <Tooltip labelFormatter={(l) => competencia(String(l))} formatter={(v: any, n: any) => [Array.isArray(v) ? `${fmt(v[0])} a ${fmt(v[1])}` : fmt(v), n === 'faixa' ? 'Faixa provável' : n === 'real' ? 'Registrado' : 'Previsto']} contentStyle={{ borderRadius: 8, border: 'none', boxShadow: 'var(--shadow-pop)', fontSize: 13 }} itemStyle={{ color: 'var(--color-ink)' }} />
-              <Area dataKey="faixa" stroke="none" fill="var(--color-accent-soft)" {...ANIM} animationBegin={1000} animationDuration={500} />
+              <Area dataKey="faixa" stroke="none" fill="var(--color-accent-soft)" {...ANIM} animationBegin={ANIM.animationBegin + ANIM.animationDuration} animationDuration={500} />
               <Line dataKey="real" stroke="var(--color-accent-ink)" strokeWidth={2} dot={false} {...ANIM} />
-              <Line dataKey="previsto" stroke="var(--color-accent-ink)" strokeWidth={2} strokeDasharray="5 4" dot={false} {...ANIM} animationBegin={1000} animationDuration={500} />
+              <Line dataKey="previsto" stroke="var(--color-accent-ink)" strokeWidth={2} strokeDasharray="5 4" dot={false} {...ANIM} animationBegin={ANIM.animationBegin + ANIM.animationDuration} animationDuration={500} />
             </ComposedChart>
           </ResponsiveContainer>
+          </AoAparecer>
         </div>
         <div className="flex flex-wrap gap-x-4 gap-y-1 mt-2 text-caption text-ink-2">
           <span className="inline-flex items-center gap-1.5"><span className="inline-block w-4 h-0.5 bg-accent-ink" />Registrado</span>

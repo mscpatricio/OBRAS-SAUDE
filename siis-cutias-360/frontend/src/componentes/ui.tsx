@@ -1,4 +1,4 @@
-import { ReactNode, useCallback, useEffect, useId, useState } from 'react'
+import { ReactNode, useCallback, useEffect, useId, useRef, useState } from 'react'
 import { CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis, Bar, BarChart } from 'recharts'
 import { competencia, ErroApi, fmt, Fonte, get, Indicador, Ponto, valorIndicador } from '../servicos/api'
 
@@ -139,10 +139,11 @@ export function Variacao({ v, polaridade, neutra }: { v: number | null; polarida
 export function Kpi({ i, compacto }: { i: Indicador; compacto?: boolean }) {
   const meta = i.meta?.valor
   const numerico = typeof i.atual.valor === 'number' ? i.atual.valor : null
-  const contado = useContagem(numerico)
+  const [ref, visto] = useNaTela<HTMLElement>(0.4)
+  const contado = useContagem(numerico, 600, visto)
   const mostrado = numerico === null ? valorIndicador(i) : valorIndicador({ ...i, atual: { ...i.atual, valor: contado === numerico ? numerico : Math.round((contado ?? 0) * 10) / 10 } })
   return (
-    <article className="card p-4 flex flex-col gap-2 min-w-0">
+    <article ref={ref} className="card p-4 flex flex-col gap-2 min-w-0">
       <div className="flex items-start justify-between gap-2">
         <h3 className="text-ink-2 font-medium leading-snug min-w-0">{i.nome}</h3>
       </div>
@@ -159,7 +160,7 @@ export function Kpi({ i, compacto }: { i: Indicador; compacto?: boolean }) {
         <Semaforo s={i.semaforo} />
         <Variacao v={i.variacao_pct} polaridade={i.polaridade} neutra={i.semaforo === 'cinza'} />
       </div>
-      {!compacto && i.serie.length > 2 && typeof i.serie[0].valor === 'number' && <Mini serie={i.serie} />}
+      {!compacto && i.serie.length > 2 && typeof i.serie[0].valor === 'number' && (visto ? <Mini serie={i.serie} /> : <div className="h-10" aria-hidden="true" />)}
       <div className="mt-auto pt-1"><NotaFonte fonte={i.fonte} extra={<p>Ficha técnica: <a className="link" href={`#/indicadores?c=${i.codigo}`}>{i.codigo}</a></p>} /></div>
     </article>
   )
@@ -171,7 +172,7 @@ function Mini({ serie }: { serie: Ponto[] }) {
     <div className="h-10 -mx-1" aria-hidden="true">
       <ResponsiveContainer width="100%" height="100%">
         <LineChart data={d} margin={{ top: 4, right: 4, bottom: 4, left: 4 }}>
-          <Line type="monotone" dataKey="v" stroke="var(--color-accent-ink)" strokeWidth={1.5} dot={false} {...ANIM} animationBegin={500} />
+          <Line type="monotone" dataKey="v" stroke="var(--color-accent-ink)" strokeWidth={1.5} dot={false} {...ANIM} animationBegin={400} />
         </LineChart>
       </ResponsiveContainer>
     </div>
@@ -179,16 +180,52 @@ function Mini({ serie }: { serie: Ponto[] }) {
 }
 
 // ---------------------------------------------------------------- gráficos
-// Animação de entrada dos gráficos: desenha a linha / cresce a barra uma vez ao abrir a tela.
-// Respeita "reduzir movimento" do sistema operacional.
+// Os gráficos animam quando entram na tela, não quando a página abre: assim a linha se desenha
+// e a barra cresce à vista de quem rolou até ela. Respeita "reduzir movimento" do sistema.
+// Tempos: linha 700 ms, barra 500 ms, troca de dados 300 ms; rótulos chegam depois do dado.
 export const SEM_MOVIMENTO = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
-export const ANIM = { isAnimationActive: !SEM_MOVIMENTO, animationDuration: 900, animationEasing: 'ease-out' as const, animationBegin: 250 }
+export const ANIM = { isAnimationActive: !SEM_MOVIMENTO, animationDuration: 700, animationEasing: 'ease-out' as const, animationBegin: 150 }
+export const ANIM_BARRA = { ...ANIM, animationDuration: 500 }
 
-/** Número que sobe até o valor final ao aparecer (600 ms, ease-out). */
-export function useContagem(alvo: number | null, ms = 600) {
+const sempreVisivel = () => SEM_MOVIMENTO || typeof IntersectionObserver === 'undefined'
+
+/** Diz se o elemento já entrou na tela (uma vez só). Na impressão, tudo conta como visto. */
+export function useNaTela<T extends Element>(limiar = 0.25) {
+  const ref = useRef<T>(null)
+  const [visto, setVisto] = useState(sempreVisivel)
+  useEffect(() => {
+    if (visto) return
+    const ver = () => setVisto(true)
+    addEventListener('beforeprint', ver)
+    const el = ref.current
+    let io: IntersectionObserver | undefined
+    if (el) {
+      io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) ver() }, { threshold: limiar })
+      io.observe(el)
+    }
+    return () => { io?.disconnect(); removeEventListener('beforeprint', ver) }
+  }, [visto, limiar])
+  return [ref, visto] as const
+}
+
+/** Monta o gráfico só quando ele aparece, guardando a altura para a página não pular. */
+export function AoAparecer({ altura, children }: { altura: number | string; children: ReactNode }) {
+  const [ref, visto] = useNaTela<HTMLDivElement>()
+  return <div ref={ref} style={{ height: altura }}>{visto ? children : null}</div>
+}
+
+/** Segura as barras em CSS (.barra-cresce, .barra-cresce-x) paradas até o bloco aparecer. */
+export function Revelar({ children, className = '' }: { children: ReactNode; className?: string }) {
+  const [ref, visto] = useNaTela<HTMLDivElement>()
+  return <div ref={ref} className={className} data-espera={visto ? undefined : ''}>{children}</div>
+}
+
+/** Número que sobe até o valor final quando `ativo` (600 ms, ease-out). */
+export function useContagem(alvo: number | null, ms = 600, ativo = true) {
   const [v, setV] = useState(SEM_MOVIMENTO || alvo === null ? alvo : 0)
   useEffect(() => {
     if (alvo === null || SEM_MOVIMENTO) { setV(alvo); return }
+    if (!ativo) return
     let raf = 0
     const t0 = performance.now()
     const passo = (t: number) => {
@@ -198,7 +235,7 @@ export function useContagem(alvo: number | null, ms = 600) {
     }
     raf = requestAnimationFrame(passo)
     return () => cancelAnimationFrame(raf)
-  }, [alvo])
+  }, [alvo, ativo])
   return v
 }
 // Séries: verde Cutias, azul Araguari, ouro do brasão (escurecido p/ 3:1), neutro
@@ -220,7 +257,8 @@ export function GraficoSerie({ series, meta, unidade, altura = 240, rotulo }: {
   const fmtV = (v: any) => (unidade === 'R$' ? new Intl.NumberFormat('pt-BR', { notation: 'compact', maximumFractionDigits: 1 }).format(v) : fmt(v, 0)) + (unidade === '%' ? '%' : '')
   return (
     <figure>
-      <div style={{ height: altura }} role="img" aria-label={rotulo}>
+      <div role="img" aria-label={rotulo}>
+        <AoAparecer altura={altura}>
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={dados} margin={{ top: 8, right: 12, bottom: 0, left: 0 }}>
             <CartesianGrid vertical={false} stroke="var(--color-line)" />
@@ -233,6 +271,7 @@ export function GraficoSerie({ series, meta, unidade, altura = 240, rotulo }: {
             ))}
           </LineChart>
         </ResponsiveContainer>
+        </AoAparecer>
       </div>
       {series.length > 1 && (
         <figcaption className="flex flex-wrap gap-x-4 gap-y-1 mt-2 text-caption text-ink-2">
@@ -247,16 +286,18 @@ export function GraficoSerie({ series, meta, unidade, altura = 240, rotulo }: {
 
 export function GraficoBarras({ dados, chave, valor, rotulo, altura = 260, formato }: { dados: any[]; chave: string; valor: string; rotulo: string; altura?: number; formato?: (v: number) => string }) {
   return (
-    <div style={{ height: altura }} role="img" aria-label={rotulo}>
+    <div role="img" aria-label={rotulo}>
+      <AoAparecer altura={altura}>
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={dados} layout="vertical" margin={{ top: 0, right: 24, bottom: 0, left: 0 }}>
           <CartesianGrid horizontal={false} stroke="var(--color-line)" />
           <XAxis type="number" tick={{ fontSize: 12, fill: 'var(--color-ink-3)' }} tickLine={false} axisLine={false} tickFormatter={(v) => (formato ? formato(v) : fmt(v))} />
           <YAxis type="category" dataKey={chave} width={170} tick={{ fontSize: 12, fill: 'var(--color-ink-2)' }} tickLine={false} axisLine={false} />
           <Tooltip formatter={(v: any) => (formato ? formato(v) : fmt(v))} contentStyle={{ borderRadius: 8, border: 'none', boxShadow: 'var(--shadow-pop)', fontSize: 13 }} itemStyle={{ color: 'var(--color-ink)' }} cursor={{ fill: 'var(--color-hover)' }} />
-          <Bar dataKey={valor} fill="var(--color-accent-ink)" radius={[0, 4, 4, 0]} {...ANIM} />
+          <Bar dataKey={valor} fill="var(--color-accent-ink)" radius={[0, 4, 4, 0]} {...ANIM_BARRA} />
         </BarChart>
       </ResponsiveContainer>
+      </AoAparecer>
     </div>
   )
 }

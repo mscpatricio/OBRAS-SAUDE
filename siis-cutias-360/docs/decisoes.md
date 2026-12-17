@@ -72,3 +72,8 @@ Registro curto do que foi decidido no MVP, por quê e o que muda na implantaçã
   - funciona instalada como aplicativo (PWA), com cópia local para uso sem internet.
 - **Motivo:** quem usa o sistema são gestores e equipes, muitas vezes no celular e com internet instável no interior.
 - **Consequência:** todas as telas passam no axe (WCAG 2 AA) e funcionam com 320 px de largura.
+
+## 12. Gráficos animam quando entram na tela
+- **Decisão:** cada gráfico só é montado (e anima) quando aparece na tela. A linha se desenha em 700 ms e as barras crescem em 500 ms. Linhas de meta, média e limite chegam depois do dado. Um ponto fora do padrão abre um anel duas vezes.
+- **Motivo:** animar ao abrir a página fazia a animação acabar antes de alguém rolar até o gráfico. Movimento só tem valor se mostra a ordem da leitura: primeiro o dado, depois a régua, por fim o que foge do padrão.
+- **Consequência:** com "reduzir movimento" ligado no aparelho, tudo aparece pronto, sem animação. Na impressão, todos os gráficos são montados.

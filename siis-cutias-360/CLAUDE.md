@@ -34,5 +34,6 @@ Todo texto deve estar em português do Brasil: telas, mensagens de erro, coment�
   2. `rm -f ../frontend/public/snapshot/*.docx`
   3. `cd ../frontend && npm run build:estatico`
 - Tela nova: crie uma rota preguiçosa em `App.tsx`, um item em `componentes/navegacao.tsx` e, se ela pertencer a um módulo, o endpoint em `/api/m/<modulo>/...` e o mapeamento no modo estático de `servicos/api.ts` e em `exportar_snapshot.py`.
+- Gráfico novo: envolva em `AoAparecer` (anima quando entra na tela) e use `ANIM` / `ANIM_BARRA`. Barras em CSS (`.barra-cresce-x`) ficam dentro de `Revelar`. Ponto fora do padrão leva o anel `.pulso-fora`. Nada disso roda com "reduzir movimento".
 - Confira cada tela em 1280 px e 320 px: sem rolagem lateral e sem erros no console.
 - Não altere os arquivos da raiz do repositório (`../`); eles são de outro projeto.

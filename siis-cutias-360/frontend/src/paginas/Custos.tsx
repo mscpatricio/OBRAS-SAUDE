@@ -1,7 +1,7 @@
 import { CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { useMeta } from '../App'
 import { CartaoAlerta, PODE_PLANEJAR } from '../componentes/alerta'
-import { Estado, GraficoBarras, GraficoSerie, NotaFonte, Pagina, Secao, SeloDemo, useContagem, useDados } from '../componentes/ui'
+import { ANIM, AoAparecer, Estado, GraficoBarras, GraficoSerie, NotaFonte, Pagina, Secao, SeloDemo, useContagem, useDados, useNaTela } from '../componentes/ui'
 import { Alerta, competencia, fmt, Fonte, Indicador, moeda } from '../servicos/api'
 
 type Mes = { competencia: string; litros: number; uso: number; taxa: number; fora: boolean }
@@ -30,9 +30,10 @@ const escala = (v: Veiculo) => (v.medida === 'km' ? 100 : 1)
 const unidadeTaxa = (v: Veiculo) => (v.medida === 'km' ? 'L/100 km' : 'L/hora')
 
 function Cifra({ rotulo, valor, formato, detalhe }: { rotulo: string; valor: number; formato: (v: number) => string; detalhe?: string }) {
-  const v = useContagem(valor)
+  const [ref, visto] = useNaTela<HTMLDivElement>(0.4)
+  const v = useContagem(valor, 600, visto)
   return (
-    <div className="p-4">
+    <div ref={ref} className="p-4">
       <p className="text-caption text-ink-3">{rotulo}</p>
       <p className="num text-figure font-semibold">{formato(v ?? valor)}</p>
       {detalhe && <p className="text-caption text-ink-3 mt-0.5">{detalhe}</p>}
@@ -44,7 +45,7 @@ function Ponto(props: any) {
   const { cx, cy, payload } = props
   if (cx === undefined || cy === undefined) return null
   return payload.fora
-    ? <circle cx={cx} cy={cy} r={5} fill="var(--color-bad)" stroke="var(--color-surface)" strokeWidth={2} />
+    ? <g><circle className="pulso-fora" cx={cx} cy={cy} r={5} fill="none" stroke="var(--color-bad)" strokeWidth={2} /><circle cx={cx} cy={cy} r={5} fill="var(--color-bad)" stroke="var(--color-surface)" strokeWidth={2} /></g>
     : <circle cx={cx} cy={cy} r={2.5} fill="var(--color-accent-ink)" />
 }
 
@@ -75,7 +76,8 @@ function Diagrama({ v }: { v: Veiculo }) {
         {' '}({v.variacao_pct > 0 ? '+' : ''}{fmt(v.variacao_pct, 0)}% sobre a média de {f(media)})
         {v.fora_do_padrao && <> · excesso de <span className="num font-semibold text-bad">{fmt(v.excesso_litros, 0)} L ({moeda(v.excesso_reais)})</span></>}
       </p>
-      <div className="mt-3" style={{ height: 170 }} role="img" aria-label={`Consumo de ${v.identificacao} em ${unidadeTaxa(v)} por mês, com média ${f(media)} e limite ${f(limite)}. Último mês: ${f(v.ultimo.taxa * k)}.`}>
+      <div className="mt-3" role="img" aria-label={`Consumo de ${v.identificacao} em ${unidadeTaxa(v)} por mês, com média ${f(media)} e limite ${f(limite)}. Último mês: ${f(v.ultimo.taxa * k)}.`}>
+        <AoAparecer altura={170}>
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={dados} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
             <CartesianGrid vertical={false} stroke="var(--color-line)" />
@@ -87,9 +89,10 @@ function Diagrama({ v }: { v: Veiculo }) {
               contentStyle={{ borderRadius: 8, border: 'none', boxShadow: 'var(--shadow-pop)', fontSize: 13 }} itemStyle={{ color: 'var(--color-ink)' }} />
             <ReferenceLine y={media} stroke="var(--color-ink-3)" strokeDasharray="4 4" label={{ value: 'Média', position: 'insideBottomRight', fontSize: 11, fill: 'var(--color-ink-2)' }} />
             <ReferenceLine y={limite} stroke="var(--color-bad)" strokeDasharray="2 3" label={{ value: 'Limite', position: 'insideTopLeft', fontSize: 11, fill: 'var(--color-bad)' }} />
-            <Line type="linear" dataKey="valor" stroke="var(--color-accent-ink)" strokeWidth={2} dot={<Ponto />} activeDot={{ r: 5 }} isAnimationActive={false} />
+            <Line type="linear" dataKey="valor" stroke="var(--color-accent-ink)" strokeWidth={2} dot={<Ponto />} activeDot={{ r: 5 }} {...ANIM} />
           </LineChart>
         </ResponsiveContainer>
+        </AoAparecer>
       </div>
       <p className="text-caption text-ink-3 mt-2">Gasto nos últimos 12 meses: <span className="num text-ink-2">{moeda(v.gasto_12m)}</span></p>
     </article>
