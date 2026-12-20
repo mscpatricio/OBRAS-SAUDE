@@ -1,0 +1,1 @@
+Áudios sintéticos para testes da transcrição, gerados com a voz Piper `pt_BR-faber-medium` (adulto, não é voz de jovem) e convertidos para Opus a 16 kbit/s. `silencio.webm` é silêncio gerado pelo ffmpeg. Nenhum áudio de pessoa real.

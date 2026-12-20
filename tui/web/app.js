@@ -7,6 +7,7 @@ const estado = {
   ws: null,
   modo: "inicio", // inicio | cadastro | consulta
   criancaId: localStorage.getItem("tui:criancaId"),
+  chave: localStorage.getItem("tui:chave"),
   nome: localStorage.getItem("tui:nome") || "",
   perguntaAtual: null,
   stream: null,
@@ -38,8 +39,19 @@ function falar(texto) {
 }
 
 /* ------------------------------ escuta (STT) ------------------------------ */
+// Padrão: o celular grava a fala em Opus e o servidor do Tuí transcreve (nada vai a terceiros).
+// "navegador": Web Speech API, só para demonstração; no Chrome o áudio vai ao fornecedor do navegador.
 const Reconhecimento = window.SpeechRecognition || window.webkitSpeechRecognition;
+estado.stt = "servidor";
+const pedidosDeTranscricao = new Map();
+let proximoPedido = 1;
+
 function ouvirUmaVez() {
+  if (estado.stt === "navegador") return ouvirNoNavegador();
+  return gravarFala().then(transcreverNoServidor).catch(() => null);
+}
+
+function ouvirNoNavegador() {
   return new Promise((ok) => {
     if (!Reconhecimento) {
       const t = window.prompt("Este navegador não reconhece voz. Escreva o que foi dito:");
@@ -61,8 +73,77 @@ function ouvirUmaVez() {
   });
 }
 
+const FORMATOS = ["audio/webm;codecs=opus", "audio/ogg;codecs=opus", "audio/mp4"];
+
+/**
+ * Grava uma fala: começa no toque, termina sozinha depois de 1,2 s de silêncio
+ * (ou no segundo toque, ou em 15 s). Sem voz em 5 s, desiste.
+ */
+async function gravarFala() {
+  sintese?.cancel();
+  const s = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+  const mimeType = FORMATOS.find((f) => window.MediaRecorder?.isTypeSupported(f));
+  const rec = new MediaRecorder(s, { ...(mimeType ? { mimeType } : {}), audioBitsPerSecond: 16000 });
+  const partes = [];
+  rec.ondataavailable = (e) => e.data.size && partes.push(e.data);
+
+  const ac = new AudioContext();
+  const an = ac.createAnalyser();
+  an.fftSize = 1024;
+  ac.createMediaStreamSource(s).connect(an);
+  const buf = new Float32Array(an.fftSize);
+  const limiar = Math.max(Number(localStorage.getItem("tui:ruido") || 0.01) * 3, 0.02);
+
+  const fim = new Promise((ok) => (rec.onstop = ok));
+  rec.start(250);
+  $("ouvi").textContent = "Ouvindo…";
+  const inicio = performance.now();
+  let falou = false;
+  let ultimoSom = inicio;
+  let parar = false;
+  estado.pararGravacao = () => (parar = true);
+  while (!parar) {
+    await new Promise((r) => setTimeout(r, 50));
+    an.getFloatTimeDomainData(buf);
+    let soma = 0;
+    for (const x of buf) soma += x * x;
+    const agora = performance.now();
+    if (Math.sqrt(soma / buf.length) > limiar) {
+      falou = true;
+      ultimoSom = agora;
+    }
+    if (falou && agora - ultimoSom > 1200) break;
+    if (!falou && agora - inicio > 5000) break;
+    if (agora - inicio > 15000) break;
+  }
+  estado.pararGravacao = null;
+  rec.stop();
+  await fim;
+  s.getTracks().forEach((t) => t.stop());
+  ac.close();
+  if (!falou && !parar) return null;
+  return new Blob(partes, { type: rec.mimeType });
+}
+
+async function transcreverNoServidor(blob) {
+  if (!blob || !blob.size) return null;
+  $("ouvi").textContent = "Entendendo…";
+  const bytes = new Uint8Array(await blob.arrayBuffer());
+  let bin = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  await conectar();
+  const id = proximoPedido++;
+  const resposta = new Promise((ok) => {
+    pedidosDeTranscricao.set(id, ok);
+    setTimeout(() => pedidosDeTranscricao.delete(id) && ok(null), 30000);
+  });
+  enviar({ tipo: "transcrever", id, audio: btoa(bin) });
+  const r = await resposta;
+  return r && !r.erro && r.texto ? { texto: r.texto, confianca: r.confianca } : null;
+}
+
 async function botaoFalar(falante, botao) {
-  if (estado.falando) return;
+  if (estado.falando) return estado.pararGravacao?.(); // segundo toque termina a fala
   estado.falando = true;
   botao.setAttribute("aria-pressed", "true");
   const r = await ouvirUmaVez();
@@ -97,6 +178,7 @@ function conectar() {
   });
 }
 function enviar(obj) {
+  if (obj.criancaId) obj = { ...obj, chave: estado.chave };
   estado.ws?.readyState === WebSocket.OPEN && estado.ws.send(JSON.stringify(obj));
 }
 
@@ -116,6 +198,15 @@ const NOMES_ETAPA = {
 let correnteVoz = Promise.resolve();
 function tratar(e) {
   switch (e.tipo) {
+    case "ola":
+      estado.stt = e.stt === "navegador" ? "navegador" : "servidor";
+      break;
+    case "transcricao": {
+      const ok = pedidosDeTranscricao.get(e.id);
+      pedidosDeTranscricao.delete(e.id);
+      ok?.(e);
+      break;
+    }
     case "fala":
       correnteVoz = correnteVoz.then(() => falar(e.texto));
       if (estado.medidaPendente) {
@@ -161,6 +252,10 @@ function tratar(e) {
         estado.criancaId = e.criancaId;
         localStorage.setItem("tui:criancaId", e.criancaId);
       }
+      if (e.chave) {
+        estado.chave = e.chave;
+        localStorage.setItem("tui:chave", e.chave);
+      }
       if (e.apelido) {
         estado.nome = e.apelido;
         localStorage.setItem("tui:nome", e.apelido);
@@ -192,9 +287,11 @@ function tratar(e) {
       correnteVoz = correnteVoz.then(() => falar("Pronto. O arquivo com todos os dados foi baixado no celular."));
       break;
     }
+    case "nao_autorizado":
     case "dados_apagados":
-      for (const k of ["tui:criancaId", "tui:nome", "tui:tarefas"]) localStorage.removeItem(k);
-      estado.criancaId = null;
+      for (const k of ["tui:criancaId", "tui:nome", "tui:tarefas", "tui:chave"]) localStorage.removeItem(k);
+      estado.criancaId = estado.chave = null;
+      if (e.texto) correnteVoz = correnteVoz.then(() => falar(e.texto));
       estado.nome = "";
       $("nome-crianca").textContent = "hoje";
       correnteVoz.then(() => irPara("inicio"));

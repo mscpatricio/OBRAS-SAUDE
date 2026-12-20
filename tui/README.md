@@ -18,9 +18,11 @@ O roteiro original previa 2 a 12 anos. Por decisão do projeto, o serviço atend
 ```bash
 cd tui
 npm install
-npm test          # 215 testes: semáforo, clínica, avaliação, consulta, Modo Ponto, filtro, cadastro, reavaliação, validação, painel e laço do modelo
+npm test          # 220 testes (1 só com TUI_TESTE_WHISPER=1): semáforo, clínica, avaliação, consulta, Modo Ponto, filtro, cadastro, reavaliação, validação, painel e laço do modelo
 npm start         # http://localhost:8787
 ```
+
+Precisa de `ffmpeg` instalado. Na primeira execução, o servidor baixa o modelo de transcrição (Whisper small, algumas centenas de MB) para o cache; depois roda sem internet para a transcrição. `TUI_TESTE_WHISPER=1 npm test` inclui o teste com o modelo de verdade.
 
 Sem credencial da API, o servidor roda em **modo sem modelo**: cadastro, semáforo, relógio, ferramentas e documentos funcionam, e o Tuí responde com falas fixas do roteiro. Para a consulta conduzida pelo Claude:
 
@@ -29,7 +31,7 @@ ant auth login   # ou defina ANTHROPIC_API_KEY
 TUI_USAR_PERFIL_ANT=1 npm start   # se usou ant auth login
 ```
 
-Variáveis: `TUI_MODELO` (padrão `claude-opus-5-5`), `TUI_ESFORCO` (`low`, padrão, para resposta rápida por voz), `TUI_MODO_PESQUISA=1` (libera fichas do Receituário ainda não revisadas), `TUI_ARQUIVO_DADOS`, `PORT`, `TUI_PAINEL_TOKEN` (liga o painel do gestor em `/painel.html`; sem ele, o painel fica desligado).
+Variáveis: `TUI_MODELO` (padrão `claude-opus-5-5`), `TUI_ESFORCO` (`low`, padrão, para resposta rápida por voz), `TUI_MODO_PESQUISA=1` (libera fichas do Receituário ainda não revisadas), `TUI_ARQUIVO_DADOS`, `PORT`, `TUI_PAINEL_TOKEN` (liga o painel do gestor em `/painel.html`; sem ele, o painel fica desligado), `TUI_STT_MODELO` (padrão `onnx-community/whisper-small`), `TUI_MODELOS_DIR` (onde guardar o modelo), `TUI_STT=navegador` (volta à Web Speech API; **só para demonstração**: no Chrome, o áudio vai ao fornecedor do navegador).
 
 O pedido ao Claude usa streaming, cache de prompt, mensagens de sistema no meio da conversa para o relógio da consulta e `fallbacks: "default"` (se o modelo principal recusar um pedido por regra de segurança, a própria API tenta outro modelo na mesma chamada). Para desligar o fallback, retire `betas` e `fallbacks` em `src/consulta/orquestrador.ts`.
 
@@ -63,7 +65,7 @@ A cada fala, do adulto ou do jovem, o semáforo roda **antes** do Claude. Sinal 
 
 | Fase | Situação |
 |---|---|
-| 1 Fundação | Parcial. Servidor WebSocket, cadastro inteiro por voz com consentimento falado, PWA leve com tarefas guardadas no aparelho. **Falta:** STT e TTS dedicados no servidor (hoje é a Web Speech API do navegador), áudio Opus, medição de latência e de custo por consulta. |
+| 1 Fundação | Parcial. Servidor WebSocket, cadastro inteiro por voz com consentimento falado, PWA leve com tarefas guardadas no aparelho. Fala gravada no celular em Opus (cerca de 2 kB por segundo), com fim automático no silêncio, e transcrita no próprio servidor por Whisper local (`src/voz/transcricao.ts`): o áudio não vai a terceiros nem ao disco. Chave do aparelho emitida no cadastro. **Falta:** voz do Tuí (TTS) no servidor (hoje é a do navegador, que não envia áudio do jovem), medição de latência e de custo por consulta, escala para várias famílias ao mesmo tempo (hoje uma transcrição por vez). |
 | 2 Semáforo | Pronta para revisão. Bateria cobre todos os cenários da Seção 7 (22 cenários + casos de dúvida) e passa 100%. |
 | 3 Olho da IA | Parcial. Câmera frontal, checagem de luz e contraluz, espelho, selo de câmera ligada, boca animada simples. **Falta:** marcos faciais (MediaPipe ou similar) no aparelho, recorte e desfoque antes de envio, biblioteca de vídeos de boca por som. Hoje nenhum quadro sai do celular. |
 | 3b Ouvido da IA | **Não iniciada — é o maior bloqueio.** O canal B (modelo fonêmico de fala infantil em PB) não existe; sem ele, `registrar_tentativa` grava sempre `nao_julgado` e o Tuí não corrige pronúncia. Não há atalho: o STT comum "conserta" a palavra mal falada. |
@@ -85,7 +87,7 @@ No início, "Dados e permissões" mostra o que o Tuí guarda sobre o jovem e per
 - **desligar permissões opcionais** (câmera, trechos de vídeo, pesquisa) sem parar as consultas;
 - **apagar tudo** sobre o jovem, com confirmação. Fica só um registro sem identificação de que houve uma eliminação. No Supabase, a função `eliminar_dados_do_jovem` faz o mesmo e só aceita pedido da própria família.
 
-Tela: `docs/tela-dados.png`. **Falta:** religar uma permissão desligada (precisa de um novo consentimento falado), corrigir dados pelo aplicativo e autenticar o aparelho da família (hoje o identificador do jovem guardado no celular basta para agir).
+Tela: `docs/tela-dados.png`. **Falta:** religar uma permissão desligada (precisa de um novo consentimento falado) e corrigir dados pelo aplicativo. Todo pedido sobre um jovem exige a chave do aparelho emitida no cadastro (só o resumo SHA-256 fica no servidor). **Falta:** autorizar um segundo aparelho da mesma família.
 
 ## Antes de qualquer uso com jovens
 
@@ -93,6 +95,6 @@ Tela: `docs/tela-dados.png`. **Falta:** religar uma permissão desligada (precis
 - Nenhum estímulo ou tabela de teste comercial foi copiado (Seção 8).
 - O texto de consentimento de câmera diz que nenhum vídeo sai do celular. Quando o envio de quadros-chave for implementado, o consentimento precisa ser refeito com o novo texto.
 - O texto de assentimento do jovem e as orientações de autolesão e bullying precisam de revisão de psicólogo e de quem atua na rede de proteção (CRAS, CAPSi, Conselho Tutelar).
-- O reconhecimento de voz do protótipo (Web Speech API) manda o áudio ao fornecedor do navegador. Trocar antes de qualquer uso com jovens reais (`docs/conformidade/ripd.md`, §4.3).
+- Não ligar `TUI_STT=navegador` com jovens reais: nesse modo, o áudio vai ao fornecedor do navegador (`docs/conformidade/ripd.md`, §4.3).
 - Decidir quem recebe, do lado humano, os alertas de violência e autolesão (`docs/conformidade/eca-digital.md`).
 - Regulação (Anvisa, LGPD art. 14, ECA Digital) e as diretrizes da Anthropic para produtos com menores: Seção 9, com advogado de saúde digital.

@@ -14,7 +14,7 @@ Normas de referência: Lei 15.211/2025, o "ECA Digital", em vigor desde 17/03/20
 | Conteúdo e contato inadequados | O filtro de saída barra assunto íntimo, pedido de contato, de foto, de segredo e vínculo exclusivo. O semáforo para a consulta em violência e autolesão e indica Disque 100, Conselho Tutelar, CVV 188 e 192 | `src/consulta/filtroSaida.ts`, `src/clinica/semaforo.ts` | Bateria com o modelo real (`npx tsx src/adversarial/cli.ts --modelo-real`) |
 | Canal de denúncia e comunicação às autoridades | A família recebe os números de proteção na hora | `src/clinica/semaforo.ts` (condutas `protecao` e `autolesao`) | **[decidir]** Se e quando o controlador comunica o Conselho Tutelar (ECA art. 13 trata da comunicação obrigatória por profissionais e estabelecimentos de saúde **[conferir]**); fluxo humano de retaguarda |
 | Transparência sobre a IA | Aviso fixo na tela e na abertura de cada consulta | `web/index.html`, `src/consulta/prompt.ts` | — |
-| Direitos do titular | Baixar, desligar permissões, apagar tudo | `src/titular/direitos.ts` | Correção pelo aplicativo; autenticação do aparelho |
+| Direitos do titular | Baixar, desligar permissões, apagar tudo | `src/titular/direitos.ts` | Correção pelo aplicativo; segundo aparelho da família (a chave do aparelho já protege os pedidos) |
 | Fiscalização (ANPD) | Registros de uso por jovem e trilha de decisões com versão das regras | `Auditoria` em `repositorio.ts` | Procedimento de resposta a incidente e comunicação à ANPD |
 
 ## Ponto em aberto mais importante

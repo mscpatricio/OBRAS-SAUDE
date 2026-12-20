@@ -5,7 +5,7 @@
  */
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { dirname } from "node:path";
-import { randomUUID } from "node:crypto";
+import { randomUUID, randomBytes, createHash, timingSafeEqual } from "node:crypto";
 import type { Alerta, RespostasSemaforo } from "../clinica/semaforo.js";
 import type { Plano } from "../clinica/plano.js";
 import type { Decisao } from "../clinica/decisao.js";
@@ -118,6 +118,8 @@ interface Banco {
   auditoria: Auditoria[];
   avaliacoes: RegistroAvaliacao[];
   interacoesPonto: RegistroPonto[];
+  /** Só o resumo (SHA-256) da chave de cada aparelho; a chave fica no aparelho. */
+  chavesDeAparelho: Array<{ criancaId: string; resumo: string; criadaEm: string }>;
 }
 
 export interface RegistroPonto {
@@ -129,8 +131,10 @@ export interface RegistroPonto {
 
 const vazio = (): Banco => ({
   criancas: [], cuidadores: [], consentimentos: [], sessoes: [], tentativas: [],
-  tarefas: [], alertas: [], planos: [], decisoes: [], auditoria: [], avaliacoes: [], interacoesPonto: [],
+  tarefas: [], alertas: [], planos: [], decisoes: [], auditoria: [], avaliacoes: [], interacoesPonto: [], chavesDeAparelho: [],
 });
+
+const resumoDaChave = (chave: string) => createHash("sha256").update(chave).digest("hex");
 
 export class Repositorio {
   private db: Banco;
@@ -197,6 +201,22 @@ export class Repositorio {
     return !!ultimo && ultimo.concedido && !ultimo.revogadoEm;
   }
 
+  /**
+   * Chave do aparelho da família: emitida no cadastro, guardada só no
+   * celular. Sem ela, nenhum pedido sobre o jovem é aceito.
+   */
+  emitirChaveDeAparelho(criancaId: string): string {
+    const chave = randomBytes(32).toString("base64url");
+    this.db.chavesDeAparelho.push({ criancaId, resumo: resumoDaChave(chave), criadaEm: new Date().toISOString() });
+    this.auditar({ criancaId, tipo: "chave_de_aparelho_emitida", detalhe: {} });
+    return chave;
+  }
+  aparelhoAutorizado(criancaId: string, chave: unknown): boolean {
+    if (typeof chave !== "string" || chave.length < 20 || chave.length > 100) return false;
+    const r = Buffer.from(resumoDaChave(chave), "hex");
+    return this.db.chavesDeAparelho.some((c) => c.criancaId === criancaId && timingSafeEqual(Buffer.from(c.resumo, "hex"), r));
+  }
+
   /** Revoga o consentimento vigente (LGPD art. 8º, § 5º). Devolve false se não havia. */
   revogarConsentimento(criancaId: string, tipo: TipoConsentimento): boolean {
     const ultimo = [...this.db.consentimentos].reverse().find((c) => c.criancaId === criancaId && c.tipo === tipo);
@@ -261,6 +281,7 @@ export class Repositorio {
     db.avaliacoes = fora(db.avaliacoes, doJovem);
     db.interacoesPonto = fora(db.interacoesPonto, doJovem);
     db.auditoria = fora(db.auditoria, doJovem);
+    db.chavesDeAparelho = fora(db.chavesDeAparelho, doJovem);
     if (removidos) db.auditoria.push({ em: new Date().toISOString(), tipo: "eliminacao_a_pedido", detalhe: { registros: removidos } });
     this.salvar();
     return removidos;

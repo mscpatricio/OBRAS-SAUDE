@@ -40,16 +40,16 @@ Toda decisão guarda a versão das regras (`src/clinica/versao.ts`, hoje marcada
 | Técnica de fluência mal aplicada | Gagueira com sofrimento | Piora | Restrição `sem_tecnica_direta_de_fluencia`; só orientação ambiental | `testes/clinica.test.ts` |
 | Sobrecarga e uso compulsivo | Sessões longas | Cansaço; abandono | Uma consulta por dia; 30 minutos; regra de cansaço | `testes/consulta.test.ts` |
 | Reidentificação pelo painel | Cidade pequena | Exposição | Supressão de contagens menores que 5 | `testes/painel.test.ts` |
-| Áudio com terceiro | Reconhecimento de voz no navegador | Violação de privacidade | **Nenhum ainda** | Trocar o reconhecimento (RIPD §4.3) |
+| Áudio com terceiro | Reconhecimento de voz fora do sistema | Violação de privacidade | Transcrição no servidor, em memória; modo do navegador só para demonstração | `testes/voz.test.ts`; RIPD §4.3 |
 
 Os limiares do semáforo e as idades de referência são aproximações e **precisam de revisão e assinatura de fonoaudiólogos** antes da análise de risco final.
 
 ## 4. Ciclo de vida do software (IEC 62304) [conferir a classe de segurança]
 
 - Requisitos: o roteiro-mestre v2.2 e este repositório. **Falta** uma lista de requisitos rastreável, com identificadores, ligada aos testes.
-- Verificação: hoje 215 testes automáticos (`npm test`), verificação de tipos (`npx tsc --noEmit`) e bateria adversarial.
+- Verificação: hoje 220 testes automáticos (`npm test`), verificação de tipos (`npx tsc --noEmit`) e bateria adversarial.
 - Gestão de configuração: git, regras versionadas. **Falta** processo de liberação e de anomalias conhecidas.
-- Componentes de terceiros (SOUP): Node, ws, zod, SDK da Anthropic, o modelo Claude (comportamento não determinístico, controlado pelo filtro e pelas regras fixas) e o reconhecimento de voz do navegador.
+- Componentes de terceiros (SOUP): Node, ws, zod, SDK da Anthropic, o modelo Claude (comportamento não determinístico, controlado pelo filtro e pelas regras fixas) o modelo de transcrição Whisper (via transformers.js e ffmpeg) e a síntese de voz do navegador.
 
 ## 5. Usabilidade (IEC 62366-1)
 

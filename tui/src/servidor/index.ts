@@ -8,6 +8,7 @@
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { timingSafeEqual } from "node:crypto";
 import { situacao, pacoteDeExportacao, revogarOpcional, apagarTudo } from "../titular/direitos.js";
+import { WhisperLocal, ErroDeAudio, MAX_BYTES } from "../voz/transcricao.js";
 import { calcularPainel } from "../painel/indicadores.js";
 import { readFile } from "node:fs/promises";
 import { extname, join, normalize, resolve } from "node:path";
@@ -112,6 +113,8 @@ const Mensagem = z.discriminatedUnion("tipo", [
   z.object({ tipo: z.literal("sem_resposta") }),
   z.object({ tipo: z.literal("fim_amostra") }),
   z.object({ tipo: z.literal("parar_por_hoje") }),
+  // fala gravada no celular, transcrita aqui (canal A)
+  z.object({ tipo: z.literal("transcrever"), id: z.number().int(), audio: z.string().max(Math.ceil((MAX_BYTES * 4) / 3) + 4) }),
   // direitos do titular
   z.object({ tipo: z.literal("dados_situacao"), criancaId: z.string() }),
   z.object({ tipo: z.literal("dados_exportar"), criancaId: z.string() }),
@@ -122,14 +125,25 @@ const Mensagem = z.discriminatedUnion("tipo", [
   z.object({ tipo: z.literal("ponto_fim") }),
 ]);
 
+/**
+ * Onde a fala vira texto. "servidor" (padrão): Whisper local, nada sai da
+ * máquina. "navegador": Web Speech API, que no Chrome manda o áudio ao
+ * fornecedor do navegador; só para demonstração, nunca com jovens reais.
+ */
+const STT = process.env.TUI_STT === "navegador" ? "navegador" : "servidor";
+const transcritor = STT === "servidor" ? new WhisperLocal() : undefined;
+transcritor?.aquecer().catch((e) => console.error("Whisper não carregou:", e));
+
 const wss = new WebSocketServer({ server: servidor, path: "/ws" });
 wss.on("connection", (ws: WebSocket) => {
   const enviar = (e: EventoSaida | Record<string, unknown>) => ws.readyState === ws.OPEN && ws.send(JSON.stringify(e));
   let cadastro: Cadastro | undefined;
+  let chaveEmitida = false;
   let consulta: Consulta | undefined;
   let avaliacao: ConsultaDeAvaliacao | undefined;
   let ponto: SessaoPonto | undefined;
-  enviar({ tipo: "ola", modelo: cliente ? "claude" : "sem_modelo" });
+  let transcrevendo = false;
+  enviar({ tipo: "ola", modelo: cliente ? "claude" : "sem_modelo", stt: STT });
 
   ws.on("message", async (bruto) => {
     let dados: unknown;
@@ -141,10 +155,30 @@ wss.on("connection", (ws: WebSocket) => {
     const m = Mensagem.safeParse(dados);
     if (!m.success) return enviar({ tipo: "erro", texto: "mensagem inválida" });
     const msg = m.data;
+    // Todo pedido sobre um jovem exige a chave do aparelho emitida no cadastro.
+    if ("criancaId" in msg && !repo.aparelhoAutorizado(msg.criancaId, (dados as { chave?: unknown }).chave)) {
+      return enviar({ tipo: "nao_autorizado", texto: "Este celular não tem a chave deste cadastro. Para usar aqui, faça o cadastro de novo neste aparelho." });
+    }
     try {
       switch (msg.tipo) {
+        case "transcrever": {
+          if (!transcritor) return enviar({ tipo: "transcricao", id: msg.id, erro: "transcrição no servidor desligada" });
+          if (transcrevendo) return enviar({ tipo: "transcricao", id: msg.id, erro: "ainda transcrevendo a fala anterior" });
+          transcrevendo = true;
+          try {
+            const r = await transcritor.transcrever(Buffer.from(msg.audio, "base64"));
+            enviar({ tipo: "transcricao", id: msg.id, texto: r.texto, confianca: r.confianca });
+          } catch (e) {
+            if (!(e instanceof ErroDeAudio)) console.error(e);
+            enviar({ tipo: "transcricao", id: msg.id, erro: "não consegui ouvir" });
+          } finally {
+            transcrevendo = false;
+          }
+          break;
+        }
         case "cadastro_comecar": {
           cadastro = new Cadastro(repo);
+          chaveEmitida = false;
           const r = cadastro.comecar();
           for (const f of r.falas) enviar({ tipo: "fala", texto: f, origem: "roteiro" });
           enviar({ tipo: "cadastro_passo", passo: r.passo });
@@ -154,7 +188,10 @@ wss.on("connection", (ws: WebSocket) => {
           if (!cadastro) return;
           const r = cadastro.responder(msg.texto);
           for (const f of r.falas) enviar({ tipo: "fala", texto: f, origem: "roteiro" });
-          enviar({ tipo: "cadastro_passo", passo: r.passo, criancaId: r.criancaId, apelido: r.apelido });
+          // a chave sai uma vez, junto com o identificador, e só fica no aparelho
+          const chave = r.criancaId && !chaveEmitida ? repo.emitirChaveDeAparelho(r.criancaId) : undefined;
+          if (chave) chaveEmitida = true;
+          enviar({ tipo: "cadastro_passo", passo: r.passo, criancaId: r.criancaId, apelido: r.apelido, chave });
           break;
         }
         case "abrir":

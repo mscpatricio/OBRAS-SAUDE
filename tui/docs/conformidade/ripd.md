@@ -5,7 +5,7 @@ Versão do código: ramo `claude/keen-rubin-991e21`. Situação: **rascunho para
 ## 1. Quem trata e por quê
 
 - **Controlador [decidir]:** quem oferece o Tuí às famílias (prefeitura, consórcio ou instituição de pesquisa). O roteiro-mestre (Seção 9) diz: quem responde é quem oferece o sistema.
-- **Operadores:** hospedagem e banco (Supabase, `supabase/migrations/`), API do Claude (Anthropic) e o reconhecimento de voz usado hoje no navegador (ver §4.3).
+- **Operadores:** hospedagem e banco (Supabase, `supabase/migrations/`) e API do Claude (Anthropic). A transcrição da fala roda no próprio servidor do Tuí (ver §4.3).
 - **Titulares:** jovens de 10 a 17 anos (`src/clinica/faixa.ts`) e os adultos que cuidam deles.
 - **Finalidade:** estimular a fala e a linguagem do jovem em casa, avisar quando é preciso procurar atendimento presencial e gerar a Carta de Encaminhamento e o Passaporte de Comunicação. Indicadores agregados para o gestor público. Pesquisa só com consentimento à parte.
 
@@ -52,8 +52,12 @@ Riscos e pendências:
 - Retenção de dados no fornecedor e elegibilidade para retenção zero: verificar no contrato. **[decidir]**
 - Política de uso da Anthropic para produtos com menores: o roteiro-mestre lista as salvaguardas exigidas (verificação de idade, moderação, monitoramento, leis de privacidade infantil, aviso de que há IA). O aviso está na tela e na voz; a idade é checada no cadastro; a moderação é o semáforo mais o filtro de saída. **[conferir]** o texto vigente da política antes de contratar.
 
-### 4.3 Reconhecimento de voz no navegador — **risco alto**
-O protótipo usa a Web Speech API (`web/app.js`). No Chrome, o áudio é enviado aos servidores do fornecedor do navegador para transcrição, sem contrato com o controlador. Isso é áudio de criança indo a um terceiro (Seção 16, "Áudio de criança trafegando para terceiros"). **Não usar com jovens reais** até trocar por reconhecimento no servidor do Tuí ou por um fornecedor com contrato (Fase 1, pendência "STT e TTS dedicados").
+### 4.3 Reconhecimento de voz
+**Padrão:** o celular grava a fala em Opus e envia ao servidor do Tuí. O servidor decodifica e transcreve em memória com um modelo Whisper que roda na própria máquina, e descarta o áudio (`src/voz/transcricao.ts`). O áudio não vai para disco nem para terceiros. O modelo é baixado uma vez de um repositório público; nenhum dado do jovem segue esse caminho.
+
+**Modo de demonstração (`TUI_STT=navegador`):** usa a Web Speech API. No Chrome, o áudio vai aos servidores do fornecedor do navegador sem contrato com o controlador. **Risco alto: proibido com jovens reais.** Recomendação: desligar esse modo no build de produção.
+
+A voz do Tuí (síntese) ainda é a do navegador. Ela só lê textos do Tuí, não envia áudio do jovem.
 
 ### 4.4 Painel do gestor
 Só números agregados. Contagens de 1 a 4 aparecem como "menos de 5", e sinais raros (autolesão, violência) só aparecem dentro de "outros sinais". Acesso por código do município (`src/painel/indicadores.ts`, `testes/painel.test.ts`).
@@ -73,10 +77,10 @@ Só números agregados. Contagens de 1 a 4 aparecem como "menos de 5", e sinais 
 
 | Risco | Probabilidade × impacto | Medida no código | Pendente |
 |---|---|---|---|
-| Áudio do jovem com terceiro sem contrato | Alta × alto | — | Trocar o reconhecimento de voz (§4.3) |
+| Áudio do jovem com terceiro sem contrato | Baixa × alto | Transcrição no próprio servidor, em memória (§4.3) | Remover o modo de demonstração do build de produção |
 | Vazamento do banco | Média × muito alto | RLS por família; minimização (apelido, sem documento) | Cifragem em repouso no ambiente de desenvolvimento; política de chaves; teste de invasão |
 | Alerta de violência ou autolesão exposto | Baixa × muito alto | Supressão no painel; evidência só no registro do jovem | Restringir quem lê `alerta.evidencia`; prazo de guarda |
-| Qualquer pessoa com o identificador do jovem age por ele | Média × alto | Identificador aleatório (UUID) | Autenticar o aparelho da família (Supabase Auth) antes de produção |
+| Qualquer pessoa com o identificador do jovem age por ele | Baixa × alto | Chave do aparelho emitida no cadastro; o servidor guarda só o resumo SHA-256 e exige a chave em todo pedido sobre o jovem | Segundo aparelho da família; perda do celular (recadastro hoje); integração com Supabase Auth |
 | Uso dos dados para outro fim | Baixa × alto | Pesquisa só com consentimento à parte | Termo do CEP; proibir uso comercial no contrato |
 | Reidentificação pelo painel em cidade pequena | Média × alto | Supressão < 5; sinais raros agrupados | Revisar com o encarregado o limite de 5 |
 | Guarda sem prazo | Alta × médio | — | **Definir prazos** por tipo de dado e rotina de eliminação |
