@@ -45,7 +45,7 @@ function ouvirUmaVez() {
       const t = window.prompt("Este navegador não reconhece voz. Escreva o que foi dito:");
       return ok(t ? { texto: t, confianca: 1 } : null);
     }
-    sintese?.cancel(); // a criança pode interromper o Tuí
+    sintese?.cancel(); // o jovem pode interromper o Tuí
     const r = new Reconhecimento();
     r.lang = "pt-BR";
     r.interimResults = false;
@@ -106,7 +106,7 @@ const NOMES_ETAPA = {
   acolhida_e_seguranca: "Chegada",
   retorno_das_tarefas: "Como foi ontem",
   aquecimento: "Aquecimento",
-  trabalho_principal: "Brincadeira principal",
+  trabalho_principal: "Treino principal",
   uso_na_conversa: "Usando na conversa",
   sondas_da_semana: "Dia de medir",
   orientacao_a_familia: "Tarefa de casa",
@@ -130,7 +130,7 @@ function tratar(e) {
       $("acoes-avaliacao").hidden = !estado.avaliacao;
       if (estado.avaliacao) {
         $("etapa").hidden = false;
-        $("etapa-nome").textContent = "Conhecendo a criança";
+        $("etapa-nome").textContent = "Conhecendo você";
         $("etapa-min").textContent = "";
         $("etapa").querySelector(".relogio").lastChild.textContent = "";
       }
@@ -153,6 +153,7 @@ function tratar(e) {
       break;
     case "pergunta_sim_nao":
       estado.perguntaAtual = e.campo;
+      if (e.para) $("ouvi").textContent = e.para === "jovem" ? "Esta é para você responder." : "Esta é para o adulto responder.";
       $("sim-nao").hidden = false;
       break;
     case "cadastro_passo":
@@ -213,7 +214,7 @@ function limparPalco() {
 function mostrarPasso(p) {
   limparPalco();
   $("ouvi").textContent = "";
-  $("etapa-nome").textContent = "Conhecendo a criança";
+  $("etapa-nome").textContent = "Conhecendo você";
   progressoAvaliacao(p.dia, p.progresso);
   switch (p.modo) {
     case "figura":
@@ -239,6 +240,12 @@ function mostrarPasso(p) {
       box.hidden = false;
       break;
     }
+    case "aberta":
+      $("ouvi").textContent = p.para === "jovem" ? "Esta é para você: toque em “Jovem fala” e responda." : "Esta é para o adulto: toque em “Adulto fala” e responda.";
+      break;
+    case "responder":
+      $("ouvi").textContent = "Toque em “Jovem fala” e responda.";
+      break;
     case "imitar":
       $("silaba").textContent = p.silaba;
       $("silaba").hidden = false;
@@ -261,22 +268,14 @@ function mostrarPasso(p) {
   }
 }
 
-/* Modo Ponto: a dica aparece grande, com vibração curta e voz baixa (o celular está com o adulto). */
+/* Modo Ponto: a dica aparece só na tela, com vibração curta. Sem voz: o jovem
+   está na conversa e a dica é para o adulto, sem expor ninguém. */
 let timerDica = null;
 function mostrarDica(d) {
   $("dica-texto").textContent = d.texto;
   $("dica").hidden = false;
   $("dica").classList.toggle("reforco", !d.corretiva);
   navigator.vibrate?.(80);
-  if (sintese) {
-    const u = new SpeechSynthesisUtterance(d.texto);
-    u.lang = "pt-BR";
-    u.volume = 0.5;
-    u.rate = 1.05;
-    const v = vozPt();
-    if (v) u.voice = v;
-    sintese.speak(u);
-  }
   clearTimeout(timerDica);
   timerDica = setTimeout(() => ($("dica").hidden = true), 12_000);
 }
@@ -373,7 +372,7 @@ async function preparar() {
     for (let i = 0; i < 4; i++) {
       const { centro, borda } = medirLuz();
       if (centro < 50) await falar("Está escuro. Vira o celular para a janela ou acende uma luz.");
-      else if (borda - centro > 60) await falar("A luz está atrás da criança. Vira o celular para a luz ficar no rosto dela.");
+      else if (borda - centro > 60) await falar("A luz está atrás de você. Vira o celular para a luz ficar no rosto.");
       else break;
       await new Promise((r) => setTimeout(r, 2500));
     }

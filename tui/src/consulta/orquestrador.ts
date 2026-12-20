@@ -8,12 +8,14 @@
  *   4. toda frase do Claude passa pelo filtro de saída antes de virar voz.
  */
 import Anthropic from "@anthropic-ai/sdk";
-import { avaliarSemaforo, combinarSemaforos, PERGUNTAS_DO_SEMAFORO_DIARIO, type ResultadoSemaforo, type RespostasSemaforo } from "../clinica/semaforo.js";
+import { avaliarSemaforo, combinarSemaforos, PERGUNTAS_DO_SEMAFORO_DIARIO, registrarRespostaFixa, entradaDaFala, personalizar, type ResultadoSemaforo, type RespostasSemaforo } from "../clinica/semaforo.js";
 import { LIMIAR_CONFIANCA } from "../clinica/fonologia.js";
 import { buscarFichas, FICHAS } from "../receituario/fichas.js";
 import { cartaDeEncaminhamento, passaporte } from "../documentos/carta.js";
 import { Repositorio, type Crianca, type Sessao } from "../armazenamento/repositorio.js";
 import * as M from "./maquina.js";
+import { verificarAcesso } from "./acesso.js";
+import { idadeEmMeses } from "../clinica/faixa.js";
 import { FiltroIncremental } from "./filtroSaida.js";
 import { PROMPT_SISTEMA, TRANSPARENCIA } from "./prompt.js";
 import { definicoesDeFerramentas, ESQUEMAS, type NomeFerramenta } from "./ferramentas.js";
@@ -66,10 +68,7 @@ export interface OpcoesOrquestrador {
 
 const hojeISO = (d: Date) => d.toISOString().slice(0, 10);
 
-function idadeEmMeses(nascimento: string, hoje: Date): number {
-  const [a, m] = nascimento.split("-").map(Number);
-  return (hoje.getFullYear() - (a ?? 0)) * 12 + (hoje.getMonth() + 1 - (m ?? 1));
-}
+
 
 export class Consulta {
   private readonly o: Required<Omit<OpcoesOrquestrador, "cliente">> & { cliente: Anthropic | null };
@@ -119,9 +118,7 @@ export class Consulta {
   /** Abre a consulta. Lança M.ErroConsulta com a frase para a família. */
   abrir(adultoConfirmado: boolean) {
     const hoje = hojeISO(this.o.agora());
-    if (!this.o.repo.temConsentimento(this.crianca.id, "uso_do_servico")) {
-      throw new M.ErroConsulta("Antes da primeira consulta, preciso da autorização de um adulto responsável.");
-    }
+    verificarAcesso(this.o.repo, this.crianca, this.o.agora());
     const ultima = this.o.repo.ultimaSessaoDeMedir(this.crianca.id);
     const dias = ultima ? Math.floor((Date.parse(hoje) - Date.parse(ultima.data)) / 86_400_000) : null;
     const diaDeMedir = M.ehDiaDeMedir(dias);
@@ -135,7 +132,7 @@ export class Consulta {
     this.sessao = this.o.repo.abrirSessao({ criancaId: this.crianca.id, data: hoje, diaDeMedir });
     this.o.repo.auditar({ criancaId: this.crianca.id, sessaoId: this.sessao.id, tipo: "consulta_aberta", detalhe: { diaDeMedir } });
     this.falar(`${TRANSPARENCIA}`, "roteiro");
-    this.falar("Vamos arrumar o celular: apoiado e parado, na altura do rosto da criança, com a luz de frente. Desligue a televisão, se puder.", "roteiro");
+    this.falar("Vamos arrumar o celular: apoiado e parado, na altura do rosto, com a luz de frente. Desligue a televisão, se puder.", "roteiro");
   }
 
   /** O cliente conferiu enquadramento, luz e ruído. */
@@ -144,7 +141,7 @@ export class Consulta {
     this.estado = M.preparacaoConcluida(this.estado);
     this.relogio = { ativoDesde: Date.now(), pausado: false };
     this.emitirEstado();
-    this.falar(`Oi, ${this.crianca.apelido}! Que bom te ver. Antes de brincar, tenho três perguntas rápidas para o adulto.`, "roteiro");
+    this.falar(`Oi, ${this.crianca.apelido}! Que bom te ver. Antes de começar, tenho três perguntas rápidas para o adulto.`, "roteiro");
     this.perguntasPendentes = PERGUNTAS_DO_SEMAFORO_DIARIO.map((p) => ({ campo: p.campo, texto: p.pergunta }));
     this.proximaPergunta();
   }
@@ -152,7 +149,7 @@ export class Consulta {
   private proximaPergunta() {
     const p = this.perguntasPendentes[0];
     if (p) {
-      this.o.emitir({ tipo: "pergunta_sim_nao", campo: p.campo, texto: p.texto });
+      this.o.emitir({ tipo: "pergunta_sim_nao", campo: p.campo, texto: personalizar(p.texto, this.crianca.apelido) });
       this.falar(p.texto, "seguranca");
     }
   }
@@ -162,23 +159,9 @@ export class Consulta {
     const idx = this.perguntasPendentes.findIndex((p) => p.campo === campo);
     if (idx < 0) return;
     this.perguntasPendentes.splice(idx, 1);
-    const mapa: Record<string, keyof RespostasSemaforo> = {
-      engasgoOuTosseAoComer: "engasgoOuTosseAoComer",
-      perdeuHabilidade: "perdeuHabilidade",
-      sofrimentoIntensoOuViolencia: "sofrimentoIntensoOuViolencia",
-      "confirmar:degluticao": "engasgoOuTosseAoComer",
-      "confirmar:regressao": "perdeuHabilidade",
-      "confirmar:protecao": "sofrimentoIntensoOuViolencia",
-      "confirmar:audicao": "naoReageASons",
-      "confirmar:fluencia_com_sofrimento": "gagueiraComEsforcoOuSofrimento",
-      "confirmar:estrutural_ou_motor": "fissuraOuAlteracaoEstrutural",
-    };
-    const chave = mapa[campo];
-    if (chave && chave !== "rouquidaoSemanas" && chave !== "adultoPresente") {
-      (this.respostasDoDia as Record<string, boolean>)[chave] = sim;
-    }
-    if (campo === "confirmar:desenvolvimento_global" && !sim) {
-      // "não aponta / não olha": conta como um item de risco nesta aplicação
+    registrarRespostaFixa(this.respostasDoDia, campo, sim);
+    if (campo === "confirmar:desenvolvimento_global" && sim) {
+      // sinal confirmado: conta como um item de risco nesta aplicação (repetir em outro dia)
       this.o.repo.auditar({ criancaId: this.crianca.id, tipo: "sinal_desenvolvimento", detalhe: { campo } });
     }
     const r = avaliarSemaforo({ respostas: this.respostasDoDia });
@@ -214,11 +197,8 @@ export class Consulta {
     if (!this.estado || this.estado.etapa === "encerrada" || this.estado.etapa === "interrompida") return;
     this.atualizarRelogio();
 
-    // 1) Semáforo sobre a fala do adulto (e de quem não foi identificado, por segurança).
-    if (f.falante !== "crianca") {
-      const r = avaliarSemaforo({ falasDoAdulto: [f.texto] });
-      if (this.aplicarSemaforo(r)) return;
-    }
+    // 1) Semáforo sobre toda fala: do adulto, do jovem (gatilhos em primeira pessoa) e de quem não foi identificado.
+    if (this.aplicarSemaforo(avaliarSemaforo(entradaDaFala(f.falante, f.texto)))) return;
     if (this.perguntasPendentes.length) return; // esperando resposta fixa
 
     // 2) Fim do tempo: o sistema puxa o fechamento.
@@ -291,7 +271,7 @@ export class Consulta {
       `Adultos cadastrados: ${cuidadores.map((c) => `${c.nome} (${c.relacao})`).join(", ") || "não informado"}.`,
       `Falar regional: ${this.crianca.falar}. Sotaque não é erro.`,
       `Semáforo de hoje: ${this.semaforo.cor}. Restrições: ${this.semaforo.restricoes.join(", ") || "nenhuma"}.`,
-      plano ? `Plano: ${plano.abordagem}; alvos: ${plano.alvos.map((a) => `${a.id} (${a.descricao})`).join("; ")}.` : "Ainda sem plano: hoje é avaliação; conduza brincadeiras de conversa.",
+      plano ? `Plano: ${plano.abordagem}; alvos: ${plano.alvos.map((a) => `${a.id} (${a.descricao})`).join("; ")}.` : "Ainda sem plano: conduza uma conversa sobre um assunto que o jovem escolher.",
       ontem.length ? `Tarefas de casa pendentes de retorno: ${ontem.map((t) => `${t.id}: ${t.instrucao}`).join(" | ")}.` : "Sem tarefas pendentes de retorno.",
       "As três perguntas de segurança já foram feitas e deram resultado que permite seguir.",
       "</inicio_consulta>",
@@ -343,7 +323,7 @@ export class Consulta {
         this.o.repo.auditar({ criancaId: this.crianca.id, sessaoId: this.sessao?.id, tipo: "filtro_saida", detalhe: filtro.violacoes });
       }
       if (msg.stop_reason === "refusal") {
-        this.falar("Vamos seguir com a brincadeira.", "roteiro");
+        this.falar("Vamos seguir.", "roteiro");
         return;
       }
       this.mensagens.push({ role: "assistant", content: msg.content as Anthropic.Beta.BetaContentBlockParam[] });
@@ -369,7 +349,7 @@ export class Consulta {
     const etapa = M.etapaPorTempo(this.estado);
     const falas: Partial<Record<M.Etapa, string>> = {
       acolhida_e_seguranca: "Obrigado. Vamos começar!",
-      retorno_das_tarefas: "Como foi a brincadeira de ontem?",
+      retorno_das_tarefas: "Como foi a tarefa de ontem?",
       aquecimento: "Vamos fazer caretas no espelho: biquinho, sorriso, bochecha cheia.",
       trabalho_principal: "Agora presta atenção na minha boca e faz junto comigo.",
       uso_na_conversa: "Me conta uma história usando essa palavra.",
@@ -400,7 +380,7 @@ export class Consulta {
       case "proximo_alvo": {
         const plano = this.o.repo.planoAtual(this.crianca.id);
         const alvo = plano?.alvos[0];
-        return { conteudo: json(alvo ? { alvo, palavras: palavrasDeTreino(alvo.som) } : { alvo: null, instrucao: "sem plano: brincadeira de conversa" }) };
+        return { conteudo: json(alvo ? { alvo, palavras: palavrasDeTreino(alvo.som) } : { alvo: null, instrucao: "sem plano: conversa livre" }) };
       }
       case "registrar_tentativa": {
         if (!this.sessao) return { conteudo: "sem sessão", erro: true };
@@ -477,7 +457,7 @@ export class Consulta {
         if (this.tarefasHoje >= 3) return { conteudo: "Limite de 3 tarefas por dia atingido.", erro: true };
         const permitidas = buscarFichas({ idadeMeses: this.idadeMeses, restricoes: this.semaforo.restricoes, incluirNaoRevisadas: this.o.incluirFichasNaoRevisadas });
         const ficha = permitidas.find((f) => f.id === e.ficha_id);
-        if (!ficha) return { conteudo: "Ficha fora do Receituário permitido para esta criança. Use buscar_atividade.", erro: true };
+        if (!ficha) return { conteudo: "Ficha fora do Receituário permitido para este jovem. Use buscar_atividade.", erro: true };
         const t = this.o.repo.registrarTarefa({ criancaId: this.crianca.id, sessaoId: this.sessao.id, fichaId: ficha.id, instrucao: String(e.instrucao_curta), data: this.sessao.data });
         this.tarefasHoje++;
         this.o.emitir({ tipo: "cartao_tarefa", fichaId: ficha.id, titulo: ficha.titulo, passos: ficha.passos, instrucao: t.instrucao });
@@ -505,7 +485,7 @@ export class Consulta {
 
   /** Falas do Claude chegam aqui já filtradas; falas de segurança e de roteiro são textos fixos. */
   private falar(texto: string, origem: "tui" | "seguranca" | "roteiro") {
-    this.o.emitir({ tipo: "fala", texto, origem });
+    this.o.emitir({ tipo: "fala", texto: personalizar(texto, this.crianca.apelido), origem });
   }
 
   private gerarDocumentos() {

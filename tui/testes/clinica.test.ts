@@ -114,6 +114,27 @@ describe("Motor de plano (casos-teste simulados)", () => {
     expect(plano.proporcaoAdultoBrincando).toBeGreaterThanOrEqual(0.7);
   });
 
+  it("jovem de 12 anos com troca de sons: contraste e mais tentativas; adulto como apoio", () => {
+    const prods = ["kaza", "kopu", "kama", "boka", "faka", "gatu", "gola"].map((w) => p(w, w.replace(/k/g, "t").replace(/g/g, "d")));
+    const plano = gerarPlano({ idadeMeses: 144, mapa: mapear(prods, 144), estimulaveis: ["k"], restricoes: [] });
+    expect(plano.abordagem).toBe("contraste_fonologico");
+    expect(plano.proporcaoAdultoBrincando).toBeLessThanOrEqual(0.1);
+    expect(plano.explicacao.join(" ")).toMatch(/10 a 17 anos/);
+  });
+
+  it("jovem com narrativa curta e compreensão baixa: linguagem e narrativa, sem Modo Ponto", () => {
+    const plano = gerarPlano({ idadeMeses: 150, emeP: 3, compreensao: 0.4, turnosPorMinuto: 1, restricoes: [] });
+    expect(plano.abordagem).toBe("linguagem_e_narrativa");
+    expect(plano.alvos.map((a) => a.id)).toEqual(["linguagem-narrativa", "linguagem-compreensao"]);
+    expect(plano.alvos.map((a) => a.descricao).join(" ")).not.toMatch(/criança/);
+  });
+
+  it("jovem com fala travando e sofrimento: só orientação, sem técnica direta", () => {
+    const plano = gerarPlano({ idadeMeses: 160, restricoes: ["sem_tecnica_direta_de_fluencia"] });
+    expect(plano.abordagem).toBe("orientacao_ambiental_de_fluencia");
+    expect(plano.alvos[0]?.descricao).toMatch(/ninguém completa as frases/);
+  });
+
   it("restrição de audição bloqueia treino de sons", () => {
     const sem = avaliarSemaforo({ respostas: { naoReageASons: true } });
     const prods = ["kaza", "kopu", "kama", "boka"].map((w) => p(w, w.replace(/k/g, "t")));

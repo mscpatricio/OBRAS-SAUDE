@@ -38,7 +38,7 @@ export interface Cuidador {
   relacao: string;
 }
 
-export type TipoConsentimento = "uso_do_servico" | "camera_na_consulta" | "guardar_trechos_de_video" | "corpus_de_pesquisa";
+export type TipoConsentimento = "uso_do_servico" | "assentimento_do_jovem" | "camera_na_consulta" | "guardar_trechos_de_video" | "corpus_de_pesquisa";
 
 export interface Consentimento {
   id: string;

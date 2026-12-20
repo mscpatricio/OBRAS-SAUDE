@@ -35,19 +35,19 @@ export const ESQUEMAS = {
 export type NomeFerramenta = keyof typeof ESQUEMAS;
 
 const DESCRICOES: Record<NomeFerramenta, string> = {
-  obter_plano: "Devolve o plano atual da criança: alvos, abordagem, motivo de cada escolha e restrições de segurança.",
+  obter_plano: "Devolve o plano atual do jovem: alvos, abordagem, motivo de cada escolha e restrições de segurança.",
   proximo_alvo: "Devolve o alvo e o degrau de hoje, com palavras sugeridas para o treino.",
   registrar_tentativa:
-    "Registra uma tentativa da criança. O sistema confere o julgamento com o ouvido clínico e a visão; abaixo do limiar de confiança grava 'nao_julgado'. Devolve o julgamento final que você deve seguir.",
+    "Registra uma tentativa do jovem. O sistema confere o julgamento com o ouvido clínico e a visão; abaixo do limiar de confiança grava 'nao_julgado'. Devolve o julgamento final que você deve seguir.",
   consultar_ouvido:
-    "Devolve o que o ouvido clínico (modelo fonêmico de fala infantil) captou na última produção da criança: sons produzidos e confiança. Use antes de dar qualquer pista sobre pronúncia.",
+    "Devolve o que o ouvido clínico (modelo fonêmico de fala) captou na última produção do jovem: sons produzidos e confiança. Use antes de dar qualquer pista sobre pronúncia.",
   consultar_visao:
     "Devolve as medidas de lábios e mandíbula da câmera na última tentativa e, se houver, um quadro do rosto. A câmera não vê o fundo da boca.",
   mostrar_modelo_de_boca: "Mostra na tela a boca animada (de frente e de lado) fazendo o som, em câmera lenta.",
-  abrir_espelho: "Liga ou desliga a tela dividida: modelo de um lado, rosto da criança ao vivo do outro.",
+  abrir_espelho: "Liga ou desliga a tela dividida: modelo de um lado, rosto do jovem ao vivo do outro.",
   buscar_atividade: "Busca fichas do Receituário compatíveis com a idade, o foco e as restrições de segurança. Só use fichas devolvidas aqui.",
   checar_semaforo: "Roda as regras fixas de segurança sobre uma frase do adulto. Se vier vermelho, pare: o sistema assume a fala.",
-  registrar_cansaco: "Registra sinal de cansaço da criança e devolve a conduta: pausa, trocar de brincadeira ou orientar só o adulto.",
+  registrar_cansaco: "Registra sinal de cansaço do jovem e devolve a conduta: pausa, trocar de atividade ou orientar só o adulto.",
   registrar_tarefa_casa: "Registra uma tarefa de casa do Receituário para hoje (de 1 a 3 por dia). Gera o áudio e o cartão com figuras.",
   registrar_retorno_tarefa: "Registra se a tarefa de casa de ontem foi feita e o que o adulto contou.",
   encerrar_consulta: "Encerra a consulta de hoje com um resumo de uma frase.",

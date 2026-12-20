@@ -10,6 +10,8 @@ import { emeEsperada } from "./linguagem.js";
 
 export type Abordagem =
   | "modo_ponto_estimulacao_de_linguagem"
+  /** 10 a 17 anos: o Tuí conversa direto com o jovem (narrativa, explicação, resumo). */
+  | "linguagem_e_narrativa"
   | "contraste_fonologico"
   | "ensino_de_som_com_hierarquia_de_pistas"
   | "estimulacao_geral_e_orientacao_familiar"
@@ -54,7 +56,7 @@ export interface Plano {
 export interface PerfilParaPlano {
   idadeMeses: number;
   mapa?: MapaFonologico;
-  /** Sons com estimulabilidade positiva (a criança consegue imitar com modelo). */
+  /** Sons com estimulabilidade positiva (consegue imitar com modelo). */
   estimulaveis?: string[];
   emeP?: number;
   /** 0–1: proporção de comandos compreendidos na prova receptiva. */
@@ -76,7 +78,9 @@ export function gerarPlano(perfil: PerfilParaPlano): Plano {
   const r = new Set(perfil.restricoes);
   const idade = perfil.idadeMeses;
   const pequeno = idade < 48;
-  const proporcaoAdultoBrincando = idade < 48 ? 0.7 : idade < 72 ? 0.4 : 0.25;
+  const jovem = idade >= 120;
+  // 10+: o adulto fica por perto e apoia; quem conversa com o Tuí é o jovem
+  const proporcaoAdultoBrincando = idade < 48 ? 0.7 : idade < 72 ? 0.4 : idade < 120 ? 0.25 : 0.1;
 
   // Restrições do semáforo mandam no plano.
   if (r.has("so_higiene_vocal")) {
@@ -95,11 +99,17 @@ export function gerarPlano(perfil: PerfilParaPlano): Plano {
 
   const soLinguagem = r.has("so_estimulacao_de_linguagem") || r.has("so_estimulacao_geral");
   if (r.has("sem_tecnica_direta_de_fluencia")) {
-    explicacao.push("Fala travando com esforço: nada de técnica direta; o adulto aprende a deixar a conversa mais tranquila.");
+    explicacao.push(
+      jovem
+        ? "Fala travando com esforço ou sofrimento: nada de técnica direta até o atendimento presencial; em casa, conversa sem pressa e sem ninguém completar as frases."
+        : "Fala travando com esforço: nada de técnica direta; o adulto aprende a deixar a conversa mais tranquila.",
+    );
     alvos.push({
       id: "fluencia-ambiente",
       tipo: "fluencia",
-      descricao: "Conversa sem pressa: adulto fala devagar, espera e não pede para repetir",
+      descricao: jovem
+        ? "Conversa sem pressa: ninguém completa as frases nem interrompe; o jovem escolhe quando falar na frente dos outros"
+        : "Conversa sem pressa: adulto fala devagar, espera e não pede para repetir",
       tentativasPorConsulta: 0,
       criterioDeAvanco: "manter até atendimento presencial",
       motivo: "gagueira com esforço ou sofrimento encaminhada",
@@ -115,10 +125,33 @@ export function gerarPlano(perfil: PerfilParaPlano): Plano {
   if (linguagemAbaixo || compreensaoBaixa || r.has("manter_modo_ponto") || (pequeno && soLinguagem)) {
     const motivos: string[] = [];
     if (linguagemAbaixo) motivos.push(`frases com média de ${eme} palavras, abaixo do esperado (~${esperado}) para a idade`);
-    if (compreensaoBaixa) motivos.push("compreensão de pedidos abaixo do esperado");
+    if (compreensaoBaixa) motivos.push(jovem ? "compreensão de textos ouvidos abaixo do esperado" : "compreensão de pedidos abaixo do esperado");
     if (r.has("manter_modo_ponto")) motivos.push("encaminhamento ao desenvolvimento: Modo Ponto mantido como apoio");
     if (motivos.length === 0) motivos.push("criança pequena com restrição de treino de sons: estimulação de linguagem");
-    alvos.push({
+    if (jovem) {
+      if (linguagemAbaixo || (!compreensaoBaixa && motivos.length)) {
+        alvos.push({
+          id: "linguagem-narrativa",
+          tipo: "linguagem",
+          descricao: "Contar com começo, meio e fim: filmes, jogos, notícias e o próprio dia, ligando as ideias (porque, mas, então, depois)",
+          tentativasPorConsulta: 6,
+          criterioDeAvanco: `média de palavras por frase na narrativa subir ${Math.max(0.5, Math.round((esperado - (eme ?? 0)) * 5) / 10)} em relação à linha de base, com as partes da história em ordem`,
+          motivo: motivos.join("; "),
+          regra: "R-LIN-J01",
+        });
+      }
+      if (compreensaoBaixa) {
+        alvos.push({
+          id: "linguagem-compreensao",
+          tipo: "linguagem",
+          descricao: "Ouvir um trecho curto e explicar com as próprias palavras: quem, o quê, por quê; depois, frases de duplo sentido",
+          tentativasPorConsulta: 8,
+          criterioDeAvanco: "80% de respostas aceitas em trechos novos, em duas sondas seguidas",
+          motivo: motivos.join("; "),
+          regra: "R-REC-J01",
+        });
+      }
+    } else alvos.push({
       id: "linguagem-expansao",
       tipo: "linguagem",
       descricao: "Expandir frases: o adulto repete a fala da criança acrescentando uma palavra",
@@ -127,7 +160,7 @@ export function gerarPlano(perfil: PerfilParaPlano): Plano {
       motivo: motivos.join("; "),
       regra: "R-LIN-01",
     });
-    if ((perfil.turnosPorMinuto ?? 99) < 2) {
+    if (!jovem && (perfil.turnosPorMinuto ?? 99) < 2) {
       alvos.push({
         id: "interacao-espera",
         tipo: "interacao",
@@ -158,7 +191,7 @@ export function gerarPlano(perfil: PerfilParaPlano): Plano {
         degrauInicial: "palavra",
         tentativasPorConsulta: 60,
         criterioDeAvanco: CRITERIO_PADRAO,
-        motivo: `${p.ocorrencias} ocorrências; ${p.atipico ? "padrão incomum em qualquer idade" : "já deveria ter sido superado na idade da criança"}`,
+        motivo: `${p.ocorrencias} ocorrências; ${p.atipico ? "padrão incomum em qualquer idade" : "já deveria ter sido superado nesta idade"}`,
         regra: p.atipico ? "R-FON-ATIP" : "R-FON-01",
       });
       explicacao.push(`Primeiro alvo: o padrão "${nomeProcesso(p.processo)}", porque afeta muitos sons de uma vez.`);
@@ -187,7 +220,7 @@ export function gerarPlano(perfil: PerfilParaPlano): Plano {
         posicao: s.posicao,
         descricao: `Som /${s.som}/ (${s.posicao === "coda" ? "fim de sílaba" : s.posicao === "onset_complexo" ? "encontro" : "início de sílaba"})`,
         degrauInicial: est ? "silaba" : "som_isolado",
-        tentativasPorConsulta: pequeno ? 40 : 80,
+        tentativasPorConsulta: pequeno ? 40 : jovem ? 100 : 80,
         criterioDeAvanco: CRITERIO_PADRAO,
         motivo:
           `${s.acertos}/${s.tentativas} acertos; esperado a partir de ~${Math.round((IDADE_AQUISICAO_MESES[`${s.som}:${s.posicao}`] ?? 60) / 12 * 10) / 10} anos` +
@@ -213,14 +246,16 @@ export function gerarPlano(perfil: PerfilParaPlano): Plano {
         ? "contraste_fonologico"
         : temSom && !pequeno
           ? "ensino_de_som_com_hierarquia_de_pistas"
-          : "modo_ponto_estimulacao_de_linguagem";
+          : jovem
+            ? "linguagem_e_narrativa"
+            : "modo_ponto_estimulacao_de_linguagem";
 
   if (alvos.length === 0) {
-    explicacao.push("Sem alvo prioritário: manter brincadeiras de conversa e medir de novo no próximo ciclo.");
+    explicacao.push(jovem ? "Sem alvo prioritário: manter conversa e leitura no dia a dia e medir de novo no próximo ciclo." : "Sem alvo prioritário: manter brincadeiras de conversa e medir de novo no próximo ciclo.");
     alvos.push({
       id: "manutencao",
       tipo: "linguagem",
-      descricao: "Conversa e leitura compartilhada no dia a dia",
+      descricao: jovem ? "Conversa e leitura no dia a dia, de assuntos que o jovem escolhe" : "Conversa e leitura compartilhada no dia a dia",
       tentativasPorConsulta: 10,
       criterioDeAvanco: "reavaliar no fim do ciclo",
       motivo: "nenhum alvo fora do esperado com dados suficientes",
@@ -233,7 +268,9 @@ export function gerarPlano(perfil: PerfilParaPlano): Plano {
     explicacao.push(
       pequeno
         ? "Criança pequena: a maior parte da consulta é o adulto brincando, guiado pelo Tuí."
-        : "A partir de 4 anos, cresce a parte em que o Tuí conversa direto com a criança, com o adulto ao lado.",
+        : jovem
+          ? "De 10 a 17 anos: o Tuí conversa direto com o jovem; o adulto fica por perto, apoia as tarefas de casa e não corrige na frente dos outros."
+          : "A partir de 4 anos, cresce a parte em que o Tuí conversa direto com a criança, com o adulto ao lado.",
     );
     return {
       abordagem: abordagemFinal,

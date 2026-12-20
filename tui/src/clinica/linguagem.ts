@@ -158,5 +158,8 @@ export function emeEsperada(idadeMeses: number): number {
   if (idadeMeses < 36) return 2.2;
   if (idadeMeses < 48) return 3;
   if (idadeMeses < 60) return 4;
-  return 4.5;
+  if (idadeMeses < 120) return 4.5;
+  // narrativa de 10 a 17 anos. REVISAR com dados de referência brasileiros.
+  if (idadeMeses < 156) return 7;
+  return 8;
 }

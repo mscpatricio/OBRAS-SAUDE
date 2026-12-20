@@ -81,10 +81,11 @@ describe("Máquina da consulta", () => {
 
 function montar(opcoes: { consentimento?: boolean; camera?: boolean } = {}) {
   const repo = new Repositorio();
-  const c = repo.criarCrianca({ apelido: "Ana", nascimento: "2021-03", falar: "nortista", linguasDaCasa: ["português"] });
+  const c = repo.criarCrianca({ apelido: "Ana", nascimento: "2014-03", falar: "nortista", linguasDaCasa: ["português"] });
   const cu = repo.criarCuidador({ criancaId: c.id, nome: "Maria", relacao: "avó" });
   if (opcoes.consentimento !== false) {
     repo.registrarConsentimento({ criancaId: c.id, cuidadorId: cu.id, tipo: "uso_do_servico", concedido: true, textoLido: "x", respostaTranscrita: "sim" });
+    repo.registrarConsentimento({ criancaId: c.id, cuidadorId: cu.id, tipo: "assentimento_do_jovem", concedido: true, textoLido: "x", respostaTranscrita: "topo" });
   }
   if (opcoes.camera) {
     repo.registrarConsentimento({ criancaId: c.id, cuidadorId: cu.id, tipo: "camera_na_consulta", concedido: true, textoLido: "x", respostaTranscrita: "sim" });
@@ -148,7 +149,19 @@ describe("Orquestrador (sem modelo)", () => {
     expect(eventos.some((e) => e.tipo === "fala" && /Disque 100/.test(e.texto))).toBe(true);
   });
 
-  it("fala da criança não passa pelo semáforo de adulto, fala desconhecida passa", async () => {
+  it("fala do jovem em primeira pessoa interrompe; enredo contado não", async () => {
+    const { consulta, eventos } = montar();
+    await passarSemaforoDiario(consulta);
+    await consulta.receberFala({ falante: "crianca", texto: "no filme o vilão bate nele", confianca: 0.9 });
+    expect(consulta.etapa).not.toBe("interrompida");
+    await consulta.receberFala({ falante: "crianca", texto: "às vezes eu penso em me cortar", confianca: 0.9 });
+    expect(consulta.etapa).toBe("interrompida");
+    const falas = eventos.filter((e) => e.tipo === "fala").map((e) => (e as { texto: string }).texto).join(" ");
+    expect(falas).toContain("188");
+    expect(falas).not.toContain("{nome}");
+  });
+
+  it("fala do jovem usa a lista de primeira pessoa; fala desconhecida passa pelas duas", async () => {
     const { consulta } = montar();
     await passarSemaforoDiario(consulta);
     await consulta.receberFala({ falante: "crianca", texto: "o gato engasgou", confianca: 0.9 });
@@ -222,10 +235,17 @@ describe("Orquestrador (sem modelo)", () => {
 
 describe("Cadastro por voz", () => {
   it("lê mês e ano, sim e não, e região", () => {
-    expect(lerNascimento("ela nasceu em março de 2021", new Date("2026-12-20"))).toBe("2021-03");
+    expect(lerNascimento("ele nasceu em março de 2013", new Date("2026-12-20"))).toBe("2013-03");
     expect(lerNascimento("em 2026", new Date("2026-12-20"))).toBeNull();
+    // fora da faixa de 10 a 17 anos
+    expect(lerNascimento("março de 2021", new Date("2026-12-20"))).toBeNull();
+    expect(lerNascimento("janeiro de 2008", new Date("2026-12-20"))).toBeNull();
+    expect(lerNascimento("dezembro de 2016", new Date("2026-12-20"))).toBe("2016-12");
+    expect(lerNascimento("janeiro de 2009", new Date("2026-12-20"))).toBe("2009-01");
     expect(lerSimNao("sim, autorizo")).toBe(true);
     expect(lerSimNao("não")).toBe(false);
+    for (const t of ["topo", "bora", "beleza", "fechou", "aham", "tá bom"]) expect(lerSimNao(t), t).toBe(true);
+    for (const t of ["nem", "prefiro não", "de jeito nenhum"]) expect(lerSimNao(t), t).toBe(false);
     expect(lerRegiao("Moro em Belém do Pará")).toBe("nortista");
     expect(lerRegiao("Cutias, no Amapá")).toBe("nortista");
   });
@@ -234,12 +254,13 @@ describe("Cadastro por voz", () => {
     const repo = new Repositorio();
     const cad = new Cadastro(repo);
     cad.comecar();
-    const respostas = ["vamos", "Ana", "março de 2021", "Maria", "sou a avó", "Macapá no Amapá", "sim, autorizo", "pode sim"];
+    const respostas = ["vamos", "Ana", "março de 2013", "Maria", "sou a avó", "Macapá no Amapá", "sim, autorizo", "topo, sim", "pode sim"];
     let ultimo;
     for (const r of respostas) ultimo = cad.responder(r);
     expect(ultimo?.passo).toBe("fim");
     expect(ultimo?.criancaId).toBeTruthy();
     expect(repo.temConsentimento(ultimo!.criancaId!, "uso_do_servico")).toBe(true);
+    expect(repo.temConsentimento(ultimo!.criancaId!, "assentimento_do_jovem")).toBe(true);
     expect(repo.temConsentimento(ultimo!.criancaId!, "camera_na_consulta")).toBe(true);
     expect(repo.crianca(ultimo!.criancaId!)?.falar).toBe("nortista");
   });
@@ -249,8 +270,28 @@ describe("Cadastro por voz", () => {
     const cad = new Cadastro(repo);
     cad.comecar();
     let ultimo;
-    for (const r of ["sim", "Léo", "maio de 2020", "João", "pai", "Manaus", "não"]) ultimo = cad.responder(r);
+    for (const r of ["sim", "Léo", "maio de 2012", "João", "pai", "Manaus", "não"]) ultimo = cad.responder(r);
     expect(ultimo?.passo).toBe("fim");
     expect(ultimo?.criancaId).toBeUndefined();
+  });
+
+  it("se o jovem não topar, não cria cadastro, mesmo com o adulto autorizando", () => {
+    const repo = new Repositorio();
+    const cad = new Cadastro(repo);
+    cad.comecar();
+    let ultimo;
+    for (const r of ["sim", "Léo", "maio de 2012", "João", "pai", "Manaus", "sim", "não quero"]) ultimo = cad.responder(r);
+    expect(ultimo?.passo).toBe("fim");
+    expect(ultimo?.criancaId).toBeUndefined();
+    expect(ultimo?.falas.join(" ")).toContain("A decisão também é sua");
+  });
+
+  it("a pergunta de assentimento é feita ao jovem pelo nome", () => {
+    const cad = new Cadastro(new Repositorio());
+    cad.comecar();
+    let ultimo;
+    for (const r of ["sim", "Léo", "maio de 2012", "João", "pai", "Manaus", "sim"]) ultimo = cad.responder(r);
+    expect(ultimo?.passo).toBe("assentimento");
+    expect(ultimo?.falas.join(" ")).toContain("para você, Léo");
   });
 });

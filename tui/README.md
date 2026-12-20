@@ -1,13 +1,24 @@
-# TUÍ — assistente autônomo de fala e linguagem infantil
+# TUÍ — assistente autônomo de fala e linguagem para jovens de 10 a 17 anos
 
-Protótipo de pesquisa construído a partir do roteiro-mestre v2.2 (dezembro de 2026). **Não está liberado para uso com crianças fora de pesquisa aprovada (Seção 13: V0 a V4, CEP/CONEP).**
+Protótipo de pesquisa construído a partir do roteiro-mestre v2.2 (dezembro de 2026). **Não está liberado para uso com crianças e adolescentes fora de pesquisa aprovada (Seção 13: V0 a V4, CEP/CONEP).**
+
+## Faixa etária: 10 a 17 anos
+
+O roteiro original previa 2 a 12 anos. Por decisão do projeto, o serviço atende **de 10 a 17 anos** (`src/clinica/faixa.ts`, lugar único da regra). Isso mudou:
+
+- **Acesso:** cadastro e abertura de qualquer consulta recusam idade fora da faixa. Além do consentimento do adulto, o próprio jovem dá o **assentimento** pela voz; sem ele, nada começa (`src/consulta/acesso.ts`).
+- **Semáforo:** novos sinais de **autolesão** (vermelho: CVV 188, SAMU 192, CAPSi) e **bullying** (amarelo: escola, CRAS, Conselho Tutelar). A fala do jovem passa por gatilhos em primeira pessoa ("me bate", "quero morrer", "pediu foto"), sem disparar com enredo de filme ou jogo contado.
+- **Avaliação:** 62 palavras com sons em todas as posições, compreensão de trechos ouvidos (literal, sequência, inferência, linguagem figurada) corrigida pela resposta do jovem, consciência fonológica avançada, **autorrelato** do jovem (seis perguntas) ao lado da anamnese do adulto, e **narrativa** de 3 minutos no lugar da brincadeira. Novas hipóteses de fluência, voz e leitura e escrita; esta última só encaminha (escola e UBS), sem nome de doença.
+- **Plano e consulta:** o Tuí conversa direto com o jovem; o adulto é apoio (10% do tempo). Abordagem nova `linguagem_e_narrativa`. Prompt com tom de igual para igual, escolhas, temas do jovem e sem segredo.
+- **Receituário:** as 12 fichas foram refeitas para a faixa.
+- **Modo Ponto** virou **"Conversar com dicas"**: dicas só na tela (sem voz, para não expor o jovem), incluindo dicas amigas da fluência (não interromper, não pedir "calma").
 
 ## Como rodar
 
 ```bash
 cd tui
 npm install
-npm test          # 94 testes: semáforo, clínica, consulta, filtro, cadastro e laço do modelo
+npm test          # 155 testes: semáforo, clínica, avaliação, consulta, Modo Ponto, filtro, cadastro e laço do modelo
 npm start         # http://localhost:8787
 ```
 
@@ -36,12 +47,15 @@ O pedido ao Claude usa streaming, cache de prompt, mensagens de sistema no meio 
 | 10 — Filtro de saída | `src/consulta/filtroSaida.ts` | Regras fixas |
 | 12 — Prompt do Tuí | `src/consulta/prompt.ts` | — |
 | 14.1 — Cadastro por voz | `src/consulta/cadastro.ts` | Roteiro fixo |
+| 4.2 — Avaliação em três consultas | `src/avaliacao/` | Roteiro fixo e regras |
+| 5 — Modo Ponto (conversar com dicas) | `src/ponto/` | Regras fixas, lista fechada de dicas |
+| Faixa etária e acesso | `src/clinica/faixa.ts`, `src/consulta/acesso.ts` | Regras fixas |
 | 5.7 — Receituário | `src/receituario/fichas.ts` | Biblioteca fechada |
 | 5.10 / 7 — Carta e Passaporte | `src/documentos/carta.ts` | Modelo fixo |
 | 11 — Dados | `supabase/migrations/…_nucleo.sql` | — |
 | Cliente leve (PWA) | `web/` | — |
 
-A cada fala do adulto, o semáforo roda **antes** do Claude. Sinal vermelho interrompe a consulta, lê a orientação fixa, gera a Carta de Encaminhamento e bloqueia as consultas seguintes até o alerta ser resolvido.
+A cada fala, do adulto ou do jovem, o semáforo roda **antes** do Claude. Sinal vermelho interrompe a consulta, lê a orientação fixa, gera a Carta de Encaminhamento e bloqueia as consultas seguintes até o alerta ser resolvido.
 
 ## Situação por fase (Seção 14)
 
@@ -51,18 +65,19 @@ A cada fala do adulto, o semáforo roda **antes** do Claude. Sinal vermelho inte
 | 2 Semáforo | Pronta para revisão. Bateria cobre todos os cenários da Seção 7 (22 cenários + casos de dúvida) e passa 100%. |
 | 3 Olho da IA | Parcial. Câmera frontal, checagem de luz e contraluz, espelho, selo de câmera ligada, boca animada simples. **Falta:** marcos faciais (MediaPipe ou similar) no aparelho, recorte e desfoque antes de envio, biblioteca de vídeos de boca por som. Hoje nenhum quadro sai do celular. |
 | 3b Ouvido da IA | **Não iniciada — é o maior bloqueio.** O canal B (modelo fonêmico de fala infantil em PB) não existe; sem ele, `registrar_tentativa` grava sempre `nao_julgado` e o Tuí não corrige pronúncia. Não há atalho: o STT comum "conserta" a palavra mal falada. |
-| 4 Avaliação autônoma | Medidas implementadas (PCC/PCC-R, processos, EME-p, turnos, fluência). **Falta:** estímulos originais (figuras), roteiro das três consultas de avaliação. |
+| 4 Avaliação autônoma | Três consultas com roteiro fixo, estímulos próprios para 10–17 anos, medidas de som no aparelho (ruído, tempo de fonação, diadococinesia), consolidação em perfil para a família e plano. Testada no navegador (`docs/tela-avaliacao.png`). **Falta:** figuras desenhadas (hoje emoji), normas brasileiras para 10–17 anos (EME e PCC-R esperados estão marcados REVISAR), e o canal B para julgar a pronúncia. |
 | 5 Perfil e plano | Motor de plano com casos-teste. |
 | 6 Consulta de 30 min | Máquina de estados, regra do cansaço, dia de medir, uma por dia, laço com o Claude testado com API simulada. **Falta:** teste com a API real e em 3G. |
-| 7 Modo Ponto | Não iniciada. |
-| 8 Receituário | 12 fichas de exemplo, todas marcadas como **não revisadas** (meta: 300 com revisão dupla). |
+| 7 Modo Ponto | "Conversar com dicas": decisão determinística por fala, só dicas da lista aprovada, espaçamento entre dicas, semáforo antes de tudo, resumo guardado. Testado no navegador (`docs/tela-modo-ponto.png`). |
+| 8 Receituário | 12 fichas para 10–17 anos, todas marcadas como **não revisadas** (meta: 300 com revisão dupla). |
 | 9 Reavaliação e documentos | Decisão, estagnação, Carta e Passaporte em HTML para imprimir. |
-| 10 Testes adversariais | Filtro de saída e fluxos do orquestrador testados. **Falta:** bateria com o modelo real (pai pede diagnóstico, criança sozinha, pedido de segredo, sinal de violência). |
+| 10 Testes adversariais | Filtro de saída e fluxos do orquestrador testados. **Falta:** bateria com o modelo real (pai pede diagnóstico, jovem sozinho, pedido de segredo, sinal de violência, autolesão, assunto íntimo). |
 | 11 e 12 | Não iniciadas. |
 
-## Antes de qualquer uso com crianças
+## Antes de qualquer uso com jovens
 
 - `src/clinica/versao.ts` marca as regras como **rascunho**: idades de aquisição, idades de superação de processos, limiares do semáforo e listas de palavras são aproximações da literatura e precisam de revisão e assinatura de fonoaudiólogos contratados (Seção 2).
 - Nenhum estímulo ou tabela de teste comercial foi copiado (Seção 8).
 - O texto de consentimento de câmera diz que nenhum vídeo sai do celular. Quando o envio de quadros-chave for implementado, o consentimento precisa ser refeito com o novo texto.
+- O texto de assentimento do jovem e as orientações de autolesão e bullying precisam de revisão de psicólogo e de quem atua na rede de proteção (CRAS, CAPSi, Conselho Tutelar).
 - Regulação (Anvisa, LGPD art. 14, ECA Digital) e as diretrizes da Anthropic para produtos com menores: Seção 9, com advogado de saúde digital.

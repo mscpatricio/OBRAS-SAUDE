@@ -6,9 +6,10 @@ import { ErroConsulta } from "../src/consulta/maquina.js";
 
 function montar() {
   const repo = new Repositorio();
-  const c = repo.criarCrianca({ apelido: "Bia", nascimento: "2021-06", falar: "geral", linguasDaCasa: ["português"] });
+  const c = repo.criarCrianca({ apelido: "Bia", nascimento: "2014-06", falar: "geral", linguasDaCasa: ["português"] });
   const cu = repo.criarCuidador({ criancaId: c.id, nome: "Mãe", relacao: "mãe" });
   repo.registrarConsentimento({ criancaId: c.id, cuidadorId: cu.id, tipo: "uso_do_servico", concedido: true, textoLido: "x", respostaTranscrita: "sim" });
+  repo.registrarConsentimento({ criancaId: c.id, cuidadorId: cu.id, tipo: "assentimento_do_jovem", concedido: true, textoLido: "x", respostaTranscrita: "topo" });
   return { repo, c };
 }
 
@@ -36,17 +37,17 @@ function responderTudo(a: ConsultaDeAvaliacao, eventos: EventoAvaliacao[], avanc
     if (!p) break;
     switch (p.tipo) {
       case "sim_nao": a.responderPergunta("passo", p.item.respostaDeRisco === undefined ? true : !p.item.respostaDeRisco); break;
-      case "comando": a.responderPergunta("passo", true); break;
-      case "aberta": a.receberFala({ falante: "adulto", texto: "ela gosta de brincar de bola", confianca: 0.9 }); break;
+      case "comando": a.receberFala({ falante: "crianca", texto: p.comando.aceitas[0]!, confianca: 0.9 }); break;
+      case "aberta": a.receberFala({ falante: p.item.para === "jovem" ? "crianca" : "adulto", texto: "falar sem travar na apresentação", confianca: 0.9 }); break;
       case "nomeacao": a.receberFala({ falante: "crianca", texto: p.estimulo.palavra, confianca: 0.9 }); break;
       case "estimulabilidade": a.semResposta(); break;
       case "discriminacao": a.receberEscolha(p.par.falada); break;
       case "medida_audio": a.receberMedida(1, 0.9); break;
       case "amostra":
         for (let k = 0; k < 25; k++) {
-          a.receberFala({ falante: "adulto", texto: "o que você quer fazer", confianca: 0.9 });
+          a.receberFala({ falante: "adulto", texto: "e depois", confianca: 0.9 });
           avancar(2);
-          a.receberFala({ falante: "crianca", texto: "eu quero o carro azul", confianca: 0.9 });
+          a.receberFala({ falante: "crianca", texto: "aí o time virou o jogo no último minuto e todo mundo comemorou", confianca: 0.9 });
           avancar(3);
         }
         a.fimDaAmostra();
@@ -60,7 +61,7 @@ function responderTudo(a: ConsultaDeAvaliacao, eventos: EventoAvaliacao[], avanc
 describe("consulta de avaliação", () => {
   it("sem consentimento, sem adulto ou segunda vez no dia: não abre", () => {
     const repo = new Repositorio();
-    const c = repo.criarCrianca({ apelido: "Bia", nascimento: "2021-06", falar: "geral", linguasDaCasa: [] });
+    const c = repo.criarCrianca({ apelido: "Bia", nascimento: "2014-06", falar: "geral", linguasDaCasa: [] });
     expect(() => abrirNoDia(repo, c.id, "2026-12-20").a.abrir(true)).toThrow(ErroConsulta);
     const m = montar();
     expect(() => abrirNoDia(m.repo, m.c.id, "2026-12-20").a.abrir(false)).toThrow(/adulto/);
@@ -129,7 +130,7 @@ describe("consulta de avaliação", () => {
     expect(precisaDeAvaliacao(repo, c.id)).toBe(false);
   });
 
-  it("criança cansada: para por hoje e retoma do mesmo passo no dia seguinte", () => {
+  it("jovem cansado: para por hoje e retoma do mesmo passo no dia seguinte", () => {
     const { repo, c } = montar();
     let s = abrirNoDia(repo, c.id, "2026-12-20");
     s.a.abrir(true);
@@ -145,6 +146,29 @@ describe("consulta de avaliação", () => {
     expect(s.a.estadoAtual.indice).toBe(indice);
   });
 
+  it("pergunta aberta ao jovem só aceita a fala do jovem; a resposta dele passa pelo semáforo em primeira pessoa", () => {
+    const { repo, c } = montar();
+    const { a, eventos, avancar } = abrirNoDia(repo, c.id, "2026-12-20");
+    a.abrir(true);
+    a.preparacaoOk();
+    for (const campo of ["diario:engasgoOuTosseAoComer", "diario:perdeuHabilidade", "diario:sofrimentoIntensoOuViolencia"]) a.responderPergunta(campo, false);
+    for (let guarda = 0; ; guarda++) {
+      if (guarda > 100) throw new Error("não chegou em B03");
+      const p = passoAtual(a.estadoAtual)!;
+      if (p.tipo === "aberta" && p.item.para === "jovem") break;
+      avancar(1);
+      if (p.tipo === "sim_nao") a.responderPergunta("passo", p.item.respostaDeRisco === undefined ? true : !p.item.respostaDeRisco);
+      else if (p.tipo === "aberta") a.receberFala({ falante: "adulto", texto: "nada", confianca: 0.9 });
+    }
+    const indice = a.estadoAtual.indice;
+    a.receberFala({ falante: "adulto", texto: "ele quer falar melhor", confianca: 0.9 });
+    expect(a.estadoAtual.indice).toBe(indice);
+    eventos.length = 0;
+    a.receberFala({ falante: "crianca", texto: "às vezes eu penso em me matar", confianca: 0.9 });
+    expect(eventos.some((e) => e.tipo === "alerta" && e.codigos.includes("autolesao"))).toBe(true);
+    expect(eventos.at(-1)).toMatchObject({ tipo: "fim", motivo: "interrompida" });
+  });
+
   it("a figura não mostra a palavra escrita antes da terceira tentativa", () => {
     const { repo, c } = montar();
     const { a, eventos, avancar } = abrirNoDia(repo, c.id, "2026-12-20");
@@ -156,7 +180,7 @@ describe("consulta de avaliação", () => {
       const p = passoAtual(a.estadoAtual)!;
       avancar(1);
       if (p.tipo === "sim_nao") a.responderPergunta("passo", p.item.respostaDeRisco === undefined ? true : !p.item.respostaDeRisco);
-      else if (p.tipo === "aberta") a.receberFala({ falante: "adulto", texto: "nada", confianca: 0.9 });
+      else if (p.tipo === "aberta") a.receberFala({ falante: p.item.para === "jovem" ? "crianca" : "adulto", texto: "nada", confianca: 0.9 });
       else a.receberMedida(1, 1);
     }
     eventos.length = 0;

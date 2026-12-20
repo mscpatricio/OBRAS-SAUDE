@@ -15,75 +15,86 @@ import { segmentar, posicoes, ehConsoante, type Posicao } from "../clinica/fonol
 
 export interface EstimuloNomeacao {
   palavra: string;
+  /** Artigo para a fala de modelo ("É o helicóptero."). */
+  artigo: "o" | "a";
   figura: string;
   alvo: string; // IPA
-  /** Pista semântica se a criança não nomear (nunca dá a palavra pronta antes). */
+  /** Pista por definição, se não nomear (nunca dá a palavra pronta antes). */
   pista: string;
   dia: 1 | 2 | 3;
 }
 
+/**
+ * Lista para 10 a 17 anos: palavras do dia a dia com três ou mais sílabas,
+ * encontros, codas e os sons que costumam ficar como erro residual
+ * (/ɾ/, /ʁ/, /s z ʃ ʒ/, /l ʎ/). Pistas por definição, sem tom infantil.
+ */
 export const NOMEACAO: EstimuloNomeacao[] = [
   // dia 1
-  { palavra: "sapo", figura: "🐸", alvo: "sapu", pista: "Ele pula e mora na lagoa.", dia: 1 },
-  { palavra: "casa", figura: "🏠", alvo: "kaza", pista: "É onde a gente mora.", dia: 1 },
-  { palavra: "gato", figura: "🐱", alvo: "gatu", pista: "Ele faz miau.", dia: 1 },
-  { palavra: "chave", figura: "🔑", alvo: "ʃavi", pista: "Serve para abrir a porta.", dia: 1 },
-  { palavra: "vaca", figura: "🐄", alvo: "vaka", pista: "Ela dá leite e faz muu.", dia: 1 },
-  { palavra: "rato", figura: "🐭", alvo: "ʁatu", pista: "Ele é pequeno e gosta de queijo.", dia: 1 },
-  { palavra: "bola", figura: "⚽", alvo: "bɔla", pista: "A gente chuta.", dia: 1 },
-  { palavra: "pato", figura: "🦆", alvo: "patu", pista: "Ele nada e faz quá quá.", dia: 1 },
-  { palavra: "dado", figura: "🎲", alvo: "dadu", pista: "A gente joga para ver o número.", dia: 1 },
-  { palavra: "milho", figura: "🌽", alvo: "miʎu", pista: "É amarelo e vira pipoca.", dia: 1 },
-  { palavra: "zebra", figura: "🦓", alvo: "zebɾa", pista: "É um cavalo listrado.", dia: 1 },
-  { palavra: "prato", figura: "🍽️", alvo: "pɾatu", pista: "A gente come a comida nele.", dia: 1 },
-  { palavra: "flor", figura: "🌸", alvo: "floɾ", pista: "Nasce no jardim e é cheirosa.", dia: 1 },
-  { palavra: "porta", figura: "🚪", alvo: "pɔɾta", pista: "A gente abre para entrar.", dia: 1 },
-  { palavra: "girafa", figura: "🦒", alvo: "ʒiɾafa", pista: "Tem o pescoço bem comprido.", dia: 1 },
-  { palavra: "galinha", figura: "🐔", alvo: "galiɲa", pista: "Ela bota ovo.", dia: 1 },
-  { palavra: "estrela", figura: "⭐", alvo: "estɾela", pista: "Brilha no céu de noite.", dia: 1 },
-  { palavra: "lápis", figura: "✏️", alvo: "lapis", pista: "Serve para escrever.", dia: 1 },
-  { palavra: "nariz", figura: "👃", alvo: "naɾis", pista: "A gente cheira com ele.", dia: 1 },
-  { palavra: "uva", figura: "🍇", alvo: "uva", pista: "É uma fruta pequena, em cacho.", dia: 1 },
+  { palavra: "bicicleta", artigo: "a", figura: "🚲", alvo: "bisiklɛta", pista: "Veículo de duas rodas, movido a pedal.", dia: 1 },
+  { palavra: "televisão", artigo: "a", figura: "📺", alvo: "televizɐ̃w", pista: "Aparelho de assistir novela e jornal.", dia: 1 },
+  { palavra: "rádio", artigo: "o", figura: "📻", alvo: "ʁadʒiu", pista: "Aparelho de ouvir notícias e música.", dia: 1 },
+  { palavra: "computador", artigo: "o", figura: "💻", alvo: "kõputadoɾ", pista: "Máquina com tela e teclado.", dia: 1 },
+  { palavra: "chocolate", artigo: "o", figura: "🍫", alvo: "ʃokolatʃi", pista: "Doce feito de cacau.", dia: 1 },
+  { palavra: "dinossauro", artigo: "o", figura: "🦖", alvo: "dʒinosawɾu", pista: "Animal gigante que viveu há milhões de anos.", dia: 1 },
+  { palavra: "guitarra", artigo: "a", figura: "🎸", alvo: "gitaʁa", pista: "Instrumento de cordas, ligado no amplificador.", dia: 1 },
+  { palavra: "tartaruga", artigo: "a", figura: "🐢", alvo: "taɾtaɾuga", pista: "Animal lento, com casco nas costas.", dia: 1 },
+  { palavra: "relógio", artigo: "o", figura: "⌚", alvo: "ʁelɔʒiu", pista: "Mostra as horas no pulso.", dia: 1 },
+  { palavra: "girassol", artigo: "o", figura: "🌻", alvo: "ʒiɾasɔl", pista: "Flor amarela e grande que acompanha o sol.", dia: 1 },
+  { palavra: "microfone", artigo: "o", figura: "🎤", alvo: "mikɾofoni", pista: "Aumenta o som da voz num show.", dia: 1 },
+  { palavra: "cachorro", artigo: "o", figura: "🐶", alvo: "kaʃoʁu", pista: "Animal de estimação que late.", dia: 1 },
+  { palavra: "abacaxi", artigo: "o", figura: "🍍", alvo: "abakaʃi", pista: "Fruta com coroa de folhas e casca que espeta.", dia: 1 },
+  { palavra: "brócolis", artigo: "o", figura: "🥦", alvo: "bɾɔkolis", pista: "Verdura verde que parece uma árvore pequena.", dia: 1 },
+  { palavra: "estrela", artigo: "a", figura: "⭐", alvo: "estɾela", pista: "Brilha no céu à noite.", dia: 1 },
+  { palavra: "coruja", artigo: "a", figura: "🦉", alvo: "koɾuʒa", pista: "Ave que fica acordada à noite.", dia: 1 },
+  { palavra: "zebra", artigo: "a", figura: "🦓", alvo: "zebɾa", pista: "Animal listrado de preto e branco.", dia: 1 },
+  { palavra: "milho", artigo: "o", figura: "🌽", alvo: "miʎu", pista: "Grão amarelo que vira pipoca.", dia: 1 },
+  { palavra: "flor", artigo: "a", figura: "🌸", alvo: "floɾ", pista: "Parte colorida e cheirosa de uma planta.", dia: 1 },
+  { palavra: "porta", artigo: "a", figura: "🚪", alvo: "pɔɾta", pista: "Abre para entrar num cômodo.", dia: 1 },
   // dia 2
-  { palavra: "sino", figura: "🔔", alvo: "sinu", pista: "Faz dlim dlom.", dia: 2 },
-  { palavra: "cama", figura: "🛏️", alvo: "kɐma", pista: "A gente dorme nela.", dia: 2 },
-  { palavra: "fogo", figura: "🔥", alvo: "fogu", pista: "É quente e queima.", dia: 2 },
-  { palavra: "chuva", figura: "🌧️", alvo: "ʃuva", pista: "Cai água do céu.", dia: 2 },
-  { palavra: "carro", figura: "🚗", alvo: "kaʁu", pista: "Anda na rua e tem rodas.", dia: 2 },
-  { palavra: "lua", figura: "🌙", alvo: "lua", pista: "Aparece no céu de noite.", dia: 2 },
-  { palavra: "jacaré", figura: "🐊", alvo: "ʒakaɾɛ", pista: "Tem a boca grande e mora no rio.", dia: 2 },
-  { palavra: "dente", figura: "🦷", alvo: "dẽtʃi", pista: "A gente escova depois de comer.", dia: 2 },
-  { palavra: "telefone", figura: "📞", alvo: "telefɔni", pista: "Serve para ligar para alguém.", dia: 2 },
-  { palavra: "coelho", figura: "🐰", alvo: "kueʎu", pista: "Tem orelha comprida e come cenoura.", dia: 2 },
-  { palavra: "livro", figura: "📖", alvo: "livɾu", pista: "Tem histórias para ler.", dia: 2 },
-  { palavra: "bruxa", figura: "🧙", alvo: "bɾuʃa", pista: "Voa de vassoura nas histórias.", dia: 2 },
-  { palavra: "blusa", figura: "👚", alvo: "bluza", pista: "A gente veste no corpo.", dia: 2 },
-  { palavra: "garfo", figura: "🍴", alvo: "gaɾfu", pista: "A gente espeta a comida com ele.", dia: 2 },
-  { palavra: "máscara", figura: "🎭", alvo: "maskaɾa", pista: "A gente usa no rosto no carnaval.", dia: 2 },
-  { palavra: "peixe", figura: "🐟", alvo: "pejʃi", pista: "Ele nada no rio.", dia: 2 },
-  { palavra: "aranha", figura: "🕷️", alvo: "aɾɐɲa", pista: "Tem oito pernas e faz teia.", dia: 2 },
-  { palavra: "relógio", figura: "⌚", alvo: "ʁelɔʒiu", pista: "Mostra as horas.", dia: 2 },
-  { palavra: "cobra", figura: "🐍", alvo: "kɔbɾa", pista: "Não tem pernas e se arrasta.", dia: 2 },
-  { palavra: "abelha", figura: "🐝", alvo: "abeʎa", pista: "Faz mel.", dia: 2 },
+  { palavra: "elefante", artigo: "o", figura: "🐘", alvo: "elefɐ̃tʃi", pista: "Maior animal da terra, com tromba.", dia: 2 },
+  { palavra: "jacaré", artigo: "o", figura: "🐊", alvo: "ʒakaɾɛ", pista: "Réptil de boca enorme que vive no rio.", dia: 2 },
+  { palavra: "tesoura", artigo: "a", figura: "✂️", alvo: "tezowɾa", pista: "Serve para cortar papel.", dia: 2 },
+  { palavra: "mochila", artigo: "a", figura: "🎒", alvo: "moʃila", pista: "Bolsa que se leva nas costas para a escola.", dia: 2 },
+  { palavra: "sorvete", artigo: "o", figura: "🍦", alvo: "soɾvetʃi", pista: "Sobremesa gelada.", dia: 2 },
+  { palavra: "biscoito", artigo: "o", figura: "🍪", alvo: "biskojtu", pista: "Lanche seco e crocante, vem em pacote.", dia: 2 },
+  { palavra: "telefone", artigo: "o", figura: "📞", alvo: "telefɔni", pista: "Aparelho antigo de fazer ligação.", dia: 2 },
+  { palavra: "palhaço", artigo: "o", figura: "🤡", alvo: "paʎasu", pista: "Artista de circo de nariz vermelho.", dia: 2 },
+  { palavra: "aranha", artigo: "a", figura: "🕷️", alvo: "aɾɐɲa", pista: "Tem oito pernas e faz teia.", dia: 2 },
+  { palavra: "prato", artigo: "o", figura: "🍽️", alvo: "pɾatu", pista: "Onde se coloca a comida.", dia: 2 },
+  { palavra: "cobra", artigo: "a", figura: "🐍", alvo: "kɔbɾa", pista: "Réptil sem pernas.", dia: 2 },
+  { palavra: "xícara", artigo: "a", figura: "☕", alvo: "ʃikaɾa", pista: "Onde se toma café.", dia: 2 },
+  { palavra: "floresta", artigo: "a", figura: "🌳", alvo: "floɾɛsta", pista: "Lugar com muitas árvores juntas.", dia: 2 },
+  { palavra: "globo", artigo: "o", figura: "🌍", alvo: "globu", pista: "Modelo redondo do planeta Terra.", dia: 2 },
+  { palavra: "carro", artigo: "o", figura: "🚗", alvo: "kaʁu", pista: "Veículo de quatro rodas.", dia: 2 },
+  { palavra: "lápis", artigo: "o", figura: "✏️", alvo: "lapis", pista: "Serve para escrever e dá para apagar.", dia: 2 },
+  { palavra: "chave", artigo: "a", figura: "🔑", alvo: "ʃavi", pista: "Abre a fechadura.", dia: 2 },
+  { palavra: "galinha", artigo: "a", figura: "🐔", alvo: "galiɲa", pista: "Ave que bota ovo.", dia: 2 },
+  { palavra: "garfo", artigo: "o", figura: "🍴", alvo: "gaɾfu", pista: "Talher que espeta a comida.", dia: 2 },
+  { palavra: "pudim", artigo: "o", figura: "🍮", alvo: "pudʒĩ", pista: "Sobremesa com calda de caramelo.", dia: 2 },
+  { palavra: "caracol", artigo: "o", figura: "🐌", alvo: "kaɾakɔl", pista: "Anda devagar e carrega a casa nas costas.", dia: 2 },
   // dia 3
-  { palavra: "xícara", figura: "☕", alvo: "ʃikaɾa", pista: "A gente toma café nela.", dia: 3 },
-  { palavra: "foguete", figura: "🚀", alvo: "fogetʃi", pista: "Vai até a lua.", dia: 3 },
-  { palavra: "olho", figura: "👁️", alvo: "oʎu", pista: "A gente vê com ele.", dia: 3 },
-  { palavra: "bicicleta", figura: "🚲", alvo: "bisiklɛta", pista: "Tem duas rodas e a gente pedala.", dia: 3 },
-  { palavra: "árvore", figura: "🌳", alvo: "aɾvoɾi", pista: "Dá sombra e frutas.", dia: 3 },
-  { palavra: "esquilo", figura: "🐿️", alvo: "eskilu", pista: "Come nozes e sobe em árvore.", dia: 3 },
-  { palavra: "tesoura", figura: "✂️", alvo: "tezowɾa", pista: "Serve para cortar papel.", dia: 3 },
-  { palavra: "cenoura", figura: "🥕", alvo: "senowɾa", pista: "É laranja e o coelho come.", dia: 3 },
-  { palavra: "tigre", figura: "🐯", alvo: "tʃigɾi", pista: "É um gato grande e listrado.", dia: 3 },
-  { palavra: "banana", figura: "🍌", alvo: "banɐna", pista: "É amarela e o macaco gosta.", dia: 3 },
-  { palavra: "unha", figura: "💅", alvo: "uɲa", pista: "Fica na ponta do dedo.", dia: 3 },
-  { palavra: "cachorro", figura: "🐶", alvo: "kaʃoʁu", pista: "Ele faz au au.", dia: 3 },
-  { palavra: "queijo", figura: "🧀", alvo: "kejʒu", pista: "É amarelo e o rato gosta.", dia: 3 },
-  { palavra: "joaninha", figura: "🐞", alvo: "ʒoaɲiɲa", pista: "É vermelha com bolinhas pretas.", dia: 3 },
-  { palavra: "garrafa", figura: "🍾", alvo: "gaʁafa", pista: "Guarda água ou suco.", dia: 3 },
-  { palavra: "rosa", figura: "🌹", alvo: "ʁɔza", pista: "É uma flor com espinhos.", dia: 3 },
-  { palavra: "borboleta", figura: "🦋", alvo: "boɾboleta", pista: "Voa e tem asas coloridas.", dia: 3 },
-  { palavra: "macaco", figura: "🐒", alvo: "makaku", pista: "Pula nos galhos e come banana.", dia: 3 },
+  { palavra: "borboleta", artigo: "a", figura: "🦋", alvo: "boɾboleta", pista: "Inseto de asas coloridas.", dia: 3 },
+  { palavra: "dragão", artigo: "o", figura: "🐉", alvo: "dɾagɐ̃w", pista: "Animal das lendas que solta fogo.", dia: 3 },
+  { palavra: "queijo", artigo: "o", figura: "🧀", alvo: "kejʒu", pista: "Alimento feito de leite.", dia: 3 },
+  { palavra: "foguete", artigo: "o", figura: "🚀", alvo: "fogetʃi", pista: "Leva astronautas ao espaço.", dia: 3 },
+  { palavra: "cenoura", artigo: "a", figura: "🥕", alvo: "senowɾa", pista: "Legume cor de laranja.", dia: 3 },
+  { palavra: "tigre", artigo: "o", figura: "🐯", alvo: "tʃigɾi", pista: "Felino grande e listrado.", dia: 3 },
+  { palavra: "abelha", artigo: "a", figura: "🐝", alvo: "abeʎa", pista: "Inseto que faz mel.", dia: 3 },
+  { palavra: "orelha", artigo: "a", figura: "👂", alvo: "oɾeʎa", pista: "Parte do corpo por onde se ouve.", dia: 3 },
+  { palavra: "garrafa", artigo: "a", figura: "🍾", alvo: "gaʁafa", pista: "Guarda água ou refrigerante.", dia: 3 },
+  { palavra: "sapato", artigo: "o", figura: "👞", alvo: "sapatu", pista: "Calçado de couro.", dia: 3 },
+  { palavra: "lagartixa", artigo: "a", figura: "🦎", alvo: "lagaɾtʃiʃa", pista: "Réptil pequeno que anda pela parede.", dia: 3 },
+  { palavra: "esqueleto", artigo: "o", figura: "💀", alvo: "eskeletu", pista: "Conjunto dos ossos do corpo.", dia: 3 },
+  { palavra: "calendário", artigo: "o", figura: "📅", alvo: "kalẽdaɾiu", pista: "Mostra os dias do mês.", dia: 3 },
+  { palavra: "vassoura", artigo: "a", figura: "🧹", alvo: "vasowɾa", pista: "Usada para varrer o chão.", dia: 3 },
+  { palavra: "rato", artigo: "o", figura: "🐭", alvo: "ʁatu", pista: "Roedor pequeno.", dia: 3 },
+  { palavra: "nariz", artigo: "o", figura: "👃", alvo: "naɾis", pista: "Parte do rosto para sentir cheiro.", dia: 3 },
+  { palavra: "dado", artigo: "o", figura: "🎲", alvo: "dadu", pista: "Cubo com números para jogos.", dia: 3 },
+  { palavra: "fogo", artigo: "o", figura: "🔥", alvo: "fogu", pista: "É quente e queima.", dia: 3 },
+  { palavra: "uva", artigo: "a", figura: "🍇", alvo: "uva", pista: "Fruta pequena, em cacho.", dia: 3 },
+  { palavra: "futebol", artigo: "o", figura: "⚽", alvo: "futʃibɔl", pista: "Esporte com bola e dois gols.", dia: 3 },
+  { palavra: "minhoca", artigo: "a", figura: "🪱", alvo: "miɲɔka", pista: "Bicho comprido que vive embaixo da terra.", dia: 3 },
 ];
 
 /** Quantas oportunidades a lista dá para cada som:posição. */
@@ -113,28 +124,32 @@ export function silabasDeEstimulabilidade(som: string): string[] {
 }
 
 /* ------------------------------------------------------------------ */
-/* Compreensão: comandos com objetos que toda casa tem (itens próprios) */
+/* Compreensão oral: trecho curto + pergunta (itens próprios)           */
 /* ------------------------------------------------------------------ */
 export interface Comando {
   id: string;
+  /** 1 literal · 2 sequência · 3 inferência · 4 linguagem figurada */
   nivel: 1 | 2 | 3 | 4;
-  texto: string;
-  idadeMinMeses: number;
+  /** Trecho lido em voz alta. Vazio quando a pergunta basta. */
+  trecho: string;
+  pergunta: string;
+  /** Resposta certa se a fala do jovem contiver alguma destas (normalizadas). */
+  aceitas: string[];
 }
 
 export const COMANDOS: Comando[] = [
-  { id: "C1a", nivel: 1, texto: "Mostra o seu nariz.", idadeMinMeses: 18 },
-  { id: "C1b", nivel: 1, texto: "Me dá a colher.", idadeMinMeses: 18 },
-  { id: "C1c", nivel: 1, texto: "Cadê o seu pé?", idadeMinMeses: 18 },
-  { id: "C2a", nivel: 2, texto: "Pega a colher e coloca dentro do copo.", idadeMinMeses: 24 },
-  { id: "C2b", nivel: 2, texto: "Bate palma e depois mostra a sua mão.", idadeMinMeses: 24 },
-  { id: "C2c", nivel: 2, texto: "Pega o copo e entrega para o adulto.", idadeMinMeses: 24 },
-  { id: "C3a", nivel: 3, texto: "Coloca a colher embaixo do copo.", idadeMinMeses: 36 },
-  { id: "C3b", nivel: 3, texto: "Coloca o copo atrás de você.", idadeMinMeses: 36 },
-  { id: "C3c", nivel: 3, texto: "Me mostra o que a gente usa para beber água.", idadeMinMeses: 36 },
-  { id: "C4a", nivel: 4, texto: "Antes de pegar o copo, bate palma duas vezes.", idadeMinMeses: 54 },
-  { id: "C4b", nivel: 4, texto: "Se você tiver um irmão, levanta a mão. Se não tiver, bate o pé.", idadeMinMeses: 60 },
-  { id: "C4c", nivel: 4, texto: "Pega a colher, coloca no copo e depois fecha os olhos.", idadeMinMeses: 54 },
+  { id: "C1a", nivel: 1, trecho: "A Júlia comprou pão, leite e banana na padaria.", pergunta: "O que a Júlia comprou?", aceitas: ["pao", "leite", "banana"] },
+  { id: "C1b", nivel: 1, trecho: "O ônibus da escola passa às sete horas, na frente do mercado.", pergunta: "Onde o ônibus passa?", aceitas: ["mercado"] },
+  { id: "C1c", nivel: 1, trecho: "O Caio guardou o celular na gaveta da cozinha.", pergunta: "Onde o Caio guardou o celular?", aceitas: ["gaveta", "cozinha"] },
+  { id: "C2a", nivel: 2, trecho: "Primeiro o Davi lavou a louça, depois varreu a sala e, por último, saiu para jogar bola.", pergunta: "O que o Davi fez por último?", aceitas: ["bola", "jogar", "saiu"] },
+  { id: "C2b", nivel: 2, trecho: "Antes de ir para a escola, a Lia tomou café; depois da aula, ela foi ao posto de saúde.", pergunta: "Aonde a Lia foi depois da aula?", aceitas: ["posto", "saude"] },
+  { id: "C2c", nivel: 2, trecho: "O time treinou na segunda, jogou na quarta e descansou na sexta.", pergunta: "Em que dia o time jogou?", aceitas: ["quarta"] },
+  { id: "C3a", nivel: 3, trecho: "O Pedro chegou em casa todo molhado e com o guarda-chuva fechado na mão.", pergunta: "Por que será que ele chegou molhado?", aceitas: ["chuva", "chovendo", "choveu", "nao abriu", "esqueceu", "quebrado", "estragado"] },
+  { id: "C3b", nivel: 3, trecho: "A professora olhou o relógio, suspirou e disse: de novo, metade da turma atrasada.", pergunta: "Como a professora estava se sentindo?", aceitas: ["brava", "irritada", "chateada", "cansada", "nervosa", "zangada", "triste", "sem paciencia"] },
+  { id: "C3c", nivel: 3, trecho: "A Ana abriu a geladeira, viu que estava vazia e pegou a carteira.", pergunta: "O que a Ana provavelmente ia fazer?", aceitas: ["comprar", "mercado", "compras", "feira"] },
+  { id: "C4a", nivel: 4, trecho: "", pergunta: "Quando alguém diz que outra pessoa 'pisou na bola', o que isso quer dizer?", aceitas: ["errou", "errar", "erro", "vacilou", "fez besteira", "fez algo errado", "falhou"] },
+  { id: "C4b", nivel: 4, trecho: "", pergunta: "O que quer dizer 'estar com a cabeça nas nuvens'?", aceitas: ["distraid", "sonhando", "avoad", "pensando em outra", "desatent", "aereo", "aerea"] },
+  { id: "C4c", nivel: 4, trecho: "", pergunta: "Se alguém diz 'esse trabalho é moleza', o trabalho é fácil ou difícil?", aceitas: ["facil"] },
 ];
 
 /* ------------------------------------------------------------------ */
@@ -157,21 +172,22 @@ export const DISCRIMINACAO: ParDiscriminacao[] = [
 ];
 
 /* ------------------------------------------------------------------ */
-/* Consciência fonológica (5 anos ou mais)                             */
+/* Consciência fonológica (nível de sílaba e de fonema)                */
 /* ------------------------------------------------------------------ */
 export interface ItemConsciencia {
   id: string;
   pergunta: string;
   resposta: string; // normalizada
-  tipo: "silabas" | "rima" | "som_inicial";
+  tipo: "silabas" | "rima" | "supressao" | "substituicao" | "sintese" | "fonemas";
 }
 
 export const CONSCIENCIA: ItemConsciencia[] = [
-  { id: "S1", tipo: "silabas", pergunta: "Olha: sa-pa-to tem três palmas. Agora você: quantas palmas tem a palavra cavalo?", resposta: "3" },
-  { id: "S2", tipo: "silabas", pergunta: "Quantas palmas tem a palavra borboleta?", resposta: "4" },
-  { id: "S3", tipo: "silabas", pergunta: "Quantas palmas tem a palavra pé?", resposta: "1" },
-  { id: "R1", tipo: "rima", pergunta: "Qual termina igual a pão: mão ou pé?", resposta: "mao" },
-  { id: "R2", tipo: "rima", pergunta: "Qual termina igual a janela: panela ou sapato?", resposta: "panela" },
-  { id: "I1", tipo: "som_inicial", pergunta: "Qual começa igual a macaco: mala ou bola?", resposta: "mala" },
-  { id: "I2", tipo: "som_inicial", pergunta: "Qual começa igual a sapo: sino ou dado?", resposta: "sino" },
+  { id: "S1", tipo: "silabas", pergunta: "Quantas sílabas tem a palavra computador?", resposta: "4" },
+  { id: "S2", tipo: "silabas", pergunta: "Quantas sílabas tem a palavra hipopótamo?", resposta: "5" },
+  { id: "R1", tipo: "rima", pergunta: "Qual termina igual a janela: panela ou sapato?", resposta: "panela" },
+  { id: "P1", tipo: "supressao", pergunta: "Fale a palavra sapato sem o pedaço sa.", resposta: "pato" },
+  { id: "P2", tipo: "supressao", pergunta: "Fale a palavra prato sem o som do erre.", resposta: "pato" },
+  { id: "T1", tipo: "substituicao", pergunta: "Troque o primeiro som de mala pelo som de b. Que palavra fica?", resposta: "bala" },
+  { id: "N1", tipo: "sintese", pergunta: "Junte os sons: s, o, l. Que palavra forma?", resposta: "sol" },
+  { id: "F1", tipo: "fonemas", pergunta: "Quantos sons tem a palavra sol?", resposta: "3" },
 ];

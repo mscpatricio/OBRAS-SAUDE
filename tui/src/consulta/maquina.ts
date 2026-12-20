@@ -28,16 +28,16 @@ const ROTEIRO_BASE: JanelaEtapa[] = [
   { etapa: "acolhida_e_seguranca", inicioMin: 0, fimMin: 3, objetivo: "Cumprimentar pelo nome, perguntar o humor, confirmar o adulto presente e fazer as três perguntas do semáforo." },
   { etapa: "retorno_das_tarefas", inicioMin: 3, fimMin: 6, objetivo: "Perguntar como foram as tarefas de casa de ontem, registrar o que foi feito e as dificuldades." },
   { etapa: "aquecimento", inicioMin: 6, fimMin: 10, objetivo: "Escuta e atenção, respiração, movimentos de lábios e língua." },
-  { etapa: "trabalho_principal", inicioMin: 10, fimMin: 20, objetivo: "Alvo do dia com hierarquia de pistas; muitas tentativas, em forma de jogo." },
-  { etapa: "uso_na_conversa", inicioMin: 20, fimMin: 25, objetivo: "Usar o alvo em história, faz de conta ou conversa." },
-  { etapa: "orientacao_a_familia", inicioMin: 25, fimMin: 28, objetivo: "Demonstrar a tarefa de casa; o adulto ensaia com a criança e recebe retorno." },
+  { etapa: "trabalho_principal", inicioMin: 10, fimMin: 20, objetivo: "Alvo do dia com hierarquia de pistas; muitas tentativas, em forma de desafio ou jogo, com temas do jovem." },
+  { etapa: "uso_na_conversa", inicioMin: 20, fimMin: 25, objetivo: "Usar o alvo numa conversa, num relato ou numa explicação sobre um assunto que o jovem escolhe." },
+  { etapa: "orientacao_a_familia", inicioMin: 25, fimMin: 28, objetivo: "Combinar a tarefa de casa com o jovem e dizer ao adulto como apoiar sem vigiar nem corrigir na frente dos outros." },
   { etapa: "fechamento", inicioMin: 28, fimMin: 30, objetivo: "Resumo em uma frase, celebrar o esforço, entregar tarefas de casa e combinar amanhã." },
 ];
 
 export interface ConfigConsulta {
   idadeMeses: number;
   diaDeMedir: boolean;
-  /** Consultas já concluídas hoje para esta criança. */
+  /** Consultas já concluídas hoje para este jovem. */
   consultasHoje: number;
   adultoConfirmado: boolean;
   /** Bloqueio vindo do semáforo de segurança. */
@@ -67,13 +67,13 @@ export function roteiroDoDia(cfg: Pick<ConfigConsulta, "diaDeMedir">): JanelaEta
 /** Regras para abrir a consulta. Lança erro com mensagem para a família. */
 export function iniciar(cfg: ConfigConsulta): Estado {
   if (cfg.consultasHoje >= 1) {
-    throw new ErroConsulta("A consulta de hoje já foi feita. O resto do dia é das brincadeiras de casa. Até amanhã!");
+    throw new ErroConsulta("A consulta de hoje já foi feita. O resto do dia é das tarefas de casa. Até amanhã!");
   }
   if (!cfg.semaforoPermite) {
     throw new ErroConsulta("Hoje não vamos fazer a consulta. Siga a orientação de segurança que eu li.");
   }
   if (!cfg.adultoConfirmado) {
-    throw new ErroConsulta("Preciso de um adulto junto da criança para começar.");
+    throw new ErroConsulta("Preciso de um adulto junto de você para começar.");
   }
   return {
     etapa: "preparacao",
@@ -109,7 +109,7 @@ export function passarTempo(estado: Estado, minutos: number): Estado {
 export type SinalCansaco = "dispersou" | "chorou" | "recusou";
 
 /**
- * Regra do cansaço: pausa → troca de brincadeira → passa a orientar só o adulto.
+ * Regra do cansaço: pausa → troca de atividade → passa a orientar só o adulto.
  * Nunca vira cobrança.
  */
 export function registrarCansaco(estado: Estado, sinal: SinalCansaco): { estado: Estado; conduta: "pausa" | "trocar_brincadeira" | "orientar_so_adulto" } {
@@ -144,12 +144,12 @@ export function resumoParaModelo(estado: Estado, idadeMeses: number): string {
   const etapa = etapaPorTempo(estado);
   const janela = estado.roteiro.find((j) => j.etapa === etapa);
   const restante = Math.max(0, 30 - estado.minutosAtivos);
-  const pequeno = idadeMeses < 48;
+  const adolescente = idadeMeses >= 144;
   return [
     `Etapa: ${etapa}. Minuto ${Math.floor(estado.minutosAtivos)} de 30 (restam ${Math.ceil(restante)}).`,
     janela ? `Objetivo da etapa: ${janela.objetivo}` : "",
-    estado.modo === "so_adulto" ? "Modo: a criança está cansada; fale só com o adulto, orientando a brincadeira." : "",
-    pequeno ? "Criança de até 3 anos: a maior parte do tempo é o adulto brincando, guiado por você." : "",
+    estado.modo === "so_adulto" ? "Modo: o jovem está cansado ou não quer seguir; respeite, fale só com o adulto e combine a tarefa sem pressão." : "",
+    adolescente ? "Adolescente: fale de igual para igual, dê escolhas e não exponha o jovem." : "Pré-adolescente de 10 ou 11 anos: frases simples e diretas, sem infantilizar.",
   ]
     .filter(Boolean)
     .join("\n");

@@ -11,7 +11,7 @@ const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 
 const AVISO =
   "Documento gerado pelo TUÍ, uma inteligência artificial. Não é laudo nem diagnóstico e não foi feito por profissional de saúde. " +
-  "Resume observações feitas em casa, por celular, para ajudar o serviço de saúde que receber a criança.";
+  "Resume observações feitas em casa, por celular, para ajudar o serviço de saúde que receber o jovem.";
 
 const PORTAS_DE_ENTRADA = [
   "Unidade Básica de Saúde (UBS) ou equipe de Saúde da Família: porta de entrada do SUS, faz o pedido de exames e encaminhamentos.",

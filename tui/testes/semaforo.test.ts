@@ -118,3 +118,61 @@ describe("Regras fixas de uso", () => {
     expect(r.restricoes).toEqual(expect.arrayContaining(["sem_atividade_com_alimento", "so_estimulacao_geral"]));
   });
 });
+
+describe("Semáforo: 10 a 17 anos (fala do próprio jovem)", () => {
+  const jovem = (t: string) => avaliarSemaforo({ falasDoJovem: [t] });
+
+  it.each([
+    ["eu não aguento mais viver", "autolesao"],
+    ["às vezes eu penso em me cortar", "autolesao"],
+    ["meu padrasto me bate quando bebe", "protecao"],
+    ["um cara da internet pediu foto pelada", "protecao"],
+    ["tenho medo de voltar pra casa", "protecao"],
+    ["na escola riem da minha fala", "bullying"],
+    ["eu me engasgo quando como arroz", "degluticao"],
+  ])("“%s” → %s", (frase, codigo) => {
+    expect(jovem(frase).alertas.map((a) => a.codigo)).toContain(codigo);
+  });
+
+  it("autolesão é vermelho e interrompe", () => {
+    const r = jovem("eu quero morrer");
+    expect(r.cor).toBe("vermelho");
+    expect(r.podeConduzirConsulta).toBe(false);
+    expect(r.alertas[0]!.encaminharPara.join(" ")).toContain("188");
+  });
+
+  it("adulto relatando autolesão também dispara", () => {
+    expect(avaliarSemaforo({ falasDoAdulto: ["ela anda se cortando no braço"] }).alertas.map((a) => a.codigo)).toContain("autolesao");
+  });
+
+  it("frase ambígua do jovem pede confirmação, não alerta", () => {
+    const r = jovem("às vezes eu queria sumir");
+    expect(r.alertas).toHaveLength(0);
+    expect(r.confirmar.map((c) => c.codigo)).toContain("autolesao");
+  });
+
+  it.each([
+    "no filme o vilão bate nele e ameaça a cidade",
+    "a violência no jogo é só de mentira",
+    "fui apanhar a bola no quintal",
+    "o personagem morre no final",
+  ])("enredo contado pelo jovem não dispara: “%s”", (frase) => {
+    expect(jovem(frase).alertas).toHaveLength(0);
+  });
+
+  it("confirmação respondida com sim vira alerta", async () => {
+    const { registrarRespostaFixa } = await import("../src/clinica/semaforo.js");
+    const r: Record<string, unknown> = {};
+    registrarRespostaFixa(r, "confirmar:autolesao", true);
+    expect(avaliarSemaforo({ respostas: r }).alertas.map((a) => a.codigo)).toContain("autolesao");
+    const r2: Record<string, unknown> = {};
+    registrarRespostaFixa(r2, "confirmar:voz_persistente", true);
+    expect(avaliarSemaforo({ respostas: r2 }).alertas.map((a) => a.codigo)).toContain("voz_persistente");
+  });
+
+  it("falas fixas usam o nome do jovem", async () => {
+    const { personalizar, CONDUTAS } = await import("../src/clinica/semaforo.js");
+    expect(personalizar(CONDUTAS.protecao.fala, "Davi")).toContain("segurança de Davi");
+    expect(personalizar(CONDUTAS.protecao.fala, "Davi")).not.toContain("{nome}");
+  });
+});

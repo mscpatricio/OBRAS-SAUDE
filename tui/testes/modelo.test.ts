@@ -55,9 +55,10 @@ describe("Laço do modelo (API simulada)", () => {
     const cliente = new Anthropic({ apiKey: "teste", fetch: fetchFalso, maxRetries: 0 });
 
     const repo = new Repositorio();
-    const c = repo.criarCrianca({ apelido: "Ana", nascimento: "2021-03", falar: "geral", linguasDaCasa: [] });
+    const c = repo.criarCrianca({ apelido: "Ana", nascimento: "2014-03", falar: "geral", linguasDaCasa: [] });
     const cu = repo.criarCuidador({ criancaId: c.id, nome: "Maria", relacao: "mãe" });
     repo.registrarConsentimento({ criancaId: c.id, cuidadorId: cu.id, tipo: "uso_do_servico", concedido: true, textoLido: "", respostaTranscrita: "sim" });
+    repo.registrarConsentimento({ criancaId: c.id, cuidadorId: cu.id, tipo: "assentimento_do_jovem", concedido: true, textoLido: "x", respostaTranscrita: "topo" });
     const eventos: EventoSaida[] = [];
     const consulta = new Consulta({ repo, criancaId: c.id, cliente, emitir: (e) => eventos.push(e), agora: () => new Date("2026-12-20T13:00:00Z") });
 

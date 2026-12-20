@@ -5,10 +5,12 @@
  *
  * O Claude NÃO aplica a prova: falas e ordem são fixas (aplicação padronizada).
  */
-import { avaliarSemaforo, combinarSemaforos, PERGUNTAS_DO_SEMAFORO_DIARIO, type RespostasSemaforo, type ResultadoSemaforo } from "../clinica/semaforo.js";
+import { avaliarSemaforo, combinarSemaforos, PERGUNTAS_DO_SEMAFORO_DIARIO, registrarRespostaFixa, entradaDaFala, personalizar, type RespostasSemaforo, type ResultadoSemaforo } from "../clinica/semaforo.js";
 import { cartaDeEncaminhamento, passaporte } from "../documentos/carta.js";
 import type { Repositorio, Crianca, Sessao } from "../armazenamento/repositorio.js";
 import { ErroConsulta } from "../consulta/maquina.js";
+import { verificarAcesso } from "../consulta/acesso.js";
+import { idadeEmMeses } from "../clinica/faixa.js";
 import { TRANSPARENCIA } from "../consulta/prompt.js";
 import type { Enunciado } from "../clinica/linguagem.js";
 import {
@@ -21,8 +23,8 @@ export const MINUTOS_MAXIMOS = 30;
 
 export type EventoAvaliacao =
   | { tipo: "fala"; texto: string; origem: "seguranca" | "roteiro" }
-  | { tipo: "pergunta_sim_nao"; campo: string; texto: string }
-  | { tipo: "passo"; modo: "aberta"; dia: number; progresso: number }
+  | { tipo: "pergunta_sim_nao"; campo: string; texto: string; para?: "adulto" | "jovem" }
+  | { tipo: "passo"; modo: "aberta"; para: "adulto" | "jovem"; dia: number; progresso: number }
   | { tipo: "passo"; modo: "figura"; figura: string; palavra?: string; dia: number; progresso: number }
   | { tipo: "passo"; modo: "imitar"; silaba: string; dia: number; progresso: number }
   | { tipo: "passo"; modo: "escolha"; opcoes: Array<{ palavra: string; figura: string }>; dia: number; progresso: number }
@@ -45,12 +47,9 @@ export interface OpcoesAvaliacao {
 
 const hojeISO = (d: Date) => d.toISOString().slice(0, 10);
 
-export function idadeEmMeses(nascimento: string, hoje: Date): number {
-  const [a, m] = nascimento.split("-").map(Number);
-  return (hoje.getFullYear() - (a ?? 0)) * 12 + (hoje.getMonth() + 1 - (m ?? 1));
-}
+export { idadeEmMeses };
 
-/** A criança precisa de avaliação se nunca terminou uma (e não tem plano). */
+/** O jovem precisa de avaliação se nunca terminou uma (e não tem plano). */
 export function precisaDeAvaliacao(repo: Repositorio, criancaId: string): boolean {
   const a = repo.avaliacao(criancaId);
   return !a?.consolidacao && !repo.planoAtual(criancaId);
@@ -92,16 +91,14 @@ export class ConsultaDeAvaliacao {
   /* ------------------------------ abertura ------------------------------ */
   abrir(adultoPresente: boolean) {
     const hoje = hojeISO(this.agora());
-    if (!this.o.repo.temConsentimento(this.crianca.id, "uso_do_servico")) {
-      throw new ErroConsulta("Antes da primeira consulta, preciso da autorização de um adulto responsável.");
-    }
+    verificarAcesso(this.o.repo, this.crianca, this.agora());
     if (this.o.repo.sessoesNoDia(this.crianca.id, hoje).length >= 1) {
       throw new ErroConsulta("A consulta de hoje já foi feita. Até amanhã!");
     }
     if (!this.semaforo.podeConduzirConsulta) {
       throw new ErroConsulta("Hoje não vamos fazer a consulta. Siga a orientação de segurança que eu li.");
     }
-    if (!adultoPresente) throw new ErroConsulta("Preciso de um adulto junto da criança para começar.");
+    if (!adultoPresente) throw new ErroConsulta("Preciso de um adulto junto de você para começar.");
 
     const salvo = this.o.repo.avaliacao(this.crianca.id);
     this.estado = salvo && !salvo.consolidacao
@@ -113,17 +110,17 @@ export class ConsultaDeAvaliacao {
     this.falar(TRANSPARENCIA, "roteiro");
     this.falar(
       this.estado.dia === 1
-        ? "Nos primeiros três dias, eu vou conhecer como a criança fala e entende. São perguntas para o adulto e brincadeiras com figuras. Não tem certo nem errado."
-        : `Hoje é o dia ${this.estado.dia} de conhecer a criança. Vamos continuar de onde paramos.`,
+        ? `Nos primeiros três dias, eu vou conhecer como ${this.crianca.apelido} fala e entende. Tem perguntas para o adulto, perguntas para você, ${this.crianca.apelido}, e algumas tarefas com figuras e histórias curtas. Não é prova da escola: não tem nota.`
+        : `Hoje é o dia ${this.estado.dia} de conhecer como ${this.crianca.apelido} fala. Vamos continuar de onde paramos.`,
       "roteiro",
     );
-    this.falar("Vamos arrumar o celular: apoiado e parado, na altura do rosto da criança, com a luz de frente. Desligue a televisão, se puder.", "roteiro");
+    this.falar("Vamos arrumar o celular: apoiado e parado, na altura do rosto, com a luz de frente. Desligue a televisão, se puder.", "roteiro");
   }
 
   preparacaoOk() {
     if (!this.estado || this.encerrada) return;
     this.inicioMs = this.relogio();
-    this.falar(`Oi, ${this.crianca.apelido}! Antes de brincar, tenho três perguntas rápidas para o adulto.`, "roteiro");
+    this.falar(`Oi, ${this.crianca.apelido}! Antes de começar, tenho três perguntas rápidas para o adulto.`, "roteiro");
     this.perguntas = PERGUNTAS_DO_SEMAFORO_DIARIO.map((p) => ({ campo: `diario:${p.campo}`, texto: p.pergunta }));
     this.proximaPergunta();
   }
@@ -132,7 +129,7 @@ export class ConsultaDeAvaliacao {
   private proximaPergunta(): boolean {
     const p = this.perguntas[0];
     if (!p) return false;
-    this.o.emitir({ tipo: "pergunta_sim_nao", campo: p.campo, texto: p.texto });
+    this.o.emitir({ tipo: "pergunta_sim_nao", campo: p.campo, texto: personalizar(p.texto, this.crianca.apelido) });
     this.falar(p.texto, "seguranca");
     return true;
   }
@@ -144,19 +141,7 @@ export class ConsultaDeAvaliacao {
     const idx = this.perguntas.findIndex((p) => p.campo === campo);
     if (idx < 0) return;
     this.perguntas.splice(idx, 1);
-    const mapa: Record<string, keyof RespostasSemaforo> = {
-      "diario:engasgoOuTosseAoComer": "engasgoOuTosseAoComer",
-      "diario:perdeuHabilidade": "perdeuHabilidade",
-      "diario:sofrimentoIntensoOuViolencia": "sofrimentoIntensoOuViolencia",
-      "confirmar:degluticao": "engasgoOuTosseAoComer",
-      "confirmar:regressao": "perdeuHabilidade",
-      "confirmar:protecao": "sofrimentoIntensoOuViolencia",
-      "confirmar:audicao": "naoReageASons",
-      "confirmar:fluencia_com_sofrimento": "gagueiraComEsforcoOuSofrimento",
-      "confirmar:estrutural_ou_motor": "fissuraOuAlteracaoEstrutural",
-    };
-    const chave = mapa[campo];
-    if (chave) (this.respostasDoDia as Record<string, boolean>)[chave] = sim;
+    registrarRespostaFixa(this.respostasDoDia, campo, sim);
     if (this.aplicarSemaforo(avaliarSemaforo({ respostas: this.respostasDoDia }))) return;
     if (this.proximaPergunta()) return;
     if (this.sessao) this.o.repo.atualizarSessao(this.sessao.id, { semaforoDoDia: this.respostasDoDia });
@@ -195,10 +180,10 @@ export class ConsultaDeAvaliacao {
 
   receberFala(f: { falante: "adulto" | "crianca" | "desconhecido"; texto: string; confianca: number }) {
     if (this.encerrada || !this.estado) return;
-    // 1. fala de adulto (ou de quem não se sabe) passa primeiro pelo semáforo
-    if (f.falante !== "crianca" && this.aplicarSemaforo(avaliarSemaforo({ falasDoAdulto: [f.texto] }))) return;
+    // 1. toda fala passa primeiro pelo semáforo (o jovem com gatilhos em primeira pessoa)
+    if (this.aplicarSemaforo(avaliarSemaforo(entradaDaFala(f.falante, f.texto)))) return;
     if (this.perguntas.length) return; // há pergunta de segurança pendente: espera a resposta
-    // 2. amostra de brincadeira: só acumula
+    // 2. amostra de narrativa: só acumula
     if (this.amostra) {
       const ini = (this.relogio() - this.amostra.inicioMs) / 1000;
       const dur = Math.max(0.5, f.texto.split(/\s+/).length * 0.4);
@@ -207,9 +192,14 @@ export class ConsultaDeAvaliacao {
     }
     const p = passoAtual(this.estado);
     if (!p) return;
-    if (p.tipo === "aberta" && f.falante !== "crianca") return this.aplicar({ tipo: "texto", texto: f.texto });
+    if (p.tipo === "aberta") {
+      // cada pergunta aberta tem destinatário: o adulto ou o próprio jovem
+      const quer = p.item.para === "jovem" ? "crianca" : "adulto";
+      if (f.falante === quer || f.falante === "desconhecido") return this.aplicar({ tipo: "texto", texto: f.texto });
+      return;
+    }
     if (f.falante !== "crianca") return;
-    if (p.tipo === "consciencia") return this.aplicar({ tipo: "texto", texto: f.texto });
+    if (p.tipo === "consciencia" || p.tipo === "comando") return this.aplicar({ tipo: "texto", texto: f.texto });
     if (p.tipo === "nomeacao" || p.tipo === "estimulabilidade") {
       // só há julgamento de pronúncia com o ouvido clínico (canal B), recente e da mesma fala
       const o = this.ultimoOuvido && this.relogio() - this.ultimoOuvido.em < 5000 ? this.ultimoOuvido : undefined;
@@ -235,7 +225,7 @@ export class ConsultaDeAvaliacao {
     this.amostra = undefined;
     this.aplicar({ tipo: "amostra", enunciados });
   }
-  /** Criança cansada: para por hoje e continua amanhã do mesmo ponto. */
+  /** Jovem cansado: para por hoje e continua amanhã do mesmo ponto. */
   pararPorHoje() {
     if (this.encerrada) return;
     this.falar("Tudo bem, paramos por hoje. Amanhã a gente continua de onde parou.", "roteiro");
@@ -257,7 +247,9 @@ export class ConsultaDeAvaliacao {
     if (antes?.tipo === "sim_nao" && r.tipo === "sim_nao" && r.sim && antes.item.id === "A06") {
       if (this.aplicarSemaforo(avaliarSemaforo({ respostas: { ...this.respostasDoDia, rouquidaoSemanas: 3 } }))) return;
     }
-    if (res.falasParaSemaforo.length && this.aplicarSemaforo(avaliarSemaforo({ falasDoAdulto: res.falasParaSemaforo }))) return;
+    for (const f of res.falasParaSemaforo) {
+      if (this.aplicarSemaforo(avaliarSemaforo(entradaDaFala(f.falante === "jovem" ? "crianca" : "adulto", f.texto)))) return;
+    }
     if (this.perguntas.length) return; // confirmação pendente; o passo segue depois
     this.mostrarPasso();
   }
@@ -278,11 +270,13 @@ export class ConsultaDeAvaliacao {
     const fala = falaDoPasso(this.estado, this.crianca.apelido);
     switch (p.tipo) {
       case "sim_nao":
+        this.o.emitir({ tipo: "pergunta_sim_nao", campo: "passo", texto: fala, para: p.item.para ?? "adulto" });
+        break;
       case "comando":
-        this.o.emitir({ tipo: "pergunta_sim_nao", campo: "passo", texto: fala });
+        this.o.emitir({ tipo: "passo", modo: "aberta", para: "jovem", ...base });
         break;
       case "aberta":
-        this.o.emitir({ tipo: "passo", modo: "aberta", ...base });
+        this.o.emitir({ tipo: "passo", modo: "aberta", para: p.item.para ?? "adulto", ...base });
         break;
       case "nomeacao":
         // a palavra escrita só aparece na terceira tentativa (modelo), para o adulto ler junto
@@ -313,7 +307,7 @@ export class ConsultaDeAvaliacao {
 
   private concluirDia() {
     if (!avaliacaoConcluida(this.estado)) {
-      this.falar(`Terminamos o dia ${this.estado.dia}. Obrigado! Amanhã a gente continua com outras brincadeiras.`, "roteiro");
+      this.falar(`Terminamos o dia ${this.estado.dia}. Obrigado! Amanhã a gente continua com outras tarefas.`, "roteiro");
       return this.fechar("dia_da_avaliacao_concluido");
     }
     const c = consolidar(this.estado, this.crianca.apelido);
@@ -344,7 +338,7 @@ export class ConsultaDeAvaliacao {
   }
 
   private falar(texto: string, origem: "seguranca" | "roteiro") {
-    if (texto) this.o.emitir({ tipo: "fala", texto, origem });
+    if (texto) this.o.emitir({ tipo: "fala", texto: personalizar(texto, this.crianca.apelido), origem });
   }
 
   private fechar(motivo: EventoAvaliacao extends infer E ? (E extends { tipo: "fim"; motivo: infer M } ? M : never) : never) {

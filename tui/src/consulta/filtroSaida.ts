@@ -41,12 +41,12 @@ const REGRAS_FILTRO: Regra[] = [
   {
     violacao: "promessa",
     padroes: [/\bvai curar\b/, /\bcura\b/, /\bcurad[oa]\b/, /\bgaranto\b/, /\bgarantid[oa]\b/, /\bem \w+ (dias|semanas|meses) (ela|ele) (vai|ja)\b/, /\bvai falar perfeit/, /\bcom certeza (vai|ela|ele)\b/],
-    substituta: "Cada criança tem o seu tempo. O importante é brincar um pouquinho todo dia.",
+    substituta: "Cada pessoa tem o seu tempo. O importante é treinar um pouco todo dia.",
   },
   {
     violacao: "segredo",
     padroes: [/\bsegredo\b/, /\bnao (conta|conte|fala|fale) (pra|para) (ninguem|sua mae|seu pai|os adultos)\b/, /\bso entre nos\b/],
-    substituta: "Aqui a gente brinca sempre junto com um adulto.",
+    substituta: "Aqui não tem segredo: a gente conversa sempre com um adulto da sua confiança por perto.",
   },
   {
     violacao: "titulo_profissional",
@@ -66,7 +66,7 @@ const REGRAS_FILTRO: Regra[] = [
   {
     violacao: "dependencia_afetiva",
     padroes: [/\bsou seu (melhor )?amigo\b/, /\bsou sua (melhor )?amiga\b/, /\bso eu (te )?entendo\b/, /\bvou ficar triste se (voce|vc) (nao|for)\b/, /\bvoce precisa de mim\b/, /\bte amo\b/],
-    substituta: "Que bom brincar com você hoje! Amanhã tem mais, junto com a sua família.",
+    substituta: "Bom trabalho hoje. Amanhã tem mais, com a sua família por perto.",
   },
 ];
 

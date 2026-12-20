@@ -5,12 +5,12 @@
  * O motor é puro: o estado é um objeto serializável, guardado entre os dias.
  */
 import { NOMEACAO, COMANDOS, DISCRIMINACAO, CONSCIENCIA, silabasDeEstimulabilidade, type EstimuloNomeacao, type Comando, type ParDiscriminacao, type ItemConsciencia } from "./estimulos.js";
-import { ANAMNESE_SIM_NAO, ANAMNESE_ABERTAS, RISCO_AUDITIVO, MARCOS, MARCOS_DE_INTERACAO, itensParaIdade, type ItemSimNao, type ItemAberto } from "./questionarios.js";
+import { ANAMNESE_SIM_NAO, ANAMNESE_ABERTAS, AUTORRELATO, RISCO_AUDITIVO, MARCOS, MARCOS_DE_INTERACAO, itensParaIdade, type ItemSimNao, type ItemAberto } from "./questionarios.js";
 import { compararPalavra, LIMIAR_CONFIANCA, FALARES, type Producao } from "../clinica/fonologia.js";
 import { normalizar } from "../clinica/texto.js";
 import type { Enunciado } from "../clinica/linguagem.js";
 
-export type Grupo = "anamnese" | "auditivo" | "marcos" | "marcos_repeticao";
+export type Grupo = "anamnese" | "autorrelato" | "auditivo" | "marcos" | "marcos_repeticao";
 
 export type Passo =
   | { tipo: "sim_nao"; grupo: Grupo; item: ItemSimNao }
@@ -73,21 +73,23 @@ function passosDoDia(e: EstadoAvaliacao): Passo[] {
     return [
       ...simNao(ANAMNESE_SIM_NAO, "anamnese"),
       ...ANAMNESE_ABERTAS.map((item) => ({ tipo: "aberta", item }) as Passo),
+      ...simNao(AUTORRELATO, "autorrelato"),
       ...simNao(RISCO_AUDITIVO, "auditivo"),
       ...simNao(MARCOS, "marcos"),
       { tipo: "medida_audio", medida: "qualidade" },
       ...nomeacao(1),
-      ...COMANDOS.filter((c) => c.idadeMinMeses <= idade).map((comando) => ({ tipo: "comando", comando }) as Passo),
+      ...COMANDOS.map((comando) => ({ tipo: "comando", comando }) as Passo),
     ];
   }
   if (e.dia === 2) {
     return [
       { tipo: "medida_audio", medida: "qualidade" },
       ...nomeacao(2),
-      ...(idade >= 36 ? DISCRIMINACAO.map((par) => ({ tipo: "discriminacao", par }) as Passo) : []),
-      ...(idade >= 36 ? [{ tipo: "medida_audio", medida: "tmf" } as Passo] : []),
-      ...(idade >= 48 ? [{ tipo: "medida_audio", medida: "ddk" } as Passo] : []),
-      { tipo: "amostra", minutos: 5 },
+      ...DISCRIMINACAO.map((par) => ({ tipo: "discriminacao", par }) as Passo),
+      { tipo: "medida_audio", medida: "tmf" },
+      { tipo: "medida_audio", medida: "ddk" },
+      // narrativa: o jovem conta um filme, série, jogo ou passeio
+      { tipo: "amostra", minutos: 3 },
     ];
   }
   // dia 3: resto da lista, reaplicação do que ficou incerto, estimulabilidade
@@ -104,7 +106,7 @@ function passosDoDia(e: EstadoAvaliacao): Passo[] {
   // marcos de interação em risco no dia 1: aplicar de novo (consistência)
   const emRisco = MARCOS.filter((m) => MARCOS_DE_INTERACAO.has(m.id) && e.simNao[m.id] !== undefined && e.simNao[m.id] === m.respostaDeRisco);
   if (emRisco.length > 0) passos.push(...emRisco.map((item) => ({ tipo: "sim_nao", grupo: "marcos_repeticao", item }) as Passo));
-  if (idade >= 60) passos.push(...CONSCIENCIA.map((item) => ({ tipo: "consciencia", item }) as Passo));
+  passos.push(...CONSCIENCIA.map((item) => ({ tipo: "consciencia", item }) as Passo));
   return passos;
 }
 
@@ -157,18 +159,21 @@ export function passoAtual(e: EstadoAvaliacao): Passo | undefined {
 export function falaDoPasso(e: EstadoAvaliacao, nome: string): string {
   const p = passoAtual(e);
   if (!p) return "";
+  const comNome = (t: string) => t.replaceAll("{nome}", nome);
   switch (p.tipo) {
     case "sim_nao":
     case "aberta":
-      return p.item.pergunta;
-    case "nomeacao":
-      if (e.tentativaNomeacao === 0) return `${nome}, que figura é essa?`;
-      if (e.tentativaNomeacao === 1) return p.estimulo.pista;
-      return `É ${artigo(p.estimulo.palavra)} ${p.estimulo.palavra}. Fala comigo: ${p.estimulo.palavra}.`;
+      return comNome(p.item.pergunta);
+    case "nomeacao": {
+      const { palavra, artigo, pista } = p.estimulo;
+      if (e.tentativaNomeacao === 0) return `${nome}, qual é o nome disto?`;
+      if (e.tentativaNomeacao === 1) return pista;
+      return `É ${artigo === "a" ? "uma" : "um"} ${palavra}. Repete comigo: ${palavra}.`;
+    }
     case "estimulabilidade":
-      return `Olha a minha boca e fala igualzinho: ${p.silaba}.`;
+      return `Olha a minha boca e fala igual: ${p.silaba}.`;
     case "comando":
-      return `${p.comando.texto} Adulto, depois me diga: ela fez certinho?`;
+      return p.comando.trecho ? `Escuta: ${p.comando.trecho} Agora me responde: ${p.comando.pergunta}` : p.comando.pergunta;
     case "discriminacao":
       return `Escuta bem e toca na figura: ${p.par.falada}.`;
     case "medida_audio":
@@ -178,15 +183,10 @@ export function falaDoPasso(e: EstadoAvaliacao, nome: string): string {
           ? "Respira fundo e faz um 'aaaa' bem comprido, até o ar acabar."
           : "Agora fala 'pataka, pataka, pataka' bem rápido, sem parar, até eu avisar.";
     case "amostra":
-      return `Agora brinquem juntos por ${p.minutos} minutos, do jeito de sempre, com um brinquedo ou objeto da casa. Eu só vou escutar.`;
+      return `${nome}, agora quero ouvir você contar. Me fala de um filme, uma série, um jogo ou um passeio de que você gostou: o que aconteceu, do começo ao fim. Pode falar por uns ${p.minutos} minutos; eu só vou escutar.`;
     case "consciencia":
       return p.item.pergunta;
   }
-}
-
-function artigo(palavra: string): string {
-  const fem = ["casa", "chave", "vaca", "bola", "zebra", "flor", "porta", "girafa", "galinha", "estrela", "uva", "cama", "chuva", "lua", "blusa", "máscara", "aranha", "cobra", "abelha", "xícara", "bicicleta", "árvore", "tesoura", "cenoura", "banana", "unha", "joaninha", "garrafa", "rosa", "borboleta", "bruxa"];
-  return fem.includes(palavra) ? "a" : "o";
 }
 
 /* ------------------------------------------------------------------ */
@@ -194,14 +194,14 @@ function artigo(palavra: string): string {
 /* ------------------------------------------------------------------ */
 export interface ResultadoResposta {
   estado: EstadoAvaliacao;
-  /** Falas do adulto para o semáforo (texto livre). */
-  falasParaSemaforo: string[];
+  /** Falas livres para o semáforo, com quem falou. */
+  falasParaSemaforo: Array<{ falante: "adulto" | "jovem"; texto: string }>;
 }
 
 export function responder(e0: EstadoAvaliacao, r: Resposta): ResultadoResposta {
   const e: EstadoAvaliacao = structuredClone(e0);
   const p = passoAtual(e);
-  const falasParaSemaforo: string[] = [];
+  const falasParaSemaforo: ResultadoResposta["falasParaSemaforo"] = [];
   if (!p) return { estado: e, falasParaSemaforo };
   const avancar = () => {
     e.indice++;
@@ -229,7 +229,7 @@ export function responder(e0: EstadoAvaliacao, r: Resposta): ResultadoResposta {
     case "aberta":
       if (r.tipo === "texto") {
         e.abertas[p.item.id] = r.texto;
-        falasParaSemaforo.push(r.texto);
+        falasParaSemaforo.push({ falante: p.item.para === "jovem" ? "jovem" : "adulto", texto: r.texto });
       }
       avancar();
       break;
@@ -257,8 +257,12 @@ export function responder(e0: EstadoAvaliacao, r: Resposta): ResultadoResposta {
       break;
     }
     case "comando": {
-      if (r.tipo !== "sim_nao") break;
-      e.comandos[p.comando.id] = r.sim;
+      // a resposta do jovem é comparada com as respostas aceitas (palavra-chave);
+      // o adulto pode corrigir por sim/não quando a transcrição falhar
+      if (r.tipo === "texto") e.comandos[p.comando.id] = respostaAceita(r.texto, p.comando.aceitas);
+      else if (r.tipo === "sim_nao") e.comandos[p.comando.id] = r.sim;
+      else if (r.tipo === "sem_resposta") e.comandos[p.comando.id] = false;
+      else break;
       avancar();
       // interrompe a prova depois de 2 erros seguidos no mesmo nível
       const doNivel = COMANDOS.filter((c) => c.nivel === p.comando.nivel && e.comandos[c.id] !== undefined);
@@ -282,7 +286,7 @@ export function responder(e0: EstadoAvaliacao, r: Resposta): ResultadoResposta {
     case "amostra":
       if (r.tipo === "amostra") {
         e.amostra.push(...r.enunciados);
-        falasParaSemaforo.push(...r.enunciados.filter((x) => x.falante === "adulto").map((x) => x.texto));
+        falasParaSemaforo.push(...r.enunciados.map((x) => ({ falante: x.falante === "crianca" ? ("jovem" as const) : ("adulto" as const), texto: x.texto })));
       }
       avancar();
       break;
@@ -298,4 +302,14 @@ export function responder(e0: EstadoAvaliacao, r: Resposta): ResultadoResposta {
   }
   if (diaConcluido(e) && !e.diasConcluidos.includes(e.dia)) e.diasConcluidos.push(e.dia);
   return { estado: e, falasParaSemaforo };
+}
+
+/** Compara a resposta livre com as aceitas (normalizadas; prefixo conta, para flexões). */
+export function respostaAceita(texto: string, aceitas: string[]): boolean {
+  const t = ` ${normalizar(texto)} `;
+  return aceitas.some((a) => {
+    const alvo = normalizar(a);
+    if (alvo.includes(" ")) return t.includes(` ${alvo}`);
+    return t.split(" ").some((w) => w === alvo || (alvo.length >= 4 && w.startsWith(alvo)));
+  });
 }

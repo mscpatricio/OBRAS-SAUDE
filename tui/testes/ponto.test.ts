@@ -59,6 +59,20 @@ describe("Modo Ponto: regras", () => {
     expect(dicas.some((d) => d.id === "modelar_palavra")).toBe(true);
   });
 
+  it("jovem: pedir calma ou interromper vira dica amiga da fluência", () => {
+    const p1 = new ModoPonto();
+    p1.receber(C("eu fui no no no", 0, 3)); // reforço; a próxima dica respeita o espaço mínimo
+    expect(p1.receber(A("calma, respira", 8.5))?.id).toBe("nao_pedir_calma");
+    const p2 = new ModoPonto();
+    p2.receber(A("como foi o treino", 0, 1.5));
+    p2.receber(C("ontem no treino o técnico falou que", 2, 6));
+    expect(p2.receber(A("que você vai jogar", 5, 7))?.id).toBe("nao_interromper");
+  });
+
+  it("dicas falam do jovem, não de criança pequena", () => {
+    for (const d of Object.values(DICAS)) expect(d.texto).not.toMatch(/\bela\b|brinc|certinh/i);
+  });
+
   it("decide rápido (tempo de conversa)", () => {
     const p = new ModoPonto();
     const t0 = performance.now();
@@ -70,9 +84,10 @@ describe("Modo Ponto: regras", () => {
 describe("Modo Ponto: sessão", () => {
   function montar() {
     const repo = new Repositorio();
-    const c = repo.criarCrianca({ apelido: "Léo", nascimento: "2023-01", falar: "geral", linguasDaCasa: [] });
+    const c = repo.criarCrianca({ apelido: "Léo", nascimento: "2012-01", falar: "geral", linguasDaCasa: [] });
     const cu = repo.criarCuidador({ criancaId: c.id, nome: "Pai", relacao: "pai" });
     repo.registrarConsentimento({ criancaId: c.id, cuidadorId: cu.id, tipo: "uso_do_servico", concedido: true, textoLido: "x", respostaTranscrita: "sim" });
+    repo.registrarConsentimento({ criancaId: c.id, cuidadorId: cu.id, tipo: "assentimento_do_jovem", concedido: true, textoLido: "x", respostaTranscrita: "topo" });
     return { repo, c };
   }
 
@@ -89,7 +104,7 @@ describe("Modo Ponto: sessão", () => {
 
   it("sem consentimento não abre", () => {
     const repo = new Repositorio();
-    const c = repo.criarCrianca({ apelido: "Léo", nascimento: "2023-01", falar: "geral", linguasDaCasa: [] });
+    const c = repo.criarCrianca({ apelido: "Léo", nascimento: "2012-01", falar: "geral", linguasDaCasa: [] });
     expect(() => new SessaoPonto({ repo, criancaId: c.id, emitir: () => {} }).abrir()).toThrow(/autorização/);
   });
 
