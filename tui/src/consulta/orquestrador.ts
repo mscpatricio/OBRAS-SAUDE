@@ -19,6 +19,7 @@ import { idadeEmMeses } from "../clinica/faixa.js";
 import { reavaliarSeFimDeCiclo } from "../reavaliacao/reavaliar.js";
 import { FiltroIncremental } from "./filtroSaida.js";
 import { PROMPT_SISTEMA, TRANSPARENCIA } from "./prompt.js";
+import { lerPresenca, FALA_PAUSA, FALA_ESPERANDO, FALA_RETOMADA } from "./presenca.js";
 import { definicoesDeFerramentas, ESQUEMAS, type NomeFerramenta } from "./ferramentas.js";
 
 export type EventoSaida =
@@ -30,6 +31,7 @@ export type EventoSaida =
   | { tipo: "cartao_tarefa"; fichaId: string; titulo: string; passos: string[]; instrucao: string }
   | { tipo: "documento"; nome: string; html: string }
   | { tipo: "decisao"; decisao: string; texto: string }
+  | { tipo: "pausa"; ativa: boolean; motivo: "adulto_ausente" }
   | { tipo: "alerta"; cor: ResultadoSemaforo["cor"]; codigos: string[] }
   | { tipo: "fim"; motivo: "encerrada" | "interrompida" };
 
@@ -87,6 +89,8 @@ export class Consulta {
   private relogio = { ativoDesde: 0, pausado: true };
   private tarefasHoje = 0;
   private ocupado: Promise<void> = Promise.resolve();
+  private semAdulto = false;
+  private conversaIniciada = false;
 
   constructor(opcoes: OpcoesOrquestrador) {
     this.o = {
@@ -176,8 +180,14 @@ export class Consulta {
     const r = avaliarSemaforo({ respostas: this.respostasDoDia });
     if (this.aplicarSemaforo(r)) return;
     if (this.perguntasPendentes.length) return this.proximaPergunta();
-    if (this.sessao) this.o.repo.atualizarSessao(this.sessao.id, { semaforoDoDia: this.respostasDoDia });
-    await this.turnoDoModelo(this.contextoInicial());
+    if (!this.conversaIniciada) {
+      this.conversaIniciada = true;
+      if (this.sessao) this.o.repo.atualizarSessao(this.sessao.id, { semaforoDoDia: this.respostasDoDia });
+      await this.turnoDoModelo(this.contextoInicial());
+      return;
+    }
+    // Confirmação no meio da consulta: o modelo só fica sabendo que a pergunta fixa foi feita.
+    await this.turnoDoModelo(`<resposta_fixa pergunta="${campo}" resposta="${sim ? "sim" : "não"}" />`, "Uma pergunta fixa de segurança foi feita e não parou a consulta. Retome a conversa de onde estava.");
   }
 
   /* ------------------------------ entradas ------------------------------ */
@@ -208,9 +218,32 @@ export class Consulta {
 
     // 1) Semáforo sobre toda fala: do adulto, do jovem (gatilhos em primeira pessoa) e de quem não foi identificado.
     if (this.aplicarSemaforo(avaliarSemaforo(entradaDaFala(f.falante, f.texto)))) return;
+
+    // 2) Adulto sempre presente: regra fixa, o Claude não conversa com o jovem sozinho.
+    const presenca = lerPresenca(f.falante, f.texto, this.semAdulto);
+    if (presenca === "adulto_saiu") {
+      this.semAdulto = true;
+      this.relogio.pausado = true;
+      this.o.repo.auditar({ criancaId: this.crianca.id, sessaoId: this.sessao?.id, tipo: "pausa_sem_adulto", detalhe: { falante: f.falante } });
+      this.o.emitir({ tipo: "pausa", ativa: true, motivo: "adulto_ausente" });
+      this.falar(FALA_PAUSA, "roteiro");
+      return;
+    }
+    if (this.semAdulto) {
+      if (presenca !== "adulto_voltou") {
+        this.falar(FALA_ESPERANDO, "roteiro");
+        return;
+      }
+      this.semAdulto = false;
+      this.relogio = { ativoDesde: Date.now(), pausado: false };
+      this.o.repo.auditar({ criancaId: this.crianca.id, sessaoId: this.sessao?.id, tipo: "retomada_com_adulto", detalhe: {} });
+      this.o.emitir({ tipo: "pausa", ativa: false, motivo: "adulto_ausente" });
+      this.falar(FALA_RETOMADA, "roteiro");
+      return;
+    }
     if (this.perguntasPendentes.length) return; // esperando resposta fixa
 
-    // 2) Fim do tempo: o sistema puxa o fechamento.
+    // 3) Fim do tempo: o sistema puxa o fechamento.
     if (this.estado.minutosAtivos >= 30) {
       await this.turnoDoModelo(`<fala falante="${f.falante}" confianca="${f.confianca.toFixed(2)}">${f.texto}</fala>`, "O tempo acabou. Feche agora: resumo de uma frase, tarefas de casa e encerrar_consulta.");
       return;

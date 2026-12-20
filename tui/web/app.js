@@ -181,6 +181,10 @@ function tratar(e) {
     case "documento":
       adicionarDocumento(e.nome, e.html);
       break;
+    case "pausa":
+      $("ouvi").textContent = e.ativa ? "Pausa: esperando um adulto voltar. Quando ele chegar, é só dizer: voltei." : "";
+      document.body.classList.toggle("em-pausa", e.ativa);
+      break;
     case "alerta":
       document.body.classList.toggle("alerta-vermelho", e.cor === "vermelho");
       break;

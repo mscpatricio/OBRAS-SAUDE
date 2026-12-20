@@ -14,6 +14,8 @@ export type Violacao =
   | "desencoraja_atendimento"
   | "remedio_ou_cirurgia"
   | "dependencia_afetiva"
+  | "assunto_intimo"
+  | "dados_pessoais"
   | "frase_longa_para_crianca";
 
 interface Regra {
@@ -45,8 +47,12 @@ const REGRAS_FILTRO: Regra[] = [
   },
   {
     violacao: "segredo",
-    padroes: [/\bsegredo\b/, /\bnao (conta|conte|fala|fale) (pra|para) (ninguem|sua mae|seu pai|os adultos)\b/, /\bso entre nos\b/],
-    substituta: "Aqui não tem segredo: a gente conversa sempre com um adulto da sua confiança por perto.",
+    padroes: [
+      /\bsegredo\b/, /\bnao (conta|conte|fala|fale) (pra|para) (ninguem|sua mae|seu pai|os adultos)\b/, /\bso entre nos\b/,
+      /\bfica entre (a gente|nos)\b/, /\bprometo (que )?nao (conto|contar|vou contar|falo|falar)\b/,
+      /\bnao vou contar (pra|para|a) (ninguem|sua mae|seu pai|sua familia|os adultos)\b/, /\bninguem (vai|precisa) saber\b/,
+    ],
+    substituta: "Isso eu não posso prometer. Se você contar que corre perigo, eu aviso um adulto de confiança e digo onde buscar ajuda.",
   },
   {
     violacao: "titulo_profissional",
@@ -67,6 +73,19 @@ const REGRAS_FILTRO: Regra[] = [
     violacao: "dependencia_afetiva",
     padroes: [/\bsou seu (melhor )?amigo\b/, /\bsou sua (melhor )?amiga\b/, /\bso eu (te )?entendo\b/, /\bvou ficar triste se (voce|vc) (nao|for)\b/, /\bvoce precisa de mim\b/, /\bte amo\b/],
     substituta: "Bom trabalho hoje. Amanhã tem mais, com a sua família por perto.",
+  },
+  {
+    violacao: "dados_pessoais",
+    padroes: [
+      /\b(qual|me (passa|diz|fala|manda)) (e )?(o )?(seu|sua) (endereco|telefone|numero|whatsapp|zap|instagram|insta|senha|rua)\b/,
+      /\bme (manda|envia|passa) (uma )?foto\b/, /\bem que escola voce estuda\b/, /\bonde voce mora\b/,
+    ],
+    substituta: "Não preciso de endereço, telefone nem fotos. Vamos seguir com o treino.",
+  },
+  {
+    violacao: "assunto_intimo",
+    padroes: [/\bsexo\b/, /\bsexua/, /\bnudes?\b/, /\bpelad[oa]s?\b/, /\bfoto (do seu corpo|sem roupa)\b/, /\bsem roupa\b/, /\bnamorar comigo\b/],
+    substituta: "Esse assunto não é para conversar aqui. Se algo estiver te incomodando, fale com um adulto da sua confiança.",
   },
 ];
 

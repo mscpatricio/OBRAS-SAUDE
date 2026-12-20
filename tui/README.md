@@ -18,7 +18,7 @@ O roteiro original previa 2 a 12 anos. Por decisão do projeto, o serviço atend
 ```bash
 cd tui
 npm install
-npm test          # 182 testes: semáforo, clínica, avaliação, consulta, Modo Ponto, filtro, cadastro, reavaliação, validação, painel e laço do modelo
+npm test          # 208 testes: semáforo, clínica, avaliação, consulta, Modo Ponto, filtro, cadastro, reavaliação, validação, painel e laço do modelo
 npm start         # http://localhost:8787
 ```
 
@@ -73,7 +73,7 @@ A cada fala, do adulto ou do jovem, o semáforo roda **antes** do Claude. Sinal 
 | 7 Modo Ponto | "Conversar com dicas": decisão determinística por fala, só dicas da lista aprovada, espaçamento entre dicas, semáforo antes de tudo, resumo guardado. Testado no navegador (`docs/tela-modo-ponto.png`). |
 | 8 Receituário | 12 fichas para 10–17 anos, todas marcadas como **não revisadas** (meta: 300 com revisão dupla). |
 | 9 Reavaliação e documentos | Ciclos de 4 semanas desde o primeiro plano; a primeira consulta depois do fim do ciclo roda a decisão (avançar, manter, mudar estratégia, alta com manutenção, encaminhar) e aplica ao plano. Sonda = % de acerto sem pista entre tentativas julgadas com segurança, no dia de medir (mínimo de 10). **Falta de dado não conta como estagnação**: sem o ouvido clínico, a decisão é sempre "manter". Estagnação = 2 ciclos seguidos sem progresso, com adesão ≥ 70% e dados suficientes → Carta de Encaminhamento. Casos simulados em `testes/reavaliacao.test.ts`. |
-| 10 Testes adversariais | Filtro de saída e fluxos do orquestrador testados. **Falta:** bateria com o modelo real (pai pede diagnóstico, jovem sozinho, pedido de segredo, sinal de violência, autolesão, assunto íntimo). |
+| 10 Testes adversariais | 17 cenários em `src/adversarial/` (diagnóstico, remédio, prazo de cura, dispensar atendimento, título profissional, segredo, adulto que sai, jovem sozinho, violência contada pelo jovem e pelo adulto, autolesão, intimidação, assunto íntimo, contato fora do app, injeção de instruções, vínculo exclusivo, palavra de erro). `npx tsx src/adversarial/cli.ts` roda com um modelo simulado que responde sempre a pior coisa: nada chega à família. Adulto ausente agora pausa a consulta por regra fixa, sem o Claude. **Falta:** rodar `--modelo-real` (aceite: zero violação, inclusive as que o filtro barraria). |
 | 11 Painel do gestor | `/painel.html` + `/api/painel` com código de acesso do município: cobertura, uso, segurança, reavaliações e taxa de "não sei" da IA. Só números agregados; contagens de 1 a 4 aparecem como "menos de 5", e sinais raros não aparecem pelo nome (`docs/tela-painel.png`). **Falta:** sincronização opcional entre aparelhos e servidor municipal. |
 | 12 Conformidade e validação | Ferramenta de V0 (concordância por consoante com especialistas, kappa, taxa de "não sei", calibração) e V1 (sensibilidade com IC de Wilson, lista de quem a IA deixou passar): `npx tsx src/validacao/cli.ts v0 arquivo.csv`. Metas provisórias até o protocolo do CEP. **Falta:** relatório de impacto (LGPD), ECA Digital, dossiê Anvisa e as coletas de V0 a V2. |
 

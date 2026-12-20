@@ -154,6 +154,11 @@ export class Repositorio {
     this.salvar();
   }
 
+  /** Registros de auditoria de um jovem (somente leitura). */
+  auditoriaDe(criancaId: string): Auditoria[] {
+    return structuredClone(this.db.auditoria.filter((a) => a.criancaId === criancaId));
+  }
+
   criarCrianca(c: Omit<Crianca, "id" | "criadoEm">): Crianca {
     const nova = { ...c, id: Repositorio.id(), criadoEm: new Date().toISOString() };
     this.db.criancas.push(nova);
