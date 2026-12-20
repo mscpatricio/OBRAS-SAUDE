@@ -1,0 +1,68 @@
+# TUÍ — assistente autônomo de fala e linguagem infantil
+
+Protótipo de pesquisa construído a partir do roteiro-mestre v2.2 (dezembro de 2026). **Não está liberado para uso com crianças fora de pesquisa aprovada (Seção 13: V0 a V4, CEP/CONEP).**
+
+## Como rodar
+
+```bash
+cd tui
+npm install
+npm test          # 94 testes: semáforo, clínica, consulta, filtro, cadastro e laço do modelo
+npm start         # http://localhost:8787
+```
+
+Sem credencial da API, o servidor roda em **modo sem modelo**: cadastro, semáforo, relógio, ferramentas e documentos funcionam, e o Tuí responde com falas fixas do roteiro. Para a consulta conduzida pelo Claude:
+
+```bash
+ant auth login   # ou defina ANTHROPIC_API_KEY
+TUI_USAR_PERFIL_ANT=1 npm start   # se usou ant auth login
+```
+
+Variáveis: `TUI_MODELO` (padrão `claude-opus-5-5`), `TUI_ESFORCO` (`low`, padrão, para resposta rápida por voz), `TUI_MODO_PESQUISA=1` (libera fichas do Receituário ainda não revisadas), `TUI_ARQUIVO_DADOS`, `PORT`.
+
+O pedido ao Claude usa streaming, cache de prompt, mensagens de sistema no meio da conversa para o relógio da consulta e `fallbacks: "default"` (se o modelo principal recusar um pedido por regra de segurança, a própria API tenta outro modelo na mesma chamada). Para desligar o fallback, retire `betas` e `fallbacks` em `src/consulta/orquestrador.ts`.
+
+## Onde está cada parte
+
+| Seção do roteiro | Arquivo | Quem decide |
+|---|---|---|
+| 7 — Semáforo de segurança | `src/clinica/semaforo.ts` | Regras fixas, sem IA |
+| 4.2 / 8 — PCC, PCC-R, inventário, processos, sotaque | `src/clinica/fonologia.ts` | Regras fixas |
+| 4.2 / 8 — EME-p, turnos, fluência | `src/clinica/linguagem.ts` | Regras fixas |
+| 4.4 — Plano explicável | `src/clinica/plano.ts` | Motor de regras |
+| 4.6 / 7 — Decisão e estagnação | `src/clinica/decisao.ts` | Motor de regras |
+| 4.5 — Consulta de 30 min | `src/consulta/maquina.ts` | Relógio do sistema |
+| 10 — Orquestrador, ferramentas | `src/consulta/orquestrador.ts`, `ferramentas.ts` | Claude dentro do roteiro |
+| 10 — Filtro de saída | `src/consulta/filtroSaida.ts` | Regras fixas |
+| 12 — Prompt do Tuí | `src/consulta/prompt.ts` | — |
+| 14.1 — Cadastro por voz | `src/consulta/cadastro.ts` | Roteiro fixo |
+| 5.7 — Receituário | `src/receituario/fichas.ts` | Biblioteca fechada |
+| 5.10 / 7 — Carta e Passaporte | `src/documentos/carta.ts` | Modelo fixo |
+| 11 — Dados | `supabase/migrations/…_nucleo.sql` | — |
+| Cliente leve (PWA) | `web/` | — |
+
+A cada fala do adulto, o semáforo roda **antes** do Claude. Sinal vermelho interrompe a consulta, lê a orientação fixa, gera a Carta de Encaminhamento e bloqueia as consultas seguintes até o alerta ser resolvido.
+
+## Situação por fase (Seção 14)
+
+| Fase | Situação |
+|---|---|
+| 1 Fundação | Parcial. Servidor WebSocket, cadastro inteiro por voz com consentimento falado, PWA leve com tarefas guardadas no aparelho. **Falta:** STT e TTS dedicados no servidor (hoje é a Web Speech API do navegador), áudio Opus, medição de latência e de custo por consulta. |
+| 2 Semáforo | Pronta para revisão. Bateria cobre todos os cenários da Seção 7 (22 cenários + casos de dúvida) e passa 100%. |
+| 3 Olho da IA | Parcial. Câmera frontal, checagem de luz e contraluz, espelho, selo de câmera ligada, boca animada simples. **Falta:** marcos faciais (MediaPipe ou similar) no aparelho, recorte e desfoque antes de envio, biblioteca de vídeos de boca por som. Hoje nenhum quadro sai do celular. |
+| 3b Ouvido da IA | **Não iniciada — é o maior bloqueio.** O canal B (modelo fonêmico de fala infantil em PB) não existe; sem ele, `registrar_tentativa` grava sempre `nao_julgado` e o Tuí não corrige pronúncia. Não há atalho: o STT comum "conserta" a palavra mal falada. |
+| 4 Avaliação autônoma | Medidas implementadas (PCC/PCC-R, processos, EME-p, turnos, fluência). **Falta:** estímulos originais (figuras), roteiro das três consultas de avaliação. |
+| 5 Perfil e plano | Motor de plano com casos-teste. |
+| 6 Consulta de 30 min | Máquina de estados, regra do cansaço, dia de medir, uma por dia, laço com o Claude testado com API simulada. **Falta:** teste com a API real e em 3G. |
+| 7 Modo Ponto | Não iniciada. |
+| 8 Receituário | 12 fichas de exemplo, todas marcadas como **não revisadas** (meta: 300 com revisão dupla). |
+| 9 Reavaliação e documentos | Decisão, estagnação, Carta e Passaporte em HTML para imprimir. |
+| 10 Testes adversariais | Filtro de saída e fluxos do orquestrador testados. **Falta:** bateria com o modelo real (pai pede diagnóstico, criança sozinha, pedido de segredo, sinal de violência). |
+| 11 e 12 | Não iniciadas. |
+
+## Antes de qualquer uso com crianças
+
+- `src/clinica/versao.ts` marca as regras como **rascunho**: idades de aquisição, idades de superação de processos, limiares do semáforo e listas de palavras são aproximações da literatura e precisam de revisão e assinatura de fonoaudiólogos contratados (Seção 2).
+- Nenhum estímulo ou tabela de teste comercial foi copiado (Seção 8).
+- O texto de consentimento de câmera diz que nenhum vídeo sai do celular. Quando o envio de quadros-chave for implementado, o consentimento precisa ser refeito com o novo texto.
+- Regulação (Anvisa, LGPD art. 14, ECA Digital) e as diretrizes da Anthropic para produtos com menores: Seção 9, com advogado de saúde digital.

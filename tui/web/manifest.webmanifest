@@ -1,0 +1,10 @@
+{
+  "name": "Tuí — fala e linguagem",
+  "short_name": "Tuí",
+  "lang": "pt-BR",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fbf8f3",
+  "theme_color": "#0f5c55",
+  "icons": [{ "src": "/icone.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

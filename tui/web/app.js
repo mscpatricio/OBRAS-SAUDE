@@ -1,0 +1,372 @@
+// Tuí — cliente web leve. Voz primeiro: tudo que aparece na tela também é falado.
+// Protótipo: transcrição e voz usam a Web Speech API do navegador (pt-BR).
+
+const $ = (id) => document.getElementById(id);
+const estado = {
+  ws: null,
+  modo: "inicio", // inicio | cadastro | consulta
+  criancaId: localStorage.getItem("tui:criancaId"),
+  nome: localStorage.getItem("tui:nome") || "",
+  perguntaAtual: null,
+  stream: null,
+  falando: false,
+  filaVoz: [],
+};
+
+/* ------------------------------ voz (TTS) ------------------------------ */
+const sintese = window.speechSynthesis;
+function vozPt() {
+  return sintese?.getVoices().find((v) => v.lang?.toLowerCase().startsWith("pt-br")) ||
+    sintese?.getVoices().find((v) => v.lang?.toLowerCase().startsWith("pt"));
+}
+function falar(texto) {
+  $("fala-tui").textContent = texto;
+  if (!sintese) return Promise.resolve();
+  return new Promise((ok) => {
+    const u = new SpeechSynthesisUtterance(texto);
+    u.lang = "pt-BR";
+    u.rate = 0.95;
+    const v = vozPt();
+    if (v) u.voice = v;
+    u.onend = u.onerror = () => ok();
+    sintese.speak(u);
+  });
+}
+
+/* ------------------------------ escuta (STT) ------------------------------ */
+const Reconhecimento = window.SpeechRecognition || window.webkitSpeechRecognition;
+function ouvirUmaVez() {
+  return new Promise((ok) => {
+    if (!Reconhecimento) {
+      const t = window.prompt("Este navegador não reconhece voz. Escreva o que foi dito:");
+      return ok(t ? { texto: t, confianca: 1 } : null);
+    }
+    sintese?.cancel(); // a criança pode interromper o Tuí
+    const r = new Reconhecimento();
+    r.lang = "pt-BR";
+    r.interimResults = false;
+    r.maxAlternatives = 1;
+    let resultado = null;
+    r.onresult = (e) => {
+      const alt = e.results[0][0];
+      resultado = { texto: alt.transcript, confianca: alt.confidence || 0.8 };
+    };
+    r.onend = () => ok(resultado);
+    r.onerror = () => ok(null);
+    r.start();
+  });
+}
+
+async function botaoFalar(falante, botao) {
+  if (estado.falando) return;
+  estado.falando = true;
+  botao.setAttribute("aria-pressed", "true");
+  const r = await ouvirUmaVez();
+  botao.setAttribute("aria-pressed", "false");
+  estado.falando = false;
+  if (!r || !r.texto.trim()) {
+    $("ouvi").textContent = "Não ouvi nada. Toque e fale de novo.";
+    return;
+  }
+  $("ouvi").textContent = `Ouvi: “${r.texto}”`;
+  if (estado.modo === "cadastro") {
+    enviar({ tipo: "cadastro_resposta", texto: r.texto });
+  } else if (estado.perguntaAtual && falante === "adulto" && /\b(sim|não|nao)\b/i.test(r.texto)) {
+    responder(/\bsim\b/i.test(r.texto) && !/\bn[ãa]o\b/i.test(r.texto));
+  } else {
+    enviar({ tipo: "fala", falante, texto: r.texto, confianca: r.confianca });
+  }
+}
+
+/* ------------------------------ conexão ------------------------------ */
+function conectar() {
+  return new Promise((ok) => {
+    if (estado.ws && estado.ws.readyState === WebSocket.OPEN) return ok();
+    const ws = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws`);
+    estado.ws = ws;
+    ws.onopen = () => ok();
+    ws.onmessage = (ev) => tratar(JSON.parse(ev.data));
+    ws.onclose = () => {
+      if (estado.modo === "consulta") $("ouvi").textContent = "A internet caiu. Tentando voltar…";
+      setTimeout(() => estado.modo !== "inicio" && conectar(), 2000);
+    };
+  });
+}
+function enviar(obj) {
+  estado.ws?.readyState === WebSocket.OPEN && estado.ws.send(JSON.stringify(obj));
+}
+
+/* ------------------------------ eventos do servidor ------------------------------ */
+const NOMES_ETAPA = {
+  preparacao: "Arrumando o celular",
+  acolhida_e_seguranca: "Chegada",
+  retorno_das_tarefas: "Como foi ontem",
+  aquecimento: "Aquecimento",
+  trabalho_principal: "Brincadeira principal",
+  uso_na_conversa: "Usando na conversa",
+  sondas_da_semana: "Dia de medir",
+  orientacao_a_familia: "Tarefa de casa",
+  fechamento: "Até amanhã",
+};
+
+let correnteVoz = Promise.resolve();
+function tratar(e) {
+  switch (e.tipo) {
+    case "fala":
+      correnteVoz = correnteVoz.then(() => falar(e.texto));
+      break;
+    case "estado":
+      $("etapa").hidden = false;
+      $("etapa-nome").textContent = NOMES_ETAPA[e.etapa] || e.etapa;
+      $("etapa-min").textContent = String(e.minuto);
+      break;
+    case "pergunta_sim_nao":
+      estado.perguntaAtual = e.campo;
+      $("sim-nao").hidden = false;
+      break;
+    case "cadastro_passo":
+      if (e.criancaId) {
+        estado.criancaId = e.criancaId;
+        localStorage.setItem("tui:criancaId", e.criancaId);
+      }
+      if (e.apelido) {
+        estado.nome = e.apelido;
+        localStorage.setItem("tui:nome", e.apelido);
+        $("nome-crianca").textContent = e.apelido;
+      }
+      if (e.passo === "fim") correnteVoz.then(() => irPara("inicio"));
+      break;
+    case "modelo_de_boca":
+      mostrarBoca(e.som);
+      break;
+    case "espelho":
+      e.ligar ? ligarCamera(true) : ($("espelho").hidden = true);
+      break;
+    case "cartao_tarefa":
+      guardarTarefa(e);
+      desenharCartao(e);
+      break;
+    case "documento":
+      adicionarDocumento(e.nome, e.html);
+      break;
+    case "alerta":
+      document.body.classList.toggle("alerta-vermelho", e.cor === "vermelho");
+      break;
+    case "fim":
+      desligarCamera();
+      $("sim-nao").hidden = true;
+      break;
+    case "erro":
+      correnteVoz = correnteVoz.then(() => falar(e.texto));
+      break;
+  }
+}
+
+function responder(sim) {
+  if (!estado.perguntaAtual) return;
+  enviar({ tipo: "resposta", campo: estado.perguntaAtual, sim });
+  estado.perguntaAtual = null;
+  $("sim-nao").hidden = true;
+}
+
+/* ------------------------------ câmera e preparação ------------------------------ */
+async function ligarCamera(mostrarEspelho) {
+  try {
+    if (!estado.stream) {
+      estado.stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: "user", width: { ideal: 320 }, height: { ideal: 240 }, frameRate: { ideal: 15 } },
+        audio: false,
+      });
+      $("video").srcObject = estado.stream;
+    }
+    $("camera-ligada").hidden = false;
+    $("espelho").hidden = !mostrarEspelho;
+    return true;
+  } catch {
+    return false;
+  }
+}
+function desligarCamera() {
+  estado.stream?.getTracks().forEach((t) => t.stop());
+  estado.stream = null;
+  $("camera-ligada").hidden = true;
+  $("espelho").hidden = true;
+}
+
+/** Luz: média de brilho e contraluz (bordas muito mais claras que o centro). */
+function medirLuz() {
+  const v = $("video");
+  const c = document.createElement("canvas");
+  c.width = 64;
+  c.height = 48;
+  const ctx = c.getContext("2d", { willReadFrequently: true });
+  ctx.drawImage(v, 0, 0, 64, 48);
+  const d = ctx.getImageData(0, 0, 64, 48).data;
+  let centro = 0, borda = 0, nc = 0, nb = 0;
+  for (let y = 0; y < 48; y++) for (let x = 0; x < 64; x++) {
+    const i = (y * 64 + x) * 4;
+    const l = 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2];
+    if (x > 16 && x < 48 && y > 12 && y < 36) { centro += l; nc++; } else { borda += l; nb++; }
+  }
+  return { centro: centro / nc, borda: borda / nb };
+}
+
+/** Ruído: nível médio do microfone por 1,5 s. */
+async function medirRuido() {
+  try {
+    const s = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const ac = new AudioContext();
+    const an = ac.createAnalyser();
+    ac.createMediaStreamSource(s).connect(an);
+    const buf = new Float32Array(an.fftSize);
+    let soma = 0, n = 0;
+    const fim = performance.now() + 1500;
+    while (performance.now() < fim) {
+      an.getFloatTimeDomainData(buf);
+      soma += Math.sqrt(buf.reduce((a, x) => a + x * x, 0) / buf.length);
+      n++;
+      await new Promise((r) => setTimeout(r, 100));
+    }
+    s.getTracks().forEach((t) => t.stop());
+    ac.close();
+    return soma / n;
+  } catch {
+    return null;
+  }
+}
+
+async function preparar() {
+  const temCamera = await ligarCamera(true);
+  if (temCamera) {
+    await new Promise((r) => setTimeout(r, 1200));
+    for (let i = 0; i < 4; i++) {
+      const { centro, borda } = medirLuz();
+      if (centro < 50) await falar("Está escuro. Vira o celular para a janela ou acende uma luz.");
+      else if (borda - centro > 60) await falar("A luz está atrás da criança. Vira o celular para a luz ficar no rosto dela.");
+      else break;
+      await new Promise((r) => setTimeout(r, 2500));
+    }
+  }
+  const ruido = await medirRuido();
+  if (ruido !== null && ruido > 0.05) await falar("Está com barulho. Se puder, desliga a televisão.");
+  $("espelho").hidden = true;
+  enviar({ tipo: "preparacao_ok" });
+}
+
+/* ------------------------------ boca animada ------------------------------ */
+const BOCAS = {
+  fechada: { d: "M30 40 Q60 44 90 40 Q60 46 30 40", txt: "Fecha os lábios e solta o som." },
+  dentes_no_labio: { d: "M30 38 Q60 30 90 38 Q60 56 30 38", dentes: true, txt: "Os dentes de cima encostam no lábio de baixo." },
+  sorriso: { d: "M26 38 Q60 30 94 38 Q60 54 26 38", dentes: true, txt: "Sorriso, dentes juntinhos, o ar sai pelo meio." },
+  biquinho: { d: "M44 40 Q60 26 76 40 Q60 54 44 40", txt: "Faz biquinho e sopra devagar." },
+  lingua_nos_dentes: { d: "M30 36 Q60 28 90 36 Q60 60 30 36", lingua: true, txt: "A ponta da língua bate atrás dos dentes de cima." },
+  aberta: { d: "M34 32 Q60 22 86 32 Q60 70 34 32", txt: "Boca aberta. O som é lá no fundo: a câmera não vê, então escuta bem." },
+};
+const SOM_BOCA = {
+  p: "fechada", b: "fechada", m: "fechada", f: "dentes_no_labio", v: "dentes_no_labio",
+  s: "sorriso", z: "sorriso", "ʃ": "biquinho", "ʒ": "biquinho",
+  t: "lingua_nos_dentes", d: "lingua_nos_dentes", n: "lingua_nos_dentes", l: "lingua_nos_dentes", "ɾ": "lingua_nos_dentes",
+  k: "aberta", g: "aberta", "ʁ": "aberta",
+};
+function mostrarBoca(som) {
+  const b = BOCAS[SOM_BOCA[som] || "aberta"];
+  $("boca-svg").innerHTML =
+    `<rect width="120" height="80" fill="none"/>` +
+    `<path d="${b.d}" fill="#7a2c2c"/>` +
+    (b.dentes ? `<rect x="44" y="32" width="32" height="6" rx="2" fill="#fff"/>` : "") +
+    (b.lingua ? `<ellipse cx="60" cy="40" rx="12" ry="5" fill="#d9707a"/>` : "");
+  $("boca-legenda").textContent = b.txt;
+  $("modelo-boca").hidden = false;
+}
+
+/* ------------------------------ tarefas de casa (ficam no aparelho) ------------------------------ */
+function guardarTarefa(t) {
+  const hoje = new Date().toISOString().slice(0, 10);
+  const todas = JSON.parse(localStorage.getItem("tui:tarefas") || "{}");
+  todas[hoje] = [...(todas[hoje] || []).filter((x) => x.fichaId !== t.fichaId), t];
+  localStorage.setItem("tui:tarefas", JSON.stringify(todas));
+}
+function desenharCartao(t) {
+  const art = document.createElement("article");
+  art.className = "cartao";
+  const h = document.createElement("h2");
+  h.textContent = t.titulo;
+  const ol = document.createElement("ol");
+  for (const p of t.passos) {
+    const li = document.createElement("li");
+    li.textContent = p;
+    ol.append(li);
+  }
+  const bt = document.createElement("button");
+  bt.type = "button";
+  bt.textContent = "Ouvir de novo";
+  bt.onclick = async () => {
+    for (const p of [t.titulo, t.instrucao, ...t.passos]) await falar(p);
+  };
+  art.append(h, ol, bt);
+  $("cartoes").append(art);
+}
+function adicionarDocumento(nome, html) {
+  const url = URL.createObjectURL(new Blob([html], { type: "text/html" }));
+  const li = document.createElement("li");
+  const a = document.createElement("a");
+  a.href = url;
+  a.target = "_blank";
+  a.rel = "noopener";
+  a.textContent = `Abrir ${nome} para imprimir`;
+  li.append(a);
+  $("documentos").append(li);
+}
+
+/* ------------------------------ navegação ------------------------------ */
+function irPara(tela) {
+  estado.modo = tela;
+  $("tela-inicio").hidden = tela !== "inicio";
+  $("tela-conversa").hidden = tela === "inicio";
+  if (tela === "inicio") {
+    desligarCamera();
+    sintese?.cancel();
+    $("bt-consulta").hidden = !estado.criancaId;
+    $("etapa").hidden = true;
+    $("cartoes").replaceChildren();
+    $("documentos").replaceChildren();
+    $("modelo-boca").hidden = true;
+    document.body.classList.remove("alerta-vermelho");
+  }
+}
+
+$("bt-cadastro").onclick = async () => {
+  irPara("cadastro");
+  await conectar();
+  enviar({ tipo: "cadastro_comecar" });
+};
+$("bt-consulta").onclick = async () => {
+  irPara("consulta");
+  await conectar();
+  enviar({ tipo: "abrir", criancaId: estado.criancaId, adultoPresente: true });
+  await correnteVoz;
+  await preparar();
+};
+$("bt-tarefas").onclick = async () => {
+  irPara("tarefas");
+  const todas = JSON.parse(localStorage.getItem("tui:tarefas") || "{}");
+  const dias = Object.keys(todas).sort();
+  const ultimas = todas[dias[dias.length - 1]] || [];
+  if (!ultimas.length) return falar("Ainda não tem tarefa de casa. Elas aparecem no fim de cada consulta.");
+  ultimas.forEach(desenharCartao);
+  await falar(`Tem ${ultimas.length === 1 ? "uma tarefa" : `${ultimas.length} tarefas`} para hoje.`);
+};
+$("bt-sair").onclick = () => {
+  estado.ws?.close();
+  estado.ws = null;
+  irPara("inicio");
+};
+$("bt-fala-adulto").onclick = (ev) => botaoFalar("adulto", ev.currentTarget);
+$("bt-fala-crianca").onclick = (ev) => botaoFalar("crianca", ev.currentTarget);
+document.querySelectorAll(".botao-resposta").forEach((b) => (b.onclick = () => responder(b.dataset.sim === "1")));
+
+if (estado.nome) $("nome-crianca").textContent = estado.nome;
+else $("nome-crianca").textContent = "hoje";
+irPara("inicio");
+
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});

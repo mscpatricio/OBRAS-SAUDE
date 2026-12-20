@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f5c55">
+  <title>Tuí</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icone.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/estilo.css">
+</head>
+<body>
+  <header class="topo">
+    <span class="marca" aria-hidden="true">
+      <svg viewBox="0 0 32 32" width="28" height="28"><circle cx="16" cy="16" r="15" fill="currentColor"/><path d="M10 18c2 3 10 3 12 0" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="11.5" cy="12.5" r="2" fill="#fff"/><circle cx="20.5" cy="12.5" r="2" fill="#fff"/></svg>
+    </span>
+    <span class="nome">Tuí</span>
+    <span id="camera-ligada" class="selo-camera" hidden role="status">Câmera ligada</span>
+  </header>
+
+  <p class="aviso-ia" id="aviso-ia">Sou uma inteligência artificial. Não sou profissional de saúde.</p>
+
+  <main>
+    <!-- Início -->
+    <section id="tela-inicio" class="tela" aria-labelledby="t-inicio">
+      <h1 id="t-inicio" class="visualmente-oculto">Início</h1>
+      <div class="acoes-grandes">
+        <button type="button" class="botao-grande primario" id="bt-consulta" hidden>
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="40" height="40"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
+          <span>Começar a consulta de <bdi id="nome-crianca"></bdi></span>
+        </button>
+        <button type="button" class="botao-grande" id="bt-cadastro">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="40" height="40"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8a7 7 0 0 1 14 0" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M19 3v6M16 6h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <span>Cadastrar uma criança</span>
+        </button>
+        <button type="button" class="botao-grande" id="bt-tarefas">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="40" height="40"><rect x="4" y="4" width="16" height="16" rx="3" stroke="currentColor" stroke-width="2" fill="none"/><path d="m8 12 3 3 5-6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+          <span>Ouvir as tarefas de casa</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Cadastro e consulta compartilham a área de conversa -->
+    <section id="tela-conversa" class="tela" hidden aria-labelledby="t-conversa">
+      <h1 id="t-conversa" class="visualmente-oculto">Conversa com o Tuí</h1>
+
+      <div id="etapa" class="etapa" role="status" hidden>
+        <span id="etapa-nome"></span>
+        <span class="relogio"><span id="etapa-min">0</span> de 30 min</span>
+      </div>
+
+      <div id="palco" class="palco">
+        <figure id="modelo-boca" class="painel" hidden>
+          <svg id="boca-svg" viewBox="0 0 120 80" role="img" aria-labelledby="boca-legenda"></svg>
+          <figcaption id="boca-legenda"></figcaption>
+        </figure>
+        <figure id="espelho" class="painel" hidden>
+          <video id="video" playsinline muted autoplay></video>
+          <figcaption>Seu rosto</figcaption>
+        </figure>
+      </div>
+
+      <p id="fala-tui" class="fala-tui" aria-live="polite"></p>
+
+      <div id="sim-nao" class="sim-nao" hidden>
+        <button type="button" class="botao-resposta sim" data-sim="1">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="36" height="36"><path d="m5 12 5 5 9-10" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
+          Sim
+        </button>
+        <button type="button" class="botao-resposta nao" data-sim="0">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="36" height="36"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+          Não
+        </button>
+      </div>
+
+      <div class="falar">
+        <button type="button" class="botao-falar adulto" id="bt-fala-adulto" aria-describedby="dica-falar">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="36" height="36"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+          Adulto fala
+        </button>
+        <button type="button" class="botao-falar crianca" id="bt-fala-crianca" aria-describedby="dica-falar">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="36" height="36"><circle cx="12" cy="8" r="4" fill="currentColor"/><path d="M5 21a7 7 0 0 1 14 0" fill="currentColor"/></svg>
+          Criança fala
+        </button>
+      </div>
+      <p id="dica-falar" class="dica">Toque, fale e espere. O Tuí escuta só depois do toque.</p>
+      <p id="ouvi" class="ouvi" aria-live="polite"></p>
+
+      <div id="cartoes" class="cartoes"></div>
+      <ul id="documentos" class="documentos"></ul>
+
+      <button type="button" class="botao-sair" id="bt-sair">Voltar ao início</button>
+    </section>
+  </main>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,239 @@
+/**
+ * Repositório. Em desenvolvimento grava em memória (e opcionalmente num
+ * arquivo JSON local). Em produção, a mesma interface vai para o Supabase
+ * (ver supabase/migrations). Nada de áudio ou vídeo é guardado aqui.
+ */
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
+import { dirname } from "node:path";
+import { randomUUID } from "node:crypto";
+import type { Alerta, RespostasSemaforo } from "../clinica/semaforo.js";
+import type { Plano } from "../clinica/plano.js";
+import type { Decisao } from "../clinica/decisao.js";
+
+export interface Crianca {
+  id: string;
+  apelido: string;
+  nascimento: string; // AAAA-MM
+  falar: string;
+  linguasDaCasa: string[];
+  criadoEm: string;
+}
+
+export interface Cuidador {
+  id: string;
+  criancaId: string;
+  nome: string;
+  relacao: string;
+}
+
+export type TipoConsentimento = "uso_do_servico" | "camera_na_consulta" | "guardar_trechos_de_video" | "corpus_de_pesquisa";
+
+export interface Consentimento {
+  id: string;
+  criancaId: string;
+  cuidadorId: string;
+  tipo: TipoConsentimento;
+  concedido: boolean;
+  /** Frase lida e resposta transcrita: o consentimento é por voz. */
+  textoLido: string;
+  respostaTranscrita: string;
+  em: string;
+  revogadoEm?: string;
+}
+
+export interface Tentativa {
+  id: string;
+  sessaoId: string;
+  alvoId: string;
+  estimulo: string;
+  degrau: string;
+  pista: string;
+  ouvido?: { produzido: string; confianca: number };
+  visao?: { observacao: string; confianca: number };
+  julgamento: "certo" | "aproximado" | "diferente" | "nao_julgado";
+  em: string;
+}
+
+export interface Sessao {
+  id: string;
+  criancaId: string;
+  data: string; // AAAA-MM-DD
+  inicio: string;
+  fim?: string;
+  minutosAtivos: number;
+  diaDeMedir: boolean;
+  estado: "aberta" | "encerrada" | "interrompida";
+  resumo?: string;
+  semaforoDoDia?: RespostasSemaforo;
+}
+
+export interface TarefaCasa {
+  id: string;
+  criancaId: string;
+  sessaoId: string;
+  fichaId: string;
+  instrucao: string;
+  data: string;
+  feita?: boolean;
+  comentario?: string;
+}
+
+export interface RegistroAlerta extends Alerta {
+  id: string;
+  criancaId: string;
+  em: string;
+  resolvido: boolean;
+}
+
+export interface Auditoria {
+  em: string;
+  criancaId?: string;
+  sessaoId?: string;
+  tipo: string;
+  detalhe: unknown;
+}
+
+interface Banco {
+  criancas: Crianca[];
+  cuidadores: Cuidador[];
+  consentimentos: Consentimento[];
+  sessoes: Sessao[];
+  tentativas: Tentativa[];
+  tarefas: TarefaCasa[];
+  alertas: RegistroAlerta[];
+  planos: Array<Plano & { id: string; criancaId: string; em: string }>;
+  decisoes: Array<Decisao & { id: string; criancaId: string; em: string }>;
+  auditoria: Auditoria[];
+}
+
+const vazio = (): Banco => ({
+  criancas: [], cuidadores: [], consentimentos: [], sessoes: [], tentativas: [],
+  tarefas: [], alertas: [], planos: [], decisoes: [], auditoria: [],
+});
+
+export class Repositorio {
+  private db: Banco;
+  constructor(private readonly arquivo?: string) {
+    this.db = arquivo && existsSync(arquivo) ? (JSON.parse(readFileSync(arquivo, "utf8")) as Banco) : vazio();
+  }
+
+  private salvar() {
+    if (!this.arquivo) return;
+    mkdirSync(dirname(this.arquivo), { recursive: true });
+    writeFileSync(this.arquivo, JSON.stringify(this.db, null, 2));
+  }
+
+  static id() {
+    return randomUUID();
+  }
+
+  auditar(a: Omit<Auditoria, "em">) {
+    this.db.auditoria.push({ em: new Date().toISOString(), ...a });
+    this.salvar();
+  }
+
+  criarCrianca(c: Omit<Crianca, "id" | "criadoEm">): Crianca {
+    const nova = { ...c, id: Repositorio.id(), criadoEm: new Date().toISOString() };
+    this.db.criancas.push(nova);
+    this.salvar();
+    return nova;
+  }
+  crianca(id: string) {
+    return this.db.criancas.find((c) => c.id === id);
+  }
+  criarCuidador(c: Omit<Cuidador, "id">): Cuidador {
+    const novo = { ...c, id: Repositorio.id() };
+    this.db.cuidadores.push(novo);
+    this.salvar();
+    return novo;
+  }
+  cuidadores(criancaId: string) {
+    return this.db.cuidadores.filter((c) => c.criancaId === criancaId);
+  }
+
+  registrarConsentimento(c: Omit<Consentimento, "id" | "em">): Consentimento {
+    const novo = { ...c, id: Repositorio.id(), em: new Date().toISOString() };
+    this.db.consentimentos.push(novo);
+    this.salvar();
+    return novo;
+  }
+  temConsentimento(criancaId: string, tipo: TipoConsentimento): boolean {
+    const ultimo = [...this.db.consentimentos].reverse().find((c) => c.criancaId === criancaId && c.tipo === tipo);
+    return !!ultimo && ultimo.concedido && !ultimo.revogadoEm;
+  }
+
+  abrirSessao(s: Omit<Sessao, "id" | "inicio" | "estado" | "minutosAtivos">): Sessao {
+    const nova: Sessao = { ...s, id: Repositorio.id(), inicio: new Date().toISOString(), estado: "aberta", minutosAtivos: 0 };
+    this.db.sessoes.push(nova);
+    this.salvar();
+    return nova;
+  }
+  atualizarSessao(id: string, p: Partial<Sessao>) {
+    const s = this.db.sessoes.find((x) => x.id === id);
+    if (s) Object.assign(s, p);
+    this.salvar();
+  }
+  sessoesNoDia(criancaId: string, data: string) {
+    return this.db.sessoes.filter((s) => s.criancaId === criancaId && s.data === data && s.estado !== "aberta");
+  }
+  ultimaSessaoDeMedir(criancaId: string): Sessao | undefined {
+    return [...this.db.sessoes].reverse().find((s) => s.criancaId === criancaId && s.diaDeMedir && s.estado === "encerrada");
+  }
+
+  registrarTentativa(t: Omit<Tentativa, "id" | "em">): Tentativa {
+    const nova = { ...t, id: Repositorio.id(), em: new Date().toISOString() };
+    this.db.tentativas.push(nova);
+    this.salvar();
+    return nova;
+  }
+  tentativas(sessaoId: string) {
+    return this.db.tentativas.filter((t) => t.sessaoId === sessaoId);
+  }
+
+  registrarTarefa(t: Omit<TarefaCasa, "id">): TarefaCasa {
+    const nova = { ...t, id: Repositorio.id() };
+    this.db.tarefas.push(nova);
+    this.salvar();
+    return nova;
+  }
+  tarefasDoDia(criancaId: string, data: string) {
+    return this.db.tarefas.filter((t) => t.criancaId === criancaId && t.data === data);
+  }
+  tarefasPendentesAntesDe(criancaId: string, data: string) {
+    return this.db.tarefas.filter((t) => t.criancaId === criancaId && t.data < data && t.feita === undefined);
+  }
+  marcarTarefa(id: string, feita: boolean, comentario?: string) {
+    const t = this.db.tarefas.find((x) => x.id === id);
+    if (t) Object.assign(t, { feita, comentario });
+    this.salvar();
+  }
+
+  registrarAlertas(criancaId: string, alertas: Alerta[]) {
+    for (const a of alertas) {
+      if (this.db.alertas.some((x) => x.criancaId === criancaId && x.codigo === a.codigo && !x.resolvido)) continue;
+      this.db.alertas.push({ ...a, id: Repositorio.id(), criancaId, em: new Date().toISOString(), resolvido: false });
+    }
+    this.salvar();
+  }
+  alertasAtivos(criancaId: string) {
+    return this.db.alertas.filter((a) => a.criancaId === criancaId && !a.resolvido);
+  }
+
+  salvarPlano(criancaId: string, p: Plano) {
+    this.db.planos.push({ ...p, id: Repositorio.id(), criancaId, em: new Date().toISOString() });
+    this.salvar();
+  }
+  planoAtual(criancaId: string) {
+    return [...this.db.planos].reverse().find((p) => p.criancaId === criancaId);
+  }
+  salvarDecisao(criancaId: string, d: Decisao) {
+    this.db.decisoes.push({ ...d, id: Repositorio.id(), criancaId, em: new Date().toISOString() });
+    this.salvar();
+  }
+  decisoes(criancaId: string) {
+    return this.db.decisoes.filter((d) => d.criancaId === criancaId);
+  }
+  sessoes(criancaId: string) {
+    return this.db.sessoes.filter((s) => s.criancaId === criancaId);
+  }
+}
