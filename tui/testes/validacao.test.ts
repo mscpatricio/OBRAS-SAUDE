@@ -74,3 +74,48 @@ describe("CSV", () => {
     expect(() => linhasV0("id,alvo\n1,ˈkaza\n")).toThrow(/faltam colunas/);
   });
 });
+
+import { avaliarV2, linhasV2, pontuacaoSUS, faixaDeEscolaridade } from "../src/validacao/usabilidade.js";
+
+describe("V2: usabilidade", () => {
+  const cab = "participante;tarefa;concluiu;ajuda;minutos;receita_compreendida;erros_criticos;regiao;escolaridade;aparelho";
+  const linha = (p: string, regiao: string, ok: boolean, receita = "sim", esc = 6) =>
+    `${p};consulta;${ok ? "sim" : "nao"};${ok ? "nenhuma" : "total"};28;${receita};0;${regiao};${esc};entrada`;
+
+  it("SUS segue a regra de pontuação", () => {
+    expect(pontuacaoSUS([5, 1, 5, 1, 5, 1, 5, 1, 5, 1])).toBe(100);
+    expect(pontuacaoSUS([3, 3, 3, 3, 3, 3, 3, 3, 3, 3])).toBe(50);
+    expect(pontuacaoSUS([1, 2])).toBeNaN();
+    expect(faixaDeEscolaridade(3)).toBe("até 4 anos de estudo");
+  });
+
+  it("conta sem ajuda, compreensão e famílias", () => {
+    const linhas = [cab];
+    for (let i = 0; i < 20; i++) linhas.push(linha(`u${i}`, "urbana", true));
+    for (let i = 0; i < 10; i++) linhas.push(linha(`u${i}`, "urbana", i !== 0, i < 2 ? "parcial" : "sim"));
+    const r = avaliarV2(linhasV2(linhas.join("\n")));
+    expect(r.sessoes).toBe(30);
+    expect(r.participantes).toBe(20);
+    expect(r.semAjuda.k).toBe(29);
+    expect(r.participantesSempreSemAjuda.k).toBe(19);
+    expect(r.compreensao).toMatchObject({ sim: 28, parcial: 2, nao: 0 });
+    expect(r.metas.semAjuda).toBe(true);
+    expect(r.metas.compreensao).toBe(true);
+  });
+
+  it("aponta o subgrupo que fica para trás (equidade)", () => {
+    const linhas = [cab];
+    for (let i = 0; i < 30; i++) linhas.push(linha(`u${i}`, "urbana", true));
+    for (let i = 0; i < 10; i++) linhas.push(linha(`r${i}`, "ribeirinha", i < 5, "sim", 3));
+    const r = avaliarV2(linhasV2(linhas.join("\n")));
+    const rib = r.subgrupos.find((g) => g.grupo === "ribeirinha")!;
+    expect(rib.semAjuda.p).toBe(0.5);
+    expect(rib.abaixoDoTotal).toBe(true);
+    expect(r.subgrupos.find((g) => g.grupo === "até 4 anos de estudo")?.abaixoDoTotal).toBe(true);
+    expect(r.metas.equidade).toBe(false);
+  });
+
+  it("recusa valor fora do protocolo", () => {
+    expect(() => linhasV2(`${cab}\np1;consulta;sim;muita;10;sim;0;urbana;5;entrada`)).toThrow(/ajuda/);
+  });
+});
