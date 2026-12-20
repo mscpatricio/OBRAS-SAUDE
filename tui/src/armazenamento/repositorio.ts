@@ -197,6 +197,75 @@ export class Repositorio {
     return !!ultimo && ultimo.concedido && !ultimo.revogadoEm;
   }
 
+  /** Revoga o consentimento vigente (LGPD art. 8º, § 5º). Devolve false se não havia. */
+  revogarConsentimento(criancaId: string, tipo: TipoConsentimento): boolean {
+    const ultimo = [...this.db.consentimentos].reverse().find((c) => c.criancaId === criancaId && c.tipo === tipo);
+    if (!ultimo || !ultimo.concedido || ultimo.revogadoEm) return false;
+    ultimo.revogadoEm = new Date().toISOString();
+    this.auditar({ criancaId, tipo: "consentimento_revogado", detalhe: { tipo } });
+    return true;
+  }
+  consentimentos(criancaId: string) {
+    return this.db.consentimentos.filter((c) => c.criancaId === criancaId);
+  }
+
+  /**
+   * Tudo o que existe sobre um jovem, para entregar à família (LGPD art. 18, II e V).
+   * Nada de áudio ou vídeo: o sistema não guarda.
+   */
+  exportarDadosDoJovem(criancaId: string) {
+    const crianca = this.crianca(criancaId);
+    if (!crianca) return undefined;
+    const sessoes = this.db.sessoes.filter((s) => s.criancaId === criancaId);
+    const ids = new Set(sessoes.map((s) => s.id));
+    const doJovem = <T extends { criancaId?: string }>(xs: T[]) => xs.filter((x) => x.criancaId === criancaId);
+    return structuredClone({
+      crianca,
+      cuidadores: doJovem(this.db.cuidadores),
+      consentimentos: doJovem(this.db.consentimentos),
+      avaliacoes: doJovem(this.db.avaliacoes),
+      planos: doJovem(this.db.planos),
+      decisoes: doJovem(this.db.decisoes),
+      sessoes,
+      tentativas: this.db.tentativas.filter((t) => ids.has(t.sessaoId)),
+      tarefas: doJovem(this.db.tarefas),
+      alertas: doJovem(this.db.alertas),
+      interacoesPonto: doJovem(this.db.interacoesPonto),
+      registrosDeUso: doJovem(this.db.auditoria),
+    });
+  }
+
+  /**
+   * Elimina tudo sobre um jovem (LGPD art. 18, VI). Fica só um registro sem
+   * identificação de que houve uma eliminação a pedido, com a data.
+   */
+  eliminarDadosDoJovem(criancaId: string): number {
+    const sessoes = new Set(this.db.sessoes.filter((s) => s.criancaId === criancaId).map((s) => s.id));
+    let removidos = 0;
+    const fora = <T>(xs: T[], cond: (x: T) => boolean) => {
+      const ficam = xs.filter((x) => !cond(x));
+      removidos += xs.length - ficam.length;
+      return ficam;
+    };
+    const doJovem = (x: { criancaId?: string }) => x.criancaId === criancaId;
+    const db = this.db;
+    db.tentativas = fora(db.tentativas, (t) => sessoes.has(t.sessaoId));
+    db.criancas = fora(db.criancas, (c) => c.id === criancaId);
+    db.cuidadores = fora(db.cuidadores, doJovem);
+    db.consentimentos = fora(db.consentimentos, doJovem);
+    db.sessoes = fora(db.sessoes, doJovem);
+    db.tarefas = fora(db.tarefas, doJovem);
+    db.alertas = fora(db.alertas, doJovem);
+    db.planos = fora(db.planos, doJovem);
+    db.decisoes = fora(db.decisoes, doJovem);
+    db.avaliacoes = fora(db.avaliacoes, doJovem);
+    db.interacoesPonto = fora(db.interacoesPonto, doJovem);
+    db.auditoria = fora(db.auditoria, doJovem);
+    if (removidos) db.auditoria.push({ em: new Date().toISOString(), tipo: "eliminacao_a_pedido", detalhe: { registros: removidos } });
+    this.salvar();
+    return removidos;
+  }
+
   abrirSessao(s: Omit<Sessao, "id" | "inicio" | "estado" | "minutosAtivos">): Sessao {
     const nova: Sessao = { ...s, id: Repositorio.id(), inicio: new Date().toISOString(), estado: "aberta", minutosAtivos: 0 };
     this.db.sessoes.push(nova);

@@ -7,6 +7,7 @@
  */
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { timingSafeEqual } from "node:crypto";
+import { situacao, pacoteDeExportacao, revogarOpcional, apagarTudo } from "../titular/direitos.js";
 import { calcularPainel } from "../painel/indicadores.js";
 import { readFile } from "node:fs/promises";
 import { extname, join, normalize, resolve } from "node:path";
@@ -111,6 +112,11 @@ const Mensagem = z.discriminatedUnion("tipo", [
   z.object({ tipo: z.literal("sem_resposta") }),
   z.object({ tipo: z.literal("fim_amostra") }),
   z.object({ tipo: z.literal("parar_por_hoje") }),
+  // direitos do titular
+  z.object({ tipo: z.literal("dados_situacao"), criancaId: z.string() }),
+  z.object({ tipo: z.literal("dados_exportar"), criancaId: z.string() }),
+  z.object({ tipo: z.literal("permissao_desligar"), criancaId: z.string(), permissao: z.string().max(40) }),
+  z.object({ tipo: z.literal("dados_apagar"), criancaId: z.string(), confirmado: z.literal(true) }),
   // Modo Ponto
   z.object({ tipo: z.literal("ponto_comecar"), criancaId: z.string() }),
   z.object({ tipo: z.literal("ponto_fim") }),
@@ -209,6 +215,27 @@ wss.on("connection", (ws: WebSocket) => {
           break;
         case "visao":
           consulta?.receberVisao(msg);
+          break;
+        case "dados_situacao": {
+          const sit = situacao(repo, msg.criancaId);
+          enviar(sit ? { tipo: "dados_situacao", ...sit } : { tipo: "dados_apagados" });
+          break;
+        }
+        case "dados_exportar": {
+          const pacote = pacoteDeExportacao(repo, msg.criancaId);
+          if (pacote) enviar({ tipo: "dados_exportados", ...pacote });
+          break;
+        }
+        case "permissao_desligar":
+          enviar({ tipo: "fala", texto: revogarOpcional(repo, msg.criancaId, msg.permissao), origem: "roteiro" });
+          enviar({ tipo: "dados_situacao", ...situacao(repo, msg.criancaId) });
+          break;
+        case "dados_apagar":
+          consulta = avaliacao = undefined;
+          ponto?.encerrar();
+          ponto = undefined;
+          enviar({ tipo: "fala", texto: apagarTudo(repo, msg.criancaId), origem: "roteiro" });
+          enviar({ tipo: "dados_apagados" });
           break;
       }
     } catch (e) {

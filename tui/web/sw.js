@@ -1,5 +1,5 @@
 // Guarda o aplicativo para abrir sem internet (as tarefas de casa ficam no localStorage).
-const CACHE = "tui-v4";
+const CACHE = "tui-v5";
 const ARQUIVOS = ["/", "/index.html", "/estilo.css", "/app.js", "/audio.js", "/manifest.webmanifest", "/icone.svg"];
 self.addEventListener("install", (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ARQUIVOS))));
 self.addEventListener("activate", (e) =>

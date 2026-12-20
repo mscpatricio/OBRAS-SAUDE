@@ -181,6 +181,24 @@ function tratar(e) {
     case "documento":
       adicionarDocumento(e.nome, e.html);
       break;
+    case "dados_situacao":
+      desenharPermissoes(e.permissoes);
+      break;
+    case "dados_exportados": {
+      const url = URL.createObjectURL(new Blob([e.conteudo], { type: "application/json" }));
+      const a = Object.assign(document.createElement("a"), { href: url, download: e.arquivo });
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      correnteVoz = correnteVoz.then(() => falar("Pronto. O arquivo com todos os dados foi baixado no celular."));
+      break;
+    }
+    case "dados_apagados":
+      for (const k of ["tui:criancaId", "tui:nome", "tui:tarefas"]) localStorage.removeItem(k);
+      estado.criancaId = null;
+      estado.nome = "";
+      $("nome-crianca").textContent = "hoje";
+      correnteVoz.then(() => irPara("inicio"));
+      break;
     case "pausa":
       $("ouvi").textContent = e.ativa ? "Pausa: esperando um adulto voltar. Quando ele chegar, é só dizer: voltei." : "";
       document.body.classList.toggle("em-pausa", e.ativa);
@@ -458,12 +476,14 @@ function adicionarDocumento(nome, html) {
 function irPara(tela) {
   estado.modo = tela;
   $("tela-inicio").hidden = tela !== "inicio";
-  $("tela-conversa").hidden = tela === "inicio";
+  $("tela-dados").hidden = tela !== "dados";
+  $("tela-conversa").hidden = tela === "inicio" || tela === "dados";
   if (tela === "inicio") {
     desligarCamera();
     sintese?.cancel();
     $("bt-consulta").hidden = !estado.criancaId;
     $("bt-ponto").hidden = !estado.criancaId;
+    $("bt-dados").hidden = !estado.criancaId;
     $("acoes-ponto").hidden = true;
     $("etapa").hidden = true;
     $("cartoes").replaceChildren();
@@ -504,6 +524,51 @@ $("bt-tarefas").onclick = async () => {
   ultimas.forEach(desenharCartao);
   await falar(`Tem ${ultimas.length === 1 ? "uma tarefa" : `${ultimas.length} tarefas`} para hoje.`);
 };
+$("bt-dados").onclick = async () => {
+  irPara("dados");
+  document.querySelectorAll(".nome-jovem").forEach((n) => (n.textContent = estado.nome || "o jovem"));
+  fecharConfirmacao();
+  await conectar();
+  enviar({ tipo: "dados_situacao", criancaId: estado.criancaId });
+  falar(`Aqui você vê o que o Tuí guarda sobre ${estado.nome || "o jovem"}, baixa uma cópia, desliga permissões ou apaga tudo.`);
+};
+$("bt-baixar").onclick = () => enviar({ tipo: "dados_exportar", criancaId: estado.criancaId });
+$("bt-apagar").onclick = () => {
+  $("confirmar-apagar").hidden = false;
+  $("bt-apagar").setAttribute("aria-expanded", "true");
+  $("bt-nao-apagar").focus();
+  falar("Tem certeza? Não dá para desfazer.");
+};
+function fecharConfirmacao() {
+  $("confirmar-apagar").hidden = true;
+  $("bt-apagar").setAttribute("aria-expanded", "false");
+}
+$("bt-nao-apagar").onclick = () => {
+  fecharConfirmacao();
+  $("bt-apagar").focus();
+};
+$("bt-sim-apagar").onclick = () => enviar({ tipo: "dados_apagar", criancaId: estado.criancaId, confirmado: true });
+$("bt-dados-voltar").onclick = () => irPara("inicio");
+
+function desenharPermissoes(lista) {
+  $("permissoes").replaceChildren(
+    ...lista.map((p) => {
+      const li = document.createElement("li");
+      li.className = "permissao";
+      const nome = Object.assign(document.createElement("p"), { className: "permissao-nome", textContent: p.nome });
+      const est = Object.assign(document.createElement("p"), { className: "permissao-estado", textContent: p.ligada ? "Ligada" : "Desligada" });
+      li.append(nome, est);
+      if (p.ligada) {
+        const b = Object.assign(document.createElement("button"), { type: "button", className: "botao-secundario", textContent: "Desligar" });
+        b.setAttribute("aria-label", `Desligar: ${p.nome}`);
+        b.onclick = () => enviar({ tipo: "permissao_desligar", criancaId: estado.criancaId, permissao: p.tipo });
+        li.append(b);
+      }
+      return li;
+    }),
+  );
+}
+
 $("bt-sair").onclick = () => {
   estado.ws?.close();
   estado.ws = null;

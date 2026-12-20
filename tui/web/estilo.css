@@ -183,3 +183,31 @@ main { padding: 0 1rem 2rem; max-width: 36rem; margin: 0 auto; }
 .dica-rotulo { margin: 0; font-size: var(--texto-pequeno); color: var(--color-text-muted); font-weight: 600; }
 .dica-texto { margin: 0.25rem 0 0; font-size: var(--texto-grande); line-height: 1.3; font-weight: 700; text-wrap: pretty; }
 #acoes-ponto { grid-template-columns: 1fr; }
+
+/* ------------------------------ dados e permissões ------------------------------ */
+.botao-link {
+  display: block; margin: 1.5rem auto 0; min-height: 3rem; padding: 0 1rem; border: 0; background: none;
+  font: inherit; color: var(--color-accent-solid); text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer;
+}
+.titulo-tela { font-size: var(--texto-grande); line-height: 1.25; margin: 0.5rem 0 0.25rem; text-wrap: balance; }
+.subtitulo { font-size: 1.125rem; margin: 1.75rem 0 0.5rem; }
+.texto-apoio { margin: 0 0 0.75rem; color: var(--color-text-muted); text-wrap: pretty; }
+.largura-toda { width: 100%; }
+.permissoes { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; }
+.permissao {
+  display: grid; grid-template-columns: 1fr auto; gap: 0.25rem 0.75rem; align-items: center;
+  padding: 0.875rem 1rem; border-radius: var(--radius-sm); background: var(--color-surface); box-shadow: var(--sombra);
+}
+.permissao-nome { margin: 0; font-weight: 600; }
+.permissao-estado { grid-column: 1; margin: 0; font-size: var(--texto-pequeno); color: var(--color-text-muted); }
+.permissao .botao-secundario { grid-row: 1 / span 2; grid-column: 2; min-height: 2.75rem; }
+.botao-perigo {
+  min-height: 3.25rem; padding: 0 1rem; border-radius: var(--radius-sm); border: 1px solid var(--color-no);
+  background: var(--color-surface); font: inherit; font-weight: 600; color: var(--color-no); cursor: pointer;
+}
+.botao-perigo.solido { background: var(--color-no); color: #fff; }
+.confirmar { margin-top: 0.75rem; padding: 1rem; border-radius: var(--radius-sm); border-inline-start: 6px solid var(--color-no); background: var(--color-surface); }
+.confirmar-texto { margin: 0 0 0.75rem; text-wrap: pretty; }
+.botao-secundario:focus-visible, .botao-perigo:focus-visible, .botao-link:focus-visible {
+  outline: 3px solid var(--color-accent-solid); outline-offset: 2px;
+}

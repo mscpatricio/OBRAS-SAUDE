@@ -42,6 +42,32 @@
           <span>Ouvir as tarefas de casa</span>
         </button>
       </div>
+      <button type="button" class="botao-link" id="bt-dados" hidden>Dados e permissões</button>
+    </section>
+
+    <!-- Direitos do titular (LGPD art. 18) -->
+    <section id="tela-dados" class="tela dados" hidden aria-labelledby="t-dados">
+      <h1 id="t-dados" class="titulo-tela">Dados de <bdi class="nome-jovem"></bdi></h1>
+      <p class="texto-apoio">O Tuí guarda o cadastro, os consentimentos, os resultados das consultas e as tarefas. Não guarda áudio nem vídeo.</p>
+
+      <h2 class="subtitulo">Levar uma cópia</h2>
+      <button type="button" class="botao-secundario largura-toda" id="bt-baixar">Baixar todos os dados</button>
+
+      <h2 class="subtitulo">Permissões</h2>
+      <ul id="permissoes" class="permissoes"></ul>
+
+      <h2 class="subtitulo">Apagar</h2>
+      <p class="texto-apoio">Apaga o cadastro, as consultas e as tarefas guardadas no Tuí. Os documentos que vocês já baixaram continuam com vocês.</p>
+      <button type="button" class="botao-perigo largura-toda" id="bt-apagar" aria-expanded="false" aria-controls="confirmar-apagar">Apagar tudo sobre <bdi class="nome-jovem"></bdi></button>
+      <div id="confirmar-apagar" class="confirmar" hidden>
+        <p id="t-confirmar" class="confirmar-texto">Não dá para desfazer. Para voltar a usar, será preciso fazer um cadastro novo.</p>
+        <div class="acoes-avaliacao">
+          <button type="button" class="botao-secundario" id="bt-nao-apagar">Não apagar</button>
+          <button type="button" class="botao-perigo solido" id="bt-sim-apagar" aria-describedby="t-confirmar">Apagar tudo</button>
+        </div>
+      </div>
+
+      <button type="button" class="botao-sair" id="bt-dados-voltar">Voltar ao início</button>
     </section>
 
     <!-- Cadastro e consulta compartilham a área de conversa -->

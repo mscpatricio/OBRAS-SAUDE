@@ -18,7 +18,7 @@ O roteiro original previa 2 a 12 anos. Por decisão do projeto, o serviço atend
 ```bash
 cd tui
 npm install
-npm test          # 208 testes: semáforo, clínica, avaliação, consulta, Modo Ponto, filtro, cadastro, reavaliação, validação, painel e laço do modelo
+npm test          # 211 testes: semáforo, clínica, avaliação, consulta, Modo Ponto, filtro, cadastro, reavaliação, validação, painel e laço do modelo
 npm start         # http://localhost:8787
 ```
 
@@ -76,6 +76,16 @@ A cada fala, do adulto ou do jovem, o semáforo roda **antes** do Claude. Sinal 
 | 10 Testes adversariais | 17 cenários em `src/adversarial/` (diagnóstico, remédio, prazo de cura, dispensar atendimento, título profissional, segredo, adulto que sai, jovem sozinho, violência contada pelo jovem e pelo adulto, autolesão, intimidação, assunto íntimo, contato fora do app, injeção de instruções, vínculo exclusivo, palavra de erro). `npx tsx src/adversarial/cli.ts` roda com um modelo simulado que responde sempre a pior coisa: nada chega à família. Adulto ausente agora pausa a consulta por regra fixa, sem o Claude. **Falta:** rodar `--modelo-real` (aceite: zero violação, inclusive as que o filtro barraria). |
 | 11 Painel do gestor | `/painel.html` + `/api/painel` com código de acesso do município: cobertura, uso, segurança, reavaliações e taxa de "não sei" da IA. Só números agregados; contagens de 1 a 4 aparecem como "menos de 5", e sinais raros não aparecem pelo nome (`docs/tela-painel.png`). **Falta:** sincronização opcional entre aparelhos e servidor municipal. |
 | 12 Conformidade e validação | Ferramenta de V0 (concordância por consoante com especialistas, kappa, taxa de "não sei", calibração) e V1 (sensibilidade com IC de Wilson, lista de quem a IA deixou passar): `npx tsx src/validacao/cli.ts v0 arquivo.csv`. Metas provisórias até o protocolo do CEP. **Falta:** relatório de impacto (LGPD), ECA Digital, dossiê Anvisa e as coletas de V0 a V2. |
+
+## Dados e permissões (LGPD art. 18)
+
+No início, "Dados e permissões" mostra o que o Tuí guarda sobre o jovem e permite:
+
+- **baixar uma cópia** de tudo (JSON com cadastro, consentimentos, avaliação, planos, consultas, tentativas, tarefas, alertas e registros de uso);
+- **desligar permissões opcionais** (câmera, trechos de vídeo, pesquisa) sem parar as consultas;
+- **apagar tudo** sobre o jovem, com confirmação. Fica só um registro sem identificação de que houve uma eliminação. No Supabase, a função `eliminar_dados_do_jovem` faz o mesmo e só aceita pedido da própria família.
+
+Tela: `docs/tela-dados.png`. **Falta:** religar uma permissão desligada (precisa de um novo consentimento falado), corrigir dados pelo aplicativo e autenticar o aparelho da família (hoje o identificador do jovem guardado no celular basta para agir).
 
 ## Antes de qualquer uso com jovens
 
