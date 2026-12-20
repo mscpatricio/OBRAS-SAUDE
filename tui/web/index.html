@@ -43,6 +43,20 @@
         </button>
       </div>
       <button type="button" class="botao-link" id="bt-dados" hidden>Dados e permissões</button>
+      <button type="button" class="botao-link" id="bt-ja-tenho">Já tenho cadastro em outro celular</button>
+    </section>
+
+    <!-- Segundo aparelho da família -->
+    <section id="tela-vincular" class="tela dados" hidden aria-labelledby="t-vincular">
+      <h1 id="t-vincular" class="titulo-tela">Entrar com um código</h1>
+      <p class="texto-apoio">No celular que já tem o cadastro, abra “Dados e permissões” e toque em “Gerar código”. Depois digite aqui os 6 números.</p>
+      <form id="form-vincular" class="form-vincular">
+        <label for="campo-codigo" class="rotulo">Código</label>
+        <input id="campo-codigo" class="campo-codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="7" pattern="[0-9 ]*" required aria-describedby="erro-vincular">
+        <button type="submit" class="botao-secundario">Entrar</button>
+      </form>
+      <p id="erro-vincular" class="erro-texto" aria-live="polite"></p>
+      <button type="button" class="botao-sair" id="bt-vincular-voltar">Voltar ao início</button>
     </section>
 
     <!-- Direitos do titular (LGPD art. 18) -->
@@ -55,6 +69,14 @@
 
       <h2 class="subtitulo">Permissões</h2>
       <ul id="permissoes" class="permissoes"></ul>
+
+      <h2 class="subtitulo">Outro celular da família</h2>
+      <p class="texto-apoio">Para usar o Tuí em outro celular, gere um código e digite no outro aparelho.</p>
+      <button type="button" class="botao-secundario largura-toda" id="bt-gerar-codigo">Gerar código</button>
+      <div id="codigo-vinculo" class="codigo-vinculo" hidden>
+        <p class="codigo-numeros" id="codigo-numeros"></p>
+        <p class="texto-apoio">Vale por 10 minutos e uma vez só.</p>
+      </div>
 
       <h2 class="subtitulo">Apagar</h2>
       <p class="texto-apoio">Apaga o cadastro, as consultas e as tarefas guardadas no Tuí. Os documentos que vocês já baixaram continuam com vocês.</p>

@@ -8,6 +8,7 @@
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { timingSafeEqual } from "node:crypto";
 import { situacao, pacoteDeExportacao, revogarOpcional, apagarTudo } from "../titular/direitos.js";
+import { Vinculos, TENTATIVAS_POR_CONEXAO, digitosFalados } from "../titular/vinculo.js";
 import { WhisperLocal, ErroDeAudio, MAX_BYTES } from "../voz/transcricao.js";
 import { calcularPainel } from "../painel/indicadores.js";
 import { readFile } from "node:fs/promises";
@@ -115,6 +116,9 @@ const Mensagem = z.discriminatedUnion("tipo", [
   z.object({ tipo: z.literal("parar_por_hoje") }),
   // fala gravada no celular, transcrita aqui (canal A)
   z.object({ tipo: z.literal("transcrever"), id: z.number().int(), audio: z.string().max(Math.ceil((MAX_BYTES * 4) / 3) + 4) }),
+  // segundo aparelho
+  z.object({ tipo: z.literal("vinculo_gerar"), criancaId: z.string() }),
+  z.object({ tipo: z.literal("vinculo_usar"), codigo: z.string().max(80) }),
   // direitos do titular
   z.object({ tipo: z.literal("dados_situacao"), criancaId: z.string() }),
   z.object({ tipo: z.literal("dados_exportar"), criancaId: z.string() }),
@@ -146,6 +150,8 @@ const reter = () => {
 reter();
 setInterval(reter, 86_400_000).unref();
 
+const vinculos = new Vinculos();
+
 const wss = new WebSocketServer({ server: servidor, path: "/ws" });
 wss.on("connection", (ws: WebSocket) => {
   const enviar = (e: EventoSaida | Record<string, unknown>) => ws.readyState === ws.OPEN && ws.send(JSON.stringify(e));
@@ -155,6 +161,7 @@ wss.on("connection", (ws: WebSocket) => {
   let avaliacao: ConsultaDeAvaliacao | undefined;
   let ponto: SessaoPonto | undefined;
   let transcrevendo = false;
+  let tentativasDeVinculo = 0;
   enviar({ tipo: "ola", modelo: cliente ? "claude" : "sem_modelo", stt: STT });
 
   ws.on("message", async (bruto) => {
@@ -187,6 +194,27 @@ wss.on("connection", (ws: WebSocket) => {
           } finally {
             transcrevendo = false;
           }
+          break;
+        }
+        case "vinculo_gerar": {
+          const codigo = vinculos.emitir(msg.criancaId);
+          repo.auditar({ criancaId: msg.criancaId, tipo: "vinculo_codigo_emitido", detalhe: {} });
+          enviar({ tipo: "vinculo_codigo", codigo, minutos: 10 });
+          break;
+        }
+        case "vinculo_usar": {
+          if (++tentativasDeVinculo > TENTATIVAS_POR_CONEXAO) {
+            return enviar({ tipo: "vinculo_erro", texto: "Muitas tentativas. Feche e abra o aplicativo, e peça um código novo." });
+          }
+          const r = vinculos.resgatar(digitosFalados(msg.codigo));
+          const c = "criancaId" in r ? repo.crianca(r.criancaId) : undefined;
+          if (!c) {
+            const texto = "erro" in r && r.erro === "bloqueado" ? "Muitas tentativas agora. Espere um minuto e tente de novo." : "Esse código não serve. Confira os 6 números ou peça um código novo no outro celular.";
+            return enviar({ tipo: "vinculo_erro", texto });
+          }
+          const chave = repo.emitirChaveDeAparelho(c.id);
+          repo.auditar({ criancaId: c.id, tipo: "segundo_aparelho_vinculado", detalhe: {} });
+          enviar({ tipo: "vinculo_ok", criancaId: c.id, apelido: c.apelido, chave });
           break;
         }
         case "cadastro_comecar": {

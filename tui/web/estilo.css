@@ -211,3 +211,17 @@ main { padding: 0 1rem 2rem; max-width: 36rem; margin: 0 auto; }
 .botao-secundario:focus-visible, .botao-perigo:focus-visible, .botao-link:focus-visible {
   outline: 3px solid var(--color-accent-solid); outline-offset: 2px;
 }
+
+/* ------------------------------ outro celular ------------------------------ */
+.codigo-vinculo { margin-top: 0.75rem; padding: 1rem; border-radius: var(--radius-sm); background: var(--color-surface); box-shadow: var(--sombra); text-align: center; }
+.codigo-numeros { margin: 0 0 0.25rem; font-size: 2.5rem; font-weight: 700; letter-spacing: 0.08em; font-variant-numeric: tabular-nums; }
+.codigo-vinculo .texto-apoio { margin: 0; }
+.form-vincular { display: grid; grid-template-columns: 1fr auto; gap: 0.5rem 0.75rem; align-items: end; margin-top: 1rem; }
+.rotulo { grid-column: 1 / -1; font-weight: 600; }
+.campo-codigo {
+  min-height: 3.25rem; padding: 0 1rem; border-radius: var(--radius-sm); border: 1px solid var(--color-border);
+  font: inherit; font-size: 1.5rem; letter-spacing: 0.08em; font-variant-numeric: tabular-nums; background: var(--color-surface); color: var(--color-text);
+  min-width: 0;
+}
+.campo-codigo:focus-visible { outline: 3px solid var(--color-accent-solid); outline-offset: 2px; }
+.erro-texto { min-height: 1.5em; margin: 0.5rem 0 0; color: var(--color-no); font-weight: 600; text-wrap: pretty; }

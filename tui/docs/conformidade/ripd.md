@@ -80,7 +80,7 @@ Só números agregados. Contagens de 1 a 4 aparecem como "menos de 5", e sinais 
 | Áudio do jovem com terceiro sem contrato | Baixa × alto | Transcrição no próprio servidor, em memória (§4.3) | Remover o modo de demonstração do build de produção |
 | Vazamento do banco | Média × muito alto | RLS por família; minimização (apelido, sem documento) | Cifragem em repouso no ambiente de desenvolvimento; política de chaves; teste de invasão |
 | Alerta de violência ou autolesão exposto | Baixa × muito alto | Supressão no painel; evidência só no registro do jovem | Restringir quem lê `alerta.evidencia`; prazo de guarda |
-| Qualquer pessoa com o identificador do jovem age por ele | Baixa × alto | Chave do aparelho emitida no cadastro; o servidor guarda só o resumo SHA-256 e exige a chave em todo pedido sobre o jovem | Segundo aparelho da família; perda do celular (recadastro hoje); integração com Supabase Auth |
+| Qualquer pessoa com o identificador do jovem age por ele | Baixa × alto | Chave do aparelho emitida no cadastro; o servidor guarda só o resumo SHA-256 e exige a chave em todo pedido sobre o jovem | Perda do celular sem outro aparelho vinculado (hoje: recadastro); integração com Supabase Auth |
 | Uso dos dados para outro fim | Baixa × alto | Pesquisa só com consentimento à parte | Termo do CEP; proibir uso comercial no contrato |
 | Reidentificação pelo painel em cidade pequena | Média × alto | Supressão < 5; sinais raros agrupados | Revisar com o encarregado o limite de 5 |
 | Guarda sem prazo | Média × médio | Rotina diária: registros de uso perdem o detalhe em 90 dias | **Definir prazos** finais, inclusive de contas paradas |

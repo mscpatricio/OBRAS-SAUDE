@@ -296,6 +296,27 @@ function tratar(e) {
       $("nome-crianca").textContent = "hoje";
       correnteVoz.then(() => irPara("inicio"));
       break;
+    case "vinculo_codigo": {
+      $("codigo-numeros").textContent = `${e.codigo.slice(0, 3)} ${e.codigo.slice(3)}`;
+      $("codigo-vinculo").hidden = false;
+      correnteVoz = correnteVoz.then(() => falar(`O código é ${e.codigo.split("").join(", ")}. Vale por ${e.minutos} minutos.`));
+      break;
+    }
+    case "vinculo_erro":
+      $("erro-vincular").textContent = e.texto;
+      falar(e.texto);
+      break;
+    case "vinculo_ok":
+      estado.criancaId = e.criancaId;
+      estado.chave = e.chave;
+      estado.nome = e.apelido;
+      localStorage.setItem("tui:criancaId", e.criancaId);
+      localStorage.setItem("tui:chave", e.chave);
+      localStorage.setItem("tui:nome", e.apelido);
+      $("nome-crianca").textContent = e.apelido;
+      irPara("inicio");
+      falar(`Pronto. Este celular agora também acompanha ${e.apelido}.`);
+      break;
     case "pausa":
       $("ouvi").textContent = e.ativa ? "Pausa: esperando um adulto voltar. Quando ele chegar, é só dizer: voltei." : "";
       document.body.classList.toggle("em-pausa", e.ativa);
@@ -574,13 +595,15 @@ function irPara(tela) {
   estado.modo = tela;
   $("tela-inicio").hidden = tela !== "inicio";
   $("tela-dados").hidden = tela !== "dados";
-  $("tela-conversa").hidden = tela === "inicio" || tela === "dados";
+  $("tela-vincular").hidden = tela !== "vincular";
+  $("tela-conversa").hidden = ["inicio", "dados", "vincular"].includes(tela);
   if (tela === "inicio") {
     desligarCamera();
     sintese?.cancel();
     $("bt-consulta").hidden = !estado.criancaId;
     $("bt-ponto").hidden = !estado.criancaId;
     $("bt-dados").hidden = !estado.criancaId;
+    $("bt-ja-tenho").hidden = !!estado.criancaId;
     $("acoes-ponto").hidden = true;
     $("etapa").hidden = true;
     $("cartoes").replaceChildren();
@@ -625,6 +648,7 @@ $("bt-dados").onclick = async () => {
   irPara("dados");
   document.querySelectorAll(".nome-jovem").forEach((n) => (n.textContent = estado.nome || "o jovem"));
   fecharConfirmacao();
+  $("codigo-vinculo").hidden = true;
   await conectar();
   enviar({ tipo: "dados_situacao", criancaId: estado.criancaId });
   falar(`Aqui você vê o que o Tuí guarda sobre ${estado.nome || "o jovem"}, baixa uma cópia, desliga permissões ou apaga tudo.`);
@@ -646,6 +670,21 @@ $("bt-nao-apagar").onclick = () => {
 };
 $("bt-sim-apagar").onclick = () => enviar({ tipo: "dados_apagar", criancaId: estado.criancaId, confirmado: true });
 $("bt-dados-voltar").onclick = () => irPara("inicio");
+$("bt-gerar-codigo").onclick = () => enviar({ tipo: "vinculo_gerar", criancaId: estado.criancaId });
+$("bt-ja-tenho").onclick = async () => {
+  irPara("vincular");
+  $("erro-vincular").textContent = "";
+  $("campo-codigo").value = "";
+  $("campo-codigo").focus();
+  await conectar();
+  falar("No celular que já tem o cadastro, abra Dados e permissões e toque em Gerar código. Depois digite aqui os 6 números.");
+};
+$("form-vincular").onsubmit = (ev) => {
+  ev.preventDefault();
+  $("erro-vincular").textContent = "";
+  enviar({ tipo: "vinculo_usar", codigo: $("campo-codigo").value });
+};
+$("bt-vincular-voltar").onclick = () => irPara("inicio");
 
 function desenharPermissoes(lista) {
   $("permissoes").replaceChildren(

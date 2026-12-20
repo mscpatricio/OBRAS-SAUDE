@@ -18,7 +18,7 @@ O roteiro original previa 2 a 12 anos. Por decisão do projeto, o serviço atend
 ```bash
 cd tui
 npm install
-npm test          # 226 testes (1 só com TUI_TESTE_WHISPER=1): semáforo, clínica, avaliação, consulta, Modo Ponto, filtro, cadastro, reavaliação, validação, painel e laço do modelo
+npm test          # 230 testes (1 só com TUI_TESTE_WHISPER=1): semáforo, clínica, avaliação, consulta, Modo Ponto, filtro, cadastro, reavaliação, validação, painel e laço do modelo
 npm start         # http://localhost:8787
 ```
 
@@ -87,7 +87,7 @@ No início, "Dados e permissões" mostra o que o Tuí guarda sobre o jovem e per
 - **desligar permissões opcionais** (câmera, trechos de vídeo, pesquisa) sem parar as consultas;
 - **apagar tudo** sobre o jovem, com confirmação. Fica só um registro sem identificação de que houve uma eliminação. No Supabase, a função `eliminar_dados_do_jovem` faz o mesmo e só aceita pedido da própria família.
 
-Tela: `docs/tela-dados.png`. **Falta:** religar uma permissão desligada (precisa de um novo consentimento falado) e corrigir dados pelo aplicativo. Todo pedido sobre um jovem exige a chave do aparelho emitida no cadastro (só o resumo SHA-256 fica no servidor). **Falta:** autorizar um segundo aparelho da mesma família.
+Tela: `docs/tela-dados.png`. **Falta:** religar uma permissão desligada (precisa de um novo consentimento falado) e corrigir dados pelo aplicativo. Todo pedido sobre um jovem exige a chave do aparelho emitida no cadastro (só o resumo SHA-256 fica no servidor). Outro celular da família entra com um código de 6 dígitos gerado em "Dados e permissões" (vale 10 minutos e uma vez só, com tentativas limitadas) e recebe a própria chave.
 
 ## Antes de qualquer uso com jovens
 
