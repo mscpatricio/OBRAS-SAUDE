@@ -54,6 +54,24 @@
           <svg id="boca-svg" viewBox="0 0 120 80" role="img" aria-labelledby="boca-legenda"></svg>
           <figcaption id="boca-legenda"></figcaption>
         </figure>
+        <figure id="figura" class="painel figura" hidden>
+          <span id="figura-emoji" class="figura-emoji" role="img" aria-label="Figura"></span>
+          <figcaption id="figura-palavra"></figcaption>
+        </figure>
+        <div id="escolha" class="escolha" hidden role="group" aria-label="Toque na figura que você ouviu"></div>
+        <div id="silaba" class="painel silaba" hidden></div>
+        <div id="amostra" class="painel amostra" hidden>
+          <p>Brinquem do jeito de sempre. Toquem nos botões de falar quando cada um falar.</p>
+          <p class="relogio-amostra"><span id="amostra-min">5:00</span></p>
+          <button type="button" class="botao-secundario" id="bt-fim-amostra">Terminamos de brincar</button>
+        </div>
+        <div id="medindo" class="painel medindo" hidden role="status">
+          <span class="ponto-gravando" aria-hidden="true"></span> Escutando…
+        </div>
+        <article id="perfil" class="painel perfil" hidden>
+          <h2>Perfil de Comunicação</h2>
+          <p id="perfil-texto"></p>
+        </article>
         <figure id="espelho" class="painel" hidden>
           <video id="video" playsinline muted autoplay></video>
           <figcaption>Seu rosto</figcaption>
@@ -71,6 +89,11 @@
           <svg aria-hidden="true" viewBox="0 0 24 24" width="36" height="36"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
           Não
         </button>
+      </div>
+
+      <div id="acoes-avaliacao" class="acoes-avaliacao" hidden>
+        <button type="button" class="botao-secundario" id="bt-sem-resposta">Não respondeu</button>
+        <button type="button" class="botao-secundario" id="bt-parar">Parar por hoje</button>
       </div>
 
       <div class="falar">

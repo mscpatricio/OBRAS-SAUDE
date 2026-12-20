@@ -103,10 +103,10 @@ export function posicoes(segs: string[]): (Posicao | null)[] {
     if ((seg === "l" || seg === "ɾ") && ant && ehConsoante(ant) && !LIQUIDAS.has(ant) && prox && !ehConsoante(prox)) {
       return "onset_complexo";
     }
-    // primeira consoante de encontro
+    // primeira consoante de encontro (p de "prato"): conta como início de sílaba
     if (prox && (prox === "l" || prox === "ɾ") && !LIQUIDAS.has(seg)) {
       const depois = segs[i + 2];
-      if (depois && !ehConsoante(depois)) return "onset_complexo";
+      if (depois && !ehConsoante(depois)) return "onset";
     }
     if (prox === undefined || ehConsoante(prox)) return "coda";
     return "onset";

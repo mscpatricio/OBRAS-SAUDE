@@ -16,6 +16,7 @@ import { Repositorio } from "../armazenamento/repositorio.js";
 import { Consulta, type EventoSaida } from "../consulta/orquestrador.js";
 import { Cadastro } from "../consulta/cadastro.js";
 import { ErroConsulta } from "../consulta/maquina.js";
+import { ConsultaDeAvaliacao, precisaDeAvaliacao } from "../avaliacao/sessao.js";
 
 const aqui = fileURLToPath(new URL(".", import.meta.url));
 const RAIZ_WEB = resolve(aqui, "../../web");
@@ -81,6 +82,12 @@ const Mensagem = z.discriminatedUnion("tipo", [
     confianca: z.number(),
     quadroJpegBase64: z.string().max(300_000).optional(),
   }),
+  // avaliação
+  z.object({ tipo: z.literal("escolha"), palavra: z.string().max(40) }),
+  z.object({ tipo: z.literal("medida"), valor: z.number().finite(), confianca: z.number().min(0).max(1) }),
+  z.object({ tipo: z.literal("sem_resposta") }),
+  z.object({ tipo: z.literal("fim_amostra") }),
+  z.object({ tipo: z.literal("parar_por_hoje") }),
 ]);
 
 const wss = new WebSocketServer({ server: servidor, path: "/ws" });
@@ -88,6 +95,7 @@ wss.on("connection", (ws: WebSocket) => {
   const enviar = (e: EventoSaida | Record<string, unknown>) => ws.readyState === ws.OPEN && ws.send(JSON.stringify(e));
   let cadastro: Cadastro | undefined;
   let consulta: Consulta | undefined;
+  let avaliacao: ConsultaDeAvaliacao | undefined;
   enviar({ tipo: "ola", modelo: cliente ? "claude" : "sem_modelo" });
 
   ws.on("message", async (bruto) => {
@@ -117,20 +125,48 @@ wss.on("connection", (ws: WebSocket) => {
           break;
         }
         case "abrir":
-          consulta = new Consulta({ repo, criancaId: msg.criancaId, cliente, emitir: enviar });
-          consulta.abrir(msg.adultoPresente);
+          consulta = avaliacao = undefined;
+          if (precisaDeAvaliacao(repo, msg.criancaId)) {
+            // sem plano: os três primeiros dias são de avaliação (roteiro fixo, sem modelo)
+            avaliacao = new ConsultaDeAvaliacao({ repo, criancaId: msg.criancaId, emitir: enviar });
+            enviar({ tipo: "modo", modo: "avaliacao" });
+            avaliacao.abrir(msg.adultoPresente);
+          } else {
+            consulta = new Consulta({ repo, criancaId: msg.criancaId, cliente, emitir: enviar });
+            enviar({ tipo: "modo", modo: "consulta" });
+            consulta.abrir(msg.adultoPresente);
+          }
           break;
         case "preparacao_ok":
+          avaliacao?.preparacaoOk();
           consulta?.preparacaoOk();
           break;
         case "resposta":
+          avaliacao?.responderPergunta(msg.campo, msg.sim);
           await consulta?.responderPergunta(msg.campo, msg.sim);
           break;
         case "fala":
+          avaliacao?.receberFala(msg);
           await consulta?.receberFala(msg);
           break;
         case "ouvido":
+          avaliacao?.receberOuvido(msg);
           consulta?.receberOuvido(msg);
+          break;
+        case "escolha":
+          avaliacao?.receberEscolha(msg.palavra);
+          break;
+        case "medida":
+          avaliacao?.receberMedida(msg.valor, msg.confianca);
+          break;
+        case "sem_resposta":
+          avaliacao?.semResposta();
+          break;
+        case "fim_amostra":
+          avaliacao?.fimDaAmostra();
+          break;
+        case "parar_por_hoje":
+          avaliacao?.pararPorHoje();
           break;
         case "visao":
           consulta?.receberVisao(msg);

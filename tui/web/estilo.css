@@ -94,7 +94,7 @@ main { padding: 0 1rem 2rem; max-width: 36rem; margin: 0 auto; }
   display: flex; justify-content: space-between; gap: 1rem; padding: 0.5rem 0.75rem;
   border-radius: var(--radius-sm); background: var(--color-accent-subtle); font-weight: 600;
 }
-.relogio { font-variant-numeric: tabular-nums; color: var(--color-text-muted); font-weight: 500; }
+.relogio { white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--color-text-muted); font-weight: 500; }
 
 .palco { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 0.75rem; margin-top: 0.75rem; }
 .painel { margin: 0; padding: 0.5rem; border-radius: var(--radius-lg); background: var(--color-surface); box-shadow: var(--sombra); text-align: center; }
@@ -147,4 +147,31 @@ main { padding: 0 1rem 2rem; max-width: 36rem; margin: 0 auto; }
 @media (prefers-reduced-motion: no-preference) {
   .botao-falar[aria-pressed="true"] svg { animation: pulsar 1.2s ease-in-out infinite; }
   @keyframes pulsar { 50% { transform: scale(1.12); } }
+}
+
+/* ------------------------------ avaliação ------------------------------ */
+.palco > .figura, .palco > .escolha, .palco > .silaba, .palco > .amostra, .palco > .perfil { grid-column: 1 / -1; }
+.figura-emoji { display: block; font-size: clamp(6rem, 40vw, 11rem); line-height: 1.1; padding: 0.5rem 0; }
+.figura figcaption { font-size: var(--texto-grande); font-weight: 700; color: var(--color-text); }
+.escolha { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+.opcao {
+  min-height: 9rem; border-radius: var(--radius-lg); border: 2px solid var(--color-border); background: var(--color-surface);
+  box-shadow: var(--sombra); font-size: clamp(4rem, 22vw, 6.5rem); line-height: 1; cursor: pointer;
+}
+.opcao:active { border-color: var(--color-accent-solid); background: var(--color-accent-subtle); }
+.silaba { font-size: clamp(3.5rem, 18vw, 5.5rem); font-weight: 700; letter-spacing: 0.04em; padding: 1rem; color: var(--color-accent-solid); }
+.amostra p { margin: 0.25rem 0 0.75rem; text-wrap: pretty; }
+.relogio-amostra { font-size: 2.5rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.medindo { display: flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 4rem; font-weight: 600; }
+.ponto-gravando { width: 0.875rem; height: 0.875rem; border-radius: 50%; background: var(--color-no); }
+.perfil { text-align: start; padding: 1rem; }
+.perfil h2 { font-size: 1.25rem; margin: 0 0 0.5rem; }
+.perfil p { margin: 0; text-wrap: pretty; }
+.acoes-avaliacao { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 0.75rem; }
+.botao-secundario {
+  min-height: 3.25rem; padding: 0 1rem; border-radius: var(--radius-sm); border: 1px solid var(--color-border);
+  background: var(--color-surface); font: inherit; font-weight: 600; color: var(--color-text); cursor: pointer;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ponto-gravando { animation: pulsar 1s ease-in-out infinite; }
 }

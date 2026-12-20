@@ -1,5 +1,6 @@
 // Tuí — cliente web leve. Voz primeiro: tudo que aparece na tela também é falado.
 // Protótipo: transcrição e voz usam a Web Speech API do navegador (pt-BR).
+import { medirAudio } from "./audio.js";
 
 const $ = (id) => document.getElementById(id);
 const estado = {
@@ -11,6 +12,9 @@ const estado = {
   stream: null,
   falando: false,
   filaVoz: [],
+  avaliacao: false,
+  medidaPendente: null,
+  timerAmostra: null,
 };
 
 /* ------------------------------ voz (TTS) ------------------------------ */
@@ -114,6 +118,30 @@ function tratar(e) {
   switch (e.tipo) {
     case "fala":
       correnteVoz = correnteVoz.then(() => falar(e.texto));
+      if (estado.medidaPendente) {
+        // mede só depois que o Tuí terminar de falar a instrução
+        const m = estado.medidaPendente;
+        estado.medidaPendente = null;
+        correnteVoz = correnteVoz.then(() => medir(m));
+      }
+      break;
+    case "modo":
+      estado.avaliacao = e.modo === "avaliacao";
+      $("acoes-avaliacao").hidden = !estado.avaliacao;
+      if (estado.avaliacao) {
+        $("etapa").hidden = false;
+        $("etapa-nome").textContent = "Conhecendo a criança";
+        $("etapa-min").textContent = "";
+        $("etapa").querySelector(".relogio").lastChild.textContent = "";
+      }
+      break;
+    case "passo":
+      mostrarPasso(e);
+      break;
+    case "perfil":
+      limparPalco();
+      $("perfil-texto").textContent = e.texto;
+      $("perfil").hidden = false;
       break;
     case "estado":
       $("etapa").hidden = false;
@@ -155,6 +183,9 @@ function tratar(e) {
     case "fim":
       desligarCamera();
       $("sim-nao").hidden = true;
+      $("acoes-avaliacao").hidden = true;
+      if (e.motivo !== "avaliacao_concluida") limparPalco();
+      if (e.motivo === "dia_da_avaliacao_concluido" || e.motivo === "avaliacao_concluida") progressoAvaliacao(estado.diaAvaliacao || 3, 1);
       break;
     case "erro":
       correnteVoz = correnteVoz.then(() => falar(e.texto));
@@ -167,6 +198,82 @@ function responder(sim) {
   enviar({ tipo: "resposta", campo: estado.perguntaAtual, sim });
   estado.perguntaAtual = null;
   $("sim-nao").hidden = true;
+}
+
+/* ------------------------------ avaliação ------------------------------ */
+function limparPalco() {
+  for (const id of ["figura", "escolha", "silaba", "amostra", "medindo", "perfil", "modelo-boca"]) $(id).hidden = true;
+  clearInterval(estado.timerAmostra);
+}
+
+function mostrarPasso(p) {
+  limparPalco();
+  $("ouvi").textContent = "";
+  $("etapa-nome").textContent = "Conhecendo a criança";
+  progressoAvaliacao(p.dia, p.progresso);
+  switch (p.modo) {
+    case "figura":
+      $("figura-emoji").textContent = p.figura;
+      $("figura-palavra").textContent = p.palavra || "";
+      $("figura").hidden = false;
+      break;
+    case "escolha": {
+      const box = $("escolha");
+      box.replaceChildren();
+      for (const o of p.opcoes) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "opcao";
+        b.textContent = o.figura;
+        b.setAttribute("aria-label", "Figura");
+        b.onclick = () => {
+          box.hidden = true;
+          enviar({ tipo: "escolha", palavra: o.palavra });
+        };
+        box.append(b);
+      }
+      box.hidden = false;
+      break;
+    }
+    case "imitar":
+      $("silaba").textContent = p.silaba;
+      $("silaba").hidden = false;
+      break;
+    case "medir_audio":
+      estado.medidaPendente = p;
+      break;
+    case "amostra": {
+      $("amostra").hidden = false;
+      const fim = Date.now() + p.minutos * 60_000;
+      const tique = () => {
+        const s = Math.max(0, Math.round((fim - Date.now()) / 1000));
+        $("amostra-min").textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+        if (s === 0) terminarAmostra();
+      };
+      tique();
+      estado.timerAmostra = setInterval(tique, 1000);
+      break;
+    }
+  }
+}
+
+function progressoAvaliacao(dia, fracao) {
+  $("etapa-min").textContent = `Dia ${dia} de 3`;
+  $("etapa").querySelector(".relogio").lastChild.textContent = ` · ${Math.round(fracao * 100)}%`;
+  estado.diaAvaliacao = dia;
+}
+
+function terminarAmostra() {
+  clearInterval(estado.timerAmostra);
+  $("amostra").hidden = true;
+  enviar({ tipo: "fim_amostra" });
+}
+
+async function medir(p) {
+  $("medindo").hidden = false;
+  const r = await medirAudio(p.medida, p.segundos);
+  $("medindo").hidden = true;
+  enviar({ tipo: "medida", valor: r.valor, confianca: r.confianca });
 }
 
 /* ------------------------------ câmera e preparação ------------------------------ */
@@ -250,6 +357,8 @@ async function preparar() {
   const ruido = await medirRuido();
   if (ruido !== null && ruido > 0.05) await falar("Está com barulho. Se puder, desliga a televisão.");
   $("espelho").hidden = true;
+  // na avaliação nenhuma etapa usa a câmera: desliga logo depois de conferir a luz
+  if (estado.avaliacao) desligarCamera();
   enviar({ tipo: "preparacao_ok" });
 }
 
@@ -330,7 +439,10 @@ function irPara(tela) {
     $("etapa").hidden = true;
     $("cartoes").replaceChildren();
     $("documentos").replaceChildren();
-    $("modelo-boca").hidden = true;
+    limparPalco();
+    $("acoes-avaliacao").hidden = true;
+    estado.avaliacao = false;
+    $("etapa").querySelector(".relogio").lastChild.textContent = " de 30 min";
     document.body.classList.remove("alerta-vermelho");
   }
 }
@@ -361,6 +473,9 @@ $("bt-sair").onclick = () => {
   estado.ws = null;
   irPara("inicio");
 };
+$("bt-sem-resposta").onclick = () => enviar({ tipo: "sem_resposta" });
+$("bt-parar").onclick = () => enviar({ tipo: "parar_por_hoje" });
+$("bt-fim-amostra").onclick = terminarAmostra;
 $("bt-fala-adulto").onclick = (ev) => botaoFalar("adulto", ev.currentTarget);
 $("bt-fala-crianca").onclick = (ev) => botaoFalar("crianca", ev.currentTarget);
 document.querySelectorAll(".botao-resposta").forEach((b) => (b.onclick = () => responder(b.dataset.sim === "1")));

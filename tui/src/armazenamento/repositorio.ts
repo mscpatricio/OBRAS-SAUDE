@@ -9,6 +9,18 @@ import { randomUUID } from "node:crypto";
 import type { Alerta, RespostasSemaforo } from "../clinica/semaforo.js";
 import type { Plano } from "../clinica/plano.js";
 import type { Decisao } from "../clinica/decisao.js";
+import type { EstadoAvaliacao } from "../avaliacao/protocolo.js";
+import type { Consolidacao } from "../avaliacao/consolidacao.js";
+
+export interface RegistroAvaliacao {
+  id: string;
+  criancaId: string;
+  inicio: string;
+  atualizadoEm: string;
+  estado: EstadoAvaliacao;
+  /** Preenchida quando os três dias terminam. */
+  consolidacao?: Consolidacao;
+}
 
 export interface Crianca {
   id: string;
@@ -104,17 +116,19 @@ interface Banco {
   planos: Array<Plano & { id: string; criancaId: string; em: string }>;
   decisoes: Array<Decisao & { id: string; criancaId: string; em: string }>;
   auditoria: Auditoria[];
+  avaliacoes: RegistroAvaliacao[];
 }
 
 const vazio = (): Banco => ({
   criancas: [], cuidadores: [], consentimentos: [], sessoes: [], tentativas: [],
-  tarefas: [], alertas: [], planos: [], decisoes: [], auditoria: [],
+  tarefas: [], alertas: [], planos: [], decisoes: [], auditoria: [], avaliacoes: [],
 });
 
 export class Repositorio {
   private db: Banco;
   constructor(private readonly arquivo?: string) {
-    this.db = arquivo && existsSync(arquivo) ? (JSON.parse(readFileSync(arquivo, "utf8")) as Banco) : vazio();
+    // arquivos antigos podem não ter coleções novas
+    this.db = { ...vazio(), ...(arquivo && existsSync(arquivo) ? (JSON.parse(readFileSync(arquivo, "utf8")) as Partial<Banco>) : {}) };
   }
 
   private salvar() {
@@ -235,5 +249,23 @@ export class Repositorio {
   }
   sessoes(criancaId: string) {
     return this.db.sessoes.filter((s) => s.criancaId === criancaId);
+  }
+
+  /** Avaliação em andamento ou a mais recente. */
+  avaliacao(criancaId: string): RegistroAvaliacao | undefined {
+    return [...this.db.avaliacoes].reverse().find((a) => a.criancaId === criancaId);
+  }
+  salvarAvaliacao(criancaId: string, estado: EstadoAvaliacao, consolidacao?: Consolidacao): RegistroAvaliacao {
+    const agora = new Date().toISOString();
+    let a = this.avaliacao(criancaId);
+    if (!a || a.consolidacao) {
+      a = { id: Repositorio.id(), criancaId, inicio: agora, atualizadoEm: agora, estado };
+      this.db.avaliacoes.push(a);
+    }
+    a.estado = estado;
+    a.atualizadoEm = agora;
+    if (consolidacao) a.consolidacao = consolidacao;
+    this.salvar();
+    return a;
   }
 }
