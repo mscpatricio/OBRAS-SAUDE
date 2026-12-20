@@ -51,6 +51,13 @@ export interface Painel {
     jovensEncaminhados: Contagem;
   };
   decisoes: Record<TipoDecisao, Contagem>;
+  /** Aceite da Fase 1: quanto custa e quanto demora (null com menos de 5 consultas medidas). */
+  custoELatencia: {
+    consultasMedidas: Contagem;
+    custoMedioPorConsultaUSD: number | null;
+    primeiraFalaMedianaMs: number | null;
+    transcricaoMedianaMs: number | null;
+  };
   qualidadeIA: {
     tentativas: Contagem;
     /** Fração de tentativas que a IA não julgou por falta de confiança ("não sei"). */
@@ -140,6 +147,20 @@ export function calcularPainel(repo: Repositorio, opcoes: { de: string; ate: str
       jovensEncaminhados: contagem(encaminhados.size),
     },
     decisoes: Object.fromEntries(tiposDecisao.map((t) => [t, contagem(decisoes.filter((d) => d.tipo === t).length)])) as Painel["decisoes"],
+    custoELatencia: (() => {
+      const medidas = sessoes.flatMap((x) => (x.metricas ? [x.metricas] : []));
+      const basta = medidas.length >= MINIMO_PARA_MOSTRAR;
+      const media = (xs: number[]) => (xs.length >= MINIMO_PARA_MOSTRAR ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
+      const custo = media(medidas.flatMap((m) => (m.custoUSD === null ? [] : [m.custoUSD])));
+      const fala = mediana(medidas.flatMap((m) => (m.primeiraFalaMs.mediana === null ? [] : [m.primeiraFalaMs.mediana])));
+      const stt = mediana(medidas.flatMap((m) => (m.transcricaoMs.mediana === null ? [] : [m.transcricaoMs.mediana])));
+      return {
+        consultasMedidas: contagem(medidas.length),
+        custoMedioPorConsultaUSD: custo === null ? null : Math.round(custo * 1000) / 1000,
+        primeiraFalaMedianaMs: basta && fala !== null ? Math.round(fala) : null,
+        transcricaoMedianaMs: basta && stt !== null ? Math.round(stt) : null,
+      };
+    })(),
     qualidadeIA: {
       tentativas: contagem(tentativas.length),
       naoSei: taxa(tentativas.filter((t) => t.julgamento === "nao_julgado").length, tentativas.length),

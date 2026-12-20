@@ -58,3 +58,37 @@ describe("Direitos do titular", () => {
     expect(apagarTudo(repo, lia.id)).toMatch(/Não encontrei/);
   });
 });
+
+describe("Prazos de guarda", () => {
+  it("tira o detalhe dos registros de uso antigos e mantém os recentes", () => {
+    const { repo, lia } = montar();
+    const hoje = new Date(Date.now() + 100 * 86_400_000);
+    repo.auditar({ criancaId: lia.id, tipo: "filtro_saida", detalhe: [{ frase: "recente" }] });
+    const r = repo.aplicarRetencao(hoje, { auditoriaDias: 90 });
+    expect(r.detalhesApagados).toBeGreaterThan(0);
+    expect(r.jovensEliminados).toBe(0);
+    const registros = repo.auditoriaDe(lia.id);
+    expect(registros.every((a) => a.detalhe === null)).toBe(true); // tudo foi criado agora, 100 dias "antes" de hoje
+    expect(repo.crianca(lia.id)).toBeDefined();
+    const r2 = repo.aplicarRetencao(new Date(), { auditoriaDias: 90 });
+    expect(r2.detalhesApagados).toBe(0);
+  });
+  it("sem prazo de inatividade configurado, ninguém é eliminado", () => {
+    const { repo, lia } = montar();
+    repo.aplicarRetencao(new Date(Date.now() + 5000 * 86_400_000), { auditoriaDias: 90 });
+    expect(repo.crianca(lia.id)).toBeDefined();
+  });
+  it("com prazo, elimina só quem está parado há mais tempo", () => {
+    const { repo, lia, caio } = montar();
+    // Caio voltou a usar daqui a 200 dias; Lia parou hoje. Olhamos daqui a 400 dias, com prazo de 365.
+    const s = repo.abrirSessao({ criancaId: caio.id, data: "2027-07-08", diaDeMedir: false });
+    repo.atualizarSessao(s.id, { inicio: new Date(Date.now() + 200 * 86_400_000).toISOString() });
+    const r = repo.aplicarRetencao(new Date(Date.now() + 400 * 86_400_000), { auditoriaDias: 90, inatividadeDias: 365 });
+    expect(r.jovensEliminados).toBe(1);
+    expect(repo.crianca(lia.id)).toBeUndefined();
+    expect(repo.crianca(caio.id)).toBeDefined();
+    const { repo: repo2, lia: lia2 } = montar();
+    expect(repo2.aplicarRetencao(new Date(Date.now() + 300 * 86_400_000), { auditoriaDias: 90, inatividadeDias: 365 }).jovensEliminados).toBe(0);
+    expect(repo2.crianca(lia2.id)).toBeDefined();
+  });
+});

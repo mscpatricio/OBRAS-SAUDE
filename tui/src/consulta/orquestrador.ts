@@ -19,6 +19,7 @@ import { idadeEmMeses } from "../clinica/faixa.js";
 import { reavaliarSeFimDeCiclo } from "../reavaliacao/reavaliar.js";
 import { FiltroIncremental } from "./filtroSaida.js";
 import { PROMPT_SISTEMA, TRANSPARENCIA } from "./prompt.js";
+import { MedidorDaConsulta } from "../metricas/consulta.js";
 import { lerPresenca, FALA_PAUSA, FALA_ESPERANDO, FALA_RETOMADA } from "./presenca.js";
 import { definicoesDeFerramentas, ESQUEMAS, type NomeFerramenta } from "./ferramentas.js";
 
@@ -91,6 +92,7 @@ export class Consulta {
   private ocupado: Promise<void> = Promise.resolve();
   private semAdulto = false;
   private conversaIniciada = false;
+  private medidor: MedidorDaConsulta;
 
   constructor(opcoes: OpcoesOrquestrador) {
     this.o = {
@@ -100,6 +102,7 @@ export class Consulta {
       agora: () => new Date(),
       ...opcoes,
     };
+    this.medidor = new MedidorDaConsulta(this.o.modelo);
     const c = this.o.repo.crianca(this.o.criancaId);
     if (!c) throw new Error("criança não encontrada");
     this.crianca = c;
@@ -201,6 +204,11 @@ export class Consulta {
       delete v.quadroJpegBase64;
     }
     this.ultimaVisao = v;
+  }
+
+  /** Tempo que o servidor levou para transcrever uma fala desta consulta. */
+  registrarTranscricao(ms: number) {
+    this.medidor.registrarTranscricao(ms);
   }
 
   /** Fala transcrita (canal A). Serializada: um turno de cada vez. */
@@ -350,8 +358,13 @@ export class Consulta {
         tools: definicoesDeFerramentas(),
         messages: this.mensagens,
       });
+      const pedidoEm = Date.now();
+      let primeiraFalaMs: number | null = null;
       stream.on("text", (delta) => {
-        for (const frase of filtro.empurrar(delta)) this.falar(frase, "tui");
+        for (const frase of filtro.empurrar(delta)) {
+          primeiraFalaMs ??= Date.now() - pedidoEm;
+          this.falar(frase, "tui");
+        }
       });
       let msg: Anthropic.Beta.BetaMessage;
       try {
@@ -360,7 +373,11 @@ export class Consulta {
         if (e instanceof Anthropic.APIError) throw e;
         continue; // entrada de ferramenta ilegível ou conexão caiu: refaz a volta
       }
-      for (const frase of filtro.finalizar()) this.falar(frase, "tui");
+      for (const frase of filtro.finalizar()) {
+        primeiraFalaMs ??= Date.now() - pedidoEm;
+        this.falar(frase, "tui");
+      }
+      this.medidor.registrarChamada(msg.usage, primeiraFalaMs);
       if (filtro.violacoes.length) {
         this.o.repo.auditar({ criancaId: this.crianca.id, sessaoId: this.sessao?.id, tipo: "filtro_saida", detalhe: filtro.violacoes });
       }
@@ -544,7 +561,9 @@ export class Consulta {
 
   private fecharSessao(motivo: "encerrada" | "interrompida") {
     if (this.sessao) {
+      const metricas = this.medidor.resumo();
       this.o.repo.atualizarSessao(this.sessao.id, {
+        metricas,
         estado: motivo,
         fim: new Date().toISOString(),
         minutosAtivos: Math.round(this.estado?.minutosAtivos ?? 0),

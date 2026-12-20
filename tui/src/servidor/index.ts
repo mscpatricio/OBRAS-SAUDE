@@ -134,6 +134,18 @@ const STT = process.env.TUI_STT === "navegador" ? "navegador" : "servidor";
 const transcritor = STT === "servidor" ? new WhisperLocal() : undefined;
 transcritor?.aquecer().catch((e) => console.error("Whisper não carregou:", e));
 
+/** Prazos de guarda (RIPD §7). Valores provisórios até a decisão do controlador. */
+const PRAZOS = {
+  auditoriaDias: Number(process.env.TUI_RETENCAO_AUDITORIA_DIAS ?? 90),
+  inatividadeDias: process.env.TUI_RETENCAO_INATIVIDADE_DIAS ? Number(process.env.TUI_RETENCAO_INATIVIDADE_DIAS) : undefined,
+};
+const reter = () => {
+  const r = repo.aplicarRetencao(new Date(), PRAZOS);
+  if (r.detalhesApagados || r.jovensEliminados) console.log("retenção:", r);
+};
+reter();
+setInterval(reter, 86_400_000).unref();
+
 const wss = new WebSocketServer({ server: servidor, path: "/ws" });
 wss.on("connection", (ws: WebSocket) => {
   const enviar = (e: EventoSaida | Record<string, unknown>) => ws.readyState === ws.OPEN && ws.send(JSON.stringify(e));
@@ -167,6 +179,7 @@ wss.on("connection", (ws: WebSocket) => {
           transcrevendo = true;
           try {
             const r = await transcritor.transcrever(Buffer.from(msg.audio, "base64"));
+            consulta?.registrarTranscricao(r.ms);
             enviar({ tipo: "transcricao", id: msg.id, texto: r.texto, confianca: r.confianca });
           } catch (e) {
             if (!(e instanceof ErroDeAudio)) console.error(e);

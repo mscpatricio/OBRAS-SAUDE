@@ -10,6 +10,8 @@ $("pg-token").value = sessionStorage.getItem("tui:painel") ?? "";
 const fmtInt = new Intl.NumberFormat("pt-BR");
 const fmtPct = new Intl.NumberFormat("pt-BR", { style: "percent", maximumFractionDigits: 0 });
 const fmtDec = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 });
+const fmtUSD = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "USD", maximumFractionDigits: 3 });
+const segundos = (ms) => (ms === null ? null : `${fmtDec.format(ms / 1000)} s`);
 
 const NOMES_SINAL = {
   degluticao: "Engasgo ao comer", regressao: "Perda de habilidade", protecao: "Proteção", autolesao: "Autolesão",
@@ -37,6 +39,8 @@ function item(rotulo, valor) {
     b.className = "pg-base";
     b.textContent = `de ${fmtInt.format(valor.base)}`;
     dd.append(b);
+  } else if (typeof valor === "string") {
+    dd.textContent = valor;
   } else if (typeof valor === "object") {
     dd.textContent = fmtInt.format(valor.valor);
   } else {
@@ -89,6 +93,13 @@ $("pg-filtro").addEventListener("submit", async (ev) => {
   preencher("pg-ia", [
     ["Tentativas registradas", p.qualidadeIA.tentativas],
     ["A IA não julgou (\u201cnão sei\u201d)", p.qualidadeIA.naoSei],
+  ]);
+  const cl = p.custoELatencia;
+  preencher("pg-custo", [
+    ["Consultas medidas", cl.consultasMedidas],
+    ["Custo médio da IA por consulta", cl.custoMedioPorConsultaUSD === null ? null : fmtUSD.format(cl.custoMedioPorConsultaUSD)],
+    ["Até o Tuí começar a responder (mediana)", segundos(cl.primeiraFalaMedianaMs)],
+    ["Para entender a fala (mediana)", segundos(cl.transcricaoMedianaMs)],
   ]);
   $("pg-aviso").textContent = p.aviso;
   $("pg-resultado").hidden = false;

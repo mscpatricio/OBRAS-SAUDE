@@ -18,7 +18,7 @@ O roteiro original previa 2 a 12 anos. Por decisão do projeto, o serviço atend
 ```bash
 cd tui
 npm install
-npm test          # 220 testes (1 só com TUI_TESTE_WHISPER=1): semáforo, clínica, avaliação, consulta, Modo Ponto, filtro, cadastro, reavaliação, validação, painel e laço do modelo
+npm test          # 226 testes (1 só com TUI_TESTE_WHISPER=1): semáforo, clínica, avaliação, consulta, Modo Ponto, filtro, cadastro, reavaliação, validação, painel e laço do modelo
 npm start         # http://localhost:8787
 ```
 
@@ -31,7 +31,7 @@ ant auth login   # ou defina ANTHROPIC_API_KEY
 TUI_USAR_PERFIL_ANT=1 npm start   # se usou ant auth login
 ```
 
-Variáveis: `TUI_MODELO` (padrão `claude-opus-5-5`), `TUI_ESFORCO` (`low`, padrão, para resposta rápida por voz), `TUI_MODO_PESQUISA=1` (libera fichas do Receituário ainda não revisadas), `TUI_ARQUIVO_DADOS`, `PORT`, `TUI_PAINEL_TOKEN` (liga o painel do gestor em `/painel.html`; sem ele, o painel fica desligado), `TUI_STT_MODELO` (padrão `onnx-community/whisper-small`), `TUI_MODELOS_DIR` (onde guardar o modelo), `TUI_STT=navegador` (volta à Web Speech API; **só para demonstração**: no Chrome, o áudio vai ao fornecedor do navegador).
+Variáveis: `TUI_MODELO` (padrão `claude-opus-5-5`), `TUI_ESFORCO` (`low`, padrão, para resposta rápida por voz), `TUI_MODO_PESQUISA=1` (libera fichas do Receituário ainda não revisadas), `TUI_ARQUIVO_DADOS`, `PORT`, `TUI_PAINEL_TOKEN` (liga o painel do gestor em `/painel.html`; sem ele, o painel fica desligado), `TUI_STT_MODELO` (padrão `onnx-community/whisper-small`), `TUI_MODELOS_DIR` (onde guardar o modelo), `TUI_RETENCAO_AUDITORIA_DIAS` (padrão 90: depois disso, registros de uso ficam só com tipo e data), `TUI_RETENCAO_INATIVIDADE_DIAS` (sem valor, ninguém é eliminado automaticamente), `TUI_STT=navegador` (volta à Web Speech API; **só para demonstração**: no Chrome, o áudio vai ao fornecedor do navegador).
 
 O pedido ao Claude usa streaming, cache de prompt, mensagens de sistema no meio da conversa para o relógio da consulta e `fallbacks: "default"` (se o modelo principal recusar um pedido por regra de segurança, a própria API tenta outro modelo na mesma chamada). Para desligar o fallback, retire `betas` e `fallbacks` em `src/consulta/orquestrador.ts`.
 
@@ -65,7 +65,7 @@ A cada fala, do adulto ou do jovem, o semáforo roda **antes** do Claude. Sinal 
 
 | Fase | Situação |
 |---|---|
-| 1 Fundação | Parcial. Servidor WebSocket, cadastro inteiro por voz com consentimento falado, PWA leve com tarefas guardadas no aparelho. Fala gravada no celular em Opus (cerca de 2 kB por segundo), com fim automático no silêncio, e transcrita no próprio servidor por Whisper local (`src/voz/transcricao.ts`): o áudio não vai a terceiros nem ao disco. Chave do aparelho emitida no cadastro. **Falta:** voz do Tuí (TTS) no servidor (hoje é a do navegador, que não envia áudio do jovem), medição de latência e de custo por consulta, escala para várias famílias ao mesmo tempo (hoje uma transcrição por vez). |
+| 1 Fundação | Parcial. Servidor WebSocket, cadastro inteiro por voz com consentimento falado, PWA leve com tarefas guardadas no aparelho. Fala gravada no celular em Opus (cerca de 2 kB por segundo), com fim automático no silêncio, e transcrita no próprio servidor por Whisper local (`src/voz/transcricao.ts`): o áudio não vai a terceiros nem ao disco. Chave do aparelho emitida no cadastro. Cada consulta guarda o custo da IA (tokens × tabela de preços em `src/metricas/consulta.ts`), o tempo até o Tuí começar a responder e o tempo de transcrição; o painel mostra as médias. **Falta:** voz do Tuí (TTS) no servidor (hoje é a do navegador, que não envia áudio do jovem), medir em celular de entrada com 3G e com a API real, escala para várias famílias ao mesmo tempo (hoje uma transcrição por vez). |
 | 2 Semáforo | Pronta para revisão. Bateria cobre todos os cenários da Seção 7 (22 cenários + casos de dúvida) e passa 100%. |
 | 3 Olho da IA | Parcial. Câmera frontal, checagem de luz e contraluz, espelho, selo de câmera ligada, boca animada simples. **Falta:** marcos faciais (MediaPipe ou similar) no aparelho, recorte e desfoque antes de envio, biblioteca de vídeos de boca por som. Hoje nenhum quadro sai do celular. |
 | 3b Ouvido da IA | **Não iniciada — é o maior bloqueio.** O canal B (modelo fonêmico de fala infantil em PB) não existe; sem ele, `registrar_tentativa` grava sempre `nao_julgado` e o Tuí não corrige pronúncia. Não há atalho: o STT comum "conserta" a palavra mal falada. |

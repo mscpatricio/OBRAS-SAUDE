@@ -47,7 +47,7 @@ Os limiares do semáforo e as idades de referência são aproximações e **prec
 ## 4. Ciclo de vida do software (IEC 62304) [conferir a classe de segurança]
 
 - Requisitos: o roteiro-mestre v2.2 e este repositório. **Falta** uma lista de requisitos rastreável, com identificadores, ligada aos testes.
-- Verificação: hoje 220 testes automáticos (`npm test`), verificação de tipos (`npx tsc --noEmit`) e bateria adversarial.
+- Verificação: hoje 226 testes automáticos (`npm test`), verificação de tipos (`npx tsc --noEmit`) e bateria adversarial.
 - Gestão de configuração: git, regras versionadas. **Falta** processo de liberação e de anomalias conhecidas.
 - Componentes de terceiros (SOUP): Node, ws, zod, SDK da Anthropic, o modelo Claude (comportamento não determinístico, controlado pelo filtro e pelas regras fixas) o modelo de transcrição Whisper (via transformers.js e ffmpeg) e a síntese de voz do navegador.
 

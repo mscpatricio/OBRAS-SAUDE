@@ -10,6 +10,7 @@ import type { Alerta, RespostasSemaforo } from "../clinica/semaforo.js";
 import type { Plano } from "../clinica/plano.js";
 import type { Decisao } from "../clinica/decisao.js";
 import type { EstadoAvaliacao } from "../avaliacao/protocolo.js";
+import type { MetricasDaConsulta } from "../metricas/consulta.js";
 import type { Consolidacao } from "../avaliacao/consolidacao.js";
 
 export interface RegistroAvaliacao {
@@ -77,6 +78,8 @@ export interface Sessao {
   estado: "aberta" | "encerrada" | "interrompida";
   resumo?: string;
   semaforoDoDia?: RespostasSemaforo;
+  /** Latência e custo (aceite da Fase 1). */
+  metricas?: MetricasDaConsulta;
 }
 
 export interface TarefaCasa {
@@ -285,6 +288,40 @@ export class Repositorio {
     if (removidos) db.auditoria.push({ em: new Date().toISOString(), tipo: "eliminacao_a_pedido", detalhe: { registros: removidos } });
     this.salvar();
     return removidos;
+  }
+
+  /**
+   * Prazos de guarda. Registros de uso mais antigos que `auditoriaDias`
+   * ficam só com tipo e data (o detalhe pode ter trechos de fala).
+   * Jovens sem nenhuma atividade há `inatividadeDias` são eliminados;
+   * sem esse prazo configurado, ninguém é eliminado automaticamente.
+   */
+  aplicarRetencao(hoje: Date, prazos: { auditoriaDias: number; inatividadeDias?: number }) {
+    const dia = 86_400_000;
+    const corte = hoje.getTime() - prazos.auditoriaDias * dia;
+    let detalhesApagados = 0;
+    for (const a of this.db.auditoria) {
+      if (a.detalhe !== null && Date.parse(a.em) < corte && a.tipo !== "eliminacao_a_pedido" && a.tipo !== "retencao") {
+        a.detalhe = null;
+        detalhesApagados++;
+      }
+    }
+    const eliminados: string[] = [];
+    if (prazos.inatividadeDias !== undefined) {
+      const limite = hoje.getTime() - prazos.inatividadeDias * dia;
+      for (const c of [...this.db.criancas]) {
+        const datas = [c.criadoEm, ...this.db.sessoes.filter((x) => x.criancaId === c.id).map((x) => x.inicio)].map((d) => Date.parse(d));
+        if (Math.max(...datas) < limite) {
+          this.eliminarDadosDoJovem(c.id);
+          eliminados.push(c.id);
+        }
+      }
+    }
+    if (detalhesApagados || eliminados.length) {
+      this.db.auditoria.push({ em: hoje.toISOString(), tipo: "retencao", detalhe: { detalhesApagados, jovensEliminados: eliminados.length } });
+    }
+    this.salvar();
+    return { detalhesApagados, jovensEliminados: eliminados.length };
   }
 
   abrirSessao(s: Omit<Sessao, "id" | "inicio" | "estado" | "minutosAtivos">): Sessao {

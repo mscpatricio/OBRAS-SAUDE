@@ -83,11 +83,11 @@ Só números agregados. Contagens de 1 a 4 aparecem como "menos de 5", e sinais 
 | Qualquer pessoa com o identificador do jovem age por ele | Baixa × alto | Chave do aparelho emitida no cadastro; o servidor guarda só o resumo SHA-256 e exige a chave em todo pedido sobre o jovem | Segundo aparelho da família; perda do celular (recadastro hoje); integração com Supabase Auth |
 | Uso dos dados para outro fim | Baixa × alto | Pesquisa só com consentimento à parte | Termo do CEP; proibir uso comercial no contrato |
 | Reidentificação pelo painel em cidade pequena | Média × alto | Supressão < 5; sinais raros agrupados | Revisar com o encarregado o limite de 5 |
-| Guarda sem prazo | Alta × médio | — | **Definir prazos** por tipo de dado e rotina de eliminação |
+| Guarda sem prazo | Média × médio | Rotina diária: registros de uso perdem o detalhe em 90 dias | **Definir prazos** finais, inclusive de contas paradas |
 
 ## 7. Prazos de guarda [decidir]
 
-Nenhum prazo está implementado, exceto `clip_audio.apagar_em` (30 dias) no esquema. Proposta para discussão:
+Implementado, com valores provisórios: registros de uso perdem o detalhe depois de 90 dias (`TUI_RETENCAO_AUDITORIA_DIAS`). A eliminação de contas paradas existe, mas fica **desligada** até alguém definir o prazo (`TUI_RETENCAO_INATIVIDADE_DIAS`). No Supabase, a função `aplicar_retencao` faz o mesmo e apaga `clip_audio` vencido. Proposta para discussão:
 
 - Registros de consulta e tarefas: enquanto o jovem usa o serviço, mais um prazo a definir.
 - Alertas e cartas: o prazo que a área de saúde exigir para registros assistenciais **[conferir]**.
