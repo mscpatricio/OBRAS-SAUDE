@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>TUÍ — Painel do gestor</title>
+  <link rel="stylesheet" href="/estilo.css">
+  <link rel="stylesheet" href="/painel.css">
+</head>
+<body class="painel-gestor">
+  <header class="pg-topo">
+    <h1>Painel do gestor</h1>
+    <p class="pg-sub">Números agregados do TUÍ no município. Sem nomes, sem dados de quem foi atendido.</p>
+  </header>
+
+  <main>
+    <form id="pg-filtro" class="pg-filtro">
+      <label>Código de acesso
+        <input id="pg-token" type="password" autocomplete="off" required>
+      </label>
+      <label>De
+        <input id="pg-de" type="date" required>
+      </label>
+      <label>Até
+        <input id="pg-ate" type="date" required>
+      </label>
+      <button type="submit" class="pg-botao">Ver números</button>
+    </form>
+    <p id="pg-erro" class="pg-erro" role="alert" hidden></p>
+
+    <div id="pg-resultado" hidden>
+      <section aria-labelledby="pg-h-cob">
+        <h2 id="pg-h-cob">Cobertura</h2>
+        <dl class="pg-grade" id="pg-cobertura"></dl>
+      </section>
+      <section aria-labelledby="pg-h-uso">
+        <h2 id="pg-h-uso">Uso</h2>
+        <dl class="pg-grade" id="pg-uso"></dl>
+      </section>
+      <section aria-labelledby="pg-h-seg">
+        <h2 id="pg-h-seg">Segurança e encaminhamentos</h2>
+        <dl class="pg-grade" id="pg-seguranca"></dl>
+      </section>
+      <section aria-labelledby="pg-h-dec">
+        <h2 id="pg-h-dec">Reavaliações de fim de ciclo</h2>
+        <dl class="pg-grade" id="pg-decisoes"></dl>
+      </section>
+      <section aria-labelledby="pg-h-ia">
+        <h2 id="pg-h-ia">Qualidade da IA</h2>
+        <dl class="pg-grade" id="pg-ia"></dl>
+      </section>
+      <p id="pg-aviso" class="pg-aviso"></p>
+    </div>
+  </main>
+  <script type="module" src="/painel.js"></script>
+</body>
+</html>

@@ -160,6 +160,14 @@ export class Repositorio {
     this.salvar();
     return nova;
   }
+  /**
+   * Somente leitura, para indicadores agregados (painel do gestor). Quem usa
+   * não pode devolver nada que identifique uma pessoa.
+   */
+  dadosAgregaveis() {
+    const { criancas, sessoes, tentativas, tarefas, alertas, decisoes, avaliacoes } = this.db;
+    return structuredClone({ criancas, sessoes, tentativas, tarefas, alertas, decisoes, avaliacoes });
+  }
   crianca(id: string) {
     return this.db.criancas.find((c) => c.id === id);
   }

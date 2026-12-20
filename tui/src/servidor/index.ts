@@ -5,7 +5,9 @@
  * (Web Speech API) e chegam aqui como texto. Em produção, entram STT e TTS
  * dedicados e o ouvido clínico (canal B); a interface do WebSocket não muda.
  */
-import { createServer } from "node:http";
+import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
+import { timingSafeEqual } from "node:crypto";
+import { calcularPainel } from "../painel/indicadores.js";
 import { readFile } from "node:fs/promises";
 import { extname, join, normalize, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -37,8 +39,28 @@ const TIPOS: Record<string, string> = {
   ".json": "application/json",
 };
 
+/**
+ * Painel do gestor: só números agregados, e só com o token do município
+ * (TUI_PAINEL_TOKEN). Sem token configurado, o painel fica desligado.
+ */
+function responderPainel(req: IncomingMessage, url: URL, res: ServerResponse) {
+  const token = process.env.TUI_PAINEL_TOKEN;
+  const json = (status: number, corpo: unknown) =>
+    res.writeHead(status, { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }).end(JSON.stringify(corpo));
+  if (!token) return json(404, { erro: "painel desligado neste servidor" });
+  const enviado = Buffer.from((req.headers.authorization ?? "").replace(/^Bearer\s+/i, ""));
+  const esperado = Buffer.from(token);
+  if (enviado.length !== esperado.length || !timingSafeEqual(enviado, esperado)) return json(401, { erro: "token inválido" });
+  const hoje = new Date().toISOString().slice(0, 10);
+  const de = url.searchParams.get("de") ?? new Date(Date.now() - 30 * 86_400_000).toISOString().slice(0, 10);
+  const ate = url.searchParams.get("ate") ?? hoje;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(de) || !/^\d{4}-\d{2}-\d{2}$/.test(ate) || de > ate) return json(400, { erro: "período inválido (use AAAA-MM-DD)" });
+  return json(200, calcularPainel(repo, { de, ate }));
+}
+
 const servidor = createServer(async (req, res) => {
   const url = new URL(req.url ?? "/", "http://localhost");
+  if (url.pathname === "/api/painel") return responderPainel(req, url, res);
   let caminho = url.pathname === "/" ? "/index.html" : url.pathname;
   caminho = normalize(caminho).replace(/^(\.\.[/\\])+/, "");
   const arquivo = join(RAIZ_WEB, caminho);

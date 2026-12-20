@@ -18,7 +18,7 @@ O roteiro original previa 2 a 12 anos. Por decisão do projeto, o serviço atend
 ```bash
 cd tui
 npm install
-npm test          # 168 testes: semáforo, clínica, avaliação, consulta, Modo Ponto, filtro, cadastro, reavaliação e laço do modelo
+npm test          # 182 testes: semáforo, clínica, avaliação, consulta, Modo Ponto, filtro, cadastro, reavaliação, validação, painel e laço do modelo
 npm start         # http://localhost:8787
 ```
 
@@ -29,7 +29,7 @@ ant auth login   # ou defina ANTHROPIC_API_KEY
 TUI_USAR_PERFIL_ANT=1 npm start   # se usou ant auth login
 ```
 
-Variáveis: `TUI_MODELO` (padrão `claude-opus-5-5`), `TUI_ESFORCO` (`low`, padrão, para resposta rápida por voz), `TUI_MODO_PESQUISA=1` (libera fichas do Receituário ainda não revisadas), `TUI_ARQUIVO_DADOS`, `PORT`.
+Variáveis: `TUI_MODELO` (padrão `claude-opus-5-5`), `TUI_ESFORCO` (`low`, padrão, para resposta rápida por voz), `TUI_MODO_PESQUISA=1` (libera fichas do Receituário ainda não revisadas), `TUI_ARQUIVO_DADOS`, `PORT`, `TUI_PAINEL_TOKEN` (liga o painel do gestor em `/painel.html`; sem ele, o painel fica desligado).
 
 O pedido ao Claude usa streaming, cache de prompt, mensagens de sistema no meio da conversa para o relógio da consulta e `fallbacks: "default"` (se o modelo principal recusar um pedido por regra de segurança, a própria API tenta outro modelo na mesma chamada). Para desligar o fallback, retire `betas` e `fallbacks` em `src/consulta/orquestrador.ts`.
 
@@ -53,6 +53,8 @@ O pedido ao Claude usa streaming, cache de prompt, mensagens de sistema no meio 
 | 5.7 — Receituário | `src/receituario/fichas.ts` | Biblioteca fechada |
 | 5.10 / 7 — Carta e Passaporte | `src/documentos/carta.ts` | Modelo fixo |
 | 11 — Dados | `supabase/migrations/…_nucleo.sql` | — |
+| 13 — Validação V0 e V1 | `src/validacao/` | Estatística fixa |
+| 11 / 15 — Painel do gestor | `src/painel/indicadores.ts`, `web/painel.*` | Agregados com supressão |
 | Cliente leve (PWA) | `web/` | — |
 
 A cada fala, do adulto ou do jovem, o semáforo roda **antes** do Claude. Sinal vermelho interrompe a consulta, lê a orientação fixa, gera a Carta de Encaminhamento e bloqueia as consultas seguintes até o alerta ser resolvido.
@@ -72,7 +74,8 @@ A cada fala, do adulto ou do jovem, o semáforo roda **antes** do Claude. Sinal 
 | 8 Receituário | 12 fichas para 10–17 anos, todas marcadas como **não revisadas** (meta: 300 com revisão dupla). |
 | 9 Reavaliação e documentos | Ciclos de 4 semanas desde o primeiro plano; a primeira consulta depois do fim do ciclo roda a decisão (avançar, manter, mudar estratégia, alta com manutenção, encaminhar) e aplica ao plano. Sonda = % de acerto sem pista entre tentativas julgadas com segurança, no dia de medir (mínimo de 10). **Falta de dado não conta como estagnação**: sem o ouvido clínico, a decisão é sempre "manter". Estagnação = 2 ciclos seguidos sem progresso, com adesão ≥ 70% e dados suficientes → Carta de Encaminhamento. Casos simulados em `testes/reavaliacao.test.ts`. |
 | 10 Testes adversariais | Filtro de saída e fluxos do orquestrador testados. **Falta:** bateria com o modelo real (pai pede diagnóstico, jovem sozinho, pedido de segredo, sinal de violência, autolesão, assunto íntimo). |
-| 11 e 12 | Não iniciadas. |
+| 11 Painel do gestor | `/painel.html` + `/api/painel` com código de acesso do município: cobertura, uso, segurança, reavaliações e taxa de "não sei" da IA. Só números agregados; contagens de 1 a 4 aparecem como "menos de 5", e sinais raros não aparecem pelo nome (`docs/tela-painel.png`). **Falta:** sincronização opcional entre aparelhos e servidor municipal. |
+| 12 Conformidade e validação | Ferramenta de V0 (concordância por consoante com especialistas, kappa, taxa de "não sei", calibração) e V1 (sensibilidade com IC de Wilson, lista de quem a IA deixou passar): `npx tsx src/validacao/cli.ts v0 arquivo.csv`. Metas provisórias até o protocolo do CEP. **Falta:** relatório de impacto (LGPD), ECA Digital, dossiê Anvisa e as coletas de V0 a V2. |
 
 ## Antes de qualquer uso com jovens
 
