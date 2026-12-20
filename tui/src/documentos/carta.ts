@@ -1,5 +1,5 @@
 /**
- * Carta de Encaminhamento e Passaporte da Criança (Seções 5 e 7).
+ * Carta de Encaminhamento e Passaporte de Comunicação (Seções 5 e 7).
  * Modelos fixos (sem IA generativa), em HTML para imprimir ou salvar em PDF.
  */
 import type { Crianca, Sessao, RegistroAlerta } from "../armazenamento/repositorio.js";
@@ -12,6 +12,14 @@ const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 const AVISO =
   "Documento gerado pelo TUÍ, uma inteligência artificial. Não é laudo nem diagnóstico e não foi feito por profissional de saúde. " +
   "Resume observações feitas em casa, por celular, para ajudar o serviço de saúde que receber o jovem.";
+
+const NOMES_DECISAO: Record<Decisao["tipo"], string> = {
+  avancar: "avançar para o próximo alvo",
+  manter: "manter o plano",
+  mudar_estrategia: "mudar a estratégia",
+  encerrar_com_manutencao: "metas alcançadas; seguir com manutenção",
+  encaminhar: "encaminhar para atendimento presencial",
+};
 
 const PORTAS_DE_ENTRADA = [
   "Unidade Básica de Saúde (UBS) ou equipe de Saúde da Família: porta de entrada do SUS, faz o pedido de exames e encaminhamentos.",
@@ -61,7 +69,7 @@ export function cartaDeEncaminhamento(d: DadosCarta): string {
 <h1>Carta de Encaminhamento</h1>
 <p>${esc(data)}</p>
 <p class="aviso">${esc(AVISO)}</p>
-<h2>Criança</h2>
+<h2>Jovem</h2>
 <p>${esc(d.crianca.apelido)}, ${esc(idade(d.crianca.nascimento, hoje))}. Línguas da casa: ${esc(d.crianca.linguasDaCasa.join(", ") || "português")}.</p>
 <h2>Por que estamos pedindo atendimento</h2>
 <ul>${motivos.map((m) => `<li>${esc(m)}</li>`).join("") || "<li>Pedido da família.</li>"}</ul>
@@ -71,7 +79,7 @@ ${d.plano ? `<p>Abordagem em uso: ${esc(d.plano.abordagem.replace(/_/g, " "))}. 
 <h2>Onde procurar</h2>
 <ul>${PORTAS_DE_ENTRADA.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>
 <p>Enquanto a família espera, o TUÍ continua só com estimulação segura, dentro dos limites deste encaminhamento.</p>
-<footer>Regras clínicas versão ${esc(REGRAS.versao)}. O Passaporte da Criança vai anexado.</footer>
+<footer>Regras clínicas versão ${esc(REGRAS.versao)}. O Passaporte de Comunicação vai anexado.</footer>
 </body></html>`;
 }
 
@@ -79,15 +87,18 @@ export function passaporte(d: DadosCarta & { mapaResumo?: string }): string {
   const hoje = d.hoje ?? new Date();
   const feitas = d.sessoes.filter((s) => s.estado === "encerrada");
   return `<!DOCTYPE html>
-<html lang="pt-BR"><head><meta charset="utf-8"><title>Passaporte da Criança — ${esc(d.crianca.apelido)}</title>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Passaporte de Comunicação — ${esc(d.crianca.apelido)}</title>
 <style>${ESTILO}</style></head><body>
-<h1>Passaporte da Criança</h1>
+<h1>Passaporte de Comunicação</h1>
 <p>${esc(d.crianca.apelido)}, ${esc(idade(d.crianca.nascimento, hoje))}</p>
 <p class="aviso">${esc(AVISO)}</p>
 <h2>Perfil de comunicação</h2>
 <p>${esc(d.mapaResumo ?? "Avaliação em andamento.")}</p>
 <h2>Plano</h2>
 ${d.plano ? `<ul>${d.plano.alvos.map((a) => `<li>${esc(a.descricao)} — motivo: ${esc(a.motivo)}</li>`).join("")}</ul>` : "<p>Sem plano ainda.</p>"}
+${d.decisao ? `<h2>Última reavaliação${d.decisao.ciclo ? ` (ciclo ${d.decisao.ciclo})` : ""}</h2>
+<p>Decisão: ${esc(NOMES_DECISAO[d.decisao.tipo])}. Adesão no ciclo: ${Math.round(d.decisao.adesao * 100)}%.</p>
+<ul>${d.decisao.justificativa.map((j) => `<li>${esc(j)}</li>`).join("")}</ul>` : ""}
 <h2>Histórico</h2>
 <p>${feitas.length} consultas concluídas. Última: ${esc(feitas[feitas.length - 1]?.data ?? "—")}.</p>
 <ul>${feitas.slice(-10).map((s) => `<li>${esc(s.data)}: ${s.minutosAtivos} min${s.resumo ? ` — ${esc(s.resumo)}` : ""}</li>`).join("")}</ul>

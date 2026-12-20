@@ -22,6 +22,12 @@ export interface Ciclo {
   tarefasPrevistas: number;
   tarefasFeitas: number;
   alvos: SondaAlvo[];
+  /**
+   * Há medida suficiente para julgar progresso (padrão: sim). Sem o ouvido
+   * clínico, ou com poucas tentativas julgadas, fica falso: falta de dado
+   * NUNCA conta como estagnação (regra da humildade).
+   */
+  dadosSuficientes?: boolean;
 }
 
 export interface EntradaDecisao {
@@ -38,6 +44,8 @@ export interface Decisao {
   adesao: number;
   regrasVersao: string;
   dados: EntradaDecisao;
+  /** Número do ciclo que motivou a decisão (quando veio da reavaliação de fim de ciclo). */
+  ciclo?: number;
 }
 
 export const PARAMETROS = {
@@ -84,6 +92,14 @@ export function decidir(entrada: EntradaDecisao): Decisao {
   }
 
   const ad = adesao(ciclo);
+  const suficiente = (c: Ciclo) => c.dadosSuficientes !== false;
+  if (!suficiente(ciclo)) {
+    just.push(
+      "Não há medidas suficientes neste ciclo para dizer se a fala mudou (poucas tentativas julgadas com segurança). " +
+        "Falta de dado não é falta de progresso: manter o plano e medir de novo.",
+    );
+    return { tipo: "manter", justificativa: just, alvosQueAvancam: [], adesao: ad, ...base };
+  }
   const avancam = ciclo.alvos.filter(atingiuCriterio).map((a) => a.alvoId);
 
   // 2) Alta com orientações.
@@ -102,6 +118,7 @@ export function decidir(entrada: EntradaDecisao): Decisao {
   let semProgressoComAdesao = 0;
   for (let i = entrada.ciclos.length - 1; i >= 0; i--) {
     const c = entrada.ciclos[i]!;
+    if (!suficiente(c)) break;
     if (adesao(c) < PARAMETROS.adesaoAdequada) break;
     if (cicloTeveProgresso(c)) break;
     semProgressoComAdesao++;
@@ -109,7 +126,7 @@ export function decidir(entrada: EntradaDecisao): Decisao {
   if (semProgressoComAdesao >= PARAMETROS.ciclosSemProgressoParaEncaminhar) {
     just.push(
       `${semProgressoComAdesao} ciclos seguidos sem progresso nos alvos, com adesão adequada. ` +
-        "A criança precisa de mais do que o aplicativo pode oferecer: encaminhamento firme.",
+        "O jovem precisa de mais do que o aplicativo pode oferecer: encaminhamento firme.",
     );
     return { tipo: "encaminhar", justificativa: just, alvosQueAvancam: [], adesao: ad, ...base };
   }

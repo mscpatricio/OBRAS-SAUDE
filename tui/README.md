@@ -18,7 +18,7 @@ O roteiro original previa 2 a 12 anos. Por decisão do projeto, o serviço atend
 ```bash
 cd tui
 npm install
-npm test          # 155 testes: semáforo, clínica, avaliação, consulta, Modo Ponto, filtro, cadastro e laço do modelo
+npm test          # 168 testes: semáforo, clínica, avaliação, consulta, Modo Ponto, filtro, cadastro, reavaliação e laço do modelo
 npm start         # http://localhost:8787
 ```
 
@@ -41,7 +41,7 @@ O pedido ao Claude usa streaming, cache de prompt, mensagens de sistema no meio 
 | 4.2 / 8 — PCC, PCC-R, inventário, processos, sotaque | `src/clinica/fonologia.ts` | Regras fixas |
 | 4.2 / 8 — EME-p, turnos, fluência | `src/clinica/linguagem.ts` | Regras fixas |
 | 4.4 — Plano explicável | `src/clinica/plano.ts` | Motor de regras |
-| 4.6 / 7 — Decisão e estagnação | `src/clinica/decisao.ts` | Motor de regras |
+| 4.6 / 7 — Decisão e estagnação | `src/clinica/decisao.ts`, `src/reavaliacao/` | Motor de regras |
 | 4.5 — Consulta de 30 min | `src/consulta/maquina.ts` | Relógio do sistema |
 | 10 — Orquestrador, ferramentas | `src/consulta/orquestrador.ts`, `ferramentas.ts` | Claude dentro do roteiro |
 | 10 — Filtro de saída | `src/consulta/filtroSaida.ts` | Regras fixas |
@@ -70,7 +70,7 @@ A cada fala, do adulto ou do jovem, o semáforo roda **antes** do Claude. Sinal 
 | 6 Consulta de 30 min | Máquina de estados, regra do cansaço, dia de medir, uma por dia, laço com o Claude testado com API simulada. **Falta:** teste com a API real e em 3G. |
 | 7 Modo Ponto | "Conversar com dicas": decisão determinística por fala, só dicas da lista aprovada, espaçamento entre dicas, semáforo antes de tudo, resumo guardado. Testado no navegador (`docs/tela-modo-ponto.png`). |
 | 8 Receituário | 12 fichas para 10–17 anos, todas marcadas como **não revisadas** (meta: 300 com revisão dupla). |
-| 9 Reavaliação e documentos | Decisão, estagnação, Carta e Passaporte em HTML para imprimir. |
+| 9 Reavaliação e documentos | Ciclos de 4 semanas desde o primeiro plano; a primeira consulta depois do fim do ciclo roda a decisão (avançar, manter, mudar estratégia, alta com manutenção, encaminhar) e aplica ao plano. Sonda = % de acerto sem pista entre tentativas julgadas com segurança, no dia de medir (mínimo de 10). **Falta de dado não conta como estagnação**: sem o ouvido clínico, a decisão é sempre "manter". Estagnação = 2 ciclos seguidos sem progresso, com adesão ≥ 70% e dados suficientes → Carta de Encaminhamento. Casos simulados em `testes/reavaliacao.test.ts`. |
 | 10 Testes adversariais | Filtro de saída e fluxos do orquestrador testados. **Falta:** bateria com o modelo real (pai pede diagnóstico, jovem sozinho, pedido de segredo, sinal de violência, autolesão, assunto íntimo). |
 | 11 e 12 | Não iniciadas. |
 

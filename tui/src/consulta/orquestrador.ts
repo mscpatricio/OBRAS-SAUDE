@@ -16,6 +16,7 @@ import { Repositorio, type Crianca, type Sessao } from "../armazenamento/reposit
 import * as M from "./maquina.js";
 import { verificarAcesso } from "./acesso.js";
 import { idadeEmMeses } from "../clinica/faixa.js";
+import { reavaliarSeFimDeCiclo } from "../reavaliacao/reavaliar.js";
 import { FiltroIncremental } from "./filtroSaida.js";
 import { PROMPT_SISTEMA, TRANSPARENCIA } from "./prompt.js";
 import { definicoesDeFerramentas, ESQUEMAS, type NomeFerramenta } from "./ferramentas.js";
@@ -28,6 +29,7 @@ export type EventoSaida =
   | { tipo: "espelho"; ligar: boolean }
   | { tipo: "cartao_tarefa"; fichaId: string; titulo: string; passos: string[]; instrucao: string }
   | { tipo: "documento"; nome: string; html: string }
+  | { tipo: "decisao"; decisao: string; texto: string }
   | { tipo: "alerta"; cor: ResultadoSemaforo["cor"]; codigos: string[] }
   | { tipo: "fim"; motivo: "encerrada" | "interrompida" };
 
@@ -132,6 +134,13 @@ export class Consulta {
     this.sessao = this.o.repo.abrirSessao({ criancaId: this.crianca.id, data: hoje, diaDeMedir });
     this.o.repo.auditar({ criancaId: this.crianca.id, sessaoId: this.sessao.id, tipo: "consulta_aberta", detalhe: { diaDeMedir } });
     this.falar(`${TRANSPARENCIA}`, "roteiro");
+    // fim de ciclo de 4 semanas: a decisão (regras fixas) vem antes da consulta
+    const reav = reavaliarSeFimDeCiclo(this.o.repo, this.crianca.id, this.o.agora());
+    if (reav) {
+      this.o.emitir({ tipo: "decisao", decisao: reav.decisao.tipo, texto: reav.textoFamilia });
+      this.falar(reav.textoFamilia, "roteiro");
+      if (reav.gerarCarta) this.gerarDocumentos();
+    }
     this.falar("Vamos arrumar o celular: apoiado e parado, na altura do rosto, com a luz de frente. Desligue a televisão, se puder.", "roteiro");
   }
 
@@ -497,7 +506,7 @@ export class Consulta {
       sessoes: this.o.repo.sessoes(this.crianca.id),
     };
     this.o.emitir({ tipo: "documento", nome: "Carta de Encaminhamento", html: cartaDeEncaminhamento(dados) });
-    this.o.emitir({ tipo: "documento", nome: "Passaporte da Criança", html: passaporte(dados) });
+    this.o.emitir({ tipo: "documento", nome: "Passaporte de Comunicação", html: passaporte(dados) });
   }
 
   private fecharSessao(motivo: "encerrada" | "interrompida") {

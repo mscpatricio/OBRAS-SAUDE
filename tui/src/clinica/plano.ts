@@ -63,6 +63,8 @@ export interface PerfilParaPlano {
   compreensao?: number;
   turnosPorMinuto?: number;
   restricoes: Restricao[];
+  /** Alvos que não entram (já atingidos, ou trocados por falta de progresso). */
+  excluir?: string[];
 }
 
 /** Ganho aproximado de inteligibilidade por som (frequência no PB). REVISAR. */
@@ -177,8 +179,10 @@ export function gerarPlano(perfil: PerfilParaPlano): Plano {
   if (!soLinguagem && perfil.mapa) {
     const m = perfil.mapa;
     const estimulaveis = new Set(perfil.estimulaveis ?? []);
+    const excluidos = new Set(perfil.excluir ?? []);
     const processosFora = m.processos
       .filter((p) => !p.esperadoParaIdade && p.ocorrencias >= 3 && p.processo !== "substituicao_outra")
+      .filter((p) => !excluidos.has(`processo-${p.processo}`))
       .sort((a, b) => b.ocorrencias - a.ocorrencias);
 
     if (processosFora.length > 0) {
@@ -200,6 +204,7 @@ export function gerarPlano(perfil: PerfilParaPlano): Plano {
     // Sons isolados ausentes que já eram esperados
     const sons = m.inventario
       .filter((i) => i.esperadoParaIdade && (i.status === "ausente" || i.status === "em_aquisicao"))
+      .filter((i) => !excluidos.has(`som-${i.som}-${i.posicao}`))
       .map((i) => ({
         ...i,
         pontuacao:
@@ -235,6 +240,13 @@ export function gerarPlano(perfil: PerfilParaPlano): Plano {
     if (incertos.length) {
       explicacao.push(`Sons com poucas tentativas para julgar (${[...new Set(incertos)].join(", ")}): serão medidos de novo.`);
     }
+  }
+
+  if (perfil.excluir?.length) {
+    const fora = new Set(perfil.excluir);
+    const ficam = alvos.filter((a) => !fora.has(a.id));
+    if (ficam.length < alvos.length) explicacao.push(`Alvos que saem deste plano: ${[...fora].filter((id) => alvos.some((a) => a.id === id)).join(", ")}.`);
+    alvos.splice(0, alvos.length, ...ficam);
   }
 
   const temSom = alvos.some((a) => a.tipo === "som" || a.tipo === "processo");

@@ -312,7 +312,7 @@ export class ConsultaDeAvaliacao {
     }
     const c = consolidar(this.estado, this.crianca.apelido);
     this.o.repo.salvarAvaliacao(this.crianca.id, this.estado, c);
-    this.o.repo.salvarPlano(this.crianca.id, c.plano);
+    this.o.repo.salvarPlano(this.crianca.id, c.plano, this.agora());
     this.o.repo.auditar({ criancaId: this.crianca.id, sessaoId: this.sessao?.id, tipo: "avaliacao_consolidada", detalhe: { hipoteses: c.hipoteses, repetir: c.repetir, regras: c.regrasVersao } });
     if (c.semaforo.alertas.length) {
       this.o.repo.registrarAlertas(this.crianca.id, c.semaforo.alertas);
@@ -334,7 +334,7 @@ export class ConsultaDeAvaliacao {
       sessoes: this.o.repo.sessoes(this.crianca.id),
     };
     if (dados.alertas.length) this.o.emitir({ tipo: "documento", nome: "Carta de Encaminhamento", html: cartaDeEncaminhamento(dados) });
-    this.o.emitir({ tipo: "documento", nome: "Passaporte da Criança", html: passaporte(dados) });
+    this.o.emitir({ tipo: "documento", nome: "Passaporte de Comunicação", html: passaporte(dados) });
   }
 
   private falar(texto: string, origem: "seguranca" | "roteiro") {

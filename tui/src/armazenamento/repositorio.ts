@@ -241,15 +241,27 @@ export class Repositorio {
     return this.db.alertas.filter((a) => a.criancaId === criancaId && !a.resolvido);
   }
 
-  salvarPlano(criancaId: string, p: Plano) {
-    this.db.planos.push({ ...p, id: Repositorio.id(), criancaId, em: new Date().toISOString() });
+  salvarPlano(criancaId: string, p: Plano, em: Date = new Date()) {
+    this.db.planos.push({ ...p, id: Repositorio.id(), criancaId, em: em.toISOString() });
     this.salvar();
+  }
+  /** Todos os planos, do primeiro ao atual. */
+  planos(criancaId: string) {
+    return this.db.planos.filter((p) => p.criancaId === criancaId);
+  }
+  /** Tentativas de todas as sessões do jovem. */
+  tentativasDoJovem(criancaId: string) {
+    const ids = new Set(this.sessoes(criancaId).map((s) => s.id));
+    return this.db.tentativas.filter((t) => ids.has(t.sessaoId));
+  }
+  tarefasDoJovem(criancaId: string) {
+    return this.db.tarefas.filter((t) => t.criancaId === criancaId);
   }
   planoAtual(criancaId: string) {
     return [...this.db.planos].reverse().find((p) => p.criancaId === criancaId);
   }
-  salvarDecisao(criancaId: string, d: Decisao) {
-    this.db.decisoes.push({ ...d, id: Repositorio.id(), criancaId, em: new Date().toISOString() });
+  salvarDecisao(criancaId: string, d: Decisao, em: Date = new Date()) {
+    this.db.decisoes.push({ ...d, id: Repositorio.id(), criancaId, em: em.toISOString() });
     this.salvar();
   }
   decisoes(criancaId: string) {

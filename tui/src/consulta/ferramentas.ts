@@ -51,7 +51,7 @@ const DESCRICOES: Record<NomeFerramenta, string> = {
   registrar_tarefa_casa: "Registra uma tarefa de casa do Receituário para hoje (de 1 a 3 por dia). Gera o áudio e o cartão com figuras.",
   registrar_retorno_tarefa: "Registra se a tarefa de casa de ontem foi feita e o que o adulto contou.",
   encerrar_consulta: "Encerra a consulta de hoje com um resumo de uma frase.",
-  gerar_encaminhamento: "Gera a Carta de Encaminhamento com o Passaporte da Criança e devolve onde a família pode procurar atendimento.",
+  gerar_encaminhamento: "Gera a Carta de Encaminhamento com o Passaporte de Comunicação e devolve onde a família pode procurar atendimento.",
 };
 
 /** Converte Zod em JSON Schema simples (só os tipos usados aqui). */
