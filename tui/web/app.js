@@ -138,6 +138,9 @@ function tratar(e) {
     case "passo":
       mostrarPasso(e);
       break;
+    case "dica":
+      mostrarDica(e);
+      break;
     case "perfil":
       limparPalco();
       $("perfil-texto").textContent = e.texto;
@@ -184,6 +187,7 @@ function tratar(e) {
       desligarCamera();
       $("sim-nao").hidden = true;
       $("acoes-avaliacao").hidden = true;
+      $("acoes-ponto").hidden = true;
       if (e.motivo !== "avaliacao_concluida") limparPalco();
       if (e.motivo === "dia_da_avaliacao_concluido" || e.motivo === "avaliacao_concluida") progressoAvaliacao(estado.diaAvaliacao || 3, 1);
       break;
@@ -202,7 +206,7 @@ function responder(sim) {
 
 /* ------------------------------ avaliação ------------------------------ */
 function limparPalco() {
-  for (const id of ["figura", "escolha", "silaba", "amostra", "medindo", "perfil", "modelo-boca"]) $(id).hidden = true;
+  for (const id of ["figura", "escolha", "silaba", "amostra", "medindo", "perfil", "modelo-boca", "dica"]) $(id).hidden = true;
   clearInterval(estado.timerAmostra);
 }
 
@@ -255,6 +259,26 @@ function mostrarPasso(p) {
       break;
     }
   }
+}
+
+/* Modo Ponto: a dica aparece grande, com vibração curta e voz baixa (o celular está com o adulto). */
+let timerDica = null;
+function mostrarDica(d) {
+  $("dica-texto").textContent = d.texto;
+  $("dica").hidden = false;
+  $("dica").classList.toggle("reforco", !d.corretiva);
+  navigator.vibrate?.(80);
+  if (sintese) {
+    const u = new SpeechSynthesisUtterance(d.texto);
+    u.lang = "pt-BR";
+    u.volume = 0.5;
+    u.rate = 1.05;
+    const v = vozPt();
+    if (v) u.voice = v;
+    sintese.speak(u);
+  }
+  clearTimeout(timerDica);
+  timerDica = setTimeout(() => ($("dica").hidden = true), 12_000);
 }
 
 function progressoAvaliacao(dia, fracao) {
@@ -436,6 +460,8 @@ function irPara(tela) {
     desligarCamera();
     sintese?.cancel();
     $("bt-consulta").hidden = !estado.criancaId;
+    $("bt-ponto").hidden = !estado.criancaId;
+    $("acoes-ponto").hidden = true;
     $("etapa").hidden = true;
     $("cartoes").replaceChildren();
     $("documentos").replaceChildren();
@@ -459,6 +485,13 @@ $("bt-consulta").onclick = async () => {
   await correnteVoz;
   await preparar();
 };
+$("bt-ponto").onclick = async () => {
+  irPara("ponto");
+  await conectar();
+  $("acoes-ponto").hidden = false;
+  enviar({ tipo: "ponto_comecar", criancaId: estado.criancaId });
+};
+$("bt-fim-ponto").onclick = () => enviar({ tipo: "ponto_fim" });
 $("bt-tarefas").onclick = async () => {
   irPara("tarefas");
   const todas = JSON.parse(localStorage.getItem("tui:tarefas") || "{}");

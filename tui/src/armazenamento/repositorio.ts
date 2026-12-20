@@ -117,11 +117,19 @@ interface Banco {
   decisoes: Array<Decisao & { id: string; criancaId: string; em: string }>;
   auditoria: Auditoria[];
   avaliacoes: RegistroAvaliacao[];
+  interacoesPonto: RegistroPonto[];
+}
+
+export interface RegistroPonto {
+  id: string;
+  criancaId: string;
+  em: string;
+  resumo: unknown;
 }
 
 const vazio = (): Banco => ({
   criancas: [], cuidadores: [], consentimentos: [], sessoes: [], tentativas: [],
-  tarefas: [], alertas: [], planos: [], decisoes: [], auditoria: [], avaliacoes: [],
+  tarefas: [], alertas: [], planos: [], decisoes: [], auditoria: [], avaliacoes: [], interacoesPonto: [],
 });
 
 export class Repositorio {
@@ -267,5 +275,13 @@ export class Repositorio {
     if (consolidacao) a.consolidacao = consolidacao;
     this.salvar();
     return a;
+  }
+
+  registrarPonto(criancaId: string, resumo: unknown) {
+    this.db.interacoesPonto.push({ id: Repositorio.id(), criancaId, em: new Date().toISOString(), resumo });
+    this.salvar();
+  }
+  interacoesPonto(criancaId: string) {
+    return this.db.interacoesPonto.filter((x) => x.criancaId === criancaId);
   }
 }

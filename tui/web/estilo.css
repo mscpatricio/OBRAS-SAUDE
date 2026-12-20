@@ -175,3 +175,11 @@ main { padding: 0 1rem 2rem; max-width: 36rem; margin: 0 auto; }
 @media (prefers-reduced-motion: no-preference) {
   .ponto-gravando { animation: pulsar 1s ease-in-out infinite; }
 }
+
+/* ------------------------------ Modo Ponto ------------------------------ */
+.palco > .cartao-dica { grid-column: 1 / -1; }
+.cartao-dica { text-align: start; padding: 1rem; border-inline-start: 6px solid var(--color-warning); }
+.cartao-dica.reforco { border-inline-start-color: var(--color-accent-solid); }
+.dica-rotulo { margin: 0; font-size: var(--texto-pequeno); color: var(--color-text-muted); font-weight: 600; }
+.dica-texto { margin: 0.25rem 0 0; font-size: var(--texto-grande); line-height: 1.3; font-weight: 700; text-wrap: pretty; }
+#acoes-ponto { grid-template-columns: 1fr; }

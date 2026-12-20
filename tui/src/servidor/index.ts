@@ -17,6 +17,7 @@ import { Consulta, type EventoSaida } from "../consulta/orquestrador.js";
 import { Cadastro } from "../consulta/cadastro.js";
 import { ErroConsulta } from "../consulta/maquina.js";
 import { ConsultaDeAvaliacao, precisaDeAvaliacao } from "../avaliacao/sessao.js";
+import { SessaoPonto } from "../ponto/sessao.js";
 
 const aqui = fileURLToPath(new URL(".", import.meta.url));
 const RAIZ_WEB = resolve(aqui, "../../web");
@@ -88,6 +89,9 @@ const Mensagem = z.discriminatedUnion("tipo", [
   z.object({ tipo: z.literal("sem_resposta") }),
   z.object({ tipo: z.literal("fim_amostra") }),
   z.object({ tipo: z.literal("parar_por_hoje") }),
+  // Modo Ponto
+  z.object({ tipo: z.literal("ponto_comecar"), criancaId: z.string() }),
+  z.object({ tipo: z.literal("ponto_fim") }),
 ]);
 
 const wss = new WebSocketServer({ server: servidor, path: "/ws" });
@@ -96,6 +100,7 @@ wss.on("connection", (ws: WebSocket) => {
   let cadastro: Cadastro | undefined;
   let consulta: Consulta | undefined;
   let avaliacao: ConsultaDeAvaliacao | undefined;
+  let ponto: SessaoPonto | undefined;
   enviar({ tipo: "ola", modelo: cliente ? "claude" : "sem_modelo" });
 
   ws.on("message", async (bruto) => {
@@ -126,6 +131,8 @@ wss.on("connection", (ws: WebSocket) => {
         }
         case "abrir":
           consulta = avaliacao = undefined;
+          ponto?.encerrar();
+          ponto = undefined;
           if (precisaDeAvaliacao(repo, msg.criancaId)) {
             // sem plano: os três primeiros dias são de avaliação (roteiro fixo, sem modelo)
             avaliacao = new ConsultaDeAvaliacao({ repo, criancaId: msg.criancaId, emitir: enviar });
@@ -145,7 +152,17 @@ wss.on("connection", (ws: WebSocket) => {
           avaliacao?.responderPergunta(msg.campo, msg.sim);
           await consulta?.responderPergunta(msg.campo, msg.sim);
           break;
+        case "ponto_comecar":
+          consulta = avaliacao = undefined;
+          ponto = new SessaoPonto({ repo, criancaId: msg.criancaId, emitir: enviar });
+          ponto.abrir();
+          break;
+        case "ponto_fim":
+          ponto?.encerrar();
+          ponto = undefined;
+          break;
         case "fala":
+          if (ponto) return ponto.receberFala(msg);
           avaliacao?.receberFala(msg);
           await consulta?.receberFala(msg);
           break;

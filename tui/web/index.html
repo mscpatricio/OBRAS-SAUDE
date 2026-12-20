@@ -29,6 +29,10 @@
           <svg aria-hidden="true" viewBox="0 0 24 24" width="40" height="40"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
           <span>Começar a consulta de <bdi id="nome-crianca"></bdi></span>
         </button>
+        <button type="button" class="botao-grande" id="bt-ponto" hidden>
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="40" height="40"><path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H10l-4 4v-4a2 2 0 0 1-2-2Z" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M8 9h8M8 12h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <span>Brincar com dicas</span>
+        </button>
         <button type="button" class="botao-grande" id="bt-cadastro">
           <svg aria-hidden="true" viewBox="0 0 24 24" width="40" height="40"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8a7 7 0 0 1 14 0" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M19 3v6M16 6h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
           <span>Cadastrar uma criança</span>
@@ -68,6 +72,10 @@
         <div id="medindo" class="painel medindo" hidden role="status">
           <span class="ponto-gravando" aria-hidden="true"></span> Escutando…
         </div>
+        <aside id="dica" class="painel cartao-dica" hidden role="status" aria-live="polite">
+          <p class="dica-rotulo">Dica para o adulto</p>
+          <p id="dica-texto" class="dica-texto"></p>
+        </aside>
         <article id="perfil" class="painel perfil" hidden>
           <h2>Perfil de Comunicação</h2>
           <p id="perfil-texto"></p>
@@ -94,6 +102,9 @@
       <div id="acoes-avaliacao" class="acoes-avaliacao" hidden>
         <button type="button" class="botao-secundario" id="bt-sem-resposta">Não respondeu</button>
         <button type="button" class="botao-secundario" id="bt-parar">Parar por hoje</button>
+      </div>
+      <div id="acoes-ponto" class="acoes-avaliacao" hidden>
+        <button type="button" class="botao-secundario" id="bt-fim-ponto">Terminar a brincadeira</button>
       </div>
 
       <div class="falar">
