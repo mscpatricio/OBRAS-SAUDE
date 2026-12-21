@@ -89,6 +89,10 @@ No início, "Dados e permissões" mostra o que o Tuí guarda sobre o jovem e per
 
 Tela: `docs/tela-dados.png`. **Falta:** religar uma permissão desligada (precisa de um novo consentimento falado) e corrigir dados pelo aplicativo. Todo pedido sobre um jovem exige a chave do aparelho emitida no cadastro (só o resumo SHA-256 fica no servidor). Outro celular da família entra com um código de 6 dígitos gerado em "Dados e permissões" (vale 10 minutos e uma vez só, com tentativas limitadas) e recebe a própria chave.
 
+## Manual para as famílias
+
+Passo a passo para pais e responsáveis, em linguagem simples: `docs/manual-dos-pais.md`.
+
 ## Retaguarda do município (desligada por padrão)
 
 Sem retaguarda, um sinal vermelho só chega à família (texto fixo, números de ajuda e carta de encaminhamento). Com `TUI_RETAGUARDA_TOKEN`:
