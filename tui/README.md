@@ -18,7 +18,7 @@ O roteiro original previa 2 a 12 anos. Por decisão do projeto, o serviço atend
 ```bash
 cd tui
 npm install
-npm test          # 230 testes (1 só com TUI_TESTE_WHISPER=1): semáforo, clínica, avaliação, consulta, Modo Ponto, filtro, cadastro, reavaliação, validação, painel e laço do modelo
+npm test          # 240 testes (1 só com TUI_TESTE_WHISPER=1): semáforo, clínica, avaliação, consulta, Modo Ponto, filtro, cadastro, reavaliação, validação, painel e laço do modelo
 npm start         # http://localhost:8787
 ```
 
@@ -31,7 +31,7 @@ ant auth login   # ou defina ANTHROPIC_API_KEY
 TUI_USAR_PERFIL_ANT=1 npm start   # se usou ant auth login
 ```
 
-Variáveis: `TUI_MODELO` (padrão `claude-opus-5-5`), `TUI_ESFORCO` (`low`, padrão, para resposta rápida por voz), `TUI_MODO_PESQUISA=1` (libera fichas do Receituário ainda não revisadas), `TUI_ARQUIVO_DADOS`, `PORT`, `TUI_PAINEL_TOKEN` (liga o painel do gestor em `/painel.html`; sem ele, o painel fica desligado), `TUI_STT_MODELO` (padrão `onnx-community/whisper-small`), `TUI_MODELOS_DIR` (onde guardar o modelo), `TUI_RETENCAO_AUDITORIA_DIAS` (padrão 90: depois disso, registros de uso ficam só com tipo e data), `TUI_RETENCAO_INATIVIDADE_DIAS` (sem valor, ninguém é eliminado automaticamente), `TUI_STT=navegador` (volta à Web Speech API; **só para demonstração**: no Chrome, o áudio vai ao fornecedor do navegador).
+Variáveis: `TUI_MODELO` (padrão `claude-opus-5-5`), `TUI_ESFORCO` (`low`, padrão, para resposta rápida por voz), `TUI_MODO_PESQUISA=1` (libera fichas do Receituário ainda não revisadas), `TUI_ARQUIVO_DADOS`, `PORT`, `TUI_PAINEL_TOKEN` (liga o painel do gestor em `/painel.html`; sem ele, o painel fica desligado), `TUI_RETAGUARDA_TOKEN` (liga a retaguarda do município em `/retaguarda.html`; ver abaixo), `TUI_STT_MODELO` (padrão `onnx-community/whisper-small`), `TUI_MODELOS_DIR` (onde guardar o modelo), `TUI_RETENCAO_AUDITORIA_DIAS` (padrão 90: depois disso, registros de uso ficam só com tipo e data), `TUI_RETENCAO_INATIVIDADE_DIAS` (sem valor, ninguém é eliminado automaticamente), `TUI_STT=navegador` (volta à Web Speech API; **só para demonstração**: no Chrome, o áudio vai ao fornecedor do navegador).
 
 O pedido ao Claude usa streaming, cache de prompt, mensagens de sistema no meio da conversa para o relógio da consulta e `fallbacks: "default"` (se o modelo principal recusar um pedido por regra de segurança, a própria API tenta outro modelo na mesma chamada). Para desligar o fallback, retire `betas` e `fallbacks` em `src/consulta/orquestrador.ts`.
 
@@ -88,6 +88,16 @@ No início, "Dados e permissões" mostra o que o Tuí guarda sobre o jovem e per
 - **apagar tudo** sobre o jovem, com confirmação. Fica só um registro sem identificação de que houve uma eliminação. No Supabase, a função `eliminar_dados_do_jovem` faz o mesmo e só aceita pedido da própria família.
 
 Tela: `docs/tela-dados.png`. **Falta:** religar uma permissão desligada (precisa de um novo consentimento falado) e corrigir dados pelo aplicativo. Todo pedido sobre um jovem exige a chave do aparelho emitida no cadastro (só o resumo SHA-256 fica no servidor). Outro celular da família entra com um código de 6 dígitos gerado em "Dados e permissões" (vale 10 minutos e uma vez só, com tentativas limitadas) e recebe a própria chave.
+
+## Retaguarda do município (desligada por padrão)
+
+Sem retaguarda, um sinal vermelho só chega à família (texto fixo, números de ajuda e carta de encaminhamento). Com `TUI_RETAGUARDA_TOKEN`:
+
+- o cadastro pergunta a cidade, o termo e o assentimento dizem que **um profissional da saúde da cidade é avisado em caso de perigo**, e há uma pergunta opcional de telefone com DDD;
+- sinais vermelhos (engasgo, perda de fala, violência, autolesão) dessas famílias vão para `/retaguarda.html`, com código próprio (separado do painel). O profissional liga pelo botão, registra "falei com a família", "não consegui" ou "concluído", com anotação. Casos sem contato há mais de 24 horas ficam marcados;
+- o painel mostra "sinais vermelhos com contato em até 24 h" (suprimido com poucos casos).
+
+Tela: `docs/tela-retaguarda.png`. Quem atende, em que horário e se há comunicação ao Conselho Tutelar é decisão do município (`docs/conformidade/eca-digital.md`).
 
 ## Antes de qualquer uso com jovens
 

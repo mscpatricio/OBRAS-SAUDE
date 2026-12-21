@@ -85,6 +85,7 @@ $("pg-filtro").addEventListener("submit", async (ev) => {
   ]);
   preencher("pg-seguranca", [
     ["Jovens encaminhados", p.seguranca.jovensEncaminhados],
+    ["Sinais vermelhos com contato em até 24 h", p.seguranca.contatoEm24h],
     ["Sinais vermelhos", p.seguranca.alertasPorCor.vermelho],
     ["Sinais amarelos", p.seguranca.alertasPorCor.amarelo],
     ...Object.entries(p.seguranca.alertasPorSinal).map(([k, v]) => [NOMES_SINAL[k] ?? k, v]),

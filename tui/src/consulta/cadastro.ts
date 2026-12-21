@@ -6,8 +6,9 @@ import { normalizar } from "../clinica/texto.js";
 import { TRANSPARENCIA } from "./prompt.js";
 import type { Repositorio } from "../armazenamento/repositorio.js";
 import { idadeEmMeses, dentroDaFaixa, FAIXA_TEXTO } from "../clinica/faixa.js";
+import { digitosFalados } from "../titular/vinculo.js";
 
-export type PassoCadastro = "apresentacao" | "apelido" | "nascimento" | "adulto" | "relacao" | "regiao" | "consentimento" | "assentimento" | "camera" | "fim";
+export type PassoCadastro = "apresentacao" | "apelido" | "nascimento" | "adulto" | "relacao" | "regiao" | "consentimento" | "assentimento" | "camera" | "telefone" | "fim";
 
 export const TEXTO_CONSENTIMENTO =
   "Para usar o Tuí, você autoriza que o sistema ouça o jovem e o adulto durante as consultas, guarde por pouco tempo o que for preciso para acompanhar a evolução, " +
@@ -18,6 +19,17 @@ export const TEXTO_ASSENTIMENTO =
   "Agora a pergunta é para você, {nome}. Eu vou te ouvir durante as consultas para ajudar no treino da fala. " +
   "Se alguma coisa que você contar mostrar que você corre perigo, eu vou orientar o adulto a buscar ajuda, porque a sua segurança vem primeiro. " +
   "Você pode parar quando quiser. Você topa? Diga sim ou não.";
+
+/** Com a retaguarda ligada, a família e o jovem ficam sabendo ANTES que um profissional pode ser avisado. */
+export const FRASE_AVISO_A_REDE =
+  "Se aparecer um sinal de perigo, como violência ou risco de o jovem se machucar, um profissional da saúde da sua cidade é avisado para ajudar a família.";
+export const TEXTO_CONSENTIMENTO_COM_REDE = TEXTO_CONSENTIMENTO.replace("Você pode desistir", `${FRASE_AVISO_A_REDE} Você pode desistir`);
+export const TEXTO_ASSENTIMENTO_COM_REDE = TEXTO_ASSENTIMENTO.replace(
+  "eu vou orientar o adulto a buscar ajuda,",
+  "eu vou orientar o adulto a buscar ajuda e um profissional da saúde da sua cidade vai ser avisado,",
+);
+export const TEXTO_TELEFONE =
+  "Última pergunta. Se aparecer um sinal de perigo, um profissional da saúde da cidade pode ligar para vocês. Quer deixar um telefone com DDD? Pode falar os números, ou dizer não.";
 
 export const TEXTO_CAMERA =
   "Durante a consulta, posso usar a câmera da frente para olhar a boca e ensinar melhor. O vídeo não é gravado nem enviado para fora do celular, e a câmera desliga no fim da consulta. Vocês autorizam a câmera? Diga sim ou não.";
@@ -32,7 +44,14 @@ const PERGUNTAS: Record<Exclude<PassoCadastro, "fim">, string> = {
   consentimento: TEXTO_CONSENTIMENTO,
   assentimento: TEXTO_ASSENTIMENTO,
   camera: TEXTO_CAMERA,
+  telefone: TEXTO_TELEFONE,
 };
+
+/** Telefone brasileiro com DDD (10 ou 11 dígitos), a partir do que foi falado ou digitado. */
+export function lerTelefone(texto: string): string | null {
+  const d = digitosFalados(texto).replace(/^0+/, "").replace(/^55(?=\d{10,11}$)/, "");
+  return d.length === 10 || d.length === 11 ? d : null;
+}
 
 const MESES = ["janeiro", "fevereiro", "marco", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
 
@@ -80,7 +99,7 @@ export interface ResultadoPasso {
 /** Máquina do cadastro. Guarde a instância por conexão. */
 export class Cadastro {
   passo: PassoCadastro = "apresentacao";
-  private dados: { apelido?: string; nascimento?: string; adulto?: string; relacao?: string; falar?: string } = {};
+  private dados: { apelido?: string; nascimento?: string; adulto?: string; relacao?: string; falar?: string; municipio?: string } = {};
   private criancaId?: string;
   private cuidadorId?: string;
   private tentativas = 0;
@@ -88,8 +107,19 @@ export class Cadastro {
 
   constructor(private readonly repo: Repositorio) {}
 
+  private get comRede() {
+    return this.repo.retaguardaLigada;
+  }
+
   private pergunta(p: PassoCadastro): string {
-    return p === "fim" ? "" : PERGUNTAS[p].replaceAll("{nome}", this.dados.apelido ?? "");
+    if (p === "fim") return "";
+    const texto =
+      p === "consentimento" && this.comRede ? TEXTO_CONSENTIMENTO_COM_REDE : p === "assentimento" && this.comRede ? TEXTO_ASSENTIMENTO_COM_REDE : PERGUNTAS[p];
+    return texto.replaceAll("{nome}", this.dados.apelido ?? "");
+  }
+
+  private despedida() {
+    return `Pronto, ${this.dados.adulto}! O cadastro de ${this.dados.apelido} está feito. A consulta é uma por dia, com um adulto junto. Quando quiser, toque no botão grande para começar.`;
   }
 
   comecar(): ResultadoPasso {
@@ -136,6 +166,7 @@ export class Cadastro {
         return avancar("regiao");
       case "regiao":
         this.dados.falar = lerRegiao(t);
+        this.dados.municipio = t.replace(/\s+/g, " ").slice(0, 80) || undefined;
         return avancar("consentimento");
       case "consentimento": {
         const s = lerSimNao(t);
@@ -154,11 +185,22 @@ export class Cadastro {
           this.passo = "fim";
           return { falas: [`Tudo bem, ${this.dados.apelido}. A decisão também é sua. Se mudar de ideia, é só voltar.`], passo: "fim" };
         }
-        const c = this.repo.criarCrianca({ apelido: this.dados.apelido!, nascimento: this.dados.nascimento!, falar: this.dados.falar ?? "geral", linguasDaCasa: ["português"] });
+        const c = this.repo.criarCrianca({
+          apelido: this.dados.apelido!,
+          nascimento: this.dados.nascimento!,
+          falar: this.dados.falar ?? "geral",
+          linguasDaCasa: ["português"],
+          municipio: this.dados.municipio,
+        });
         const cu = this.repo.criarCuidador({ criancaId: c.id, nome: this.dados.adulto!, relacao: this.dados.relacao! });
         this.criancaId = c.id;
         this.cuidadorId = cu.id;
-        this.repo.registrarConsentimento({ criancaId: c.id, cuidadorId: cu.id, tipo: "uso_do_servico", concedido: true, textoLido: TEXTO_CONSENTIMENTO, respostaTranscrita: this.respostaDoResponsavel ?? "sim" });
+        const termo = this.pergunta("consentimento");
+        this.repo.registrarConsentimento({ criancaId: c.id, cuidadorId: cu.id, tipo: "uso_do_servico", concedido: true, textoLido: termo, respostaTranscrita: this.respostaDoResponsavel ?? "sim" });
+        if (this.comRede) {
+          // o mesmo "sim" ao termo que trazia a frase do aviso à rede
+          this.repo.registrarConsentimento({ criancaId: c.id, cuidadorId: cu.id, tipo: "aviso_a_rede", concedido: true, textoLido: termo, respostaTranscrita: this.respostaDoResponsavel ?? "sim" });
+        }
         this.repo.registrarConsentimento({ criancaId: c.id, cuidadorId: cu.id, tipo: "assentimento_do_jovem", concedido: true, textoLido: this.pergunta("assentimento"), respostaTranscrita: t });
         return avancar("camera");
       }
@@ -166,10 +208,19 @@ export class Cadastro {
         const s = lerSimNao(t);
         if (s === null) return repetir("Preciso de um sim ou um não.");
         this.repo.registrarConsentimento({ criancaId: this.criancaId!, cuidadorId: this.cuidadorId!, tipo: "camera_na_consulta", concedido: s, textoLido: TEXTO_CAMERA, respostaTranscrita: t });
-        return avancar("fim", [
-          s ? "Combinado. A câmera só liga durante a consulta." : "Combinado. Vamos fazer só com a voz.",
-          `Pronto, ${this.dados.adulto}! O cadastro de ${this.dados.apelido} está feito. A consulta é uma por dia, com um adulto junto. Quando quiser, toque no botão grande para começar.`,
-        ]);
+        const combinado = s ? "Combinado. A câmera só liga durante a consulta." : "Combinado. Vamos fazer só com a voz.";
+        return this.comRede ? avancar("telefone", [combinado]) : avancar("fim", [combinado, this.despedida()]);
+      }
+      case "telefone": {
+        const tel = lerTelefone(t);
+        if (tel) {
+          this.repo.atualizarCuidador(this.cuidadorId!, { telefone: tel });
+          return avancar("fim", ["Anotei o telefone. Ele só é usado se aparecer um sinal de perigo.", this.despedida()]);
+        }
+        if (lerSimNao(t) === false || this.tentativas >= 1) {
+          return avancar("fim", ["Tudo bem, sem telefone.", this.despedida()]);
+        }
+        return repetir("Não entendi o número. Fale o DDD e o número, ou diga não.");
       }
       case "fim":
         return { falas: [], passo: "fim", criancaId: this.criancaId };

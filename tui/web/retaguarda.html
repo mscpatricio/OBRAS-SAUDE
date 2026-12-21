@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <title>TUÍ — Retaguarda do município</title>
+  <link rel="stylesheet" href="/estilo.css">
+  <link rel="stylesheet" href="/painel.css">
+  <link rel="stylesheet" href="/retaguarda.css">
+</head>
+<body class="painel-gestor">
+  <header class="pg-topo">
+    <h1>Sinais de perigo para acompanhar</h1>
+    <p class="pg-sub">Famílias que aceitaram ser procuradas pela rede de saúde. Ligue em até 24 horas e registre o que aconteceu.</p>
+  </header>
+
+  <main>
+    <form id="rt-entrar" class="pg-filtro">
+      <label>Código da retaguarda
+        <input id="rt-token" type="password" autocomplete="off" required>
+      </label>
+      <label>Seu nome
+        <input id="rt-nome" type="text" autocomplete="name" minlength="2" maxlength="80" required>
+      </label>
+      <button type="submit" class="pg-botao">Abrir a fila</button>
+    </form>
+    <p id="rt-erro" class="pg-erro" role="alert" hidden></p>
+
+    <div id="rt-resultado" hidden>
+      <div class="rt-barra">
+        <p id="rt-resumo" class="rt-resumo" aria-live="polite"></p>
+        <button type="button" id="rt-atualizar" class="rt-botao-sec">Atualizar</button>
+      </div>
+      <ol id="rt-fila" class="rt-fila"></ol>
+      <p id="rt-vazio" class="rt-vazio" hidden>Nenhum sinal de perigo na fila agora.</p>
+    </div>
+  </main>
+  <script type="module" src="/retaguarda.js"></script>
+</body>
+</html>

@@ -11,6 +11,7 @@ import { situacao, pacoteDeExportacao, revogarOpcional, apagarTudo } from "../ti
 import { Vinculos, TENTATIVAS_POR_CONEXAO, digitosFalados } from "../titular/vinculo.js";
 import { WhisperLocal, ErroDeAudio, MAX_BYTES } from "../voz/transcricao.js";
 import { calcularPainel } from "../painel/indicadores.js";
+import { filaDaRetaguarda, PedidoDeAcao } from "../retaguarda/fila.js";
 import { readFile } from "node:fs/promises";
 import { extname, join, normalize, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -51,9 +52,7 @@ function responderPainel(req: IncomingMessage, url: URL, res: ServerResponse) {
   const json = (status: number, corpo: unknown) =>
     res.writeHead(status, { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }).end(JSON.stringify(corpo));
   if (!token) return json(404, { erro: "painel desligado neste servidor" });
-  const enviado = Buffer.from((req.headers.authorization ?? "").replace(/^Bearer\s+/i, ""));
-  const esperado = Buffer.from(token);
-  if (enviado.length !== esperado.length || !timingSafeEqual(enviado, esperado)) return json(401, { erro: "token inválido" });
+  if (!tokenConfere(req, token)) return json(401, { erro: "token inválido" });
   const hoje = new Date().toISOString().slice(0, 10);
   const de = url.searchParams.get("de") ?? new Date(Date.now() - 30 * 86_400_000).toISOString().slice(0, 10);
   const ate = url.searchParams.get("ate") ?? hoje;
@@ -61,9 +60,51 @@ function responderPainel(req: IncomingMessage, url: URL, res: ServerResponse) {
   return json(200, calcularPainel(repo, { de, ate }));
 }
 
+/** Mesmo esquema do painel, com outro token: quem vê nomes e telefones não é quem vê números. */
+function tokenConfere(req: IncomingMessage, token: string) {
+  const enviado = Buffer.from((req.headers.authorization ?? "").replace(/^Bearer\s+/i, ""));
+  const esperado = Buffer.from(token);
+  return enviado.length === esperado.length && timingSafeEqual(enviado, esperado);
+}
+
+// Retaguarda humana: só existe com TUI_RETAGUARDA_TOKEN. Sem ele, o cadastro nem menciona o aviso à rede.
+const TOKEN_RETAGUARDA = process.env.TUI_RETAGUARDA_TOKEN || null;
+repo.retaguardaLigada = !!TOKEN_RETAGUARDA;
+
+async function responderRetaguarda(req: IncomingMessage, url: URL, res: ServerResponse) {
+  const json = (status: number, corpo: unknown) =>
+    res.writeHead(status, { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }).end(JSON.stringify(corpo));
+  if (!TOKEN_RETAGUARDA) return json(404, { erro: "retaguarda desligada neste servidor" });
+  if (!tokenConfere(req, TOKEN_RETAGUARDA)) return json(401, { erro: "código inválido" });
+  if (url.pathname === "/api/retaguarda" && req.method === "GET") {
+    const fila = filaDaRetaguarda(repo);
+    repo.auditar({ tipo: "retaguarda_consulta", detalhe: { itens: fila.length } });
+    return json(200, { fila });
+  }
+  if (url.pathname === "/api/retaguarda/acao" && req.method === "POST") {
+    let corpo = "";
+    for await (const parte of req) {
+      corpo += parte;
+      if (corpo.length > 4000) return json(413, { erro: "pedido grande demais" });
+    }
+    let dados: unknown;
+    try {
+      dados = JSON.parse(corpo);
+    } catch {
+      return json(400, { erro: "JSON inválido" });
+    }
+    const p = PedidoDeAcao.safeParse(dados);
+    if (!p.success) return json(400, { erro: "pedido inválido" });
+    const ok = repo.registrarAcaoDaRetaguarda(p.data.alertaId, p.data.acao, p.data.profissional, p.data.nota || undefined);
+    return ok ? json(200, { ok: true }) : json(404, { erro: "alerta não encontrado" });
+  }
+  return json(405, { erro: "método não permitido" });
+}
+
 const servidor = createServer(async (req, res) => {
   const url = new URL(req.url ?? "/", "http://localhost");
   if (url.pathname === "/api/painel") return responderPainel(req, url, res);
+  if (url.pathname.startsWith("/api/retaguarda")) return responderRetaguarda(req, url, res);
   let caminho = url.pathname === "/" ? "/index.html" : url.pathname;
   caminho = normalize(caminho).replace(/^(\.\.[/\\])+/, "");
   const arquivo = join(RAIZ_WEB, caminho);

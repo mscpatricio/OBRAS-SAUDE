@@ -8,6 +8,7 @@
  * pequenos também, para que ninguém seja reconhecido por exclusão.
  */
 import type { Repositorio } from "../armazenamento/repositorio.js";
+import { contatoNoPrazo } from "../retaguarda/fila.js";
 import { idadeEmMeses } from "../clinica/faixa.js";
 import type { TipoDecisao } from "../clinica/decisao.js";
 
@@ -49,6 +50,8 @@ export interface Painel {
     alertasPorCor: Record<"vermelho" | "amarelo", Contagem>;
     alertasPorSinal: Record<string, Contagem>;
     jovensEncaminhados: Contagem;
+    /** Sinais vermelhos que foram à retaguarda e tiveram contato com a família em até 24 h. */
+    contatoEm24h: Taxa;
   };
   decisoes: Record<TipoDecisao, Contagem>;
   /** Aceite da Fase 1: quanto custa e quanto demora (null com menos de 5 consultas medidas). */
@@ -145,6 +148,10 @@ export function calcularPainel(repo: Repositorio, opcoes: { de: string; ate: str
         return Object.fromEntries([...grandes.map(([k, v]) => [k, contagem(v)] as const), ...(outros ? [["outros sinais", contagem(outros)] as const] : [])]);
       })(),
       jovensEncaminhados: contagem(encaminhados.size),
+      contatoEm24h: (() => {
+        const r = contatoNoPrazo(repo, noPeriodo);
+        return taxa(r.noPrazo, r.casos);
+      })(),
     },
     decisoes: Object.fromEntries(tiposDecisao.map((t) => [t, contagem(decisoes.filter((d) => d.tipo === t).length)])) as Painel["decisoes"],
     custoELatencia: (() => {

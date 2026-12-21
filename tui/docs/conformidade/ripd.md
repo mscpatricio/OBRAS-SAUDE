@@ -15,6 +15,9 @@ Versão do código: ramo `claude/keen-rubin-991e21`. Situação: **rascunho para
 |---|---|---|---|
 | Apelido, mês e ano de nascimento, falar regional, línguas da casa | `Crianca` em `src/armazenamento/repositorio.ts` | Não | Apelido, não nome completo. Sem CPF, endereço ou escola |
 | Nome e relação de quem cuida | `Cuidador` | Não | |
+| Cidade (texto que a família falou) | `Crianca.municipio` | Não | Para a rede do município saber de onde é o caso |
+| Telefone de quem cuida | `Cuidador.telefone` | Não | **Opcional**, só perguntado com a retaguarda ligada; só a retaguarda vê |
+| Registro de contato da retaguarda (quem ligou, quando, o que anotou) | `RegistroAlerta.retaguarda` | **Sim, saúde** | A anotação livre pode conter detalhes do caso |
 | Consentimentos falados (texto lido e resposta transcrita) | `Consentimento` | Não | Prova do consentimento; data de revogação |
 | Respostas da anamnese, questionários e autorrelato do jovem | `RegistroAvaliacao` | **Sim, saúde** | Inclui perguntas sobre audição, deglutição, fluência, intimidação e sofrimento |
 | Perfil de comunicação, hipóteses, plano, decisões de ciclo | `consolidacao`, `planos`, `decisoes` | **Sim, saúde** | Cada decisão guarda a versão das regras |
@@ -61,6 +64,9 @@ A voz do Tuí (síntese) ainda é a do navegador. Ela só lê textos do Tuí, n�
 
 ### 4.4 Painel do gestor
 Só números agregados. Contagens de 1 a 4 aparecem como "menos de 5", e sinais raros (autolesão, violência) só aparecem dentro de "outros sinais". Acesso por código do município (`src/painel/indicadores.ts`, `testes/painel.test.ts`).
+
+### 4.5 Retaguarda do município (desligada por padrão)
+Com `TUI_RETAGUARDA_TOKEN`, sinais **vermelhos** (deglutição, regressão, proteção, autolesão) de famílias que aceitaram o aviso à rede vão para uma fila em `/retaguarda.html`. **Novo destinatário:** profissional de saúde do município, com código próprio, separado do painel. Ele vê apelido, idade, cidade, nome, relação e telefone do adulto, o sinal, a orientação que a família ouviu e a evidência; registra "falei com a família", "não consegui" ou "concluído". Cada abertura da fila e cada ação ficam na auditoria (`src/retaguarda/fila.ts`, `testes/retaguarda.test.ts`). O termo de consentimento e o assentimento do jovem dizem isso **antes**, só quando a retaguarda está ligada (`FRASE_AVISO_A_REDE` em `src/consulta/cadastro.ts`). **[decidir]** Quem são os profissionais (CAPS IJ, CREAS, atenção básica), escala de fim de semana, e se o código compartilhado vira conta individual (o esquema Supabase já tem `profissional_retaguarda`).
 
 ## 5. Direitos do titular
 

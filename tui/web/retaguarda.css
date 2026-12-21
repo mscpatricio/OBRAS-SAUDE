@@ -1,0 +1,57 @@
+/* Retaguarda: lista de casos para ligar. Mesma base do painel; cartões com ações. */
+.rt-barra { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; margin-block-end: 1rem; }
+.rt-resumo { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.rt-vazio { color: var(--color-text-muted); }
+
+.rt-fila { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; }
+.rt-caso {
+  background: var(--color-surface); border-radius: var(--radius-sm); box-shadow: var(--sombra);
+  border: 1px solid transparent; padding: 1rem 1.25rem; display: grid; gap: 0.75rem;
+}
+.rt-caso[data-atrasado="sim"] { border-color: var(--color-no); }
+.rt-caso[data-estado="concluido"] { box-shadow: none; border-color: var(--color-border); }
+
+.rt-cabeca { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 1rem; }
+.rt-sinal { margin: 0; font-size: 1.125rem; line-height: 1.3; text-wrap: balance; }
+.rt-quando { margin: 0; color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
+.rt-quando strong { color: var(--color-no); }
+
+.rt-estado {
+  display: inline-block; padding: 0.125rem 0.625rem; border-radius: 999px; font-size: 0.875rem; font-weight: 600;
+  background: var(--color-accent-subtle); color: var(--color-text);
+}
+.rt-estado[data-estado="aguardando"] { background: #fdecea; color: var(--color-no); }
+
+.rt-jovem { margin: 0; }
+.rt-adultos { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+.rt-adultos li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.75rem; }
+.rt-tel {
+  display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 1rem; border-radius: 8px;
+  background: var(--color-accent-solid); color: var(--color-on-accent); font-weight: 600; text-decoration: none;
+  font-variant-numeric: tabular-nums;
+}
+.rt-sem-tel { color: var(--color-text-muted); }
+
+.rt-caso details { border-top: 1px solid #e3e6e6; padding-top: 0.5rem; }
+.rt-caso summary { cursor: pointer; font-weight: 600; min-height: 2.75rem; display: flex; align-items: center; }
+.rt-caso details p { margin: 0.25rem 0 0.5rem; max-width: 65ch; text-wrap: pretty; }
+.rt-rotulo { font-size: 0.875rem; color: var(--color-text-muted); font-weight: 600; margin-block-start: 0.5rem; }
+.rt-historico { margin: 0; padding-inline-start: 1.25rem; color: var(--color-text-muted); }
+
+.rt-acoes { display: grid; gap: 0.5rem; }
+.rt-acoes label { display: grid; gap: 0.25rem; font-size: 0.875rem; font-weight: 600; color: var(--color-text-muted); }
+.rt-acoes textarea {
+  font: inherit; font-size: 1rem; color: var(--color-text); padding: 0.5rem 0.75rem; min-height: 4.5rem; resize: vertical;
+  border: 1px solid var(--color-border); border-radius: 8px; background: var(--color-surface);
+}
+.rt-botoes { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.rt-botao-sec {
+  font: inherit; font-weight: 600; min-height: 2.75rem; padding: 0.5rem 1rem; border-radius: 8px; cursor: pointer;
+  border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text);
+}
+.rt-botoes .pg-botao, .rt-botao-sec { touch-action: manipulation; }
+.rt-botao-sec:disabled, .rt-botoes .pg-botao:disabled { opacity: 0.6; cursor: progress; }
+@media (hover: hover) { .rt-botao-sec:hover { background: var(--color-accent-subtle); } }
+.rt-tel:focus-visible, .rt-botao-sec:focus-visible, .rt-acoes textarea:focus-visible, .rt-caso summary:focus-visible {
+  outline: 3px solid var(--color-accent-solid); outline-offset: 2px;
+}

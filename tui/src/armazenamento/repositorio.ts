@@ -29,6 +29,8 @@ export interface Crianca {
   nascimento: string; // AAAA-MM
   falar: string;
   linguasDaCasa: string[];
+  /** Cidade e estado como a família disse; serve para a rede do município. */
+  municipio?: string;
   criadoEm: string;
 }
 
@@ -37,9 +39,18 @@ export interface Cuidador {
   criancaId: string;
   nome: string;
   relacao: string;
+  /** Opcional: só para a retaguarda ligar em caso de sinal de perigo. */
+  telefone?: string;
 }
 
-export type TipoConsentimento = "uso_do_servico" | "assentimento_do_jovem" | "camera_na_consulta" | "guardar_trechos_de_video" | "corpus_de_pesquisa";
+export type TipoConsentimento =
+  | "uso_do_servico"
+  | "assentimento_do_jovem"
+  /** O termo lido incluía o aviso a um profissional da rede em sinal vermelho. */
+  | "aviso_a_rede"
+  | "camera_na_consulta"
+  | "guardar_trechos_de_video"
+  | "corpus_de_pesquisa";
 
 export interface Consentimento {
   id: string;
@@ -98,7 +109,15 @@ export interface RegistroAlerta extends Alerta {
   criancaId: string;
   em: string;
   resolvido: boolean;
+  /** Presente quando o alerta foi para a retaguarda humana do município. */
+  retaguarda?: {
+    estado: EstadoRetaguarda;
+    acoes: Array<{ em: string; acao: AcaoRetaguarda; profissional: string; nota?: string }>;
+  };
 }
+
+export type EstadoRetaguarda = "aguardando" | "em_contato" | "concluido";
+export type AcaoRetaguarda = "contato_feito" | "sem_contato" | "concluido";
 
 export interface Auditoria {
   em: string;
@@ -188,6 +207,11 @@ export class Repositorio {
     this.db.cuidadores.push(novo);
     this.salvar();
     return novo;
+  }
+  atualizarCuidador(id: string, p: Partial<Omit<Cuidador, "id" | "criancaId">>) {
+    const c = this.db.cuidadores.find((x) => x.id === id);
+    if (c) Object.assign(c, p);
+    this.salvar();
   }
   cuidadores(criancaId: string) {
     return this.db.cuidadores.filter((c) => c.criancaId === criancaId);
@@ -370,12 +394,44 @@ export class Repositorio {
     this.salvar();
   }
 
+  /**
+   * Retaguarda humana ligada neste servidor (o município tem quem receba).
+   * Vale para todos os alertas registrados a partir daí: consulta, avaliação e Modo Ponto.
+   */
+  retaguardaLigada = false;
+
+  /**
+   * Guarda os alertas. Com a retaguarda ligada, os vermelhos de famílias que
+   * aceitaram o aviso à rede entram na fila do profissional do município.
+   */
   registrarAlertas(criancaId: string, alertas: Alerta[]) {
+    const avisar = this.retaguardaLigada && this.temConsentimento(criancaId, "aviso_a_rede");
     for (const a of alertas) {
       if (this.db.alertas.some((x) => x.criancaId === criancaId && x.codigo === a.codigo && !x.resolvido)) continue;
-      this.db.alertas.push({ ...a, id: Repositorio.id(), criancaId, em: new Date().toISOString(), resolvido: false });
+      this.db.alertas.push({
+        ...a,
+        id: Repositorio.id(),
+        criancaId,
+        em: new Date().toISOString(),
+        resolvido: false,
+        ...(avisar && a.cor === "vermelho" ? { retaguarda: { estado: "aguardando" as const, acoes: [] } } : {}),
+      });
     }
     this.salvar();
+  }
+
+  /** Fila da retaguarda: alertas que foram para o profissional do município. */
+  alertasDaRetaguarda() {
+    return structuredClone(this.db.alertas.filter((a) => a.retaguarda));
+  }
+  registrarAcaoDaRetaguarda(alertaId: string, acao: AcaoRetaguarda, profissional: string, nota?: string, em = new Date()) {
+    const a = this.db.alertas.find((x) => x.id === alertaId && x.retaguarda);
+    if (!a?.retaguarda) return false;
+    a.retaguarda.acoes.push({ em: em.toISOString(), acao, profissional, ...(nota ? { nota } : {}) });
+    // tentativa sem sucesso: continua aguardando contato
+    a.retaguarda.estado = acao === "concluido" ? "concluido" : acao === "contato_feito" ? "em_contato" : "aguardando";
+    this.auditar({ criancaId: a.criancaId, tipo: "retaguarda_acao", detalhe: { alertaId, acao } });
+    return true;
   }
   alertasAtivos(criancaId: string) {
     return this.db.alertas.filter((a) => a.criancaId === criancaId && !a.resolvido);

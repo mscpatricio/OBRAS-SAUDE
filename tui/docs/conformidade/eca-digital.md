@@ -21,8 +21,8 @@ Normas de referência: Lei 15.211/2025, o "ECA Digital", em vigor desde 17/03/20
 
 Um sistema que conversa com adolescentes **vai** ouvir relatos de violência e de autolesão. O código já para a consulta, fala o texto fixo e gera a carta. Falta decidir, com o controlador, a rede de proteção e o advogado:
 
-1. Quem, do lado humano, recebe esse alerta e em quanto tempo.
+1. Quem, do lado humano, recebe esse alerta e em quanto tempo. **Parcialmente resolvido:** existe a retaguarda do município (`/retaguarda.html`, desligada por padrão), com prazo de contato de 24 horas, indicador no painel e registro de cada ação. Falta o município nomear a equipe e a escala.
 2. Se há dever de comunicar o Conselho Tutelar e quem comunica.
-3. Como isso é explicado à família **antes**, no termo de consentimento.
+3. Como isso é explicado à família **antes**, no termo de consentimento. **Feito no texto** quando a retaguarda está ligada (termo e assentimento); falta revisão jurídica da frase.
 
 Sem essas respostas, o Tuí não deveria ser oferecido a jovens reais.
