@@ -12,6 +12,7 @@ import { Vinculos, TENTATIVAS_POR_CONEXAO, digitosFalados } from "../titular/vin
 import { WhisperLocal, ErroDeAudio, MAX_BYTES } from "../voz/transcricao.js";
 import { calcularPainel } from "../painel/indicadores.js";
 import { filaDaRetaguarda, PedidoDeAcao } from "../retaguarda/fila.js";
+import { PortaoDeAcesso, paginaEntrar, FAIXA_TESTE } from "./acesso.js";
 import { readFile } from "node:fs/promises";
 import { extname, join, normalize, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -101,8 +102,36 @@ async function responderRetaguarda(req: IncomingMessage, url: URL, res: ServerRe
   return json(405, { erro: "método não permitido" });
 }
 
+// Versão de teste na internet: senha no site inteiro e faixa de aviso.
+const portao = process.env.TUI_SENHA_ACESSO ? new PortaoDeAcesso(process.env.TUI_SENHA_ACESSO) : null;
+const VERSAO_TESTE = !!portao || process.env.TUI_VERSAO_TESTE === "1";
+const ipDe = (req: IncomingMessage) => String(req.headers["x-forwarded-for"] ?? "").split(",")[0]!.trim() || req.socket.remoteAddress || "?";
+const ehHttps = (req: IncomingMessage) => req.headers["x-forwarded-proto"] === "https";
+
+async function responderEntrar(req: IncomingMessage, res: ServerResponse) {
+  const html = (status: number, corpo: string) => res.writeHead(status, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" }).end(corpo);
+  if (req.method !== "POST") return html(200, paginaEntrar());
+  let corpo = "";
+  for await (const parte of req) {
+    corpo += parte;
+    if (corpo.length > 1000) return html(413, paginaEntrar("Pedido grande demais."));
+  }
+  const r = portao!.entrar(new URLSearchParams(corpo).get("senha") ?? "", ipDe(req), ehHttps(req));
+  if ("erro" in r) return html(401, paginaEntrar(r.erro));
+  res.writeHead(303, { "set-cookie": r.cookie, location: "/" }).end();
+}
+
 const servidor = createServer(async (req, res) => {
   const url = new URL(req.url ?? "/", "http://localhost");
+  if (url.pathname === "/saude") return res.writeHead(200, { "content-type": "text/plain" }).end("ok");
+  if (portao) {
+    if (url.pathname === "/entrar") return responderEntrar(req, res);
+    // o estilo da página de entrada passa sem senha
+    if (url.pathname !== "/estilo.css" && !portao.liberado(req)) {
+      if (url.pathname.startsWith("/api/")) return res.writeHead(401, { "content-type": "application/json" }).end('{"erro":"entre com a senha do site"}');
+      return res.writeHead(302, { location: "/entrar", "cache-control": "no-store" }).end();
+    }
+  }
   if (url.pathname === "/api/painel") return responderPainel(req, url, res);
   if (url.pathname.startsWith("/api/retaguarda")) return responderRetaguarda(req, url, res);
   let caminho = url.pathname === "/" ? "/index.html" : url.pathname;
@@ -113,7 +142,8 @@ const servidor = createServer(async (req, res) => {
     return;
   }
   try {
-    const corpo = await readFile(arquivo);
+    let corpo: Buffer | string = await readFile(arquivo);
+    if (VERSAO_TESTE && extname(arquivo) === ".html") corpo = corpo.toString("utf8").replace(/<body([^>]*)>/, `<body$1>${FAIXA_TESTE}`);
     res.writeHead(200, {
       "content-type": TIPOS[extname(arquivo)] ?? "application/octet-stream",
       "cache-control": "no-cache",
@@ -193,7 +223,12 @@ setInterval(reter, 86_400_000).unref();
 
 const vinculos = new Vinculos();
 
-const wss = new WebSocketServer({ server: servidor, path: "/ws" });
+const wss = new WebSocketServer({
+  server: servidor,
+  path: "/ws",
+  // com senha no site, a consulta só abre para quem entrou
+  verifyClient: (info: { req: IncomingMessage }) => !portao || portao.liberado(info.req),
+});
 wss.on("connection", (ws: WebSocket) => {
   const enviar = (e: EventoSaida | Record<string, unknown>) => ws.readyState === ws.OPEN && ws.send(JSON.stringify(e));
   let cadastro: Cadastro | undefined;

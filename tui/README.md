@@ -89,6 +89,10 @@ No início, "Dados e permissões" mostra o que o Tuí guarda sobre o jovem e per
 
 Tela: `docs/tela-dados.png`. **Falta:** religar uma permissão desligada (precisa de um novo consentimento falado) e corrigir dados pelo aplicativo. Todo pedido sobre um jovem exige a chave do aparelho emitida no cadastro (só o resumo SHA-256 fica no servidor). Outro celular da família entra com um código de 6 dígitos gerado em "Dados e permissões" (vale 10 minutos e uma vez só, com tentativas limitadas) e recebe a própria chave.
 
+## Versão de teste na internet
+
+`Dockerfile` monta o servidor com ffmpeg e o reconhecimento de voz já baixado. Com `TUI_SENHA_ACESSO`, o site inteiro (inclusive a consulta) pede senha, e toda página mostra a faixa "Versão de teste". Hospedagem recomendada: **Hugging Face Spaces** grátis (2 processadores, 16 GB): `HF_TOKEN=... scripts/publicar-hf.sh usuario/tui-teste`, e depois as variáveis de `deploy/huggingface/README.md`. O plano grátis do Render não serve: com 512 MB e 0,1 processador, a voz leve leva cerca de 30 s por frase, e as outras não cabem na memória.
+
 ## Manual para as famílias
 
 Passo a passo para pais e responsáveis, em linguagem simples: `docs/manual-dos-pais.md` e, com as telas, `docs/Manual-TUI-pais.docx`. Para refazer o Word depois de mudar as telas: `npx tsx scripts/capturar-telas-manual.mts` (com o servidor na porta 8799) e `node scripts/gerar-manual-docx.cjs docs/Manual-TUI-pais.docx` (precisa do pacote `docx`: `npm i --no-save docx`).
