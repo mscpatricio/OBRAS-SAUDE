@@ -91,7 +91,7 @@ Tela: `docs/tela-dados.png`. **Falta:** religar uma permissão desligada (precis
 
 ## Manual para as famílias
 
-Passo a passo para pais e responsáveis, em linguagem simples: `docs/manual-dos-pais.md`.
+Passo a passo para pais e responsáveis, em linguagem simples: `docs/manual-dos-pais.md` e, com as telas, `docs/Manual-TUI-pais.docx`. Para refazer o Word depois de mudar as telas: `npx tsx scripts/capturar-telas-manual.mts` (com o servidor na porta 8799) e `node scripts/gerar-manual-docx.cjs docs/Manual-TUI-pais.docx` (precisa do pacote `docx`: `npm i --no-save docx`).
 
 ## Retaguarda do município (desligada por padrão)
 

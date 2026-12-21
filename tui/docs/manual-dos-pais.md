@@ -53,9 +53,9 @@ Ao final, o TUÍ diz que o cadastro está feito. Na tela inicial aparece o botã
 
 ---
 
-## 4. A primeira consulta: "Conhecendo você"
+## 4. As primeiras consultas: "Conhecendo você"
 
-A primeira consulta serve para o TUÍ conhecer a fala do jovem. Ela tem:
+As primeiras consultas servem para o TUÍ conhecer a fala do jovem. Elas são feitas em até **3 dias**; o alto da tela mostra em que dia vocês estão e quanto falta. Elas têm:
 
 - **perguntas para o adulto** sobre a história da fala, da audição e da alimentação;
 - **perguntas para o jovem** sobre como ele se sente quando fala;
@@ -66,7 +66,7 @@ A primeira consulta serve para o TUÍ conhecer a fala do jovem. Ela tem:
 Botões que ajudam:
 
 - **"Não respondeu"**: quando o jovem não quiser ou não souber responder. Não tem problema.
-- **"Parar por hoje"**: se o jovem cansar. Vocês continuam outro dia de onde pararam.
+- **"Parar por hoje"**: se o jovem cansar. Vocês continuam outro dia, de onde pararam.
 
 No fim, aparece o **Perfil de Comunicação**: um resumo do que o TUÍ observou e do que vão treinar. **Não é um diagnóstico.**
 
